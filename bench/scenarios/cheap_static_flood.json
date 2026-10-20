@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "id": "cheap_static_flood",
+ "description": "HG3's flood of the cheap dynamic route from 5 sources, at the knee: on the record of 2026-11-04 about 30.8 req/s a source, about 1.03 x limit_req's 30 r/s, so it sheds about 3 %, and under the L7 rule's 50 r/s, so no ban: the rules may barely win. HG4 runs the family at twice the knee with cheap_static_flood_hg4 (D-071).",
+ "family": "cheap_static_flood",
+ "class": "F",
+ "grounding": "assumed",
+ "resource": "app_cpu",
+ "routes": {"C1": 1.0},
+ "intensity": {"unit": "cost_rate_S", "ladder": [0.125, 0.25, 0.5, 1, 2, 4, 8], "level": "knee"},
+ "sources": 5,
+ "arrival": {"process": "poisson", "loop": "open"},
+ "benign": {"identities": 200, "per_profile": 1},
+ "netem": "suite_mix",
+ "timeline": {"baseline_s": 30, "attack_s": 45, "recovery_s": 30},
+ "seed_namespace": "calib",
+ "gate": {"blocks": 10, "metrics": ["Q", "p95"]},
+ "controls": {"control": "benign_control", "placebo": "repeat"}
+}
