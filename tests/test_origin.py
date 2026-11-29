@@ -348,7 +348,7 @@ class EstimatorTest(unittest.TestCase):
         self.assertEqual(got["clock"], "injected")
 
     def test_the_cost_of_reading_the_clock_is_spread_over_the_batch(self):
-        clock = VirtualClock(read_s=0.3e-6)             # a read of the CPU clock costs about 0.3 us (T-004, offline)
+        clock = VirtualClock(read_s=0.3e-6)             # a read of the CPU clock costs about 0.3 us
         got = O.measure_unloaded(Stub(clock), repeats=21, clock=clock)
         self.assertLess(abs(got["C0"] / (STUB_COSTS["C0"] * 1000) - 1), 0.001, "a call at a time it was 5 % high")
         self.assertLess(abs(got["C3"] / (STUB_COSTS["C3"] * 1000) - 1), 1e-4)

@@ -83,9 +83,9 @@ class SpecsTest(unittest.TestCase):
                 self.assertEqual(S.problems_of(record(name)), [])
 
     def test_hg4s_cheap_spec_is_hg3s_at_twice_the_frozen_knee(self):
-        """D-071 (the user's, 2026-11-06, before any HG4 data; R-020): at the knee of 2 a source sends 30.8 req/s, 3 % above limit_req's
-        30 r/s and under the L7 rule's 50, so the rules' control could not show the rules winning. HG3 stays at the knee (D-066).
-        K8 (T-122): the shipped spec is at level 8, twice the knee of 4 of the record of 2026-11-16; D-071's numbers on the record of
+        """Decision of 2026-11-06, before any HG4 data (docs/HG1C_DESIGN.md departure 39): at the knee of 2 a source sends 30.8 req/s, 3 % above limit_req's
+        30 r/s and under the L7 rule's 50, so the rules' control could not show the rules winning. HG3 stays at the knee.
+        K8: the shipped spec is at level 8, twice the knee of 4 of the record of 2026-11-16; departure 39's numbers on the record of
         2026-11-04 are checked below at that record's level 4."""
         hg3, hg4 = record("cheap_static_flood"), record("cheap_static_flood_hg4")
         self.assertEqual(S.load(path_of("cheap_static_flood_hg4")).id, "cheap_static_flood_hg4")
@@ -117,7 +117,7 @@ class SpecsTest(unittest.TestCase):
         self.assertEqual(p["warnings"], ["the attack family's grounding is 'assumed': no external reference motivates it"])
 
     def test_cheaps_description_says_what_holds_at_its_knee_on_the_frozen_record(self):
-        """D-077: 'The control where the rules win ... each far above the per-source rules' no longer held at the knee (R-020)."""
+        """'The control where the rules win ... each far above the per-source rules' no longer held at the knee (R-020)."""
         text = record("cheap_static_flood")["description"]
         a = S.plan(S.load(path_of("cheap_static_flood")), C.load(FROZEN))["attack"]
         limit_req = next(r for r in a["thresholds"] if r["name"] == "limit_req") if "thresholds" in a else None
@@ -147,7 +147,7 @@ class SpecsTest(unittest.TestCase):
             self.assertEqual(raw["arrival"], {"process": fam.process, "loop": "open"})
 
     def test_the_ladder_is_the_designs_and_the_level_is_the_calibrations_knee(self):
-        """D-066, design 7.2 step 6: 'Ten paired blocks at the frozen kappa_f'. The numbers the specs held dated from before any knee."""
+        """Design 7.2 step 6: 'Ten paired blocks at the frozen kappa_f'. The numbers the specs held dated from before any knee."""
         for name in NAMES[1:]:
             it = record(name)["intensity"]
             self.assertEqual(it["ladder"], [0.125, 0.25, 0.5, 1, 2, 4, 8])
@@ -495,7 +495,7 @@ class ExpectedGateTest(unittest.TestCase):
         self.assertEqual(S.expected_gate(None)["class"], "n/a")
 
     def test_a_plan_does_not_say_likely_pass_beside_a_level_below_the_knee(self):
-        """T-056: `the level 2 is below the recorded knee 4` beside `expected gate likely PASS`. A knee on record decides."""
+        """`the level 2 is below the recorded knee 4` beside `expected gate likely PASS`. A knee on record decides."""
         frozen = C.load(FROZEN)
         below = S.plan(scenario("costly_search_sub_threshold", intensity__level=2), frozen)
         self.assertTrue(any("below the recorded knee 4" in w for w in below["warnings"]), below["warnings"])
@@ -685,7 +685,7 @@ class GoldenTest(unittest.TestCase):
 
 
 class DaemonPinsTest(unittest.TestCase):
-    """T-039 V-32: the plan of a campaign with a daemon shows that campaign's pins (PIN_PLAN_DAEMON), not PIN_PLAN's."""
+    """The plan of a campaign with a daemon shows that campaign's pins (PIN_PLAN_DAEMON), not PIN_PLAN's."""
 
     def test_the_plan_with_the_daemons_pins_puts_the_attack_on_its_three_cpus_and_changes_nothing_else(self):
         scn = scenario("cheap_static_flood")

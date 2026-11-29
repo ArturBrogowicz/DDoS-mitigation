@@ -1,4 +1,4 @@
-"""The verdict pre-registration re-registered by D-051, D-053 and D-054 (ml/l7v2_verdict_prereg_v4.json, before any capture): every
+"""The verdict pre-registration re-registered on 2026-11-03 (ml/l7v2_verdict_prereg_v4.json, before any capture): every
 value is pinned here, so a change shows up as a failing test and must become a new file version. Offline and pure."""
 import hashlib
 import json

@@ -7,7 +7,7 @@ client: <addr>, server: <name>, request: "<request line>", host: "<Host>", refer
 src/http/ngx_http_request.c:3918-4007, nginx 1.28.3). The client field follows the action at
 once; the fields the client writes come after it. The old pattern took the last `client:` of the
 line, so an address in the URI, the Host or the Referer was counted and banned instead of the
-client (T-013, rudy_regex_probe.log).
+client (the probe of the old pattern).
 
 The real tail_nginx_error_logs runs against the fakes of tests/daemon_harness.py, as in
 tests/test_daemon_rules.py: nothing is imported from control_plane.py. Each test fails on the
@@ -101,7 +101,7 @@ class RudyClientFieldTest(unittest.TestCase):
             d.stop_event.clear()
 
     def test_an_address_in_the_uri_the_host_or_the_referer_is_never_banned(self):
-        # T-013's probe: the old pattern captured the URI's or the Host's address. nginx accepts
+        # The probe of the old pattern: the old pattern captured the URI's or the Host's address. nginx accepts
         # both without spaces (ngx_http_validate_host refuses a space in the Host); the Referer
         # is logged as sent. 'plain' is the control: a line without a decoy bans as before.
         cases = {
@@ -139,7 +139,7 @@ class RudyClientFieldTest(unittest.TestCase):
                 self.assertEqual(dict(d.rudy_tracker), {})
 
     def test_non_ascii_digits_neither_ban_nor_restart_the_thread(self):
-        # In the URI (T-013's probe), the old pattern took them as an address and inet_aton
+        # In the URI (the same probe), the old pattern took them as an address and inet_aton
         # raised in ban_ip, so the thread restarted after a 1-s backoff (its log reopened at the
         # end) and the client was not banned. Now the client is.
         d = self.daemon()

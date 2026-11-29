@@ -1,7 +1,7 @@
 """The P1 verdict code (ml/l7v2_verdict.py; docs/L7V2_DESIGN.md section 11, ml/l7v2_verdict_prereg_v4.json): synthetic
 fixtures for V-A, V-B, V-C, V-D and inconclusive, each reachable and each made unreachable by one change, the contrasts
-(the GRU vs R*, vs the HGB, vs the shuffled-GRU, vs the age-only arm), the settled choices of D-044, C3b's primary
-detection family of D-043, and the refusals. Offline and pure; no evaluation data exists."""
+(the GRU vs R*, vs the HGB, vs the shuffled-GRU, vs the age-only arm), the settled choices of the decisions of 2026-10-31, C3b's primary
+detection family, and the refusals. Offline and pure; no evaluation data exists."""
 import copy
 import os
 import sys
@@ -168,7 +168,7 @@ class LadderTest(unittest.TestCase):
 
 
 class SettledChoicesTest(unittest.TestCase):
-    """D-044: the file decides; a mutated copy shows each branch is read from it."""
+    """The file decides; a mutated copy shows each branch is read from it."""
 
     def test_oc1_the_best_learned_arm_comes_from_validation(self):
         q = {"default_rules": 50.0, "R*": 60.0, "hgb": 75.0, "view_gru": 62.0}
@@ -221,7 +221,7 @@ class SettledChoicesTest(unittest.TestCase):
 
 
 class ReviewFixesTest(unittest.TestCase):
-    """D-051: the reviewer's probes of T048-01, T048-02 and T048-13 (tasks/T-048/artifacts/probes/p3_verdict.py), and what they now give."""
+    """The reviewer's probes of three findings of the offline review, and what they now give."""
 
     def test_t048_01_every_v_a_condition_holds_and_the_hgb_led_validation(self):
         r = J.judge("C3b", fixture(q={"default_rules": 45.0, "R*": 70.0, "hgb": 71.0, "view_gru": 92.0},
@@ -240,7 +240,7 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn(("best_learned_vs_rstar", "hgb: equivalent"), r["steps"])
 
     def test_t050_14_no_v_c_through_the_hgb_while_the_gru_beats_r_star(self):
-        """D-058: the reviewer's scenario. V-A misses on detection, the HGB leads validation by a hair and is about R*."""
+        """The reviewer's scenario. V-A misses on detection, the HGB leads validation by a hair and is about R*."""
         q = {"U": 40.0, "default_rules": 45.0, "R*": 70.0, "hgb": 71.0, "view_gru": 92.0}
         recall = {"view_gru": 0.60, "hgb": 0.55, "gru_shuffled": 0.55, "R*": 0.50}
         r = J.judge("C3b", fixture(q=q, recall=recall, val_recall={"view_gru": 0.700, "hgb": 0.720}))
@@ -335,7 +335,7 @@ class ReviewFixesTest(unittest.TestCase):
 
 
 class HarmKeysTest(unittest.TestCase):
-    """D-054, T048-12: harm lists keyed by block, so a mispairing cannot pass."""
+    """Harm lists keyed by block, so a mispairing cannot pass."""
 
     def test_the_order_of_the_blocks_does_not_matter(self):
         inputs = fixture("C2", q={"R*": 70.0, "view_gru": 90.0})
@@ -362,7 +362,7 @@ class HarmKeysTest(unittest.TestCase):
 
 
 class DetectionEntitiesTest(unittest.TestCase):
-    """D-043, E-3: C3b's contrasts read C3b@M2; M1, M3 and M2exp are reported separately and judge nothing."""
+    """C3b's contrasts read C3b@M2; M1, M3 and M2exp are reported separately and judge nothing."""
 
     def test_the_families_reported_separately_judge_nothing(self):
         # equal on M2, the GRU far ahead on the others: still V-B

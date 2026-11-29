@@ -51,7 +51,7 @@ class ScriptTest(unittest.TestCase):
                     self.assertEqual(r.stdout, fh.read())
 
     def test_every_step_that_makes_runs_has_the_packets_budget_of_85_minutes_and_the_worst_case_is_180(self):
-        """T-117 N-2: no run starts after 85 min, but the run in progress can end the packet about 3 h after its start: the first run's
+        """No run starts after 85 min, but the run in progress can end the packet about 3 h after its start: the first run's
         full gate (30 + 30 min), the run, a host-invalid run's hold (30 min). The pre-checks look for timers due within that + 10 min
         (it said "ends within 90 min", and they looked 100 min ahead)."""
         with open(SCRIPT, encoding="utf-8") as fh:
@@ -74,7 +74,7 @@ class ScriptTest(unittest.TestCase):
                         self.assertIn("--stop-after REMAINING", line)
 
     def test_root_runs_python_without_bytecode_and_takes_absolute_paths_only(self):
-        """T-105 F10: root's Python writes no bytecode into the repository (-B, and PYTHONDONTWRITEBYTECODE for what it starts), and a
+        """Root's Python writes no bytecode into the repository (-B, and PYTHONDONTWRITEBYTECODE for what it starts), and a
         relative --session or --campaign, which the stage would resolve under the repository's root, is refused."""
         for packet in PC.PACKETS:
             with open(os.path.join(GOLDEN, packet + ".txt"), encoding="utf-8") as fh:
@@ -93,7 +93,7 @@ class ScriptTest(unittest.TestCase):
                               r.stderr)
 
     def test_the_budget_left_is_counted_in_seconds(self):
-        """T-105 F15: the minutes left to the hundredth, rounded down, never more than is left (the floored minutes gave up to 59 s
+        """The minutes left to the hundredth, rounded down, never more than is left (the floored minutes gave up to 59 s
         more); less than a minute left is none."""
         with open(SCRIPT, encoding="utf-8") as fh:
             text = fh.read()
@@ -110,7 +110,7 @@ class ScriptTest(unittest.TestCase):
         self.assertEqual(left(85 * 60 + 5), (1, ""))
 
     def test_r1_names_p1s_paired_check_and_its_gate(self):
-        """T-115 M-1 (K20b): R1's --print and log name bench/vm/paired_check.py and the rule (the frozen text described another check
+        """K20b: R1's --print and log name bench/vm/paired_check.py and the rule (the frozen text described another check
         before), and the gate that refuses R1 unless P-1 went on."""
         with open(os.path.join(GOLDEN, "R1.txt"), encoding="utf-8") as fh:
             text = fh.read()
@@ -173,7 +173,7 @@ def paired_doc(**kw):
 
 
 class PairedTest(unittest.TestCase):
-    """T-115 M-1 (K20b, a candidate until the user approves P-1): `packet.sh R1` takes --paired DIR and refuses, exit 2 and before the
+    """K20b, a candidate until the user approves P-1: `packet.sh R1` takes --paired DIR and refuses, exit 2 and before the
     hold and the pre-checks, unless DIR/paired.json says P-1 went on, in this boot, at most 30 min before the packet starts."""
 
     def test_the_rule(self):
@@ -291,7 +291,7 @@ class PrecheckTest(unittest.TestCase):
         self.assertEqual(PC.check_tree("", "123456789abc" + "0" * 28, "abcdef0"), ["HEAD is 123456789abc, the packet is pinned to abcdef0"])
 
     def test_a_command_that_failed_or_printed_nothing_is_a_problem_never_a_pass(self):
-        """T-105 F5: git, systemctl, bpftool, ps and pidstat each print something when they work; nothing (or a failure, None) is a
+        """Git, systemctl, bpftool, ps and pidstat each print something when they work; nothing (or a failure, None) is a
         problem, and a packet needs its pinned commit."""
         self.assertEqual(PC.check_tree("", "", "abc1234"), ["HEAD cannot be read (git printed '')"])
         self.assertEqual(PC.check_tree(None, HEAD, "abcdef0"), ["git status failed: whether the tree is clean cannot be read"])
@@ -319,7 +319,7 @@ class PrecheckTest(unittest.TestCase):
             self.assertIsNone(PC._sh(["git", "status"]), "a failed command is not empty output")
 
     def test_the_frozen_hashes(self):
-        """5.2's frozen hashes match (T-105 F5): every file of the pinned commit under bench/, eval/ and the testbed's own files, and the
+        """5.2's frozen hashes match: every file of the pinned commit under bench/, eval/ and the testbed's own files, and the
         frozen record, hashes here to the commit's blob."""
         blob, other = "1" * 40, "2" * 40
         self.assertEqual(PC.check_frozen({"bench/a.py": blob, "bench/r.json": other}, {"bench/a.py": blob, "bench/r.json": other},
@@ -411,7 +411,7 @@ RESTORE = "signal.signal(signal.SIGINT, signal.default_int_handler)"
 
 
 class StopTest(unittest.TestCase):
-    """T-105 F3: packet.sh starts its stage with `setsid nohup bash ... &` and the step as `$cmd &`. A non-interactive bash starts an
+    """`packet.sh` starts its stage with `setsid nohup bash ... &` and the step as `$cmd &`. A non-interactive bash starts an
     asynchronous command with SIGINT ignored, and Python keeps an ignored SIGINT, so `kill -INT` did nothing. Each Python main reached
     from packet.sh now restores the default handler at entry; `kill -TERM`, which the script and design 5.3 say, works as before."""
 
@@ -424,8 +424,8 @@ class StopTest(unittest.TestCase):
         with open(SCRIPT, encoding="utf-8") as fh:
             text = fh.read()
         self.assertNotIn("kill -INT", text)
-        # T-115 H-2: every stop instruction names the stage, whose pid the terminal prints and the stage's log names; none the step's.
-        # T-117 N-1: and says sudo: the stage runs as root, and a kill from the user's shell without it is refused (EPERM)
+        # Every stop instruction names the stage, whose pid the terminal prints and the stage's log names; none the step's.
+        # It also says sudo: the stage runs as root, and a kill from the user's shell without it is refused (EPERM)
         self.assertIn('echo "stop it with sudo kill -TERM $STAGE_PID: ', text)
         self.assertIn('echo "packet $PACKET stage, pid $$, $(date -u +%FT%TZ); sudo kill -TERM $$ stops it"', text)
         self.assertIn('echo "the step\'s process: $STEP_PID (the packet stops with sudo kill -TERM $$, the stage)"', text)
@@ -526,7 +526,7 @@ def wait_for(predicate, seconds):
 
 
 class StageStopTest(unittest.TestCase):
-    """T-115 H-2: the terminal prints the detached stage's pid and says to stop the packet with kill -TERM of it. Before, TERM to that pid
+    """The terminal prints the detached stage's pid and says to stop the packet with kill -TERM of it. Before, TERM to that pid
     killed the stage alone: the step went on orphaned (the testbed up), and no tar, sha256 or summary was written.
     The stage's own functions (packet.sh's block between its markers) run here as a stage launched the way packet.sh launches one
     (setsid nohup bash ... &, so with SIGINT ignored), with two stand-in steps that take the TERM as the executor does."""
@@ -594,7 +594,7 @@ stage
 
 
     def test_a_term_the_step_does_not_end_on_is_not_called_a_stop_and_the_steps_not_started_are_named(self):
-        """T-117 L-1: the executor ignores TERM in its shielded teardown, so a forwarded TERM can be lost and the step end 0 (or on with
+        """The executor ignores TERM in its shielded teardown, so a forwarded TERM can be lost and the step end 0 (or on with
         its next run). The summary then gives the step's own state with a note, not "stopped by TERM", which is kept for a step that
         ended on the TERM (130 or 143); the steps that did not start because of the TERM are named in the log."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -627,7 +627,7 @@ stage
             self.assertNotIn("stopped by TERM (exit", text)
 
     def test_the_summary_names_a_steps_own_rule_not_frozen_and_keeps_stopped_for_the_rest(self):
-        """T-115 H-1: exit 7 is calibrate.py's StepRuleStop, a step's own rule (prereg 6: NOT FROZEN); 2 and the other codes are
+        """Exit 7 is calibrate.py's StepRuleStop, a step's own rule (prereg 6: NOT FROZEN); 2 and the other codes are
         refusals of the host or the environment, a run unsound twice or defects ("stopped": no reading). Before K18 a 7 did not
         exist and every own-rule stop was a 2, as the refusals are."""
         for code, state in ((0, "done"), (4, "paused"), (5, "host unfit"), (7, "not frozen"), (2, "stopped"), (3, "stopped"),

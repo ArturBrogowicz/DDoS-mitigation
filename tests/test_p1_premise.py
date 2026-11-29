@@ -1,4 +1,4 @@
-"""P1's premise check (eval/p1_premise.py, ml/p1_prereg_5.json premise, D-073): on the pilot plans at nominal times, every ladder level's
+"""P1's premise check (eval/p1_premise.py, ml/p1_prereg_5.json premise): on the pilot plans at nominal times, every ladder level's
 sources against the benign per-key window maxima, pinned in ml/p1_premise.json before any ladder run. Plans only; nothing is sent."""
 import hashlib
 import json

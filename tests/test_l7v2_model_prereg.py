@@ -70,8 +70,8 @@ class FrozenFileTest(unittest.TestCase):
         self.assertEqual((m["fit_seed"], m["threads_max"]), (0, 2))
 
     def test_the_d034_re_registrations(self):
-        # T038-04 (one tuning rule), T038-05 (the shuffled variants' units), T038-06 (the engine's windows), each
-        # re-registered 2026-10-31 under D-034 before any capture
+        # One tuning rule, the shuffled variants' units and the engine's windows: each
+        # re-registered 2026-10-31 before any capture
         pre = P.load()
         m, s = pre["models"], pre["selection"]
         self.assertIn("fixed epochs", m["training"])

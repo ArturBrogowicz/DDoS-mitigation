@@ -164,7 +164,7 @@ class StackCostTest(unittest.TestCase):
         self.assertIsNone(out[1])
 
     def test_a_steps_record_says_what_the_timer_gate_cost_its_runs(self):
-        """T-047 G-02; recorded, not judged. A resumed step counts the runs it finds done and the stops before them."""
+        """Recorded, not judged. A resumed step counts the runs it finds done and the stops before them."""
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         levels = [80.0, 160.0, 240.0, 320.0, 400.0, 480.0]
@@ -247,7 +247,7 @@ class StagedLimitsTest(unittest.TestCase):
     def skewed_host(**kw):
         """Groups that begin late and spread, as the first staged runs on the VM did (2026-10-28): from the second step on 0.6 s late
         (the VM's were about 0.5 s; at exactly the block's limit of 0.5 s the case was decided by the rounding of the simulated epoch,
-        0.50000024 s on 688594a and 0.5 s once K23's 10 ms looks changed the clock's sums, T-125), and the streams of a step spread
+        0.50000024 s on 688594a and 0.5 s once K23's 10 ms looks changed the clock's sums), and the streams of a step spread
         over 1.6 s, so that no 0.5 s pack of them is a majority."""
         return S.SimHost(startup_s=lambda sid, index, kind: S.LEGIT_STARTUP_S + (0.0 if sid.startswith("S00-") else 0.6)
                          + 1.6 * ((index % 10) / 9), **kw)
@@ -768,7 +768,7 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(r, {"ok": True, "reasons": []})
 
     def test_beyond_them_it_is_and_the_reason_names_the_probe(self):
-        """The attack run's tolerance is the gate's floors since D-062 (departure 33): 72.1 and 0.2501 are within it now."""
+        """The attack run's tolerance is the gate's floors since the departure of 2026-11-04 (docs/HG1C_DESIGN.md departure 33): 72.1 and 0.2501 are within it now."""
         cal = self.frozen()
         r = K.drift_check(cal, {"Q": 97.9, "p95_s": 0.0626}, {"costly_search_flood": {"Q": 80.1, "p95_s": 0.2 * 2.01}})
         self.assertFalse(r["ok"])
@@ -940,7 +940,7 @@ class RunnerTest(unittest.TestCase):
         execute.assert_not_called()
 
     def test_a_resume_keeps_the_probes_of_a_refused_run_beside_the_run_it_makes_again(self):
-        """T-047 G-01: as gate_campaign does, for a step that a last refusal stopped."""
+        """As gate_campaign does, for a step that a last refusal stopped."""
         plan = self.plan()
         with self.assertRaises(X.EnvironmentRefused):
             K.Runner(S.SimHost(timer_p99_ms=25.0), wait_gate_min=0.5).run(plan, lambda m: None)
@@ -954,7 +954,7 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(any("its gate's record is kept as C.unfinished.1.environment.json" in m for m in said), said)
 
     def test_a_screening_takes_its_level_from_the_ladder_and_nothing_compares_a_specs_hash(self):
-        """D-066: the specs now say 'knee', which a template has none of. The calibration's steps give each run a number of their own,
+        """The specs now say 'knee', which a template has none of. The calibration's steps give each run a number of their own,
         and their plans record no spec hash, so hg2_3's runs and the frozen record do not depend on the specs' new hash."""
         self.assertEqual(TEMPLATE["knees"], {})
         for family in sorted(K.FAMILY_SPECS):
@@ -965,7 +965,7 @@ class RunnerTest(unittest.TestCase):
                 self.assertEqual(K.level_flags(K.ladder_scenario(family), TEMPLATE, 2.0), [])
 
     def test_a_finished_run_from_another_pin_plan_is_refused_and_kept(self):
-        """T-039 V-22's follow-up, docs/HG1C_DESIGN.md departure 31: a step resumes from what is done, but not across two layouts."""
+        """Departure 31 of docs/HG1C_DESIGN.md: a step resumes from what is done, but not across two layouts."""
         plan = self.plan()
         record = K.Runner(S.SimHost()).run(plan, lambda m: None)
         path = os.path.join(plan.out, "plan.json")
@@ -1067,7 +1067,7 @@ class RunnerTest(unittest.TestCase):
         return startup
 
     def test_an_unsound_attempt_goes_aside_under_the_first_free_number_when_an_earlier_packets_are_there(self):
-        """T-115 M-6: a packet stopped by a run unsound twice leaves <run>.failed1 (and now .failed2); the resumed step's first unsound
+        """A packet stopped by a run unsound twice leaves <run>.failed1 (and now .failed2); the resumed step's first unsound
         attempt was renamed to the fixed .failed1, which Linux refuses onto a directory that is not empty (OSError 39, exit 1)."""
         plan = self.plan()
         os.makedirs(plan.out + ".failed1")
@@ -1462,7 +1462,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertTrue(K.read_json(os.path.join(self.tmp.name, "c3.second", "drift", "drift.json"))["ok"])
 
     def test_a_drift_step_whose_attack_run_fails_twice_stops_and_one_inside_the_floors_passes(self):
-        """D-062 moves the tolerance only: a failure is made once more and twice stops. 9 pp off passes; 10.1 pp off does not."""
+        """The departure of 2026-11-04 moves the tolerance only: a failure is made once more and twice stops. 9 pp off passes; 10.1 pp off does not."""
         path = os.path.join(self.tmp.name, "cli_cal3.json")
         C.dump(self.frozen1, path)
         family = min(self.frozen1["drift_reference"]["attack"])
@@ -1481,7 +1481,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertFalse(K.read_json(os.path.join(self.tmp.name, "c6.second", "drift", "drift.json"))["ok"])
 
     def test_a_screening_whose_controls_are_unhealthy_twice_is_not_frozen_and_exits_seven(self):
-        """Its second session not valid either is the ladder's own rule: NOT FROZEN, exit 7 (T-115 H-1; before K18 it exited 3, which
+        """Its second session not valid either is the ladder's own rule: NOT FROZEN, exit 7 (before the rule for these stops it exited 3, which
         packet.sh's summary called "stopped")."""
         dest = self.copy_session()                      # not the session itself: this overwrites a screening
         shutil.rmtree(os.path.join(dest, "ladder_costly_search_flood"))
@@ -1604,7 +1604,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertEqual({**self.freeze(dest), "created_utc": 0}, {**self.frozen, "created_utc": 0} | {"sha256": self.freeze(dest)["sha256"]})
 
     def test_a_session_in_which_no_family_has_a_knee_is_not_frozen_and_the_finding_is_said(self):
-        """T-105 F7: when no family has a knee, freeze refuses with the design's finding, "cannot harm this server within the generator
+        """When no family has a knee, freeze refuses with the design's finding, "cannot harm this server within the generator
         limit" (7.2 step 4), reported from the screenings, rather than freezing a record whose drift check has nothing to confirm."""
         dest = self.copy_session()
         for family in K.FAMILY_SPECS:
@@ -1616,7 +1616,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
             self.freeze(dest)
 
     def test_the_freeze_reads_a_rules_reason_as_not_frozen_and_a_defect_as_no_reading(self):
-        """T-115 H-1, M-5: the freeze's refusals for a rule's reason (no knee, a screening not valid, a reference that stopped) are
+        """The freeze's refusals for a rule's reason (no knee, a screening not valid, a reference that stopped) are
         StepRuleStop, exit 7; one that says the session was made wrongly or mixed (here the reference not at the knees, another rho)
         stays CalibrationStop, exit 2, also when a rule's reason is beside it: the user looks before anything is read."""
         def stop(*edits):
@@ -1661,7 +1661,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertIs(type(ctx.exception), K.CalibrationStop, "a family that is not one is a usage error")
 
     def test_smoke_levels_outside_the_ladder_are_a_usage_error_not_the_screenings_rule(self):
-        """T-117 L-7: a smoke test's --levels of which none is a runnable level of the ladder is a usage error (CalibrationStop, exit 2);
+        """A smoke test's --levels of which none is a runnable level of the ladder is a usage error (CalibrationStop, exit 2);
         it raised StepRuleStop (exit 7, NOT FROZEN). packet.sh never passes --levels; the ladder's own rule is unchanged."""
         with self.assertRaises(K.CalibrationStop) as ctx:
             K.ladder_session(mock.Mock(settings={}), self.draft, C.PLACEHOLDER, "cheap_static_flood", self.tmp.name, self.under,
@@ -1675,7 +1675,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertIn("CalibrationStop: --levels 0.123: none is a level", err)
 
     def test_a_check_on_means_with_no_family_or_a_failed_legit_probe_is_not_ok(self):
-        """T-105 F7: all() of no family is True; a check that confirms no family, or whose legit probe failed, is never ok."""
+        """`all()` of no family is True; a check that confirms no family, or whose legit probe failed, is never ok."""
         ref = self.frozen["drift_reference"]["legit"]
         good = {"Q": ref["mean_q_pct"], "p95_s": 2 ** ref["mean_log2_p95"]}
         self.assertTrue(K.judge_rounds(self.frozen, [{"legit": good, "attacks": {}}] * 3, [])["check"]["legit"]["ok"])
@@ -1684,7 +1684,7 @@ class SimulatedCalibrationTest(unittest.TestCase):
         self.assertFalse(K.judge_rounds(self.frozen, [{"legit": bad, "attacks": {}}] * 3, [])["ok"])
 
     def test_the_drift_family_help_says_what_each_schema_does(self):
-        """T-105 F13: on a record of schema 2 the drift check takes every family of its reference by default, not the first."""
+        """On a record of schema 2 the drift check takes every family of its reference by default, not the first."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
             K.main(["drift", "--help"])
@@ -1814,7 +1814,7 @@ class CommandLineTest(unittest.TestCase):
         with self.assertRaisesRegex(K.CalibrationStop, "capacity step stopped"):
             K.session_draft(out, TEMPLATE)
 
-    # --- a resumed origin step (T-115 H-3) ---
+    # --- a resumed origin step ---
 
     def test_a_resumed_origin_step_keeps_a_complete_one_of_this_estimator_byte_for_byte_and_h1s_reference(self):
         """R1 runs `origin` whenever it resumes, and a pause (exit 4) or a host-unfit stop (exit 5) can come inside capacity, after the
@@ -1949,10 +1949,9 @@ class CommandLineTest(unittest.TestCase):
 
 
 class StopClassTest(unittest.TestCase):
-    """T-115 H-1: a step that stops by its own rule (the stops that read NOT FROZEN, prereg 6) exits 7 through StepRuleStop; a refusal
+    """A step that stops by its own rule (the stops that read NOT FROZEN, prereg 6) exits 7 through StepRuleStop; a refusal
     of the host or the environment (the gates, a session on another host or PC, an origin of another estimator), a run unsound twice
-    (RunUnsoundTwice) and a defect keep exit 2 and are never StepRuleStop. The full list, with every site and its class, is
-    tasks/T-116/artifacts/K18_stop_classes.md."""
+    (RunUnsoundTwice) and a defect keep exit 2 and are never StepRuleStop. The class of every site is read from the code."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -2139,11 +2138,11 @@ class RulesPinnedTest(unittest.TestCase):
         self.assertIsNone(K.analyse_ladder(entries({1: 0.999}), cal)["knee"]["level"])
 
     def test_the_departure_dates_the_attack_runs_tolerance(self):
-        """D-062: post hoc, from 6 runs, before any campaign data, in the user's words, with what it costs."""
+        """Post hoc, from 6 runs, before any campaign data, in the user's words, with what it costs."""
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "HG1C_DESIGN.md"), encoding="utf-8") as fh:
             rows = [line for line in fh if line.startswith("| 33 |")]
         self.assertEqual(len(rows), 1)
-        for phrase in ("D-062", '"Yes, widen it"', "post hoc", "from 6 runs", "before any campaign data", "`gate.floor_pp` (10)",
+        for phrase in ('"Yes, widen it"', "post hoc", "from 6 runs", "before any campaign data", "`gate.floor_pp` (10)",
                        "`gate.floor_log2_p95` (1.0, a factor of 2)", "`DRIFT_Q_PP` 2.0", "`DRIFT_P95` 0.25", "no longer detects"):
             self.assertIn(phrase, rows[0])
 

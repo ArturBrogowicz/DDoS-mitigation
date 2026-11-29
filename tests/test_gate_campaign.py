@@ -146,7 +146,7 @@ class ProtectedCampaignTest(CampaignCase):
             self.assertEqual((sorted(meta["order"]), meta["planned_order"]), (["C", "Cp", "M_xdp", "U"], meta["order"]))
             for kind in meta["order"]:
                 self.assertEqual(self.json(d, kind, "plan.json")["pins"], X.P.PIN_PLAN_DAEMON, (d, kind))
-                env = self.json(d, kind, "environment.json")     # T-039 V-33: in every arm alike, recorded, not judged
+                env = self.json(d, kind, "environment.json")     # In every arm alike, recorded, not judged
                 self.assertEqual((env["timer_executor_cpus"], env["timer_executor"]["samples"]), ("6", 200), (d, kind))
         self.assertEqual([(p["mode"], p["verdict"]) for p in state["gate"]["protected"]], [("xdp", "INVALID")],
                          "three blocks: fewer than the outcome needs")
@@ -200,7 +200,7 @@ class ProtectedCampaignTest(CampaignCase):
         self.assertFalse(os.path.exists(self.path()))
 
     def test_a_campaign_resumes_only_with_its_modes_and_pins_and_one_that_recorded_no_pins_is_refused(self):
-        """T-039 V-22: a record without pins was made before the campaigns recorded them, perhaps under D14's first plan (legit and
+        """A record without pins was made before the campaigns recorded them, perhaps under D14's first plan (legit and
         the timer gate on CPU 6; s4_1 of 2026-10-28 is one). It is read as that plan and refused, with or without modes, and nothing
         is run in it; one that lacks only its modes resumes as before."""
         self.run_campaign(modes=("xdp",), blocks=1)
@@ -268,7 +268,7 @@ class PlanTextTest(CampaignCase):
         self.assertNotIn("timer limit", self.text())
 
     def test_the_plan_shows_the_scenario_plans_warnings_and_says_what_run_will_refuse(self):
-        """T-056: `gate_campaign plan` showed no warning at a level below the knee, and said nothing of the design's rule."""
+        """`gate_campaign plan` showed no warning at a level below the knee, and said nothing of the design's rule."""
         cal = copy.deepcopy(self.CAL)
         cal["knees"] = {"costly_search_flood": 4.0}
         scn = SC.from_record({**SC_RECORD(SPEC), "intensity": {**SC_RECORD(SPEC)["intensity"], "level": 2}})
@@ -784,7 +784,7 @@ class StopTest(CampaignCase):
         self.assertEqual(without[0], without[1], "the waits are the only difference, and they judge nothing")
 
     def test_a_blocks_waits_are_in_its_record_the_campaigns_summary_the_status_and_the_report(self):
-        """T-047 G-02: drift between the arms of a block can be seen."""
+        """Drift between the arms of a block can be seen."""
         order = GC.run_order(self.scn, 1, 1)
         with self.assertRaises(X.EnvironmentRefused):
             self.run_campaign(host=self.host(timer_p99_ms=25.0), wait_gate_min=1.0, blocks=1)
@@ -818,7 +818,7 @@ class StopTest(CampaignCase):
         self.assertEqual(self.run_campaign()["state"], "complete")
 
     def test_a_resume_keeps_the_probes_of_a_refused_run_beside_the_run_it_makes_again(self):
-        """T-047 G-01: D-045's 'every probe is recorded' holds across a resume, which starts a new wait."""
+        """The timer gate's rule 'every probe is recorded' holds across a resume, which starts a new wait."""
         for k in (1, 2):
             with self.assertRaises(X.EnvironmentRefused):
                 self.run_campaign(host=self.host(timer_p99_ms=25.0 + k), wait_gate_min=1.0)
@@ -911,7 +911,7 @@ class CalibrationTest(CampaignCase):
         return SC.from_record({**SC_RECORD(SPEC), "intensity": {**SC_RECORD(SPEC)["intensity"], "level": level}})
 
     def test_a_frozen_record_refuses_any_level_but_the_knee_and_names_both(self):
-        """D-066, design 7.2 step 6: 'no other level is tried'."""
+        """Design 7.2 step 6: 'no other level is tried'."""
         cal = copy.deepcopy(self.CAL)
         cal["knees"] = {"costly_search_flood": 4.0}
         for level in (2, 8, 0.5):
@@ -930,8 +930,8 @@ class CalibrationTest(CampaignCase):
                 self.run_campaign(scn=self.scenario_at(2), cal=cal)
 
     def test_with_protected_arms_cheap_takes_exactly_twice_its_knee_and_the_others_their_knee(self):
-        """docs/HG1C_DESIGN.md departure 39 (D-071, R-020): HG4's cheap flood at twice the frozen knee; HG3 at the knee. The shipped HG4
-        spec is at level 8, twice the knee of 4 of the record of 2026-11-16 (K8, T-122)."""
+        """docs/HG1C_DESIGN.md departure 39: HG4's cheap flood at twice the frozen knee; HG3 at the knee. The shipped HG4
+        spec is at level 8, twice the knee of 4 of the record of 2026-11-16."""
         cal = copy.deepcopy(self.CAL)
         cal["knees"] = {"cheap_static_flood": 4.0, "costly_search_flood": 2.0}      # different knees: the family's own is used
         hg4, hg3 = (SC.load(os.path.join(REPO, "bench", "scenarios", n + ".json")) for n in ("cheap_static_flood_hg4", "cheap_static_flood"))
@@ -954,7 +954,7 @@ class CalibrationTest(CampaignCase):
                       GC.describe(hg4, cal, SPEC_SHA, xdp))
 
     def test_hg4s_cheap_spec_is_refused_without_arms_and_names_the_spec_to_use(self):
-        """D-077: one experiment, one spec. HG3's 2 x knee confirmation is cheap_static_flood with --confirm-2x-knee."""
+        """One experiment, one spec. HG3's 2 x knee confirmation is cheap_static_flood with --confirm-2x-knee."""
         cal = copy.deepcopy(self.CAL)
         cal["knees"] = {"cheap_static_flood": 4.0}      # the shipped HG4 spec is at level 8, twice this knee (K8)
         path = os.path.join(REPO, "bench", "scenarios", "cheap_static_flood_hg4.json")
@@ -981,7 +981,7 @@ class CalibrationTest(CampaignCase):
         self.assertIn("attack level 8.0", out.getvalue())
 
     def test_on_the_real_records_hg4s_cheap_spec_passes_with_arms_on_k8s_record_and_hg3s_without(self):
-        """K8 (T-122): the shipped HG4 spec is at level 8, twice the cheap knee of 4 of the record of 2026-11-16, which `run` takes; on
+        """K8: the shipped HG4 spec is at level 8, twice the cheap knee of 4 of the record of 2026-11-16, which `run` takes; on
         the record of 2026-11-04 (knee 2) `run` refuses it. The other specs are at "knee" and pass on both."""
         xdp = self.options(modes=("xdp",))
         hg4_path = os.path.join(REPO, "bench", "scenarios", "cheap_static_flood_hg4.json")

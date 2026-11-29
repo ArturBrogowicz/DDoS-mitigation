@@ -1,4 +1,4 @@
-"""P4's ladder (eval/p4_ladder.py; docs/P4_SLOW_DESIGN.md §5; review T-057 T057-04), on the fake host's runs: the knee and the halvings are read from
+"""P4's ladder (eval/p4_ladder.py; docs/P4_SLOW_DESIGN.md §5), on the fake host's runs: the knee and the halvings are read from
 the run index, and the file opens the validation. Nothing touches the machine."""
 import contextlib
 import io
@@ -52,7 +52,7 @@ class KneeTest(LadderCase):
         self.assertEqual(len(rec["controls"]), 8)
 
     def test_a_third_repeat_or_another_seed_is_refused(self):
-        """Review T-063 T063-05: a third repeat could turn a passing level into a failing one, and one on another seed could re-roll it."""
+        """A third repeat could turn a passing level into a failing one, and one on another seed could re-roll it."""
         self.ladder("loris", (100, ATTACK, ATTACK))
         with self.assertRaisesRegex(R.PlanError, r"the label 'l100r3' is not one of \['l100r1', 'l100r2'\]"):
             self.run_level("loris", 100, 3)
@@ -60,7 +60,7 @@ class KneeTest(LadderCase):
             self.run_level("loris", 100, 2, seed=9102)
 
     def test_a_repeat_with_no_sound_attempt_stops_the_reader_until_it_is_re_run(self):
-        """Review T-063 T063-01, D-067: an invalid U at loris 100 r2 counted as harm 0, so the knee moved to 175 with exit 0."""
+        """An invalid U at loris 100 r2 counted as harm 0, so the knee moved to 175 with exit 0."""
         self.ladder("post", (5, ATTACK, ATTACK))
         self.run_level("loris", 100, 1)
         self.run_level("loris", 100, 2, attack_fails=True)
@@ -108,7 +108,7 @@ class KneeTest(LadderCase):
             self.read()
 
     def test_a_family_with_no_knee_yet_is_named_incomplete(self):
-        # D-073 (1), D-074: a ladder that stopped under its top is incomplete, and names the level that runs next (exit 3).
+        # A ladder that stopped under its top is incomplete, and names the level that runs next (exit 3).
         self.ladder("loris", (100, NO_ATTACK, NO_ATTACK))
         self.ladder("post", (5, ATTACK, ATTACK))
         rec = self.read()
@@ -123,7 +123,7 @@ class KneeTest(LadderCase):
             R.check_knees(R.plan_block("validation", 4001, self.root, sources={"loris": 100, "post": 5}, knees=out), F.FakeHost())
 
     def test_an_unhealthy_control_makes_its_repeat_unsound_and_is_named(self):
-        # D-073 (3): the halving rule reads the health phase's controls; an unhealthy ladder C is an unsound attempt, to be re-run.
+        # The halving rule reads the health phase's controls; an unhealthy ladder C is an unsound attempt, to be re-run.
         self.ladder("post", (5, ATTACK, ATTACK))
         self.run_level("loris", 100, 1, harm=lambda _t: True)
         self.run_level("loris", 100, 2)
