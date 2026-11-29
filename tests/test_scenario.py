@@ -83,7 +83,7 @@ class SpecsTest(unittest.TestCase):
                 self.assertEqual(S.problems_of(record(name)), [])
 
     def test_hg4s_cheap_spec_is_hg3s_at_twice_the_frozen_knee(self):
-        """Decision of 2026-11-06, before any HG4 data (docs/HG1C_DESIGN.md departure 39): at the knee of 2 a source sends 30.8 req/s, 3 % above limit_req's
+        """The user's decision of 2026-11-06, before any HG4 data (docs/HG1C_DESIGN.md departure 39): at the knee of 2 a source sends 30.8 req/s, 3 % above limit_req's
         30 r/s and under the L7 rule's 50, so the rules' control could not show the rules winning. HG3 stays at the knee.
         K8: the shipped spec is at level 8, twice the knee of 4 of the record of 2026-11-16; departure 39's numbers on the record of
         2026-11-04 are checked below at that record's level 4."""

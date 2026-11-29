@@ -586,7 +586,7 @@ class HostCheck:
 
     def judge(self, run_dir, speed, staged=False):
         """H1 and H3-H7 on a finished run; `staged`: a staged capacity run, which H3 does not judge. Reads the monitors' records
-        no earlier than JUDGE_WAIT_S after the window's end, so that a sample due in the second after it is
+        no earlier than JUDGE_WAIT_S after the window's end (post hoc, 2026-11-15), so that a sample due in the second after it is
         in them; a judge that comes later does not wait, and none waits longer than JUDGE_WAIT_S."""
         w = speed["window"]
         wait = min(JUDGE_WAIT_S, w["t_end"] + JUDGE_WAIT_S - self.host.time())

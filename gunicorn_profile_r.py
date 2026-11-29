@@ -4,7 +4,7 @@ Five sync workers (2 x 2 CPUs + 1, the server's CPU set being CPUs 0-1) bound to
 nginx's upstream and nothing else (the loopback bind, H-03). A sync worker serves one request at
 a time, so a slow body that nginx streams to the backend (proxy_request_buffering off on /upload,
 nginx_profile_r.conf) holds one of the five for as long as it lasts. Every other value is
-gunicorn's own default (per the gunicorn documentation), written out for the run's provenance:
+gunicorn's own default (per the gunicorn documentation; not verified here), written out for the run's provenance:
 in particular a worker silent for `timeout` seconds is killed and replaced, which bounds how long
 one slow body can hold one worker.
 

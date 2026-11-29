@@ -483,7 +483,7 @@ def at_campaign_level(scn, cal, opts):
     return dataclasses.replace(scn, intensity={**scn.intensity, "level": 2 * float(knee)})
 
 
-# docs/HG1C_DESIGN.md departure 39 (decided 2026-11-06, before any HG4 data): a campaign with protected arms (HG4) runs
+# docs/HG1C_DESIGN.md departure 39 (the user's decision of 2026-11-06, before any HG4 data): a campaign with protected arms (HG4) runs
 # these families at this multiple of the frozen knee, which their HG4 spec states as a number; every other family at the knee
 HG4_KNEE_MULTIPLE = {"cheap_static_flood": 2}
 # A spec made for HG4 runs only with protected arms, so that HG3's 2 x knee confirmation keeps one spec (and one spec hash): the
