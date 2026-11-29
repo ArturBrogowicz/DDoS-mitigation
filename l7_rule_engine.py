@@ -1,4 +1,4 @@
-"""R*'s live path (docs/L7V2_DESIGN.md 9.5, 10 and 19; ml/l7v2_rules_prereg_v3.json r_star_live; T-025e): the rule arm at
+"""R*'s live path (docs/L7V2_DESIGN.md 9.5, 10 and 19; ml/l7v2_rules_prereg_v3.json r_star_live): the rule arm at
 its own (IP, UA) level, with the engine's interface, so that the L7 shadow thread and the enforcing arm treat it like the
 view engine.
 

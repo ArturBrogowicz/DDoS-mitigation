@@ -139,7 +139,7 @@ class ViewShadowReportTest(unittest.TestCase):
 
 
 class HostileFieldTypesTest(unittest.TestCase):
-    """T-042 E07: a text field of another JSON type (only a forged datagram can carry one) used to raise in normalise,
+    """A text field of another JSON type (only a forged datagram can carry one) used to raise in normalise,
     or make the engine's dirty keys unsortable, and so restart the shadow thread with a fresh engine."""
 
     HOSTILE = ({"ip": 167772161}, {"ip": ["10.0.17.5"]}, {"ua": 7}, {"ua": ["x"]}, {"uri": {"a": 1}},
@@ -167,7 +167,7 @@ class HostileFieldTypesTest(unittest.TestCase):
 
 
 class HostileNumbersTest(unittest.TestCase):
-    """T048-09: {"msec": 1e999} gave inf and a ZeroDivisionError in the rules' statistics; {"msec": 10**400} an OverflowError in
+    """{"msec": 1e999} gave inf and a ZeroDivisionError in the rules' statistics; {"msec": 10**400} an OverflowError in
     l7_ingest._num for every arm. Each restarted the shadow thread with a fresh engine."""
 
     NUMBERS = (1e999, -1e999, 10**400, -(10**400), float("nan"), "nan", "inf", "1e999")

@@ -145,7 +145,7 @@ class RefusalTest(SelectionCase):
         self.refused(path, digest, "lr", "outside")
 
     def test_a_selection_not_valid_for_claims_is_never_enforced(self):
-        # T-042 E05: train_l7v2 writes valid_for_claims false for a --smoke run or a legacy capture
+        # train_l7v2 writes valid_for_claims false for a --smoke run or a legacy capture
         for name, valid in (("sel_smoke.json", False), ("sel_old.json", None)):
             with self.subTest(valid=valid):
                 path, digest = self.write(name, self.arms, valid=valid)

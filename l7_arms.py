@@ -1,4 +1,4 @@
-"""One enforcement path for every arm (docs/L7V2_DESIGN.md 9.5, section 10; T-025c).
+"""One enforcement path for every arm (docs/L7V2_DESIGN.md 9.5, section 10).
 
 The enforcing arm (L7_ENFORCE=1) loads its detector from a frozen L7 v2 selection (ml/train_l7v2.py `select`:
 selection.json, format l7v2-selection/1, its sha256 recorded in selection.sha256) by the arm's name, so every arm,
@@ -8,17 +8,16 @@ a view-level Detector behind score(batch) -> p, scored by the same l7_engine.L7V
 
 Refused for enforcement (DetectorError), so the daemon does not start:
   * a selection whose sha256 is not the one the runner gives (L7_SELECTION_SHA256), or not of this format;
-  * a selection not marked valid_for_claims (ml/train_l7v2.py writes false for a --smoke run or a legacy capture;
-    T-042 E05): it would enforce like a real arm and look like one in the events;
+  * a selection not marked valid_for_claims (ml/train_l7v2.py writes false for a --smoke run or a legacy capture): it would enforce like a real arm and look like one in the events;
   * an arm whose artifact is missing or altered (its sha256 in the selection);
   * an arm without an operating point: `select` writes null when no grid point fits the benign budget, and the
-    package then carries the placeholder 0.5 x 1 (T-025b report 6), which no arm may enforce;
+    package then carries the placeholder 0.5 x 1 which no arm may enforce;
   * the ablations, which are scored by replay only: the shuffled GRU and the per-request seq-64 GRU;
   * a GRU package whose own operating point, or whose record of where it came from, is not the selection's.
 
-R*, the best rule arm (section 10; T-025e), comes from the frozen RULE selection (ml/l7v2_rules.py select:
+R*, the best rule arm (section 10), comes from the frozen RULE selection (ml/l7v2_rules.py select:
 rules_selection.json, L7_SELECTION_SHA256 its sha256) by the arm's name "R*". A rule decides at its own (IP, UA) level on
-its statistics, never on view windows (T042-E08), so it is a RuleDetector on l7_rule_engine's path, and the replay's own
+its statistics, never on view windows, so it is a RuleDetector on l7_rule_engine's path, and the replay's own
 RuleStats and RuleScorer run in the daemon, imported from ml/l7v2_rules.py (0.05 s and 5 MB on top of torch, measured,
 and no root module shares a name with one in ml/). The same refusals apply: a selection that is not the recorded one or
 not valid for claims, an altered artifact, an operating point that is not the selection's. So do two of its own: the

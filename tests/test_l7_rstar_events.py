@@ -1,5 +1,5 @@
 """R*'s level 2 and its events (l7_enforce at the rule level, l7_arms' validity checks; docs/L7V2_DESIGN.md 9.2, 9.3, 19;
-D-044 OC-2): an XDP ban only for a single-key address, as for every arm, and events that carry the arm, the rule's
+OC-2): an XDP ban only for a single-key address, as for every arm, and events that carry the arm, the rule's
 statistic and threshold, k, the level and the users seen behind the key. Offline, on the fakes of tests/daemon_harness.py.
 """
 import json

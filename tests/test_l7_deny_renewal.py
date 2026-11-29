@@ -1,4 +1,4 @@
-"""D-047: a deny that ends while its key keeps sending is renewed, for every arm alike (l7_enforce.Arm._renew; docs/L7V2_DESIGN.md,
+"""A deny that ends while its key keeps sending is renewed, for every arm alike (l7_enforce.Arm._renew; docs/L7V2_DESIGN.md,
 As-built): a decision fires when a run reaches k and a denied key's 429s keep its run, so nothing else would decide it again. A
 key that stopped sending lets its deny expire. The renewal needs no new would-ban and logs itself; the reload pacing, the caps
 and the kill switch hold. Offline, on the fakes of tests/daemon_harness.py and tests/test_l7_enforce.py.

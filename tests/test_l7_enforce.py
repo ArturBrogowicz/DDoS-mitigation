@@ -20,7 +20,7 @@ BOT = "10.0.17.5"
 POOL = "10.0.18.9"
 SID = "b" * 32
 UA = "Bot/2.0 (compatible, deep-linker)"
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) {x}"    # a brace: unenforceable at level 1 (9.4, D-038)
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) {x}"    # a brace: unenforceable at level 1 (9.4)
 
 
 def obj(ip=BOT, ua=UA, sid=SID, start=1000.0, rt=0.01, uri="/page/1"):
@@ -332,7 +332,7 @@ class NothingRawTest(ArmCase):
 
 
 class CanonicalAddressTest(ArmCase):
-    """T-042 E01: inet_aton, which the XDP ban path uses, reads these as 10.0.18.9; nginx never logs them."""
+    """Inet_aton, which the XDP ban path uses, reads these as 10.0.18.9; nginx never logs them."""
 
     SPELLINGS = ("10.0.4617", "012.0.18.9", "0xa.0.18.9", "10.0.18.9 ")
 
@@ -371,7 +371,7 @@ class CanonicalAddressTest(ArmCase):
 
 
 class SidlessKeyTest(ArmCase):
-    """D-040 (T-042 E02): a deny line without a sid, "ip|ua|", matches every cookie-less request from the address with
+    """A deny line without a sid, "ip|ua|", matches every cookie-less request from the address with
     that UA; it is written only while the address is single-key."""
 
     def test_a_sid_less_key_is_denied_on_a_single_key_address_only(self):

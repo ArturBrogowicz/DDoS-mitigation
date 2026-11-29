@@ -1,4 +1,4 @@
-"""L7 v2 enforcing arm, level 1: the deny map that nginx includes (docs/L7V2_DESIGN.md 9.2 and 9.4, F-V7; T-025c).
+"""L7 v2 enforcing arm, level 1: the deny map that nginx includes (docs/L7V2_DESIGN.md 9.2 and 9.4, F-V7).
 
 A protected run's nginx conf maps "$remote_addr|$http_user_agent|$cookie_sid" through
 `map ... $l7_deny { default 0; include <run dir>/deny.map; }` and answers 429 when $l7_deny is 1 (l7_conf.py renders
@@ -7,13 +7,13 @@ User-Agent and the session cookie are client-chosen bytes written into nginx's c
 the write rules of 9.4 are written (key_problem):
   * the IP is a canonical dotted IPv4 address (the testbed's only family, and the XDP ban path's);
   * the UA is printable ASCII (0x20-0x7E), at most 256 bytes, without any of  " \\ { } $  (a ';' is allowed since
-    D-038, below);
+    the amendment below);
   * the sid is empty (no cookie) or the server's own format, l7_backend.SID_RE (restated here, so this module stays
     standard library only; tests/test_l7_denymap.py keeps the two equal).
 Any other key is refused here; the decision policy (l7_enforce.py) logs it as unenforceable at level 1.
 
-Amendment D-038 (2026-10-31, the user's decision "Allow ';'"): 9.4 as written also excluded ';'. Every User-Agent of
-ml/l7_benign.UA_TABLE contains one, so no testbed browser key could have been denied at level 1 (T-025c report F3).
+Amendment (2026-10-31, the user's decision "Allow ';'"): 9.4 as written also excluded ';'. Every User-Agent of
+ml/l7_benign.UA_TABLE contains one, so no testbed browser key could have been denied at level 1.
 Inside nginx's double quotes ';' is an ordinary character (below), so it is now written; '"', '\\', '$', '{', '}',
 bytes outside 0x20-0x7E and UAs over 256 bytes stay excluded.
 
@@ -36,19 +36,19 @@ https://nginx.org/en/docs/http/ngx_http_map_module.html, and the source where th
     src/core/ngx_hash.c:248-288), and the default bucket size is one cache line (32|64|128, the page). The longest key
     written here is 15 + 1 + 256 + 1 + 32 = 305 bytes, so the rendered conf sets the bucket size (l7_conf.py).
 
-R*'s map (T-025e; docs/L7V2_DESIGN.md 19, r_star_live). A rule decides on an (IP, UA) key, so its level-1 deny must cover
+R*'s map (docs/L7V2_DESIGN.md 19, r_star_live). A rule decides on an (IP, UA) key, so its level-1 deny must cover
 every session of that key. It has its own file, deny_key.map (KEY_DENY_FILE), one line `"<ip>|<ua>" 1;` per key, which a
 run's conf maps from "$remote_addr|$http_user_agent" (l7_conf.protected(..., key_map=True)). The write rules are the
 same, without the sid: DenyMap(run_dir, key_level=True) writes it; the semantics above apply to it unchanged.
 
-The raw side table (RawKeys; T-025b F7). The engine keys on hashes (l7_ingest.key_v2: IP, stable_hash32 of the UA
+The raw side table (RawKeys). The engine keys on hashes (l7_ingest.key_v2: IP, stable_hash32 of the UA
 and of the session id) and drops the raw strings at ingest; the map needs them. RawKeys keeps, per key, the raw (UA,
 sid) that nginx will compare, in memory only and only for keys that pass the write rules; a key that fails keeps only
 the name of the rule (it is "unenforceable" at level 1). It is a bounded LRU, and nothing in it is logged or written
 anywhere but the deny map.
 
 The file is replaced atomically (a temporary file in the same directory, fsync, rename), so nginx never reads a half
-written map. TTL bookkeeping: an entry expires DENY_TTL_S after it was added or last renewed (the daemon's BAN_TTL_SECONDS; D-047: the arm renews a deny whose key keeps sending, in place, so its line never leaves the map), and at most
+written map. TTL bookkeeping: an entry expires DENY_TTL_S after it was added or last renewed (the daemon's BAN_TTL_SECONDS: the arm renews a deny whose key keeps sending, in place, so its line never leaves the map), and at most
 MAX_DENIES entries are active.
 """
 import contextlib
@@ -68,7 +68,7 @@ MAX_DENIES = 2000              # 9.3: active denies at most
 DENY_TTL_S = 300               # 9.2: like control_plane.BAN_TTL_SECONDS
 MAX_UA_BYTES = 256             # 9.4
 MAX_RAW_KEYS = 16384           # the raw side table's LRU bound (keys)
-FORBIDDEN_UA_CHARS = frozenset('"\\{}$')    # 9.4 with D-038 (';' allowed); only `"` and `\` are special to nginx in quotes
+FORBIDDEN_UA_CHARS = frozenset('"\\{}$')    # 9.4 with the amendment (';' allowed); only `"` and `\` are special to nginx in quotes
 SID_RE = re.compile(r"[0-9a-f]{32}")       # l7_backend.SID_RE
 SEP = "|"
 # what one line of deny.map is, exactly (the tests read the file with this and with a port of nginx's tokenizer)
@@ -243,7 +243,7 @@ class DenyMap:
                 if now - (e.t_added if e.t_renewed is None else e.t_renewed) > self.ttl]
 
     def renew(self, entry, now):
-        """Start the entry's TTL again (D-047). Its line stays as it is, so the map is not changed and no reload is due."""
+        """Start the entry's TTL again. Its line stays as it is, so the map is not changed and no reload is due."""
         entry.t_renewed = now
 
     def expire(self, now):
