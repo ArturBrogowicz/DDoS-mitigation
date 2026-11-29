@@ -70,7 +70,7 @@ design's two in plan_block, whose tests keep slow POST's code tested), records t
 arms: the campaign's, the validation's and a smoke test's runs, the ladder's family, the sources (a fenced family's must be 0), the needed
 arms of a re-run and the knees all follow them.
 
-Re-registration record (D-063, 2026-11-04T13:04Z, the decision, before any data; the user may overrule), committed
+Re-registration record (2026-11-04T13:04Z, the decision, before any data; the user may overrule), committed
 before the code it judges: gunicorn exiting during a run is a reason, named as a calibration refusal or a failed worker boot when
 gunicorn.log shows one, and so is nginx not running at the run's end.
 

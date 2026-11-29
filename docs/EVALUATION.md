@@ -395,25 +395,25 @@ per-connection rule logged `slow_pc_poll` at least every 10 s (`eval/p4_runner.p
 daemon logs one every 5 s, so this is two missed reports), with no longer gap from the traffic's start to the first
 poll or from the last to the run's end; the runner applies the same bound to the validation runs.
 
-**Re-registration record (D-035, V-01).** 2026-10-31T12:44Z, before any data: the harmed second of (a) is the
+**Re-registration record of 2026-10-31T12:44Z (harm onset and recovery).** Before any data: the harmed second of (a) is the
 first of 5 consecutive 1-s bins below 0.99 x Q(C) inside the attack window, and the recovery the end of the first 5
 consecutive bins at or above it after that second (0 when no such harm; `eval/p4_outcome.recovery` reports the
 recovery with its onset). With the first reading, one noisy bin made a late recovery pass (review finding V-01: P(a) per
 block 0.68-0.96 for a true recovery at +95 s); seeded binomial fixtures now pin that a recovery at +95 s fails (a)
 and one at +60 s passes, at 20 and 50 judged requests a second and Q(C) 99.5 and 99.9.
 
-**Re-registration record (D-035, V-02).** 2026-10-31T12:44Z, before any data: fewer than 10 valid blocks decide
+**Re-registration record of 2026-10-31T12:44Z (invalid family).** Before any data: fewer than 10 valid blocks decide
 nothing. The family's status is "invalid (k of 10 valid)", never "not harmful" or "harmful but not mitigated"; M7
 is "invalid (k of 10 valid)" unless another family qualifies, and then it names the invalid family next to its claim
 (review finding V-02: one block that stayed invalid used to make a family "not harmful").
 
-**Re-registration record (D-035, V-03).** 2026-10-31T12:44Z, before any data: the outcome takes every attempt of
+**Re-registration record of 2026-10-31T12:44Z (all attempts).** Before any data: the outcome takes every attempt of
 the run index (`eval/p4_runner.py --summarize` writes a record for each, valid or not, and each record names its
 attempt): the harm and (a) and (b) are judged on the last valid attempt of each (block, arm), while (c), the benign
 connections closed and the bans per arm count ALL attempts, invalid ones included, so that a re-run cannot hide a
 ban (review finding V-03, the recurrence of review finding F-01).
 
-**Re-registration record (D-041).** 2026-10-31T16:06Z, the user's "Approve as recommended", before any data
+**Re-registration record of 2026-10-31T16:06Z.** The user's "Approve as recommended", before any data
 (review finding F3: in simulation the deployed limits refuse CGNAT-24 requests in 9 of 10 seeds). Each block gains an attack-free protected control C_M: profile R with
 `nginx_profile_r_limits.conf` and M_pc's daemon configuration, no attack, seeded with the block, its validity rules
 C's. Criterion (b) compares M_pc's level window with 0.99 x Q(C_M) instead of Q(C); (a) and the harm stay on Q(C). The
@@ -434,7 +434,7 @@ does: when CGNAT-24 sits on a judged link it lowers the bar of (b) by about 0.7 
 (inference from the counts), and not at all on another link. `limits_cost()` reports C_M's level next to Q(C_M), so
 the runs will show it. A simulation of the plan is not a measurement: it has no network or server time.
 
-**Re-registration record (D-046).** 2026-11-01T15:52Z, the user's "Keep, with changes", before any data, told first
+**Re-registration record of 2026-11-01T15:52Z.** The user's "Keep, with changes", before any data, told first
 that the premise of the record of 2026-10-31T16:06Z was overstated (the paragraph above). C_M stays, and: (1) criterion (b) compares M_pc's level
 window with 0.99 x C_M's `q_level` over the same window, not with C_M's Q over the attack window; (2)
 `harm_gate.control_health` (Q(C) at least 99 %, each route class at least 95 %) is enforced for a block to count in the
@@ -442,7 +442,7 @@ campaign, as §10 cites the harm gate: an unhealthy control makes the block inva
 negative verdict; it judges C alone, and C_M keeps no floor; (3) a CGNAT or browser identity banned in C_M, in any
 attempt, counts against (c), for both families. The VM budget does not change.
 
-**Re-registration record (D-050).** 2026-11-02T08:48Z, the user's "Approve as recommended", before any data (review).
+**Re-registration record of 2026-11-02T08:48Z.** The user's "Approve as recommended", before any data (review).
 (1) P-03, P-04: the runner refuses `--attempt N` unless the index shows that attempt N-1 of the block had an invalid
 needed arm or an unhealthy C, and the campaign holds at most 2 re-run blocks; a block is judged on one attempt, the last with
 every arm a criterion needs valid, all arms from it; (c) and the benign closes count over all attempts, and superseded attempts
@@ -457,7 +457,7 @@ runs and the ladder's 3 levels. In full: the P4-S packet, 6 runs and hand steps,
 that, the ladder's 4th level, up to 8 runs, +0.73 h, and each firing of the halving rule, which repeats the pilot: at least its 2
 controls, +0.18 h, at most the ladder's 24-32 runs, +2.2 to +2.9 h. The worst case with one halving is ~17.1 h.
 
-**Re-registration record (T-052).** 2026-11-03T15:01Z, the task brief, before any data (two offline reviews;
+**Re-registration record of 2026-11-03T15:01Z.** The task brief, before any data (two offline reviews;
 labelled, not a decision of the user). (1) The campaign's T, F and K must be the validation's selection, named by
 `--selection`, under the same detector, scale, halving count and calibration. (2) A validation run with no readable socket of a
 benign role is invalid, and the scorer refuses it. (3) A ban-event line that cannot be read, or a daemon run whose ban file is
@@ -467,7 +467,7 @@ schedule, or a generator launched more than 10 s late. (5) The outcome reports e
 block is left out of the comparison with M_def; the runner sits on the clients' CPUs.
 
 
-**Re-registration record (T-052b).** 2026-11-04T12:16Z, the task brief, before any data: a P4 campaign and its verdict
+**Re-registration record of 2026-11-04T12:16Z.** The task brief, before any data: a P4 campaign and its verdict
 refuse a calibration record that is not frozen, the rule of `eval/harm_gate.py` and `eval/l7v2_harm.py`. `--phase campaign` refuses
 one before anything runs, and `--summarize` and `eval/p4_outcome.py` refuse one too; a simulated campaign and the tests are exempt, as
 with `harm_gate`'s `--dry-run`, and labelled. Smoke, ladder and validation may name any record, and each attempt records which. Since
@@ -475,7 +475,7 @@ with `harm_gate`'s `--dry-run`, and labelled. Smoke, ladder and validation may n
 SLO or arm changes.
 
 
-**Re-registration record (D-063).** 2026-11-04T13:04Z, the decision, before any data; the user may overrule. (1) A
+**Re-registration record of 2026-11-04T13:04Z.** The decision, before any data; the user may overrule. (1) A
 gunicorn that exits during a run makes the run invalid, and the reason names a calibration refusal or a failed worker boot when
 `gunicorn.log` shows one; nginx not running at the run's end does too. (2) Profile R runs the frozen record's self-check once per
 server start, in gunicorn's master before it listens; replacement workers do not measure. The 25 %, the estimator and the clock stay,
