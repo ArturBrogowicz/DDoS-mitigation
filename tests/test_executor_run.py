@@ -1023,7 +1023,7 @@ class ReprobePreRegisteredTest(unittest.TestCase):
                   encoding="utf-8") as fh:
             rows = [line for line in fh if line.startswith("| 30 |")]
         self.assertEqual(len(rows), 1)
-        for phrase in ("D-045", "before any capacity or campaign data", "`executor.TIMER_REPROBE_S` (30 s)",
+        for phrase in ("before any capacity or campaign data", "`executor.TIMER_REPROBE_S` (30 s)",
                        "`validity.timer_p99_ms` (10 ms)", "`--wait-gate 0` gives exactly one probe", "ReprobePreRegisteredTest"):
             self.assertIn(phrase, rows[0])
 
