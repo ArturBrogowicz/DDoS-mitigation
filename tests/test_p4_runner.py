@@ -152,7 +152,7 @@ class PlanTest(unittest.TestCase):
                                                "crawler_polite")
             self.assertEqual("--records" in argv, recorded, e["kind_or_family"])
         slow = [n for n in loris["namespaces"] if n["profile"] == PT.NETEM_SLOW]
-        self.assertEqual([len(n["addresses"]) for n in slow], [1, 1], "a qdisc per slow uploader (review T-047 P-12)")
+        self.assertEqual([len(n["addresses"]) for n in slow], [1, 1], "a qdisc per slow uploader")
         self.assertEqual(len({n["name"][:12] for n in loris["namespaces"]}), len(loris["namespaces"]), "the host's veth names")
         self.assertTrue(all(len(n["addresses"]) <= R.MAX_ALIASES for n in loris["namespaces"]))
         self.assertEqual(sum(len(n["addresses"]) for n in loris["namespaces"]), 160)
@@ -1036,7 +1036,7 @@ class ExecuteTest(unittest.TestCase):
         with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
             meta = json.load(fh)
         self.assertEqual(meta["checks"]["reasons"], ["the run was interrupted (signal 15)"])
-        self.assertIsNotNone(meta["stall"], "review T-063 T063-08: the run reached its traffic, and its record says so")
+        self.assertIsNotNone(meta["stall"], "the run reached its traffic, and its record says so")
         self.assertIsNotNone(meta["attack"])
         with open(os.path.join(run["out"], "manifest.json"), encoding="utf-8") as fh:
             self.assertIsNotNone(json.load(fh)["timeline"]["t0_wall"])

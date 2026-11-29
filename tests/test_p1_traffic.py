@@ -242,8 +242,8 @@ class LadderExtensionTest(unittest.TestCase):
             b = P.build_block(9001, "pilot", {"C3b": 200}, record_path=RECORD)
             with self.assertRaisesRegex(P.Unreachable, "368 addresses exceed the verified limit of 300.*not reachable on this testbed"):
                 P.run_entities(b, "C3b")
-        for limit, decision, ok in ((400, "D-099, 2026-11-20, the smoke's read", True), (469, "D-099, 2026-11-20", False),
-                                    (400, "the read passed", False), (True, "D-099, 2026-11-20", False)):
+        for limit, decision, ok in ((400, "decision of 2026-11-20, the smoke's read", True), (469, "decision of 2026-11-20", False),
+                                    (400, "the read passed", False), (True, "decision of 2026-11-20", False)):
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump({"limit": limit, "decision": decision}, fh)
             with self.subTest(limit=limit, decision=decision), mock.patch.object(P, "ADDRESS_LIMIT_FILE", path):

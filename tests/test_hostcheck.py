@@ -305,7 +305,7 @@ class RuleTest(unittest.TestCase):
         """Amendment of 2026-11-14, pre-data: the line is 10 s (was 6 s), the monitors at real-time priority."""
         self.assertTrue(HC.rule_pause([at(k * 5) for k in range(-1, 22)], at(0), at(100))["ok"])
         self.assertTrue(HC.rule_pause([at(0), at(10), at(20)], at(1), at(19))["ok"], "10 s is not above 10 s")
-        self.assertTrue(HC.rule_pause([at(0), at(9), at(18)], at(1), at(17))["ok"], "AP-7's longest gaps under load, 9 s")
+        self.assertTrue(HC.rule_pause([at(0), at(9), at(18)], at(1), at(17))["ok"], "the longest gaps under load, 9 s")
         r = HC.rule_pause([at(0), at(10.6), at(20)], at(1), at(19))
         self.assertEqual(r["reasons"], ["H5: no mpstat sample for 11 s from 2026-11-13T10:00:00+00:00"])
         self.assertFalse(HC.rule_pause([at(-5), at(30), at(35)], at(0), at(20))["ok"], "a pause across the start")
@@ -357,7 +357,7 @@ class RuleTest(unittest.TestCase):
                                                                    "sources": []}, {"t": t1 - 5, "tracking": {"system_time_s": 0.0,
                                                                                                              "leap": "Normal"}, "sources": []}]},
                           {"mpstat": True, "pidstat": True, "chrony": True, "journal": True}, t0, t1)
-        self.assertFalse(v["ok"], "T-105's demonstration (D): two monitors silent for 145 s of a 150-s window")
+        self.assertFalse(v["ok"], "the demonstration (D): two monitors silent for 145 s of a 150-s window")
         t1 = at(12.5)                                   # a smoke test's window, shorter than the chrony sampler's interval
         short = {"mpstat": [at(-3), at(2), at(7), at(12)], "pidstat": [at(-7.5), at(2.5), at(12.5)], "journal": []}
         self.assertTrue(HC.rule_evidence({**short, "chrony": [at(-17.5)]}, {}, t0, t1)["ok"], "one interval before its end")
@@ -577,7 +577,7 @@ class HostCheckOnSimTest(unittest.TestCase):
         self.assertEqual([a[3:] for a in started], [tuple(argv) for argv in HC.monitor_commands().values()],
                          "four monitors on the executor's CPU")
         self.assertEqual([a[3:6] == HC.REALTIME for a in started], [True, True, True, False],
-                         "mpstat, pidstat and the chrony sampler at real-time priority, still pinned (D-099 2)")
+                         "mpstat, pidstat and the chrony sampler at real-time priority, still pinned")
 
     def test_load_of_another_process_makes_the_run_host_invalid_and_it_is_made_again_after_a_hold(self):
         app = [(1000, 1874, 60.0, "/home/artur/.remote-client/srv/x/server --serve")]

@@ -101,7 +101,7 @@ class SpecsTest(unittest.TestCase):
         p = S.plan(S.from_record({**hg4, "intensity": {**hg4["intensity"], "level": 4}}), frozen)
         a = p["attack"]
         self.assertEqual(a["level"], 2 * frozen["knees"]["cheap_static_flood"])
-        self.assertAlmostEqual(a["per_source_rate"], 61.67, places=2, msg="D-071's 61.6 req/s a source")
+        self.assertAlmostEqual(a["per_source_rate"], 61.67, places=2, msg="61.6 req/s a source")
         self.assertEqual((a["rules"]["limit_req_sheds"], a["rules"]["l7_rule_bans"]), (True, True))
         knee = S.plan(S.load(path_of("cheap_static_flood")), frozen)["attack"]
         self.assertAlmostEqual(knee["per_source_rate"], 30.83, places=2, msg="R-020's 30.8 req/s at the knee")

@@ -820,7 +820,7 @@ class ReferenceTest(unittest.TestCase):
                     self.assertEqual(K.drift_check(cal, {"Q": 100.0, "p95_s": 0.05}, {family: {"Q": q, "p95_s": p}}), {"ok": True, "reasons": []})
                 if C.drift_ok(*reference[family], q, p)[0]:
                     passed_old.append((family, i))
-        self.assertEqual(passed_old, [("costly_export_flood", 2)], "1 of 6 within the old tolerance: what D-062 changed")
+        self.assertEqual(passed_old, [("costly_export_flood", 2)], "1 of 6 within the old tolerance")
 
 
 ORIGIN = {"route_costs_ms": {"C0": 0.06, "C1": 3.3, "C2": 2.2, "C3": 31.0, "C5": 155.0}, "template_sha256": TEMPLATE["sha256"]}

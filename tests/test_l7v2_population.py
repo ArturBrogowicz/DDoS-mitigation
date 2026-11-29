@@ -200,7 +200,7 @@ class TrainingPlanTest(unittest.TestCase):
 class EvaluationPlanTest(unittest.TestCase):
     def test_the_eval_slot_and_the_reused_addresses(self):
         p = Cache.get(3201, "eval")
-        self.assertEqual(p["duration_s"], 1140.0, "D-034: the 120 s benign tail follows the M3 slot")
+        self.assertEqual(p["duration_s"], 1140.0, "the 120 s benign tail follows the M3 slot")
         slot = p["timeline"]["phases"][-1]
         self.assertEqual((slot["name"], slot["start_s"], slot["stop_s"]), ("C3b@M3", 780.0, 1020.0))
         self.assertEqual(p["schema"], 3)
@@ -208,7 +208,7 @@ class EvaluationPlanTest(unittest.TestCase):
         m3 = [e for e in p["entities"] if e["kind_or_family"] == "C3b@M3"]
         trained = {e["address"]: e for e in p["entities"] if e["role"] == "attack" and not e["held_out"]}
         self.assertEqual(len(m3), 50)
-        self.assertEqual(len({e["address"] for e in m3}), 50, "D-034: no two M3 bots share a donor")
+        self.assertEqual(len({e["address"] for e in m3}), 50, "no two M3 bots share a donor")
         self.assertGreater(sum(trained[e["address"]]["kind_or_family"] == "C2" for e in m3), 0, "C2 donors first")
         for e in m3:
             donor = trained[e["address"]]
@@ -429,7 +429,7 @@ class SmokeUnchangedTest(unittest.TestCase):
         p = LP.build_plan("2026-11-smoke1", 9201, "pilot", "smoke")
         self.assertEqual((p["duration_s"], p["schema"], p["intensity"]), (900.0, 2, None))
         self.assertEqual(p["server"]["backend"], "legacy")
-        self.assertTrue(p["plan_set_sha256"].startswith("1de8ed88"), "T-024's smoke plan for seed 9201")
+        self.assertTrue(p["plan_set_sha256"].startswith("1de8ed88"), "the smoke plan for seed 9201")
 
 
 if __name__ == "__main__":

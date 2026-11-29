@@ -41,7 +41,7 @@ class FrozenFileTest(unittest.TestCase):
                                               "ref_present", "ref_known", "log_page_gap"])
         self.assertEqual(rl["groups"], ["timing", "completion", "status", "method", "connection", "uri",
                                         "ratelimit", "nav"])
-        self.assertNotIn("size", rl["groups"], "T038-03, re-registered under D-034: the ablation reads no sizes")
+        self.assertNotIn("size", rl["groups"], "re-registered 2026-10-31: the ablation reads no sizes")
         self.assertTrue(rl["groups_label"].startswith("re-registered 2026-10-31 under D-034"))
         self.assertIn("post hoc but before any capture", rl["groups_label"])
         self.assertEqual((rl["seq_len"], rl["stride"], rl["min_events"], rl["page_gap_clip_s"]), (64, 3, 5, 3600.0))

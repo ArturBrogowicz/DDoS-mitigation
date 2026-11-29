@@ -406,7 +406,7 @@ class UsersBehindTest(unittest.TestCase):
         p = np.array([1.0 if r["ip"] == ent else 0.0 for r in rows])
         self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1)
         split.units[ent] = 24
-        self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1, "D-031's rule without key costs")
+        self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1, "the rule without key costs")
         runs = R.Runs(rows, split, {("val2001", key): 7})
         self.assertEqual(runs.evaluate(p, 1)["benign_units_flagged"], 7)
         split.units[ent] = 5

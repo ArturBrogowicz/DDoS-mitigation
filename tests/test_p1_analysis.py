@@ -605,7 +605,7 @@ class LadderAttemptsTest(unittest.TestCase):
             json.dump(got, fh)
         block = R.plan_block("campaign", SEEDS[0], self.root, frozen={**self.frozen, "knees": path}, benign_specs=F.thin_benign(LEAN), max_sources=2)
         self.assertEqual((sorted(block["levels"]), block["no_knee"], block["live_classes"]), (["C2", "C3b"], ["C3a"], ["C2", "C3b"]))
-        self.assertFalse([n for n in block["order"] if n.endswith("_C3a")], "D-074: no run of a class without a knee")
+        self.assertFalse([n for n in block["order"] if n.endswith("_C3a")], "no run of a class without a knee")
         self.assertIn("not in this campaign: C3a, which has no knee (D-074)", R.describe(block))
         block = R.plan_block("campaign", SEEDS[0], self.root, frozen={**self.frozen, "knees": path}, cut=True, benign_specs=F.thin_benign(LEAN), max_sources=2)
         self.assertEqual((sorted(block["levels"]), block["no_knee"]), (["C2", "C3b"], []))
@@ -1140,7 +1140,7 @@ class HealthTest(unittest.TestCase):
         step = got["stopped_step"]
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(A.main([self.root, "--calibration", self.frozen["calibration"], "--health", "--out", out,
-                                     "--health-decision", f"{step}=fire:D-999, 2026-11-05: the client's limit, halve anyway"]), 0)
+                                     "--health-decision", f"{step}=fire:decision of 2026-11-05: the client's limit, halve anyway"]), 0)
         self.assertEqual((REC.read_json(out)["decision"], REC.read_json(out)["next_halvings"]), ("run", 1))
         self.assertIn(step, REC.read_json(out)["decisions"])
 

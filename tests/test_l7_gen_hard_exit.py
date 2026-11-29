@@ -141,7 +141,7 @@ class HardExitRunsTest(unittest.TestCase):
         calls = []
         with mock.patch.object(l7_gen, "LIVE_STATS", {"opened": 2}), mock.patch.object(l7_gen, "RECORDER", None), \
                 mock.patch.object(l7_gen.os, "_exit", calls.append), contextlib.redirect_stderr(io.StringIO()) as err:
-            l7_gen._hard_exit(os.path.join(tempfile.gettempdir(), "no-such-dir-T078-11", "s.json"))
+            l7_gen._hard_exit(os.path.join(tempfile.gettempdir(), "no-such-dir", "s.json"))
         self.assertEqual(calls, [0])
         self.assertIn("stats not written to", err.getvalue())
 

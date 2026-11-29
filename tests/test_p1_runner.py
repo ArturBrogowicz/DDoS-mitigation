@@ -1056,7 +1056,7 @@ class ArmCouldActTest(Base):
     def test_a_healthy_feed_passes_and_its_loss_is_reported(self):
         res, meta = self.run_with()
         self.assertTrue(res["ok"], res["reasons"])
-        self.assertLess(meta["shadow"]["parsed"], meta["sink"]["lines"], "nothing reports the lines after the daemon's last 5-s report (T057-10)")
+        self.assertLess(meta["shadow"]["parsed"], meta["sink"]["lines"], "nothing reports the lines after the daemon's last 5-s report")
         self.assertGreater(meta["shadow"]["socket_loss"], 0.0)
         self.assertLess(meta["shadow"]["socket_loss"], 0.05)
         last_s = meta["shadow"]["socket_loss"]
@@ -1261,14 +1261,14 @@ class PointsTest(Base):
             thin(over, self.root)
         with self.assertRaisesRegex(R.PlanError, "must name a dated decision"):
             thin({**over, "points_decision": "the user said so"}, self.root)
-        frozen = {**over, "points_decision": "D-099, 2026-11-05: R* stays at its frozen point"}
+        frozen = {**over, "points_decision": "decision of 2026-11-05: R* stays at its frozen point"}
         block = thin(frozen, self.root)
         got = block["frozen"]["points"]
         self.assertEqual((got["status"], got["over_budget"], got["decision"]), ("over_budget", ["R*"], frozen["points_decision"]))
         self.assertEqual(got["sha256"], R.sha256_file(frozen["points"]))
 
     def test_an_incomplete_check_is_refused_whatever_is_named(self):
-        frozen = {**self.points(status="incomplete", missing_seeds=[9008]), "points_decision": "D-099, 2026-11-05"}
+        frozen = {**self.points(status="incomplete", missing_seeds=[9008]), "points_decision": "decision of 2026-11-05"}
         with self.assertRaisesRegex(R.PlanError, r"incomplete.*\[9008\]"):
             thin(frozen, self.root)
 
