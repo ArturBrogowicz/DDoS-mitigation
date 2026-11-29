@@ -25,6 +25,34 @@ is not part of the repository. Where a design note in this repository cites a de
 | [8](#phase-8-the-drift-check-fails-2026-11-05-to-11-12) | 11-05 to 11-12 | the drift check of that record fails, then gives no reading |
 | [9](#phase-9-the-laptop-re-calibration-and-p2-2026-11-13-to-11-17) | 11-13 to 11-17 | HS1, re-calibration R1-R4, P2: gate PASS, outcome NOT MET |
 
+### A note on the repository history (2026-11-29)
+
+This repository's history begins with a cleaned import of the development repository in its state of 2026-11-18 (its `main` at
+`0600c6d046d91bf83b526dd75b304ba42f7fb667`, 805 commits, merge of 2026-11-18). That history is kept in an archived
+private repository, available from the author on request. The commit identifiers cited in the documents and in published provenance (for example `18386ed` in
+`results/2026-11-16_harm-p2-hg4`) refer to the archived history.
+
+The import had edited the wording of four registration records. Commit `d5165878` ("docs: restore the registered versions of the
+pre-registration records") restored their registered bytes:
+
+| File | sha256 |
+|---|---|
+| `docs/HS1_PREREG.md` | `c977b47d53974c45307dcebbbdc7e449e63af4de7128066b4386c2fe8857a246` |
+| `docs/RECALIBRATION_2026-11_PREREG.md` | `5c22334dfb68f88ecb3a33161b91f9848ccdd2819b99e6419b5c715047bd269c` |
+| `docs/RECALIBRATION_2026-11_DEPARTURE_1.md` | `947ca1c733787d560d562b487ac86e05f34a50016d9baf4f98c3582e9a0b1b93` |
+| `ml/p3_prereg.json` | `475c56fb6c0bc2d9b847b5f2e8b12a70b4ab1ea57fabab0646d02c3f761bcdc3` |
+
+The first three values are the ones cited in `results/2026-11-15_harm-recalibration/README.md` (lines 29, 36 and 38).
+
+The `environment.json` files of the P2 runs (`results/2026-11-16_harm-p2-hg4`) record `control_plane.py` as
+`4a8ba68c66b149309f07754292959d70fd19bba5e6fdc90aa146b42f70348df4` (17 files) and `bench/executor.py` as
+`72eb1aa73d6495e5641ed9adba00e1d991d8bfeada254382594ccb80585738e9` (41 files). The current files differ from those bytes only in
+comments and docstrings; their syntax trees are identical. Their sha256 at the release: `control_plane.py` `617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd`,
+`bench/executor.py` `37989323a229f264167c781499512a1f0cf1cb30834d0ec742fd57af13e73849`.
+
+After the import, the comments and docstrings across the code were edited to remove working-log identifiers. Behaviour is
+unchanged, verified by comparing the syntax trees of the edited files with the development tree.
+
 ## Phase 0: the prototype (2026-09-05 to 10-03)
 
 **Built.** The first commit (`2229aa7`, 2026-09-05) and the CIC-IDS2017 line: `GRU_ML_init.py`, `merge_datasets.py` and
