@@ -123,17 +123,21 @@ harm benchmark's runners (HG1c)".
 
 ## The thesis
 
-`thesis/main.tex` (article class, Polish) and `thesis/images/`. There is no bibliography database
-(the bibliography is written in the file), no class file and no build script. Build with pdfLaTeX:
+`thesis/main.tex` (Polish) is typeset with the Faculty of Electronics and Information Technology (WEiTI)
+thesis template, the class `eiti/eiti-thesis` in `thesis/eiti/` (template files, kept unchanged). The
+bibliography is a database, `thesis/bibliografia.bib`, processed with biblatex and biber; the images are
+in `thesis/images/`. Build in `thesis/`:
 
     cd thesis
-    pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
+    latexmk -pdf main.tex
 
-It needs a TeX distribution with `babel` (Polish), `tikz`, `listings`, `tabularx`, `longtable`,
-`booktabs`, `hyperref`, `pdfpages` and the other standard packages its preamble loads; the three
-runs settle the table of contents and the cross-references.
-The testbed VM has no TeX installation, so the build is done elsewhere (for example Overleaf with
-the pdfLaTeX compiler). `presentation/Prezentacja_WEiTI_PL.pptx` is a slide deck in Polish.
+`latexmk` runs pdfLaTeX, biber and the further pdfLaTeX passes that settle the table of contents, the
+cross-references and the bibliography; without it, run `pdflatex main`, `biber main` and `pdflatex main`
+twice. The TeX distribution needs the packages the class and the preamble load (among them `biblatex`
+with `biber`, `babel` with Polish, `tikz`, `listings`, `tabularx`, `booktabs`, `pdfpages`). The testbed VM
+has no TeX installation, so the build is done elsewhere, for example on Overleaf with `main.tex` as the main
+file and biber as the bibliography backend. `presentation/Prezentacja_WEiTI_PL.pptx` is a slide deck in
+Polish.
 
 ## What has run, and what has not
 

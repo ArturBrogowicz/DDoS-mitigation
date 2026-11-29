@@ -124,7 +124,7 @@ from the project's operation notes, not from a published file.
    kernel packages held (`linux-generic`, `linux-headers-generic`, `linux-image-generic`)
    ([`HS1_PREREG.md`](HS1_PREREG.md) 2.2); `unattended-upgrades.service` was disabled on 2026-11-15 after the pre-check
    refused R1 on a running package job
-   ([`results/2026-11-15_harm-recalibration/README.md`](../results/2026-11-15_harm-recalibration/README.md), D-107). HS1
+   ([`results/2026-11-15_harm-recalibration/README.md`](../results/2026-11-15_harm-recalibration/README.md)). HS1
    also recommends masking `motd-news`, `update-notifier-*`, `dpkg-db-backup`, `fstrim`, `e2scrub_all`, `xfs_scrub_all`
    and holding snap refreshes. With systemd's and apt's own commands that is, for example (root, VM; not run for this
    guide, and the repository does not record the exact commands the operator typed):
@@ -143,7 +143,7 @@ from the project's operation notes, not from a published file.
    ([`REPORT.md`](REPORT.md), section 7).
 4. **Mind the daily window.** The pre-check refuses a packet when an apt, dpkg or daily timer is due within the packet's
    worst-case length (180 min) plus 10 min (`DUE_MARGIN_S`, `PACKET_MIN`). With `dpkg-db-backup.timer` due at 00:00 UTC
-   every day, no packet can start from about 20:50 UTC to midnight: AP-13's first launch was refused at 21:37:08Z for
+   every day, no packet can start from about 20:50 UTC to midnight: one packet's first launch was refused at 21:37:08Z for
    that reason and started at 00:40Z, after the timer and the weekly `fstrim`
    ([`packets/r_launch_20261115T213308Z.log`](../results/2026-11-15_harm-recalibration/packets/r_launch_20261115T213308Z.log),
    [`after_timers_launch_20261115T213900Z.log`](../results/2026-11-15_harm-recalibration/packets/after_timers_launch_20261115T213900Z.log)).
@@ -640,7 +640,7 @@ state being done, paused, host unfit, not frozen or stopped.
 Reconstructed from the published launcher and packet logs
 ([`results/2026-11-15_harm-recalibration/packets/`](../results/2026-11-15_harm-recalibration/packets/),
 [`results/2026-11-16_harm-p2-hg4/packets/`](../results/2026-11-16_harm-p2-hg4/packets/)) and the two READMEs. Every step
-had its own approval packet (AP-11 to AP-18, published in each entry's `preregistration/`). The workflow started
+had its own approval packet (published in each entry's `preregistration/`). The workflow started
 each step with a small launcher script that is **not published**. What each launcher did; *[logs]* marks what the
 published launcher logs show, *[script only]* what only the unpublished scripts show (read for this guide, not
 published, so not checkable here):
@@ -732,16 +732,20 @@ two `regenerate.sh` and `publish_campaign.py` rewrite files inside `results/`: r
 
 ## 10. Building the thesis
 
-[`thesis/main.tex`](../thesis/main.tex) is a single file (article class, Polish) with its images in `thesis/images/`;
-the bibliography is written in the file. Build it with pdfLaTeX, three runs for the table of contents and the
-references:
+[`thesis/main.tex`](../thesis/main.tex) is written in Polish for the class `eiti/eiti-thesis` (the WEiTI thesis template in
+`thesis/eiti/`, kept unchanged). The bibliography is the database [`thesis/bibliografia.bib`](../thesis/bibliografia.bib),
+processed with biblatex and biber (the class selects `backend=biber`); the images are in `thesis/images/`. Build in
+`thesis/`:
 
-    cd thesis && pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
+    cd thesis && latexmk -pdf main.tex
 
-It needs a TeX distribution with the packages named in its preamble (at `4f31066`: `inputenc`, `fontenc`, `babel` with
-Polish, `graphicx`, `float`, `geometry`, `parskip`, `tabularx`, `longtable`, `booktabs`, `hyperref`, `pdfpages`,
-`amsmath`, `xcolor`, `listings`, `tikz`). The testbed VM has no TeX installation; build elsewhere (for example Overleaf
-with pdfLaTeX). Each claim of the thesis is traced to its evidence in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md).
+`latexmk` runs pdfLaTeX, biber and the further pdfLaTeX passes until the table of contents, the cross-references and the
+bibliography are settled. Without `latexmk` the sequence is `pdflatex main`, `biber main`, `pdflatex main`, `pdflatex main`.
+The TeX distribution needs the packages the class and the preamble load, among them `biblatex` (with `biber`), `babel`
+with Polish, `tikz`, `listings`, `tabularx`, `booktabs` and `pdfpages`. The testbed VM has no TeX installation, so the thesis
+is not built there; build it on a workstation or on Overleaf (main file `main.tex`, bibliography backend biber). The build
+products (`*.aux`, `*.bbl`, `*.bcf`, `*.run.xml`, `main.pdf`, and so on) are listed in `.gitignore` and stay untracked. Each
+claim of the thesis is traced to its evidence in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md).
 
 ## 11. Troubleshooting
 
@@ -761,7 +765,7 @@ offline.
 slower (or faster) than when the record was made, or it is another host. Wait and try a speed hold
 (`sudo ./venv/bin/python bench/hostcheck.py speed-hold --calibration FILE --reference FILE --lo -0.10 --hi 0.10 --max-min 30`),
 check the guest is idle ([2.2](#22-validity-checklist-for-a-measurement)), and calibrate again if the host changed. This
-stopped AP-7 on 2026-11-11
+stopped a packet on 2026-11-11
 ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)).
 
 ### 11.3 A packet paused or refused
