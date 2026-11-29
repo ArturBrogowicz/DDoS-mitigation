@@ -1,4 +1,4 @@
-"""T-074b: no test leaves ml/l7_gen.py's hard-exit timer armed in the test process. l7_gen.main starts a daemon threading.Timer that ends the
+"""No test leaves ml/l7_gen.py's hard-exit timer armed in the test process. l7_gen.main starts a daemon threading.Timer that ends the
 process with os._exit(0) HARD_EXIT_S after the run's end; armed in a unittest process, it would end the suite with code 0 and no "Ran N
 tests" line. tests/test_p4_families.py's real-generator test left one armed from 7ae6016 to 1cd2af7, saved only because its stats directory
 was gone by the time it fired.
@@ -118,7 +118,7 @@ class HardExitTest(unittest.TestCase):
 
 
 class HardExitRunsTest(unittest.TestCase):
-    """T078-11: the hard exit writes each source's stats and always reaches os._exit, even when a write fails."""
+    """The hard exit writes each source's stats and always reaches os._exit, even when a write fails."""
 
     def test_the_group_hard_exit_writes_stats_and_exits_even_when_a_write_fails(self):
         import l7_gen

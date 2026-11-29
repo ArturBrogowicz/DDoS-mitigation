@@ -146,7 +146,7 @@ class C3bTest(unittest.TestCase):
                 self.assertEqual(v["ref"], "/page/account", family)
 
     def test_costly_requests_carry_no_placement_tell(self):
-        # T-030 L7V2-04: like a benign search, the costly request names its form page and comes a dwell after it
+        # like a benign search, the costly request names its form page and comes a dwell after it
         vs = plan("C3b@M2", {"level": 30}, 6, 3000.0)["views"]
         for form_view, costly in zip(vs[1::3], vs[2::3], strict=False):
             self.assertEqual(costly["ref"], form_view["waves"][0][0])

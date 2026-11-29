@@ -187,7 +187,7 @@ class OperatingPointTest(unittest.TestCase):
 
 
 class AgeOnlyTest(unittest.TestCase):
-    """The age-only baseline (ml/l7v2_model_prereg.json baselines.age_only, D-034, T038-01)."""
+    """The age-only baseline (ml/l7v2_model_prereg.json baselines.age_only)."""
 
     def test_a_window_carries_its_key_age(self):
         _m, recs, _c = population(n_benign=1, n_bots=0, pool_users=0)
@@ -222,7 +222,7 @@ class AgeOnlyTest(unittest.TestCase):
 
 
 class TuningTest(unittest.TestCase):
-    """One tuning rule for every arm (ml/l7v2_model_prereg.json models.training, D-034, T038-04)."""
+    """One tuning rule for every arm (ml/l7v2_model_prereg.json models.training)."""
 
     def test_the_gru_weights_do_not_depend_on_the_validation_windows(self):
         import torch
@@ -259,7 +259,7 @@ class TuningTest(unittest.TestCase):
 
 
 class ShuffledVariantsTest(unittest.TestCase):
-    """T038-05 (D-034): the pin_first variant and the benign units beside every gap."""
+    """The pin_first variant and the benign units beside every gap."""
 
     def test_pin_first_keeps_the_first_valid_token(self):
         _m, recs, _c = population()
@@ -283,7 +283,7 @@ class ShuffledVariantsTest(unittest.TestCase):
 
 
 class FreezeTest(unittest.TestCase):
-    """T038-07 (D-034): a selection is never overwritten, and score's train/val captures are split.json's."""
+    """A selection is never overwritten, and score's train/val captures are split.json's."""
 
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -337,7 +337,7 @@ def timed(cap="c1", seed=0, phase=(20.0, 40.0), intensity=2.0):
 
 
 class LoadSplitTest(unittest.TestCase):
-    """The descriptive load split (ml/l7v2_model_prereg.json load_split, D-034, T038-02): never a gate."""
+    """The descriptive load split (ml/l7v2_model_prereg.json load_split): never a gate."""
 
     def test_benign_flags_inside_and_outside_the_phases_and_recall_by_level(self):
         split = V.Split([timed()], request=False)

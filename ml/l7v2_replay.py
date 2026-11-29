@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The replay scorer (docs/L7V2_DESIGN.md 11 "Detection metrics"; T-025b follow-up (c)): a recorded run (the
+"""The replay scorer (docs/L7V2_DESIGN.md 11 "Detection metrics" follow-up (c)): a recorded run (the
 l7_engine.EngineRecorder stream of records and poll ticks; for P1 the U run, unmitigated, so every arm sees the same
 traffic) through every arm at the live engine's poll cadence, giving per arm its decisions, times to decision and
 benign units, attributed from the run's manifest.
@@ -7,11 +7,10 @@ benign units, attributed from the run's manifest.
   view arms (view_gru, hgb, lr, gru_shuffled)  each through its own l7_engine.L7ViewEngine with the arm's scorer at
                                                its frozen (theta, k): the engine's windows (at most 4 new ones per key
                                                and poll, the age gate, flood suppression), its k-consecutive rule (the
-                                               one T038-06 aligned the evaluator with) and its l7_would_ban events
+                                               one the evaluator was aligned with) and its l7_would_ban events
   age_only (view level)                        through TapEngine, the same engine with one addition: the windows it is
                                                about to score are handed to the arm first (its row is the window's age)
-  rule arms (ml/l7v2_rules.py packages)        on their own (IP, UA) path, RulePath (ml/l7v2_rules_prereg_v3.json,
-                                               T042-E08, D-043): every record feeds the rule's statistics, every poll tick
+  rule arms (ml/l7v2_rules.py packages)        on their own (IP, UA) path, RulePath (ml/l7v2_rules_prereg_v3.json): every record feeds the rule's statistics, every poll tick
                                                gives one row per (IP, UA) key with requests since the previous tick,
                                                and the section-9 policy (k consecutive rows, a flood clears the runs)
 A key is decided at the poll of its first decision; an entity's time to decision is that poll minus the entity's first
@@ -271,7 +270,7 @@ def ground_truth(items, labels):
         info["first"] = min(info["first"], F.start_time(rec))
     attack = {e for e, i in ent.items() if i["cls"] == D.ATTACK}
     units = labels.units or {e: 1 for e, i in ent.items() if i["cls"] == D.BENIGN}
-    rule_cost = {k: labels.plan_users.get(k) or len(s) for k, s in sids.items()}   # the users behind it (D-043, E-4)
+    rule_cost = {k: labels.plan_users.get(k) or len(s) for k, s in sids.items()}   # the users behind it
     return {"view": key_ent, "rule": rule_ent, "rule_cost": rule_cost}, ent, attack, units
 
 
@@ -301,7 +300,7 @@ def score_arm(items, scorer, truth):
         summary = [e for e in events if e.get("kind") == "l7_gru_poll"]
         counts = {"windows": sum(s.get("windows", 0) for s in summary),
                   "skipped": sum(s.get("skipped", 0) for s in summary)}
-        key_ent, key_cost = key_maps["view"], {}          # D-031: one unit per view-level key
+        key_ent, key_cost = key_maps["view"], {}          # one unit per view-level key
     caught, flagged = {}, {}
     for key, t in decided.items():
         e = key_ent.get(key)
@@ -389,7 +388,7 @@ def age_windows(items, labels):
 def age_auc(windows):
     """The window-age AUC of a recording, in the age-only arm's sense (train_l7v2.age_scores, age_report, age_reading): a younger
     window scores higher, against the benign windows given, so AUC > 0.5 means that the attack's windows are younger. P1 reads it
-    descriptively (D-049): its verdict does not."""
+    descriptively: its verdict does not."""
     scores = V.age_scores([w["age"] for w in windows if not w["y"]], windows)
     report = V.age_report(windows, scores)
     return {**report, "reading": V.age_reading(report["auc"]), "windows_benign": sum(1 for w in windows if not w["y"]),

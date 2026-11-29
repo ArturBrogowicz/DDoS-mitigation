@@ -60,7 +60,7 @@ class GroupsTest(unittest.TestCase):
                             "ref_known", "log_page_gap"])
 
     def test_the_request_ablation_reads_no_sizes_as_p5c(self):
-        # T038-03 (D-034): the seq-64 ablation's groups are P5c's published variant plus nav
+        # the seq-64 ablation's groups are P5c's published variant plus nav
         import train_l7
         self.assertEqual(list(F.V2_REQUEST_GROUPS),
                          [*train_l7.variant_groups()["no_size_no_server_timing"], "nav"])

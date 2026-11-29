@@ -1,5 +1,5 @@
-"""L7 v2 benign sessions (ml/l7_benign.py session_users; ml/l7v2_prereg.json arrivals.lifetimes, re-registered 2026-10-31
-under D-034, review T-038 finding T038-01): a benign key lives one session, sessions end and new ones begin throughout the
+"""L7 v2 benign sessions (ml/l7_benign.py session_users; ml/l7v2_prereg.json arrivals.lifetimes, re-registered 2026-10-31):
+a benign key lives one session, sessions end and new ones begin throughout the
 run, and a returning user is a new key. Offline and pure."""
 import itertools
 import os

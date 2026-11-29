@@ -106,7 +106,7 @@ def load_records(dataset_dir):
             rec["_cls"], rec["_family"], rec["_held"] = cls, family, held
             rec["_entity"] = entity
             rec["_kof"] = kof.get(entity if by_entity else rec["ip"])
-            rec["_units"] = units.get(entity, 1)       # a schema-3 pool counts by its users (T-030 L7V2-07)
+            rec["_units"] = units.get(entity, 1)       # a schema-3 pool counts by its users
             recs.append(rec)
     return manifest, recs
 
@@ -348,7 +348,7 @@ SELECTIONS = ("val", "p5c")
 
 
 def default_selection(dataset_dirs, val_dirs=None):
-    """The rule when none is given (review T-029 P3-01): "val" with validation captures or for any
+    """The rule when none is given: "val" with validation captures or for any
     schema-2 or schema-3 (P3, L7 v2) capture, "p5c" for legacy schema-1 datasets, so that the published
     commands, which pass no --selection, reproduce the published reports."""
     if val_dirs:
@@ -356,7 +356,7 @@ def default_selection(dataset_dirs, val_dirs=None):
     for d in dataset_dirs:
         try:
             with open(os.path.join(d, l7_dataset.MANIFEST_FILE), encoding="utf-8") as fh:
-                if json.load(fh).get("format") in l7_dataset.FORMATS_P3:      # schema 2 and 3 (T-030 L7V2-06)
+                if json.load(fh).get("format") in l7_dataset.FORMATS_P3:      # schema 2 and 3
                     return "val"
         except (OSError, ValueError):
             continue
@@ -399,8 +399,7 @@ def operating_point(windows, scores, theta_grid=None, k_grid=None, budget=None):
     at most floor(budget x benign units) benign units, the one with the highest attack-entity
     recall; ties go to fewer benign flags, a smaller k (faster), then a higher threshold. None when
     the set has no attack or no benign entity, or no point fits the budget. A benign entity is one
-    unit, except a schema-3 pool, which is as many units as it has users (l7_dataset.user_units;
-    T-030 L7V2-07), and a flagged key costs one unit, at most its entity's units (unit_cost: the
+    unit, except a schema-3 pool, which is as many units as it has users (l7_dataset.user_units), and a flagged key costs one unit, at most its entity's units (unit_cost: the
     user's per-key rule of 2026-10-31, so one flagged key of a 24-user CGNAT pool costs 1, not 24)."""
     lc = _prereg_curve()
     theta_grid = lc["theta_grid"] if theta_grid is None else theta_grid

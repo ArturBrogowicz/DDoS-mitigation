@@ -23,7 +23,7 @@ import l7v2_prereg as P
 
 import l7_webapp
 
-# the P5b plans of the base commit (11de88b), hashed by tasks/T-025a/scripts/legacy_digests.py
+# the P5b plans of the base commit (11de88b), hashed by a script kept outside the repository
 LEGACY_DIGEST = "4b4ab500d17109f9b488d376d1ce819a6de5b83b302dce1474a0fe59cac49651"
 LEGACY_CASES = [("browser_page", {"level": 30, "first_visit_s": [0.0, 30.0]}),
                 ("browser_page", {"level": 60, "first_visit_s": [0.0, 30.0], "think_mean_s": 6.0}),

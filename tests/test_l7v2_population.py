@@ -20,7 +20,7 @@ import l7_dataset as D
 
 GATE = (0, 1)
 # a frozen record with the placeholder's numbers (tests/calibration_fixtures.frozen), so the plans keep their rates;
-# the knees name it (T-030 L7V2-08)
+# the knees name it
 FROZEN = calibration_fixtures.frozen()
 FROZEN_KNEES = {"status": "frozen", "C2": 4.0, "C3a": 1.0, "C3b": 100, "record_sha256": FROZEN["sha256"]}
 _TMP = tempfile.TemporaryDirectory()
@@ -38,7 +38,7 @@ _PLANS = {}
 
 
 class ValidationSeedsTest(unittest.TestCase):
-    """D-052: the new validation seeds pass the plan's own checks, the frozen age limits among them (a refused seed is reported, never redrawn)."""
+    """The new validation seeds pass the plan's own checks, the frozen age limits among them (a refused seed is reported, never redrawn)."""
 
     def test_2003_and_2004_are_val_seeds_and_their_plans_pass(self):
         for seed in (2003, 2004):
@@ -109,7 +109,7 @@ class TrainingPlanTest(unittest.TestCase):
             plan(1001, "train", knees={"status": "frozen", "C2": None})
 
     def test_knees_are_bound_to_a_frozen_record(self):
-        # T-030 L7V2-08: the knees name the record they were measured on, and a training, validation or evaluation
+        # the knees name the record they were measured on, and a training, validation or evaluation
         # plan runs on that record, frozen
         other = calibration_fixtures.frozen(created="2026-10-25T08:00:00Z")
         self.assertNotEqual(other["sha256"], FROZEN["sha256"])
@@ -144,7 +144,7 @@ class TrainingPlanTest(unittest.TestCase):
         self.assertEqual({e["params"]["route"] for e in p["entities"] if e["kind_or_family"] in ("C2", "C3a")}, {"C3"})
 
     def test_c3a_gaps_follow_its_own_knee_up_to_twice_p1_s_pace(self):
-        """D-076: page gaps divided by f = (m x K x S / per-source cost) / n, at most 2."""
+        """Page gaps divided by f = (m x K x S / per-source cost) / n, at most 2."""
         p = Cache.get(1001, "train")
         rec, _, _ = l7_backend.load_record(FROZEN_PATH)
         s, c = CAL.spare_capacity(rec), rec["route_costs_ms"]
@@ -155,7 +155,7 @@ class TrainingPlanTest(unittest.TestCase):
             self.assertEqual(e["params"]["page_gap_s"], [round(2.0 / round(f, 4), 3), round(8.0 / round(f, 4), 3)])
 
     def test_each_core_family_is_sized_from_its_own_knee_and_the_plan_says_how_far(self):
-        """D-076 (ml/p3_sizing_prereg.json): target m x K; C2 reaches it; C3a by its pace, capped; C3b by count, its shortfall recorded."""
+        """(ml/p3_sizing_prereg.json) Target m x K; C2 reaches it; C3a by its pace, capped; C3b by count, its shortfall recorded."""
         p = Cache.get(1001, "train")
         got = p["intensity"]["phases"]
         m = {ph["name"]: ph["intensity"] for ph in p["timeline"]["phases"]}
@@ -272,7 +272,7 @@ class HeldOutNamesTest(unittest.TestCase):
 
 
 class KeyAgeTest(unittest.TestCase):
-    """L7V2-03: key age (first-seen time) carries no information on role in a seed's plan (ml/l7v2_prereg.json arrivals,
+    """Key age (first-seen time) carries no information on role in a seed's plan (ml/l7v2_prereg.json arrivals,
     re-registered 2026-10-31)."""
     RULE = None
 
@@ -338,7 +338,7 @@ class KeyAgeTest(unittest.TestCase):
                 self.assertLessEqual(a["held_out_lifetime_ks"], self.RULE["held_out_lifetime_ks_max"])
 
     def test_the_lifetimes_of_t038_fail_the_extended_check(self):
-        # T038-01's plans: benign keys to the capture's end, attack keys inside their slot (window-age AUC ~0.88)
+        # the plans: benign keys to the capture's end, attack keys inside their slot (window-age AUC ~0.88)
         import copy
         rows = copy.deepcopy(Cache.get(1001, "train")["entities"])
         stops = {ph["name"]: ph["stop_s"] for ph in Cache.get(1001, "train")["timeline"]["phases"]}
@@ -351,7 +351,7 @@ class KeyAgeTest(unittest.TestCase):
         self.assertTrue(a["ks"] <= self.RULE["ks_max"], "the first-seen check alone passed them")
 
     def test_the_address_and_ip_ua_age_report_d040(self):
-        # T042-F01, report-only: a benign device keeps its address and UA, so these ages still separate the roles
+        # report-only: a benign device keeps its address and UA, so these ages still separate the roles
         for p in self.plans:
             a = p["age_check"]
             self.assertTrue(a["pass"], "report-only: it refuses no plan")
@@ -364,7 +364,7 @@ class KeyAgeTest(unittest.TestCase):
                 self.assertIn("C3b@M3", r["address_age_auc_by_family"])
 
     def test_the_small_families_are_reported_d040(self):
-        # T042-F03: C3b@M1 (10 units) is exempt from rule_v2's per-family check, so it is reported
+        # C3b@M1 (10 units) is exempt from rule_v2's per-family check, so it is reported
         for p in self.plans:
             a = p["age_check"]
             self.assertNotIn("C3b@M1", a["window_age_auc_by_family"])

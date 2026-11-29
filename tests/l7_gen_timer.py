@@ -1,4 +1,4 @@
-"""The hard exit of ml/l7_gen.py in a test process (T-074b). main() starts a daemon threading.Timer that calls _hard_exit (a group,
+"""The hard exit of ml/l7_gen.py in a test process. main() starts a daemon threading.Timer that calls _hard_exit (a group,
 _hard_exit_group) HARD_EXIT_S after the run's end, and either one ends with os._exit(0): run in a test's own process, it would end the whole
 suite with code 0 and no "Ran N tests" line, unless its write fails first. A test that calls l7_gen.main (or run_group, main_group) without
 --plan keeps that timer inert (inert()); tests/test_l7_gen_hard_exit.py checks that none is left armed. ml/l7_gen.py is not changed."""

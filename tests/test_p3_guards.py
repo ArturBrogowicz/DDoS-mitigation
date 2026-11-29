@@ -1,4 +1,4 @@
-"""Guards added after the review of the P3 pipeline (T-029). Address reuse (P3-09): schema 2 maps one address to one
+"""Guards added after the review of the P3 pipeline. Address reuse: schema 2 maps one address to one
 entity, so two entities on one address, or one entity carrying a pool of users, are refused with the reason "needs
 schema 3" (schema 3 is built on feat/l7v2-traffic). Temporary directories only."""
 import os
@@ -39,7 +39,7 @@ class GuardFixture(unittest.TestCase):
 
 
 class InvalidCaptureTest(GuardFixture):
-    """Review T-029 P3-05: an attempt that failed is recorded, but no fit may use it."""
+    """An attempt that failed is recorded, but no fit may use it."""
 
     def test_not_ready_not_completed_or_empty_captures_fail(self):
         for kw in ({"ready": False}, {"completed": False}, {"per": 0}):
@@ -51,7 +51,7 @@ class InvalidCaptureTest(GuardFixture):
 
 
 class FailClosedGapsTest(GuardFixture):
-    """Review T-029 P3-08: timestamps, file paths and held-out flags are checked, not trusted."""
+    """Timestamps, file paths and held-out flags are checked, not trusted."""
 
     def manifest(self, seed=1001, **kw):
         return FX.capture(self.vdir, V, seed, "train", FX.entities(V, seed), **kw)[1]

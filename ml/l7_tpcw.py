@@ -1,9 +1,9 @@
 """The TPC-W v1.8 customer-behaviour chains: the benign navigation model of L7 v2 (docs/L7V2_DESIGN.md §12.1, D-V6).
 
 Pure and standard library only. The data are the specification's PRINTED Threshold tables (ml/tpcw_v18.json,
-transcribed from TPC-W v1.8 clause 5.2.2.4 by the T-018 retrieval). This module derives the probabilities with the
+transcribed from TPC-W v1.8 clause 5.2.2.4 by the retrieval). This module derives the probabilities with the
 specification's own rule (5.2.2.3), draws the next web interaction exactly as an Emulated Browser does, and maps the
-interactions onto the testbed's URL space with the frozen mapping of ml/l7v2_prereg.json (the T-018 review's rules):
+interactions onto the testbed's URL space with the frozen mapping of ml/l7v2_prereg.json (the review's rules):
 
   Home -> GET /                      Product Detail -> GET /page/<n>    Search Results -> GET /search?q=<term> (in-page)
   Search Request -> GET /page/search (the page that carries the search form; never /search)
@@ -15,7 +15,7 @@ A state without a route emits nothing: the walk is the chain WATCHED on the mapp
 unmapped states costs random draws but no time and no request. Its law is the censored chain
 P_A = P_AA + P_AB (I - P_BB)^-1 P_BA, whose stationary distribution is the original one restricted to A and
 renormalised (watched_matrix() and the tests check both). The chain says nothing about which product, about assets,
-revisits or Referer (T-018 F14): those come from the planner that uses it.
+revisits or Referer: those come from the planner that uses it.
 """
 import json
 import os

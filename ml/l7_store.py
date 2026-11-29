@@ -113,8 +113,7 @@ def _walk(vdir):
 
 
 def write_sha256sums(vdir, adding):
-    """Add the capture directory `adding` to <vdir>/SHA256SUMS. The existing sums are verified first (review T-029
-    P3-06): a listed file that is missing or changed, or an unlisted file outside `adding`, refuses the reseal and
+    """Add the capture directory `adding` to <vdir>/SHA256SUMS. The existing sums are verified first: a listed file that is missing or changed, or an unlisted file outside `adding`, refuses the reseal and
     leaves SHA256SUMS as it was. Without an existing SHA256SUMS, every file must be under `adding`. Returns its path."""
     prefix = adding.rstrip("/") + "/"
     if os.path.isfile(os.path.join(vdir, SUMS)):

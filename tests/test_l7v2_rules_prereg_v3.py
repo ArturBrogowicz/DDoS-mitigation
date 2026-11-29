@@ -1,4 +1,4 @@
-"""The rule arms' re-registration under D-043 (ml/l7v2_rules_prereg_v3.json, before any capture): every value is pinned
+"""The rule arms' re-registration (ml/l7v2_rules_prereg_v3.json, before any capture): every value is pinned
 here and cross-checked with its source (docs/L7V2_DESIGN.md section 10, ml/l7_baselines.py, control_plane.py, nginx.conf,
 the model pre-registration and the verdict pre-registration's candidates). Offline and pure."""
 import hashlib

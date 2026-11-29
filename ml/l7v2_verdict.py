@@ -6,20 +6,20 @@ judge(cls, inputs) applies the ladder to one class's evaluation results and clai
     t_interval, blocks_for_power) with the pre-registered effect sizes (beats >= 5 pp and supported; equivalent when the
     95 % interval lies strictly inside +-5 pp over >= 10 blocks);
   * detection contrasts: per-entity caught flags of each arm's replay of the same U runs, on the class's primary
-    families (D-043: C3b@M2 for C3b; M1, M3 and M2exp get their own descriptive contrasts), with the two-stage cluster
+    families (C3b@M2 for C3b; M1, M3 and M2exp get their own descriptive contrasts), with the two-stage cluster
     bootstrap over (block, entity), B 2000, percentile 95 % (beats >= 10 pp with the interval excluding 0; equivalent
     when it lies strictly inside +-10 pp);
-  * the testing order (D-051): harm admission, budget, mitigation, then V-A's conditions jointly, an intersection-union test
+  * the testing order: harm admission, budget, mitigation, then V-A's conditions jointly, an intersection-union test
     with no gate on the best learned arm; only when they do not hold, best learned vs R*, GRU vs HGB, GRU vs shuffled-GRU for
     V-B and V-C. Every GRU contrast of an admitted class is computed and reported, whatever the verdict;
-  * the budget (D-051): its step counts the contenders R*, the HGB and the GRU only, and an arm over the budget cannot carry
+  * the budget: its step counts the contenders R*, the HGB and the GRU only, and an arm over the budget cannot carry
     a verdict: V-B's carrier is the best learned arm, V-C's is R*, and the class is then inconclusive with the arm named;
-  * a class admitted on latency alone gets V-D unless some live M's mean gain in Q reaches 5 pp (D-051): Q is the only harm
+  * a class admitted on latency alone gets V-D unless some live M's mean gain in Q reaches 5 pp: Q is the only harm
     outcome the ladder reads;
-  * no V-C through an HGB-led best learned arm while the GRU beats R* on harm (D-058): the class is inconclusive, every contrast reported;
+  * no V-C through an HGB-led best learned arm while the GRU beats R* on harm: the class is inconclusive, every contrast reported;
   * the rungs V-D, V-A, V-B, V-C, inconclusive, the first that holds; V-A is blocked (inconclusive, the block named) on
     an age-confounded validation set, a structureless benign model, and never given on a non-frozen record;
-  * the settled choices (D-044): the best learned arm has the higher validation recall at the budget, frozen in the
+  * the settled choices: the best learned arm has the higher validation recall at the budget, frozen in the
     selection (ties: the GRU), for V-B and V-C only; the budget on evaluation is the live reading, with the replay's reported
     beside it; V-A's live baselines include U; when R* beats the best learned arm on harm the verdict is V-C.
 
@@ -189,7 +189,7 @@ def _ladder(cls, live, inputs, opts, pre, memo):
             memo[key] = detection_contrast(det["blocks"], det["caught"][a], det["caught"][b], pre)
         return memo[key]
 
-    # Every GRU contrast of an admitted class, whatever the verdict (D-051).
+    # Every GRU contrast of an admitted class, whatever the verdict.
     gru_harm = {a: harm_c(GRU, a) for a in live if a != GRU}
     gru_det = {a: det_c(GRU, a) for a in (HGB, SHUF, RSTAR)}
 
@@ -228,7 +228,7 @@ def _ladder(cls, live, inputs, opts, pre, memo):
         return "V-A", steps, notes
     steps.append(("v_a", "; ".join(unmet)))
 
-    # V-B and V-C: the best learned arm (OC-1), and each verdict's carrier within the budget (D-051).
+    # V-B and V-C: the best learned arm (OC-1), and each verdict's carrier within the budget.
     best = _best_learned(opts["OC-1"], live, harm, inputs.get("validation_recall") or {})
 
     def v_b():

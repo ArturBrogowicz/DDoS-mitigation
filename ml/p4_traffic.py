@@ -18,14 +18,14 @@ Every benign entity runs for the whole run; the run is 30 s of baseline, 210 s o
 (eval/p4_outcome.TIMELINE, re-registered 2026-10-31).
 
 The halving rule, frozen before the pilot (§4.2): if either of the two pilot controls is unhealthy (Q(C) < 99 % or a
-route class of at least 20 judged requests below 95 %, eval/p4_outcome.control_health, D-050), the browser devices are halved and the pilot is repeated;
+route class of at least 20 judged requests below 95 %, eval/p4_outcome.control_health), the browser devices are halved and the pilot is repeated;
 CGNAT-12 and CGNAT-24 are never removed. A plan carries how many times the rule has fired (`halvings`): 40, 20, 10...
 browser devices. The devices dropped are the last ones of the list, and an entity keeps its index, sub-seed, address
 and parameters whatever the halvings, so a halved plan is the full plan without those devices.
 
-Re-registration record (D-073 (3), 2026-11-07T08:33Z, the user's approval of T-071, before any P4 data; R-021), committed before the code
+Re-registration record (2026-11-07T08:33Z, the user's approval, before any P4 data), committed before the code
 it judges: the two pilot controls are C and C' of a health phase on pilot seed 9101, before the ladder (ml/p4_prereg.json halving, P1's
-D-049 rule with D-058's guard); next_step() applies the rule to its steps, and eval/p4_health.py writes the factor the ladder, the validation
+rule with its guard); next_step() applies the rule to its steps, and eval/p4_health.py writes the factor the ladder, the validation
 and the campaign run at. An unhealthy C inside the ladder makes that attempt unsound; it never fires the rule.
 
 Each entity's P4 label (`p4_role`) is what eval/p4_validation.py and eval/p4_outcome.py read: "slow_uploader", "cgnat",
@@ -43,7 +43,7 @@ re-open. loris_schedule() and post_schedule() are each source's seeded schedule,
 prints with --plan. Only the number of sources moves (the ladder); the pacing is frozen. Slow read stays secondary
 (§5: recorded and replayed, not in the verdict) and is not built here.
 
-Re-registration record (D-073 (1), 2026-11-07T08:33Z, the user's approval of T-071, before any ladder data; D-070), committed before the
+Re-registration record (2026-11-07T08:33Z, the user's approval, before any ladder data), committed before the
 code it judges: the loris ladder is (100, 175, 250, 300, 400, 500). The first ALWAYS_RUN = 3 levels of a ladder always run, and each higher
 level only once every lower level has 2 sound repeats and none of them is a knee (eval/p4_runner.py check_ladder_order, eval/p4_ladder.py);
 slow POST's 4th level keeps that rule. The pool is drawn at its largest, 60 + 500 + 40 = 600 addresses; CPython's random.sample takes the
@@ -91,9 +91,9 @@ BENIGN = (
 )
 BENIGN_ENTITIES = sum(s["count"] for s in BENIGN)
 # §5, frozen with the smoke run (§13 row 2). `levels` is the ladder of sources; `params` are the generator's. Loris's top two
-# levels, D-073 (1).
+# levels.
 LINE_MAX_BYTES = 32
-ALWAYS_RUN = 3                      # D-073 (1): a ladder's first three levels always run; a higher one only if no lower one is a knee
+ALWAYS_RUN = 3                      # a ladder's first three levels always run; a higher one only if no lower one is a knee
 FAMILIES = {
     "loris": {"family": "slowloris", "mechanism": "conns", "levels": (100, 175, 250, 300, 400, 500), "ports": [80],
               "params": {"conns": 6, "header_every_s": [10.0, 40.0], "line_max_bytes": LINE_MAX_BYTES}},
@@ -135,7 +135,7 @@ PREREG = os.path.join(HERE, "p4_prereg.json")
 
 
 def prereg():
-    """ml/p4_prereg.json, the pre-registered halving rule (D-073 (3))."""
+    """ml/p4_prereg.json, the pre-registered halving rule."""
     import json
     with open(PREREG, encoding="utf-8") as fh:
         return json.load(fh)
@@ -144,7 +144,7 @@ def prereg():
 def next_step(steps, decisions=None):
     """The rule of ml/p4_prereg.json over its steps in the order they ran, as ml/p1_traffic.next_step applies P1's: each step {"dir",
     "halvings", "sound", "reasons": [C's, C''s], "server_q": [C's, C''s]}; returns {"decision", "benign_halvings", "next_halvings", "why"},
-    the decision one of "run" (the next step's halvings), "frozen" (the factor), "refused" (there is no factor) and "stopped" (D-058's guard:
+    the decision one of "run" (the next step's halvings), "frozen" (the factor), "refused" (there is no factor) and "stopped" (the guard:
     a control unhealthy with a server-side Q of at least server_q_min waits for a dated decision, `decisions` {step's dir: {"action": "fire" |
     "repeat", "text"}})."""
     rule = prereg()["halving"]

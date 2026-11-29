@@ -55,7 +55,7 @@ class ViewCurveTest(unittest.TestCase):
         assert_shuffled_at_gru_point(self, self.sel)
 
     def test_the_view_hgb_is_tuned_as_the_v2_arms(self):
-        # one tuning rule for every arm (D-034, T038-04): balanced, no early stopping
+        # one tuning rule for every arm: balanced, no early stopping
         import glob
         import pickle
         paths = glob.glob(os.path.join(self.out, "**", "hgb_*.pkl"), recursive=True)

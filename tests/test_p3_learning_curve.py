@@ -150,7 +150,7 @@ TINY = {"fractions": [0.5, 1.0], "draws": 1, "inits": 1, "full_inits": 2, "epoch
 
 
 class SelectThenScoreTest(unittest.TestCase):
-    """Review T-029 P3-03: evaluation is scored only by `score`, only with the frozen selection file whose sha256
+    """Evaluation is scored only by `score`, only with the frozen selection file whose sha256
     the caller recorded, and (P3) only after the checker's rule 10 has compared the split file with it."""
 
     def setUp(self):
@@ -182,7 +182,7 @@ class SelectThenScoreTest(unittest.TestCase):
         self.assertEqual(saved["format"], LC.FORMAT)
         self.assertIn("gru@1.0", saved["estimates"])
         self.assertIn("| gru | 1.0 |", LC.summary_md(res))
-        # D-040 (T042-F01): the (IP, UA)-key age-only baseline beside the curves, and the label it sets
+        # the (IP, UA)-key age-only baseline beside the curves, and the label it sets
         age = sel["age_only_ip_ua"]
         self.assertIn(age["reading"], ("near chance", "age-assisted"))
         self.assertEqual(age["reading"] == "near chance",

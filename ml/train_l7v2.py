@@ -20,7 +20,7 @@ The arms, on identical keys (l7_ingest.key_v2) and, for the view-level arms, ide
   hgb, lr       HistGradientBoosting and a standardised, class-balanced logistic regression on the token summaries
   request_gru   the per-request GRU over the last 64 requests (V2_REQUEST_GROUPS): the offline ablation
   gru_shuffled  the fitted view GRU scoring windows whose tokens are shuffled; it takes the view GRU's (theta, k)
-and, beside them, the age-only baseline (registered 2026-10-31 under D-034, T038-01; ml/l7v2_model_prereg.json
+and, beside them, the age-only baseline (registered 2026-10-31; ml/l7v2_model_prereg.json
 baselines.age_only): the key-level time since the key's first view as the score, through the same operating-point
 rules; a diagnostic whose validation AUC must stay near chance, never selected or run live.
 
@@ -128,7 +128,7 @@ def view_windows(recs, max_views=F.MAX_VIEWS, min_views=F.MIN_VIEWS, idle_s=None
     tokens: the last max_views complete tokens plus the request that completed the last one (its opener), encoded with
     l7_features.token_matrix. t is that request's completion (msec): when the engine could score the window. age is
     the key-level time since the key session's first view: the start of that request minus the start of the session's
-    first token (the age-only baseline's input, D-034)."""
+    first token (the age-only baseline's input)."""
     idle_s = PRE.load()["ingest"]["idle_timeout_s"] if idle_s is None else idle_s
     out = []
     for key, seq in _by_key(recs).items():
@@ -201,7 +201,7 @@ class Split:
 
     def _timeline(self, m, cap):
         """The capture's attack phases [(start, stop) in wall-clock seconds] and each attack entity's load level (the
-        intensity multiplier the plan records for its schedule's phase), for the descriptive load split (D-034)."""
+        intensity multiplier the plan records for its schedule's phase), for the descriptive load split."""
         t0, tl = D.time_origin(m), m.get("timeline")
         if t0 is None or not isinstance(tl, dict):
             return
@@ -246,7 +246,7 @@ def _stack(windows):
 def fit_torch(model, train, val, mean, std, *, seed, epochs, lr, batch, threads):
     """Adam on BCE-with-logits (pos_weight = negatives / positives of the training windows: balanced, as the LR's and the
     HGB's class weights) for a fixed number of epochs; the last epoch's weights are kept (ml/l7v2_model_prereg.json
-    models.training, re-registered 2026-10-31 under D-034, T038-04: no epoch is chosen on validation). Returns (model,
+    models.training, re-registered 2026-10-31: no epoch is chosen on validation). Returns (model,
     the last epoch's validation loss, reported only)."""
     import torch
     from torch import nn, optim
@@ -294,7 +294,7 @@ def tab_scores(clf, X):
 
 def shuffle_rows_pin_first(matrix, rng):
     """A copy of a window matrix with its valid rows permuted among themselves except the first, which stays in place
-    (the shuffled-GRU's pin_first variant, D-034, T038-05: every C3b window starts with the key's entry token)."""
+    (the shuffled-GRU's pin_first variant: every C3b window starts with the key's entry token)."""
     X = np.array(matrix, dtype=np.float32, copy=True)
     rest = np.flatnonzero(X[:, 0] > 0)[1:]
     X[rest] = X[rng.permutation(rest)]
@@ -309,7 +309,7 @@ def shuffled_stack(windows, seed, pin_first=False):
 
 def order_gap(gru, shuffled, allowed=None):
     """The view GRU's recall minus a shuffled variant's at the GRU's (theta, k), with the benign units each flags beside
-    it (ml/l7v2_model_prereg.json models.gru_shuffled.report, D-034, T038-05)."""
+    it (ml/l7v2_model_prereg.json models.gru_shuffled.report)."""
     if not gru or gru.get("recall") is None or shuffled.get("recall") is None:
         return None
     out = {"recall_gap_pp": round(100.0 * (gru["recall"] - shuffled["recall"]), 2),
@@ -332,7 +332,7 @@ def window_auc(scores, labels):
 
 
 def age_scores(benign_train_ages, windows):
-    """The age-only baseline (ml/l7v2_model_prereg.json baselines.age_only, D-034): p = the share of the training benign
+    """The age-only baseline (ml/l7v2_model_prereg.json baselines.age_only): p = the share of the training benign
     windows older than the window, ties counting one half, so a younger window scores higher."""
     ref = np.sort(np.asarray(benign_train_ages, dtype=np.float64))
     if not len(windows):
@@ -384,7 +384,7 @@ class ArmScorer:
 
 def engine_scored(windows, poll_s=None, cap=None):
     """The indices of the view windows the live engine would score (ml/l7v2_model_prereg.json selection.policy_engine,
-    re-registered 2026-10-31 under D-034, T038-06): per (capture, key), of the windows completed before the same poll
+    re-registered 2026-10-31): per (capture, key), of the windows completed before the same poll
     (polls at whole multiples of poll_s of the log clock; a window completing at t is scored at the first poll after
     it), only the newest `cap` (l7_engine.L7ViewEngine._windows keeps new[-max_new_windows:]); the others are skipped.
     Windows come per key in token order (view_windows), so the newest are the last ones of each group."""
@@ -427,8 +427,7 @@ def engine_replay(recs, phase=0.0):
 
 
 def engine_parity(split):
-    """Per capture and poll phase, how the windows the live engine would build differ from the evaluator's (T-042 F06, the
-    rest of T038-06; reported, never a gate; the operating points stay on the evaluator's windows): same; built_differently
+    """Per capture and poll phase, how the windows the live engine would build differ from the evaluator's (reported, never a gate; the operating points stay on the evaluator's windows): same; built_differently
     (the same window without a request that completed after its poll); trainer_only (skipped by the cap, or an opener
     that arrived late); engine_only; rule_not_engine and engine_not_rule (engine_scored against what the engine scored);
     late_dropped (started before the pruned history); truncated (over max_records_per_key)."""
@@ -455,7 +454,7 @@ def engine_parity(split):
 
 def key_runs(windows, scores):
     """{(capture, key): [(t, p, entity)] in time order}: the policy's input. At the view level only the windows the live
-    engine would score enter (engine_scored, D-034); the request level, an offline ablation, keeps every window."""
+    engine would score enter (engine_scored); the request level, an offline ablation, keeps every window."""
     keep = engine_scored(windows) if windows and windows[0].get("level") == "view" else None
     groups = {}
     for i, (w, p) in enumerate(zip(windows, scores, strict=True)):
@@ -535,7 +534,7 @@ def at_point(windows, scores, split, op):
 
 def load_split(windows, scores, split, op):
     """The descriptive load split of an arm at its operating point (ml/l7v2_model_prereg.json load_split, registered
-    2026-10-31 under D-034, T038-02; never a gate): the share of benign windows with p > theta inside and outside the
+    2026-10-31; never a gate): the share of benign windows with p > theta inside and outside the
     attack phases, and attack-entity recall per load level (the phase intensity the plan records)."""
     if op is None:
         return None
@@ -580,7 +579,7 @@ def _probe(scorer, windows, seed, max_windows):
 
 
 def refuse_overwrite(out_dir):
-    """A frozen selection is never replaced (D-034, T038-07): select refuses a directory that holds one."""
+    """A frozen selection is never replaced: select refuses a directory that holds one."""
     for name in ("selection.json", "selection.sha256", "split.json"):
         if os.path.exists(os.path.join(out_dir, name)):
             raise SelectionError(f"refusing to overwrite {os.path.join(out_dir, name)}: a frozen selection is never "
@@ -663,7 +662,7 @@ def select(train, val, out_dir, *, arms=PRE.ARMS, epochs=None, threads=2, seed=N
             continue
         Xs, ys = summaries(_stack(tr_view)), np.array([w["y"] for w in tr_view])
         if name == "hgb":
-            h = mods["hgb"]                            # balanced, no early stopping (D-034, T038-04)
+            h = mods["hgb"]                            # balanced, no early stopping
             clf = HistGradientBoostingClassifier(max_iter=h["max_iter"], class_weight=h["class_weight"],
                                                  early_stopping=h["early_stopping"], random_state=seed).fit(Xs, ys)
         else:
@@ -746,7 +745,7 @@ def load_selection(path, expected_sha256):
 
 
 def derive_splits(sel_path, sel, train=None, val=None, eval_dirs=(), manifest_of=None):
-    """The splits score checks (D-034, T038-07): the training and validation captures are split.json's, never the command
+    """The splits score checks: the training and validation captures are split.json's, never the command
     line's alone. Without --train/--val they come from the frozen selection's split_dirs; either way their capture ids
     and manifest hashes must be exactly split.json's train and val captures, or scoring is refused."""
     import l7_disjoint
@@ -813,7 +812,7 @@ def score(ev, sel, sel_path, out_dir, *, threads=2):
                              "operating_point": op, "by_family": {str(f): {"caught": c, "entities": n}
                                                                   for f, (c, n) in sorted(fam.items(), key=str)},
                              "benign_units_flagged_by_kind": {str(k): v for k, v in sorted(kinds.items(), key=str)}}
-    if "gru_shuffled" in res["arms"] and "view_gru" in res["arms"]:   # T038-05: units beside every gap, pin_first
+    if "gru_shuffled" in res["arms"] and "view_gru" in res["arms"]:   # units beside every gap, pin_first
         op = sel["arms"]["gru_shuffled"]["operating_point"]
         sc = S.L7Scorer.load(os.path.dirname(os.path.join(base, sel["arms"]["gru_shuffled"]["artifact"])), level="view")
         X = shuffled_stack(ev.view, pre["models"]["gru_shuffled"]["shuffle_seed"], pin_first=True)
@@ -822,7 +821,7 @@ def score(ev, sel, sel_path, out_dir, *, threads=2):
         allowed = op["allowed"] if op else None
         res["arms"]["gru_shuffled"]["gap"] = order_gap(res["arms"]["view_gru"], res["arms"]["gru_shuffled"], allowed)
         res["arms"]["gru_shuffled"]["pin_first"] = {**a, "gap": order_gap(res["arms"]["view_gru"], a, allowed)}
-    for name, b in sel.get("baselines", {}).items():           # the age-only baseline (D-034), at its frozen point
+    for name, b in sel.get("baselines", {}).items():           # the age-only baseline, at its frozen point
         with open(os.path.join(base, b["artifact"]), encoding="utf-8") as fh:
             pa = age_scores(json.load(fh)["benign_train_ages"], ev.view)
         a = at_point(ev.view, pa, ev, b["operating_point"])

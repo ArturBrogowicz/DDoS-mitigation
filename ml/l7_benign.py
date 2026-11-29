@@ -318,7 +318,7 @@ SESSION_KINDS = ("tpcw_browsing", "tpcw_shopping", "zipf_browser", "search_user"
 
 
 def session_users(ua, first_s, duration_s, rng, make_views, device=0):
-    """L7 v2 sessions (ml/l7v2_prereg.json arrivals.lifetimes, re-registered 2026-10-31 under D-034, T038-01): from
+    """L7 v2 sessions (ml/l7v2_prereg.json arrivals.lifetimes, re-registered 2026-10-31): from
     `first_s`, sessions of a lifetime from the frozen law, a gap from gap_s between two, while at least min_left_s of the
     run remain (always one). Each session is a plan user of its own, so the executor gives it a fresh browser state (a
     new requests.Session: no cookies, so a new sid and a new key) and make_views a fresh cache; its views are planned
@@ -387,7 +387,7 @@ def _paced(paths, rps, duration_s, rng, jitter=None):
 def plan_client(kind, params, duration_s, rng):
     """The plan for one client. Every kind returns {"kind", "users": [...]}; a user is
     {"ua", "views"} (browser-like) or {"ua", "requests": [(path, gap_s)]} (paced). An L7 v2 kind of SESSION_KINDS
-    whose params carry "sessions": true is planned in sessions (_session_plan, D-034); without it, the plan is the
+    whose params carry "sessions": true is planned in sessions (_session_plan); without it, the plan is the
     kind's earlier one, draw for draw."""
     if params.get("sessions") and kind in SESSION_KINDS:
         return _session_plan(kind, params, duration_s, rng)

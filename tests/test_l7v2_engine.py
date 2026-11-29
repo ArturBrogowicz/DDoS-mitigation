@@ -190,7 +190,7 @@ class ParityTest(unittest.TestCase):
                 np.testing.assert_array_equal(a, b)
 
     def test_k_consecutive_counts_the_windows_the_engine_scores(self):
-        # T038-06 (D-034): a pageless key completes 8 windows per second, more than the engine's 4 per poll. Within each
+        # a pageless key completes 8 windows per second, more than the engine's 4 per poll. Within each
         # second its windows score H L L L L H H H (by the dwell of the last complete token); the engine scores the newest
         # 4 of each poll (L H H H), so k = 4 never fires live, while every window in a row (H H H | H) would fire offline.
         offs, objs = (0.0, 0.05, 0.10, 0.15, 0.20, 0.40, 0.60, 0.80), []
@@ -256,7 +256,7 @@ class ParityTest(unittest.TestCase):
             self.assertEqual((r["built_differently"], r["trainer_only"], r["engine_only"], r["late_dropped"]), (0, 0, 0, 0))
 
     def test_a_slow_asset_is_missing_from_the_engines_window(self):
-        # T-042 F06: an asset that completes after the next page's poll is absent from the engine's window only
+        # an asset that completes after the next page's poll is absent from the engine's window only
         objs = browser(views=12, gap=6.0)
         for o in objs:
             if "/static/" in o["uri"]:
