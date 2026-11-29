@@ -1116,7 +1116,14 @@ class HealthTest(unittest.TestCase):
 
     @staticmethod
     def sick_until(h):
-        return lambda _run, block_dir, _t: 0.05 if int(re.search(r"_h(\d)", block_dir).group(1)) < h else 0.0
+        return lambda _run, block_dir, _t: 0.05 if int(re.search(r"_h(\d)", os.path.basename(block_dir)).group(1)) < h else 0.0
+
+    def test_the_injected_failure_reads_the_step_from_the_block_directory_name_only(self):
+        """A parent directory whose name contains _h0 must not change which step is sick."""
+        sick = self.sick_until(1)
+        parent = os.path.join(os.sep, "tmp", "tmpab_h0xyz", "runs", "health")
+        self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h0"), None), 0.05)
+        self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h1"), None), 0.0)
 
     def test_a_client_side_failure_stops_the_rule_and_the_ladder_says_so(self):
         """Unhealthy on the client, with nginx's own Q at 100 %."""
