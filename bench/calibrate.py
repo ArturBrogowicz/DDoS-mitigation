@@ -71,7 +71,7 @@ STAGED_EXTRA_S = 63.0                       # a staged capacity run beyond its s
 EXIT_OK, EXIT_USAGE, EXIT_STOPPED, EXIT_INVALID, EXIT_INTERRUPTED = 0, 1, 2, 3, 130
 EXIT_HOST_UNFIT = HC.EXIT_HOST_UNFIT             # 5: the packet paused, host unfit (docs/RECALIBRATION_2026-11_DESIGN.md 5.1, K4)
 EXIT_PAUSED = GC.EXIT_PAUSED                     # 4: the packet's time budget is used (--stop-after, K6)
-EXIT_NOT_FROZEN = 7                              # a step stopped by its own rule: the calibration is NOT FROZEN (prereg 6; T-115 H-1)
+EXIT_NOT_FROZEN = 7                              # a step stopped by its own rule: the calibration is NOT FROZEN (prereg 6)
 
 
 class CalibrationStop(RuntimeError):
@@ -81,7 +81,7 @@ class CalibrationStop(RuntimeError):
 
 
 class StepRuleStop(CalibrationStop):
-    """A step stopped by its own rule, the stops that read NOT FROZEN (prereg 6, design 8.3; T-115 H-1, M-5): the origin's sessions
+    """A step stopped by its own rule, the stops that read NOT FROZEN (prereg 6, design 8.3): the origin's sessions
     disagree twice, the capacity probe's three rules, a screening not valid twice or with no level that can be run, a reference run
     with no Q or p95, and a freeze refused for a rule's reason (no knee, a screening not valid, a reference that stopped). Exit 7, so
     that a reading never has to be told from a refusal by the host (2) by the log's words. Nothing is made again to get past it."""
@@ -154,7 +154,7 @@ def origin_sha256():
 
 
 def origin_identity(cal):
-    """What makes an origin step this invocation's measurement (T-115 H-3): the estimator (origin_estimator), this checkout's
+    """What makes an origin step this invocation's measurement: the estimator (origin_estimator), this checkout's
     bench/origin.py, the knobs the sessions build the origin with and the template they come from, and the step's sessions, repeats and
     CPU. origin.json records each of them; a resumed origin step keeps a complete one only when all are equal (kept_origin)."""
     return {"estimator": origin_estimator(), "origin_sha256": origin_sha256(), "knobs": dict(cal["knobs"]),
@@ -168,7 +168,7 @@ def _said(value):
 
 
 def kept_origin(out, cal):
-    """A resumed origin step (T-115 H-3; design 6.2): R1 runs `origin` again whenever it resumes, and a pause or a host-unfit stop can
+    """A resumed origin step (design 6.2): R1 runs `origin` again whenever it resumes, and a pause or a host-unfit stop can
     come inside capacity, after the origin step is complete. A complete origin.json of this estimator (origin_identity) is kept as it is,
     byte for byte, so that the session's costs, which every later run's speed bracket (H1) is taken against, are measured once: returns
     its path and sha256. None when there is none: a cut step leaves no origin.json and is made again whole. CalibrationStop when the one
@@ -306,7 +306,7 @@ def origin_step(runner, cal, cal_path, out, say=print):
 
 def capacity_levels(first=50.0, ratio=1.3, low=-2, high=9):
     """The levels of the capacity probe in requests/s: 50 x 1.3^k for k from -2 to 9, 29.6 to 530.2, each to 0.1 (P-2 option B,
-    prereg 5.5; T-115 LOW 14: on the laptop 50 req/s sits only about 12-35 % below the boundary of 99 %, and a first level below
+    prereg 5.5): on the laptop 50 req/s sits only about 12-35 % below the boundary of 99 %, and a first level below
     99 % in a repeat is NOT FROZEN). Until P-2 they were k from 0 to 9, 50 to 530.2."""
     return [round(first * ratio ** k, 1) for k in range(low, high + 1)]
 
@@ -533,7 +533,7 @@ def ladder_step(runner, cal, cal_path, family, out, under, levels=None, timeline
     measured costs and capacity, so that rho and S are the calibration's own; `under` says what it was made of (under_of).
     `levels` and `timeline` are for a smoke test, which cannot be frozen. A session that is not valid is moved aside as
     `ladder_<family>.invalid1` and made once more in a new directory; a second one that is not valid is the step's end, and the
-    calibration is NOT FROZEN (docs/RECALIBRATION_2026-11_DESIGN.md 8.3, K1): StepRuleStop, exit 7 (before T-116 K18 it returned the
+    calibration is NOT FROZEN (docs/RECALIBRATION_2026-11_DESIGN.md 8.3, K1): StepRuleStop, exit 7 (before the rule for these stops it returned the
     result and the command exited 3). Both stay, and the freeze reads `ladder_<family>`."""
     base = os.path.join(out, f"ladder_{family}")
     aside, prior = base + INVALID_ASIDE, os.path.join(base, "ladder.json")
@@ -565,7 +565,7 @@ def ladder_session(runner, cal, cal_path, family, out, under, levels=None, timel
     usable, left_out = runnable_levels(scn, cal)
     if not usable:                              # the ladder's own levels: the step's rule (NOT FROZEN)
         raise StepRuleStop(f"no level of {family} can be run within the generator's limits: {left_out}")
-    if levels is not None:                      # a smoke test's --levels: a usage error when none is one of them (T-117 L-7)
+    if levels is not None:                      # a smoke test's --levels: a usage error when none is one of them
         chosen = [lvl for lvl in sorted(levels) if lvl in usable]
         if not chosen:
             raise CalibrationStop(f"--levels {', '.join(f'{lvl:g}' for lvl in sorted(levels))}: none is a level of {family}'s ladder "
@@ -811,7 +811,7 @@ def freeze_problem_classes(session, template):
 
 
 def no_knee_text(directory, ladders):
-    """What freeze says when no family has a knee (T-105 F7): the design's finding "cannot harm this server within the generator
+    """What freeze says when no family has a knee: the design's finding "cannot harm this server within the generator
     limit" (7.2 step 4, 8.3) for every family, reported from the screenings, and why no record is frozen from it."""
     said = "; ".join(f"{f}: no level up to {max(ladder.get('levels_run') or [0]):g} passed "
                      f"({os.path.join(directory, f'ladder_{f}', 'ladder.json')})" for f, ladder in sorted(ladders.items()))
@@ -825,7 +825,7 @@ def freeze_step(directory, template, env, created_utc=None):
     and host. Reads and writes nothing; calibration.freeze checks the result."""
     session = read_session(directory)
     defects, rules = freeze_problem_classes(session, template)
-    if defects or rules:                        # a defect beside a rule's reason is no reading: the user looks first (T-115 H-1)
+    if defects or rules:                        # a defect beside a rule's reason is no reading: the user looks first
         raise (CalibrationStop if defects else StepRuleStop)("cannot freeze: " + "; ".join(defects + rules))
     knees = {f: ladder["knee"]["level"] for f, ladder in session["ladders"].items()}
     if all(k is None for k in knees.values()):
@@ -843,7 +843,7 @@ def freeze_step(directory, template, env, created_utc=None):
 
 def drift_check(cal, legit, attacks):
     """The drift of a new probe against the frozen reference: the legit probe by calibration.drift_ok, each attack run by
-    calibration.drift_attack_ok with the record's own floors (docs/HG1C_DESIGN.md departure 33, D-062)."""
+    calibration.drift_attack_ok with the record's own floors (docs/HG1C_DESIGN.md departure 33)."""
     ref = cal["drift_reference"]
     reasons = [f"legit probe: {r}" for r in C.drift_ok(ref["q_pct"], ref["p95_s"], legit["Q"], legit["p95_s"])[1]]
     for family, m in sorted(attacks.items()):
@@ -980,7 +980,7 @@ class Runner:
     """Carries out plans through the executor for the steps of a calibration. The first run of the process waits for the full
     environment gate, the others for the timer; a run that is found unsound, or fails in its timeline, is made once more in its
     place and a second time stops the calibration; the executor's refusals stop it at once. Each unsound attempt goes aside as
-    `<run>.failed<k>`, the first free k, the last one too (T-115 M-6): a resume after an earlier packet's stop finds .failed1 there,
+    `<run>.failed<k>`, the first free k, the last one too: a resume after an earlier packet's stop finds .failed1 there,
     and the fixed name crashed on it (OSError 39), while the last attempt, left in place, was removed as an unfinished run. The count
     of attempts is this call's: a resumed step gives the run two attempts again, and every .failed<k> stays. A run that is done is not
     made again, so that a step resumes, unless it was made with another pin plan: that refuses (docs/HG1C_DESIGN.md departure 31)."""
@@ -1033,7 +1033,7 @@ class Runner:
         reasons, attempt = [], 1
         while attempt <= self.tries:
             if os.path.exists(plan.out):
-                if reasons:                      # an attempt of this call failed: it stays beside the run as evidence (T-115 M-6)
+                if reasons:                      # an attempt of this call failed: it stays beside the run as evidence
                     os.rename(plan.out, first_free(plan.out, ".failed"))
                 else:                            # an unfinished run of an earlier call: what its gate saw stays beside it
                     kept = GC.keep_unfinished(os.path.dirname(plan.out), os.path.basename(plan.out), plan.out)
@@ -1054,7 +1054,7 @@ class Runner:
                     if self.speed:
                         record["speed"] = self.bracket_done(plan, say)
                     if self.check:
-                        record["host"] = self.check.judge(plan.out, record["speed"],      # H3 not on a staged run (D-099)
+                        record["host"] = self.check.judge(plan.out, record["speed"],      # H3 not on a staged run
                                                           staged=plan.scenario == HC.STAGED_SCENARIO)
                         if not record["host"]["ok"]:            # set aside, held, made again: it uses none of the tries (5.1)
                             self.check.set_aside(plan.out, {**record, "finished_utc": now()}, say)
@@ -1098,7 +1098,7 @@ SESSION_HOST = "host.json"
 
 
 def session_host(directory, host, step):
-    """A calibration session is made on one host (K5, as departure 31 for pins) and on one PC (K10, D-096): the first step to run in
+    """A calibration session is made on one host (K5, as departure 31 for pins) and on one PC: the first step to run in
     `directory` records the kernel release, MemTotal, the CPU model and VirtualBox's host version in host.json (and refuses when it
     cannot read the PC: the record it leads to must name it), and a later step on a host with another kernel, a MemTotal more than 1 %
     away, another CPU model or another VirtualBox host version refuses before any run."""
@@ -1275,7 +1275,7 @@ def main(argv=None, host=None):
     except GC.Paused as exc:
         print(str(exc), file=sys.stderr)
         return EXIT_PAUSED
-    except StepRuleStop as exc:                 # a step's own rule: NOT FROZEN (prereg 6), a code of its own (T-115 H-1)
+    except StepRuleStop as exc:                 # a step's own rule: NOT FROZEN (prereg 6), a code of its own
         print(f"StepRuleStop: {exc} [NOT FROZEN, exit {EXIT_NOT_FROZEN}]", file=sys.stderr)
         return EXIT_NOT_FROZEN
     except (CalibrationStop, GC.CampaignError, X.RunFailed) as exc:
@@ -1337,7 +1337,7 @@ def _dispatch(args, host):
     host = host or _host_for(args, template, timeline)
     if args.command == "origin":
         session_host(out, host, "origin")
-        kept = kept_origin(out, template)       # a resumed R1 keeps a complete origin step of this estimator (T-115 H-3)
+        kept = kept_origin(out, template)       # a resumed R1 keeps a complete origin step of this estimator
         if kept:
             print(f"origin kept: {kept[0]} {kept[1]}")
             return EXIT_OK
@@ -1379,5 +1379,5 @@ def _run_step(args, runner, template, cal_path, out, timeline):
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored (T-105 F3)
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored
     sys.exit(main())

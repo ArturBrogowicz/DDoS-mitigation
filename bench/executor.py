@@ -79,7 +79,7 @@ DAEMON = os.path.join(REPO, "control_plane.py")
 # the daemon reads the host's default Nginx logs (control_plane.py NGINX_LOG_FILE and NGINX_ERROR_LOG), and every run has its own: with
 # a daemon, Nginx writes both, the run's first and this feed beside it (several access_log and error_log lines may stand at one level)
 FEED_ACCESS_LOG, FEED_ERROR_LOG = "/var/log/nginx/ddos_ml_access.log", "/var/log/nginx/error.log"
-FEED_BEFORE = "feed_before"               # where a run with a daemon keeps what the host's Nginx logs held before it (T-028 F-06)
+FEED_BEFORE = "feed_before"               # where a run with a daemon keeps what the host's Nginx logs held before it
 # every other variable the daemon reads, set, so that nothing of the operator's environment reaches it (GRU_ONLY=1 there would turn
 # its rules off); MITIGATION_BACKEND and BAN_EVENTS are the mode's and the run's. L7_SOCKET_PATH is read only with L7_SHADOW=1,
 # and SLOW_PC_ENFORCE, _KILL_FILE, _RECORD, _T, _F, _K (P4's per-connection rule) are used only with SLOW_PC=1, and the L7 v2
@@ -102,9 +102,9 @@ READY_PATH = O.SAMPLE_URLS["C0"]          # the origin has no route at "/": it a
 # launch chain: the attack began 0.32 s early on 2.5 s, so the legit schedules began about 2.8 s after their launch (taking the
 # attack's 0.15 s as known), and the setting is 2.9 s
 # (docs/HG1C_DESIGN.md 25). A legit stream's own launch does not depend on it (`launch_due`); the stack-cost telemetry offset and
-# the deadline do, and so did the attack's launch until K23. K23 (post hoc, D-114, 2026-11-16): in P2-2
+# the deadline do, and so did the attack's launch until K23. K23 (post hoc, 2026-11-16): in P2-2
 # the attack, launched on the fixed delay, began 0.16-0.52 s early by the exit-based estimate, and three runs passed the 0.5 s limit
-# ([INFERENCE] the legit engines took that much longer than 2.9 s to start their schedules, more with 32 on their one CPU than with 29
+# (an inference: the legit engines took that much longer than 2.9 s to start their schedules, more with 32 on their one CPU than with 29
 # and later in the campaign). The executor now watches the first legit group's engines start (each one's event loop,
 # `Host.loop_started`) and launches the attack from the median of those starts, plus ENGINE_T0_OFFSET_S (`LoopWatch`); on a host that
 # cannot tell, or when fewer than a majority are seen in time, it keeps the fixed delay. A later legit step is launched as before.
@@ -300,7 +300,7 @@ def topology_steps(namespaces):
 def stack_steps(out, calibration_path, python, pins, conf_sha256, bench=None, conf_name="nginx_unprotected.conf", feed=False):
     """The server stack in `server_ns`: the origin under gunicorn, then Nginx on the rendered configuration (`conf_name` of the
     repository; with `feed`, the daemon's feed beside the run's logs: what the host's logs held is moved into the run first, so that
-    Nginx starts them afresh and nothing of them is erased, T-028 F-06)."""
+    Nginx starts them afresh and nothing of them is erased)."""
     bench = bench or HERE
     pin = ("taskset", "-c", pins["server"])
     env = (("ORIGIN_CALIBRATION", calibration_path), ("ORIGIN_SEED", str(ORIGIN_SEED)))
@@ -1084,7 +1084,7 @@ def _utc(t):
 
 
 def write_json(path, obj):
-    """`obj` as JSON at `path`, crash-safe (K6, T-092 finding 2): written to a temporary file that is synced to the disk, renamed over
+    """`obj` as JSON at `path`, crash-safe: written to a temporary file that is synced to the disk, renamed over
     `path`, and the directory synced, so that a host reset leaves the old file or the new one, never an empty one."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".tmp", "w", encoding="utf-8") as fh:
@@ -1145,7 +1145,7 @@ PROVENANCE_FILES = ("origin.py", "loadgen.py", "loadtools.json", "population.py"
 # what a protected run's daemon is made of (paths in the checkout): hashed into the run's provenance
 DAEMON_FILES = ("control_plane.py", "ban_events.py", "xdp_ddos_filter.c", "l7_engine.py", "l7_ingest.py", "GRU_ML_model.py",
                 "training_results/feature_config_testbed.json")
-# H-01 (T-017; fixed on fix/daemon-robustness): one request with a byte that is not UTF-8 ended the daemon's main loop, whose finally
+# H-01 (fixed on fix/daemon-robustness): one request with a byte that is not UTF-8 ended the daemon's main loop, whose finally
 # detached XDP and lifted every ban. A daemon launched for a result must come from a checkout that has the fix (docs/HG1C_DESIGN.md
 # 15). The run records whether it has: the fix's first commit is an ancestor of HEAD, or both of the daemon's log tailers read
 # undecodable bytes as U+FFFD (the fix's change, which a rebase keeps). A run without it is recorded and warned of, not refused.
@@ -1156,7 +1156,7 @@ H01_DECODE = re.compile(r"""\bopen\([^)]*\berrors\s*=\s*['"]replace['"]""")     
 
 def h01_tailers(source):
     """How many of the daemon's two log tailers (H01_TAILERS) open their log with errors='replace', whatever else the call says: 2 with
-    the H-01 fix, on fix/daemon-robustness and with fix/rudy-client-ip's newline='\\n' alike (T-028 F-07), 0 without it. A signature
+    the H-01 fix, on fix/daemon-robustness and with fix/rudy-client-ip's newline='\\n' alike, 0 without it. A signature
     of the fix's effect, not a count of one exact line."""
     found = 0
     for name in H01_TAILERS:
@@ -1194,7 +1194,7 @@ def provenance(plan, host=None):
     return out
 
 
-# docs/HG1C_DESIGN.md departure 30 (D-045): how long the timer gate waits after a refused probe before it probes again
+# docs/HG1C_DESIGN.md departure 30: how long the timer gate waits after a refused probe before it probes again
 TIMER_REPROBE_S = 30.0
 
 
@@ -1232,7 +1232,7 @@ def timer_wait_text(wait_gate_min):
 
 
 def timer_gate(host, plan, wait_gate_min=30.0, say=None, note=None):
-    """The timer of the legit streams' CPU, which every run takes (docs/HG1C_DESIGN.md departure 30, D-045): a probe must have p99
+    """The timer of the legit streams' CPU, which every run takes (docs/HG1C_DESIGN.md departure 30): a probe must have p99
     below the plan's `timer_limit_ms`. After a refused probe it waits TIMER_REPROBE_S and probes again, until a probe passes or
     `wait_gate_min` minutes have passed since the first, so that 0 is one probe; a probe that cannot be read is a refused one. The
     limit does not move. Returns the passing probe and the record of every probe; EnvironmentRefused, with the same record and the
@@ -1275,7 +1275,7 @@ def environment(host, plan, gate="full", wait_gate_min=30.0, say=None, note=None
     since the load a run leaves is its own and would make every next run wait for it to decay. Refuses with EnvironmentRefused;
     the caller may wait and ask again. A plan that gives the executor a CPU of its own (PIN_PLAN_DAEMON: every run of a campaign
     with a daemon, the warm-up too) has that CPU's timer probed as well, after the gate, and recorded (`timer_executor`), never
-    judged: the executor's reaper threads stamp the streams' exits, which the run's clock is made of (T-039 V-33)."""
+    judged: the executor's reaper threads stamp the streams' exits, which the run's clock is made of."""
     say = say or (lambda m: None)
     up, load = float(host.read_text("/proc/uptime").split()[0]), float(host.read_text("/proc/loadavg").split()[0])
     if gate == "full":
@@ -1802,7 +1802,7 @@ def start_mitigation(host, plan, log, procs, sampler):
 
 def feed_before(plan, host):
     """What the host's Nginx logs held before a run with a daemon, now in the run (FEED_BEFORE): bytes per file, None for one there
-    was not. Recorded in the run's provenance (T-028 F-06)."""
+    was not. Recorded in the run's provenance."""
     out = {}
     for path in (FEED_ACCESS_LOG, FEED_ERROR_LOG):
         seen = host.stat(f"{plan.out}/{FEED_BEFORE}/{os.path.basename(path)}")
@@ -1852,7 +1852,7 @@ def origin_log_says(path):
 
 
 def origin_validity(plan, procs, t_launch):
-    """Why a run whose origin did not last the timeline is not sound (docs/HG1C_DESIGN.md departure 34, D-063), looked at when the
+    """Why a run whose origin did not last the timeline is not sound (docs/HG1C_DESIGN.md departure 34), looked at when the
     timeline is over and before the teardown stops it, as the daemon is: once gunicorn has stopped, Nginx answers 502, and that would
     read as harm. It looks at gunicorn's master only, so a worker that was replaced is no exit. `t_launch` is when the legit streams
     were launched."""
@@ -1865,10 +1865,10 @@ def origin_validity(plan, procs, t_launch):
 
 
 def nginx_validity(host, plan):
-    """Why a run whose Nginx did not last the timeline is not sound (docs/HG1C_DESIGN.md departure 35, D-065): nothing holds the daemon
+    """Why a run whose Nginx did not last the timeline is not sound (docs/HG1C_DESIGN.md departure 35): nothing holds the daemon
     after its launcher returned, and once it is gone every request fails, which would read as harm. It is told to quit when the run is
     over, as P4's and P1's runners tell theirs, and a quit that fails says that it had gone, in P4's words (eval/p4_runner.py). That a
-    quit to a dead master exits non-zero is [CLAIMED], NOT RUN on this VM."""
+    quit to a dead master exits non-zero is claimed, not run on this VM."""
     code = host.run(["nginx", "-c", f"{plan.out}/nginx.conf", "-s", "quit"], ns=SERVER_NS).code
     return [] if code == 0 else [f"nginx was not running at the run's end: its quit exited {code}"]
 
@@ -1907,7 +1907,7 @@ def daemon_validity(host, plan, procs, daemon, sampler, t_launch):
     cpu = {"samples": len(shares), "mean_pct": round(statistics.fmean(shares), 2) if shares else None,
            "max_pct": max(shares, default=None), "seconds": round(seconds, 2)}
     feed = {path: host.stat(path) for path in (FEED_ACCESS_LOG, FEED_ERROR_LOG)}
-    for path, now in feed.items():                  # T-028 F-04: logrotate, or anything else, during the run
+    for path, now in feed.items():                  # logrotate, or anything else, during the run
         then = (daemon.get("feed_at_ready") or {}).get(path)
         if then is None or now is None or now[0] != then[0]:
             reasons.append(f"the daemon's feed {path} was replaced or removed during the run (inode {then and then[0]} at readiness, "
@@ -1945,7 +1945,7 @@ class LoopWatch:
     launch on the fixed delay, whichever is first. The zero is ENGINE_T0_OFFSET_S after the loops' start: an engine's schedule
     begins that long after its loop does (bench/loadgen.py), and startup_delay_attack_s, which the attack's launch takes off, is
     from a launch to the schedule's zero (S1's "an attack loop begins after its own launch, 0.13 to 0.15 s", as the estimator sees
-    a start; review M1, T-125: S1's table calls it the "loop", but it is the schedule's zero). With fewer than a majority seen by
+    a start; the earlier table calls it the "loop", but it is the schedule's zero). With fewer than a majority seen by
     the cap, or on a host that cannot tell, `zero` stays None and
     the attack is launched on the fixed delay (launch_due), as before K23. Every run has one, so that a control run is timed as the
     runs with an attack. An engine is stamped at the look that sees it, so a look that comes late (the executor descheduled) makes
@@ -2234,7 +2234,7 @@ def execute(plan, host, gate="full", allow_dirty=False, clean=False, wait_gate_m
     log = EventLog(f"{out}/executor.log", host, say)
     t_begin = host.monotonic()
 
-    def gate_so_far(timer):                  # on disk through the wait: a stop during it leaves the probes (D-045, T-047 G-01)
+    def gate_so_far(timer):                  # on disk through the wait: a stop during it leaves the probes
         write_json(f"{out}/environment.json", {"gate_unfinished": True, "gate_mode": gate, **timer})
 
     try:
@@ -2679,5 +2679,5 @@ def clock_text(result, out):
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored (T-105 F3)
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored
     sys.exit(main())

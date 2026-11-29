@@ -48,7 +48,7 @@ HOST_SHAPE = {"uname": str, "cpus": int, "mem_mib": int, "origin_seed": int, "or
               "loadgen_sha256": "sha", "pins": {k: str for k in PINS},
               "gunicorn": {"version": str, "workers": int, "threads": int, "nofile": int},
               "nginx": {"version": str, "conf_sha256": "sha"}}
-# the PC the VM ran on (K10, D-096): the VM has run on two PCs with the same kernel and MemTotal, which K5's check cannot tell apart.
+# the PC the VM ran on: the VM has run on two PCs with the same kernel and MemTotal, which K5's check cannot tell apart.
 # A record of schema 2 names its PC by the guest's CPU model (/proc/cpuinfo's "model name") and VirtualBox's host version (the kernel
 # line "vboxguest: host-version: ..."); a record of schema 1 (the record of 2026-11-04) names none and is not judged on it
 PC_KEYS = ("cpu_model", "vbox_host_version")
@@ -231,7 +231,7 @@ def _drift_v2_problems(ref, gate):
         _summary_problems(p, "drift_reference.legit", legit, n)
     if not isinstance(attack, dict):
         return p + ["drift_reference.attack: an object of family -> its runs, means, SDs and tolerances"]
-    if not attack:                                  # T-105 F7: a check on means with no family would confirm nothing and pass
+    if not attack:                                  # a check on means with no family would confirm nothing and pass
         return p + ["drift_reference.attack: at least one family (a session in which no family has a knee is not frozen)"]
     if set(attack) - set(DRIFT_FAMILIES):
         return p + [f"drift_reference.attack: families of the drift check only ({', '.join(DRIFT_FAMILIES)})"]
@@ -437,7 +437,7 @@ def pc_unnamed(facts):
 
 def pc_problems(reference, facts, what):
     """Why the running host's PC (`facts`' cpu_model and vbox_host_version) is not the one `reference` names (a record's host, a
-    session's host.json): another CPU model or VirtualBox host version (K10, D-096). A key the reference does not carry is not judged
+    session's host.json): another CPU model or VirtualBox host version. A key the reference does not carry is not judged
     (a record of schema 1 names no PC); one it carries that this host cannot read, or that is empty, is a difference."""
     out = []
     for key, (label, prep) in PC_WORDS.items():
@@ -530,7 +530,7 @@ def drift_ok(frozen_q, frozen_p95, q, p95):
 
 
 def drift_attack_ok(gate, frozen_q, frozen_p95, q, p95):
-    """Design 7.2 step 7 for an attack run, as departed from on 2026-11-04 (docs/HG1C_DESIGN.md departure 33, D-062): `Q` within the
+    """Design 7.2 step 7 for an attack run, as departed from on 2026-11-04 (docs/HG1C_DESIGN.md departure 33): `Q` within the
     record's gate.floor_pp and p95 within its gate.floor_log2_p95, in log2, of the frozen values, else no campaign starts. The reasons
     name the tolerance that failed. A `Q` or a p95 that is missing, or a p95 that is not positive, cannot be compared and fails."""
     floor_pp, floor_log2 = gate["floor_pp"], gate["floor_log2_p95"]

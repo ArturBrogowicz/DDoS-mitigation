@@ -5,7 +5,7 @@ check. Nothing here starts, stops or changes anything; bpftool and the journal n
     python3 bench/packets/prechecks.py --packet R2a --session DIR --minutes 180 --commit SHA [--record FILE]
     python3 bench/packets/prechecks.py paired OUT_DIR --started EPOCH     # R1's gate on P-1's paired check (K20b; exit 0 or 2)
 
-Every check fails closed (T-105 F5): a command that failed or printed nothing where it always prints something is a problem, never a
+Every check fails closed: a command that failed or printed nothing where it always prints something is a problem, never a
 clean reading.
 """
 import argparse
@@ -32,7 +32,7 @@ JOB_PROGRAMS = re.compile(r"(^|/)(apt|apt-get|aptitude|dpkg|unattended-upgr\S*|u
 TESTBED_LEFT = re.compile(r"(^|/)(nginx|gunicorn)(:|\s|$)|loadgen\.py|control_plane\.py")
 QUIET_PCT = 5.0                              # no process that is not the testbed's above 5 % of a CPU over a 60-s sample
 # the host the programme holds fixed (D2): kernel 7.0.0-42, 8 GiB of guest memory (MemTotal 7,422 MiB), and the PC that runs every
-# measurement until 2026-12-03, the laptop (D-096, K10: the CPU model and VirtualBox host version its guest saw at the boot of
+# measurement until 2026-12-03, the laptop (K10: the CPU model and VirtualBox host version its guest saw at the boot of
 # 2026-11-14 11:41Z); R1 is checked against it, every later packet against the session's first step (host.json, K5, K10)
 PROGRAMME_HOST = {"uname": "Linux ddos-mitigation 7.0.0-42-generic x86_64", "mem_mib": 7422,
                   "cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics", "vbox_host_version": "7.2.10r174163"}
@@ -40,7 +40,7 @@ PACKETS = ("R1", "R2a", "R2b", "R2c", "R3", "R4", "P2-1", "P2-2")
 # 5.2's frozen hashes: what the steps run from, by content against the pinned commit (with the frozen record, wherever in the tree)
 FROZEN = ("bench", "eval", "nginx.conf", "nginx_unprotected.conf", "control_plane.py", "xdp_ddos_filter.c", "test_distributed_suite.py")
 COMMIT_ID = re.compile(r"[0-9a-f]{7,40}")
-# R1's gate on P-1, the paired check of the two probe contexts (prereg 5.3 [PROPOSAL P-1]; T-115 M-1; K20b, a candidate until the user
+# R1's gate on P-1, the paired check of the two probe contexts (prereg 5.3, proposal P-1; K20b, a candidate until the user
 # approves P-1): R1 starts only if bench/vm/paired_check.py's OUT_DIR/paired.json is of its schema, says exit 0 and ok (|D| within 5 %,
 # every probe read), was judged in this boot (its "boot_id", /proc/sys/kernel/random/boot_id) and at most PAIRED_MAX_AGE_S before the
 # packet starts ("judged_utc", written as %Y-%m-%dT%H:%M:%S.%fZ in UTC): "right before the hold"; and was written by `paired_check.py
@@ -57,7 +57,7 @@ EXIT_PAIRED_REFUSED = 2
 
 def check_tree(porcelain, head, commit):
     """The tree is clean (git status --porcelain --untracked-files=no printed nothing, and succeeded: None is a failed command) and
-    HEAD is the pinned commit, which a packet must have (--commit). A HEAD that cannot be read is a problem, never a pass (T-105 F5)."""
+    HEAD is the pinned commit, which a packet must have (--commit). A HEAD that cannot be read is a problem, never a pass."""
     if porcelain is None:
         out = ["git status failed: whether the tree is clean cannot be read"]
     else:
@@ -126,7 +126,7 @@ def check_chrony(tracking, sources):
 
 
 def _json_list(text, what):
-    """A JSON list a command printed, or (None, the problem): nothing printed, or not a JSON list, is a problem (T-105 F5)."""
+    """A JSON list a command printed, or (None, the problem): nothing printed, or not a JSON list, is a problem."""
     if not (text or "").strip():
         return None, f"{what} printed nothing: it cannot be read"
     try:
@@ -177,7 +177,7 @@ def check_testbed_free(netns, ps_args, xdp_progs_json):
 
 def check_quiet(pidstat_text):
     """No process that is not the testbed's above 5 % of a CPU over a 60-s sample (pidstat -u -l 60 1; hostcheck.is_testbed). Output
-    with no sample in it is a problem (T-105 F5)."""
+    with no sample in it is a problem."""
     samples = HC.parse_pidstat(pidstat_text, interval=60.0)
     if not samples:
         return ["pidstat gave no sample: whether the host is quiet cannot be read"]
@@ -269,7 +269,7 @@ def paired_main(argv):
 
 def _sh(argv, timeout=90, stdin=None):
     """What a command printed, or None when it failed (it could not start, timed out or exited non-zero): a failed command is never
-    read as empty output (T-105 F5)."""
+    read as empty output."""
     try:
         r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False, input=stdin)
     except (OSError, subprocess.TimeoutExpired):
@@ -359,5 +359,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored (T-105 F3)
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored
     sys.exit(main())

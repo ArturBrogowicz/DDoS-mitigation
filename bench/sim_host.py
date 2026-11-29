@@ -36,13 +36,13 @@ import population as P
 BASE_EPOCH = 1_798_000_000.0              # the virtual clock's wall time at its zero
 # what S1 and S1b measured on loopback and S4 with the real launch chain (docs/HG1C_DESIGN.md 14, 25), which the executor's settings cover:
 # from a launch to the engine's schedule's zero (S1's truth, the first arrival less the first send). Its loop, which K23's watch sees,
-# begins ENGINE_T0_OFFSET_S before that (bench/loadgen.py), so the model starts it there (review M1, T-125)
+# begins ENGINE_T0_OFFSET_S before that (bench/loadgen.py), so the model starts it there
 LEGIT_STARTUP_S = 2.8                     # a legit engine's schedule begins this long after its launch when 29 are launched at once on one CPU
 ATTACK_STARTUP_S = 0.14                   # an attack engine's, on CPUs of its own
 EXIT_DELAY_PER_REQUEST_S = 8e-6           # an engine exits this much later for each request it sent
 NGINX_FORK_S = 0.05                       # the launcher of the Nginx daemon returns this long after the daemon has forked
 # the mitigation daemon (control_plane.py), as far as the protected arms need it (HG4, docs/HG1C_DESIGN.md 15). The times are the model's
-# assumptions, not measurements: a smoke run (AP-5) measures them
+# assumptions, not measurements: a smoke run measures them
 DAEMON_PROGRAM = "control_plane.py"
 DAEMON_STARTUP_S = 4.0                    # it compiles the XDP program and loads its model before it attaches XDP and listens
 DAEMON_STOP_S = 0.2                       # on SIGINT its finally detaches XDP and it exits 0
@@ -824,7 +824,7 @@ class SimHost(X.Host):
     def _cmd_nginx(self, a, ns, stdin, cpus=None):
         """Nginx run to completion with its output captured: the daemon forks and the call, whose pipes it holds, returns at its timeout.
         With `-s quit` it signals the master and exits at once: 1 with no master to signal (as the runners of P1 and P4 take it; the code
-        is [CLAIMED], not run). A stubborn Nginx does not end on it, and is left for the teardown to kill."""
+        is claimed, not run). A stubborn Nginx does not end on it, and is left for the teardown to kill."""
         if "-s" in a:
             nginx = [p for p in self.alive() if p.role == "nginx"]
             if not any("master process" in p.argv for p in nginx):

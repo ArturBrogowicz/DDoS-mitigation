@@ -231,7 +231,7 @@ def load_state(out, fp):
     """campaign.json of `out`, checked against `fp`; None if the campaign is new. The pin plan is part of `fp`. A record without
     one was made before the campaigns recorded their pins (HG4), possibly under D14's first plan (`population.PIN_PLAN_BEFORE_D032`:
     the legit streams and the timer gate on CPU 6), which no plan of this code is: it is read as that plan and refused, so that one
-    campaign never mixes two layouts (T-039 V-22). Fails closed: such a campaign is not resumed; another directory starts anew."""
+    campaign never mixes two layouts. Fails closed: such a campaign is not resumed; another directory starts anew."""
     path = os.path.join(out, CAMPAIGN)
     if not os.path.exists(path):
         if os.path.isdir(out) and os.listdir(out):
@@ -279,8 +279,7 @@ def read_json(path):
 
 
 def read_done(run_path, say=None):
-    """A finished run's record, or None. An empty or unreadable DONE (a host reset in the half minute after it was written, T-092
-    finding 2) is read as absent and said: the run is made again (K6)."""
+    """A finished run's record, or None. An empty or unreadable DONE (a host reset in the half minute after it was written) is read as absent and said: the run is made again (K6)."""
     path = os.path.join(run_path, DONE)
     if not os.path.exists(path):
         return None
@@ -329,7 +328,7 @@ def plans_of(scn, cal, cal_path, scenario_sha, out_dir, seed, opts):
 def keep_unfinished(parent, name, run_path):
     """What must outlive an unfinished run about to be removed, copied beside it as <name>.unfinished.<k>.<file>, one k for one run:
     its ban file (a legit identity its daemon banned still counts against the protected arm, harm_gate.campaign_benign_bans), and its
-    gate's record and log (every timer probe stays on record, D-045, and a resume starts a new wait: docs/HG1C_DESIGN.md departure 32).
+    gate's record and log (every timer probe stays on record, and a resume starts a new wait: docs/HG1C_DESIGN.md departure 32).
     Says what it kept, for the message about the removal."""
     files = [(f, what) for f, what in KEPT_OF_UNFINISHED if os.path.isfile(os.path.join(run_path, f))]
     if not files:
@@ -484,16 +483,16 @@ def at_campaign_level(scn, cal, opts):
     return dataclasses.replace(scn, intensity={**scn.intensity, "level": 2 * float(knee)})
 
 
-# docs/HG1C_DESIGN.md departure 39 (D-071, the user's, 2026-11-06, before any HG4 data; R-020): a campaign with protected arms (HG4) runs
+# docs/HG1C_DESIGN.md departure 39 (decided 2026-11-06, before any HG4 data): a campaign with protected arms (HG4) runs
 # these families at this multiple of the frozen knee, which their HG4 spec states as a number; every other family at the knee
 HG4_KNEE_MULTIPLE = {"cheap_static_flood": 2}
-# D-077: a spec made for HG4 runs only with protected arms, so that HG3's 2 x knee confirmation keeps one spec (and one spec hash): the
+# A spec made for HG4 runs only with protected arms, so that HG3's 2 x knee confirmation keeps one spec (and one spec hash): the
 # HG3 spec of the same family, with --confirm-2x-knee
 HG4_ONLY_SPECS = {"cheap_static_flood_hg4": "cheap_static_flood"}
 
 
 def spec_problem(scn, opts):
-    """Why this spec may not be planned or run as the campaign is asked for, or None: an HG4 spec without protected arms (D-077)."""
+    """Why this spec may not be planned or run as the campaign is asked for, or None: an HG4 spec without protected arms."""
     if scn.id in HG4_ONLY_SPECS and not opts.modes:
         hg3 = HG4_ONLY_SPECS[scn.id]
         return (f"{scn.id} is HG4's spec and runs only with protected arms (--modes; D-071, D-077); without them use {hg3}, and "
@@ -793,5 +792,5 @@ def main(argv=None, host=None):
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored (T-105 F3)
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored
     sys.exit(main())
