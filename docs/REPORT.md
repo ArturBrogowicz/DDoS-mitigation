@@ -2,7 +2,7 @@
 
 **Repository:** `/home/artur/DDoS-mitigation/code` @ `6fc27fa` (= `origin/main`, clean tree) · **VM:** `ddos-mitigation`, Ubuntu 26.04, kernel 7.0.0-38 · **Review date:** 2026-10-11 (UTC)
 **Reviewer access:** user `artur` (uid 1000) with passwordless sudo — *not* a root login as the brief assumed. All outputs live in `/root/project_analysis/` (written via `sudo tee`); every command is in `commands.log`. Nothing in the repo was modified; no forbidden script was run; no traffic was sent; no XDP/sysctl/iptables change was made.
-**Evidence tags:** **[FACT]** = verified by file:line, command output or computation; **[INFERENCE]** = reasoned from facts; **[SIM]** = offline simulation (synthetic inputs through the real model).
+**Evidence tags:** **** = verified by file:line, command output or computation; **(inference)** = reasoned from facts; **[SIM]** = offline simulation (synthetic inputs through the real model).
 
 ---
 
@@ -10,7 +10,7 @@
 
 **What the system is.** A single Python daemon (`control_plane.py`) attaches a BCC-compiled XDP program to `veth_server` inside `server_ns`. The XDP program drops black-listed IPv4 sources and records per-source counters (`telemetry_map`) and per-5-tuple forward features (`flow_map`). Four userspace engines ban sources into the XDP blacklist (or iptables): L4 heuristics (SYN rate, non-SYN volume, idle-connection "SlowConn" via `ss`, low-and-slow SYN), an L7 Nginx-access-log rate/error heuristic, an error-log R.U.D.Y. detector, and a 2×64 GRU fed with 15-step per-IP sequences of XDP flow snapshots (p>0.95 ×3). A 1,534-line harness builds a 20-client/5-bot namespace testbed on one Linux bridge and compares XDP, iptables and unprotected modes across 10 attack scenarios.
 
-**Overall health.** The enforcement mechanism works: in XDP mode `PreStack_Dropped ≈ PPS_Rx` (≈1.0–1.19 M pps) while `IP_InReceives` falls to 22–64 pps; in iptables and unprotected modes 0.54–0.97 M pps reach the IP layer [FACT]. The Tier-1 model training is **bit-for-bit reproducible** and its reported test F1 0.9963 reproduces exactly [FACT]. **However, the comparative results do not measure what the thesis figures say they measure**, and the ML evidence does not support generalisation claims:
+**Overall health.** The enforcement mechanism works: in XDP mode `PreStack_Dropped ≈ PPS_Rx` (≈1.0–1.19 M pps) while `IP_InReceives` falls to 22–64 pps; in iptables and unprotected modes 0.54–0.97 M pps reach the IP layer. The Tier-1 model training is **bit-for-bit reproducible** and its reported test F1 0.9963 reproduces exactly. **However, the comparative results do not measure what the thesis figures say they measure**, and the ML evidence does not support generalisation claims:
 
 **Top 5 risks**
 1. **Testbed L2 defect (Critical).** All 25 client/bot interfaces are named `veth_in`; udev's `MACAddressPolicy=persistent` derives the MAC from the name, so (almost) all of them share **12:af:eb:2d:8a:f2** on one bridge (proven by recomputing systemd's hash, and by 90 kernel "duplicate address" messages). Server→client frames go to whichever port last sent that MAC. While bots transmit, including after they are banned, legit responses are delivered into bot namespaces. Run-level flood availability tracks the number of colliding interfaces (Spearman ρ = −0.84, p = 0.005), not the defence mode.
@@ -26,7 +26,7 @@
 4. Re-scope the ML claims. Report IP-level results with CIs, the deployment policy (0.95×3) and its time-to-detect. Add GRU-only vs heuristics-only ablations, and re-capture with a realistic benign mix (keep-alive, HTTPS/HTTP2, browsers, NAT, varied request sizes and OS fingerprints) and held-out families.
 5. For the GRU's input, move to **Nginx request sequences** with an extended log format, keeping XDP for L3/L4 detection and for enforcement. Decide with the decisive experiment in §9.5. Confidence: moderate.
 
-**What the current data *does* support:** XDP drops banned traffic before the IP stack (strong) [FACT]. The heuristics ban ≥4/5 bots within the timeouts in all 10 scenarios in both protected modes [FACT]. The protected Nginx config (`limit_req`/`limit_conn`) materially protects availability against the HTTP and Yo-Yo floods used here [FACT/INFERENCE].
+**What the current data *does* support:** XDP drops banned traffic before the IP stack (strong). The heuristics ban ≥4/5 bots within the timeouts in all 10 scenarios in both protected modes. The protected Nginx config (`limit_req`/`limit_conn`) materially protects availability against the HTTP and Yo-Yo floods used here (/INFERENCE).
 
 ---
 
@@ -83,10 +83,10 @@ flowchart LR
 ```
 
 ### 3.2 End-to-end data flows
-* **Packet path** [FACT `xdp_ddos_filter.c:49-148`]: ETH → IPv4 only (else `XDP_PASS`) → blacklist lookup (drop + atomic counter) → L4 parse (TCP/UDP header at `ip + ihl*4`, no fragment/ihl/doff/version checks) → `telemetry_map` (packets, SYNs, bytes, first-seen) → `flow_map` (first/last seen, IAT max, fwd packets, payload bytes, header bytes, max payload, init window) → `XDP_PASS`.
-* **Telemetry thread** [FACT `control_plane.py:551-777`]: sleep 1 s → TTL sweep → idle eviction (60 s) → drain GRU results → `ss -tan state established` → per-IP **cumulative→delta** (not time-normalised) → SYN > 200, non-SYN > 5000, SlowConn (≥8 ESTAB & <250 B for 3 intervals), Low-SYN (≥3 SYN & 0 ESTAB & no handshake in 15 s for 4 intervals) → unless "volumetric suppression" is active: iterate the whole `flow_map`, append 8-feature snapshots of TCP flows whose packet count advanced to the per-IP deque(15), enqueue full windows → aggregate SYN > 5000 or pkts > 50 000 ⇒ suppression for 15 s (+ `sysctl tcp_syncookies=1`).
-* **Inference thread** [FACT `:461-490`]: GRU on (1,15,8) → probability → result queue, drained only once per poll by the telemetry thread → p > 0.95 three times in a row (results can come from the same poll) → ban unless suppressed [`:493-549`].
-* **L7 path** [FACT `:809-868`]: tail JSON access log → per-IP 10-s window → `rps > 50` or `(error_ratio > 0.8 and rps > 10)`, errors = `status ≥ 400 and != 503` → ban + `ss -K`. **R.U.D.Y. path** [`:398-459`]: regex on error log ("client timed out … while reading client request body"), 3 in 60 s → ban.
+* **Packet path** (`xdp_ddos_filter.c:49-148`): ETH → IPv4 only (else `XDP_PASS`) → blacklist lookup (drop + atomic counter) → L4 parse (TCP/UDP header at `ip + ihl*4`, no fragment/ihl/doff/version checks) → `telemetry_map` (packets, SYNs, bytes, first-seen) → `flow_map` (first/last seen, IAT max, fwd packets, payload bytes, header bytes, max payload, init window) → `XDP_PASS`.
+* **Telemetry thread** (`control_plane.py:551-777`): sleep 1 s → TTL sweep → idle eviction (60 s) → drain GRU results → `ss -tan state established` → per-IP **cumulative→delta** (not time-normalised) → SYN > 200, non-SYN > 5000, SlowConn (≥8 ESTAB & <250 B for 3 intervals), Low-SYN (≥3 SYN & 0 ESTAB & no handshake in 15 s for 4 intervals) → unless "volumetric suppression" is active: iterate the whole `flow_map`, append 8-feature snapshots of TCP flows whose packet count advanced to the per-IP deque(15), enqueue full windows → aggregate SYN > 5000 or pkts > 50 000 ⇒ suppression for 15 s (+ `sysctl tcp_syncookies=1`).
+* **Inference thread** (`:461-490`): GRU on (1,15,8) → probability → result queue, drained only once per poll by the telemetry thread → p > 0.95 three times in a row (results can come from the same poll) → ban unless suppressed [`:493-549`].
+* **L7 path** (`:809-868`): tail JSON access log → per-IP 10-s window → `rps > 50` or `(error_ratio > 0.8 and rps > 10)`, errors = `status ≥ 400 and != 503` → ban + `ss -K`. **R.U.D.Y. path** [`:398-459`]: regex on error log ("client timed out … while reading client request body"), 3 in 60 s → ban.
 * **Ban** [`:234-287`]: XDP `blacklist_map[ip]=0` (prints "Rule is active on hardware") or `ip netns exec server_ns iptables -A INPUT -s ip -j DROP`. TTL 300 s. In iptables mode **the XDP program still runs** (telemetry + flow maps), only enforcement moves.
 
 ### 3.3 Training vs inference (Tier-1, the deployed model) — ✗ marks a divergence
@@ -94,7 +94,7 @@ flowchart LR
 | Aspect | Training (`capture_testbed_dataset.py` → `train_testbed_gru.py`) | Inference (`control_plane.py`) |
 |---|---|---|
 | Data source | XDP `flow_map` | XDP `flow_map` ✓ |
-| XDP attach mode | `XDP_FLAGS_SKB_MODE` (generic) `:155` | `flags=0` → native veth mode `:114` ✗ (native mode disables the peer's GSO, so bulk transfers are counted per-MTU in native vs per-GSO-super-packet in generic) [INFERENCE: negligible for current small-request traffic] |
+| XDP attach mode | `XDP_FLAGS_SKB_MODE` (generic) `:155` | `flags=0` → native veth mode `:114` ✗ (native mode disables the peer's GSO, so bulk transfers are counted per-MTU in native vs per-GSO-super-packet in generic) (inference: negligible for current small-request traffic) |
 | Feature formula | inline copy `:190-194` | `flow_features()` `:213-232` — identical arithmetic, duplicated code ✓/risk |
 | Units | µs, pkts/s | same ✓ |
 | Snapshot unit | flows whose fwd packet count advanced in the 1-s poll | same ✓ |
@@ -108,7 +108,7 @@ flowchart LR
 | Decision | p ≥ 0.5 (all reported metrics) | p > 0.95 × 3 "consecutive" ✗ (never evaluated by the project) |
 | Model selection | val = 3 benign IPs + **1** attacker IP; `f1 >= best` keeps the last epoch tying at 1.0 | — |
 
-### 3.4 Which engine catches which attack *in the current code and data* [FACT: console log + code]
+### 3.4 Which engine catches which attack *in the current code and data* (console log + code)
 
 | Scenario (suite) | Engines seen (6 protected runs) | GRU involvement | Notes |
 |---|---|---|---|
@@ -144,14 +144,14 @@ flowchart LR
 * **Structure.** A module-level script with no `main()`, no config file, CWD-relative paths (`:21,37`), `print` logging, and attach-on-import (`:112-114`), so it cannot be unit-tested. In 4 places a blind `except Exception` swallows errors (`:251,277,487,867`; ruff BLE001/S110).
 * **Lock discipline.** `state_lock` / `banned_ips_lock` are used as documented for the shared dicts. Deviations: `unblock_expired_bans` runs `iptables -D` **while holding** `banned_ips_lock` (`:268-287`), contradicting the rule at `:154-155`. `ban_ip()` is not an atomic test-and-set: the main (L7), RUDY and telemetry threads can ban the same IP concurrently, which yields duplicate `iptables -A` rules (`:249`), and `-D` removes one, so the ban outlives its TTL. `rudy_tracker` is single-threaded (OK).
 * **Unbounded state.** `prev_flow_pk` grows with every flow of any IP that is never idle for 60 s (e.g. a busy NAT), and LRU-evicted kernel flows are never pruned from it. `rudy_tracker` keeps entries for IPs with fewer than 3 timeouts. `inference_queue` is unbounded and drained once per poll (`:203,584`).
-* **Cost per poll.** Full BCC iteration of `flow_map` (up to 262 k entries, ≥2 syscalls/entry) and `telemetry_map`, plus an `ss` subprocess, every second. Measured symptom [FACT]: in iptables mode the UDP flood is *not* dropped in XDP, `flow_map` fills with flood flows, and once suppression expires the daemon spends **35 % (mean) / 101.6 % (max) of a core and 846 MB RSS** at Phase 3. In XDP mode it uses 1–5 %. GRU inference is **0.675 ms + 0.126 ms scaler per snapshot** (1 thread), so ≈ 1,250 snapshots/s/core, unbatched.
+* **Cost per poll.** Full BCC iteration of `flow_map` (up to 262 k entries, ≥2 syscalls/entry) and `telemetry_map`, plus an `ss` subprocess, every second. Measured symptom: in iptables mode the UDP flood is *not* dropped in XDP, `flow_map` fills with flood flows, and once suppression expires the daemon spends **35 % (mean) / 101.6 % (max) of a core and 846 MB RSS** at Phase 3. In XDP mode it uses 1–5 %. GRU inference is **0.675 ms + 0.126 ms scaler per snapshot** (1 thread), so ≈ 1,250 snapshots/s/core, unbatched.
 * **Rates are not time-normalised.** Deltas are compared with per-second thresholds while the loop period is `1 s + work` (`:579,611-616`). When iteration is slow, every rate threshold silently tightens.
-* **Clock correctness.** The flow-age gate compares `time.monotonic_ns()` with `bpf_ktime_get_ns()` (`:711,736`). Both are CLOCK_MONOTONIC, so this is **correct** [FACT].
-* **Suppression is an evasion vector** [INFERENCE]. Any aggregate of >5,000 SYN or >50,000 packets per interval (`:758-760`), even from spoofed sources and repeated every <15 s, pauses all GRU bans and clears every sequence (`:714-721`). The flow-age gate then permanently ignores any flow that spanned the flood (`:736`).
+* **Clock correctness.** The flow-age gate compares `time.monotonic_ns()` with `bpf_ktime_get_ns()` (`:711,736`). Both are CLOCK_MONOTONIC, so this is **correct**.
+* **Suppression is an evasion vector** (inference). Any aggregate of >5,000 SYN or >50,000 packets per interval (`:758-760`), even from spoofed sources and repeated every <15 s, pauses all GRU bans and clears every sequence (`:714-721`). The flow-age gate then permanently ignores any flow that spanned the flood (`:736`).
 * **Ban side effects.** `ss -K dst <ip>` is correct inside `server_ns` (`:332`). The "Rule is active on hardware" message (`:237`) is wrong on veth. Per-IP bans impose collateral damage on NAT/CGNAT users: thresholds of 50 rps, 5,000 non-SYN pkts/s (≈ 58 Mbit/s of 1460-B uploads) and ≥8 idle connections are easily exceeded by many users behind one address.
-* **L7 rule.** 503s are excluded from the error ratio (`:822`), and Nginx's `limit_req`/`limit_conn` reject with **503** (no `limit_req_status`). [FACT] the 10-09 capture log contains 5,803,159 such 503 lines. The error-ratio sub-rule is therefore blind to rate-limited floods, but the **RPS sub-rule still counts them** (every 503 is logged), and that is what bans the wrk bots. The per-line error ratio is recomputed over the whole window: 2.8 µs/line post-ban, 11 µs at 490 entries, **317 µs at 20 k entries** [FACT, `outputs/` bench]. That is quadratic for an un-banned heavy sender, e.g. every HTTP flood under `GRU_ONLY=1`.
-* **R.U.D.Y. detector.** Its regex appears **0 times in all 15 Nginx error logs** on the VM (09-22 → 10-11) [FACT]. The scripts send `Content-Length: 1000000`, which exceeds `client_max_body_size 64k`, so Nginx answers **413** after the headers ("client intended to send too large body", 330× in `error.log.3.gz`). The engine is dead code under this configuration.
-* **SYN cookies.** `tcp_syncookies` is already **1** in a fresh netns: read via `nsenter` from the zombie netns of unprotected run 1, where no daemon ever ran [FACT]. The daemon's `sysctl -w … =1` is a no-op, and "flag reset" never disables anything.
+* **L7 rule.** 503s are excluded from the error ratio (`:822`), and Nginx's `limit_req`/`limit_conn` reject with **503** (no `limit_req_status`). the 10-09 capture log contains 5,803,159 such 503 lines. The error-ratio sub-rule is therefore blind to rate-limited floods, but the **RPS sub-rule still counts them** (every 503 is logged), and that is what bans the wrk bots. The per-line error ratio is recomputed over the whole window: 2.8 µs/line post-ban, 11 µs at 490 entries, **317 µs at 20 k entries** (`outputs/` bench). That is quadratic for an un-banned heavy sender, e.g. every HTTP flood under `GRU_ONLY=1`.
+* **R.U.D.Y. detector.** Its regex appears **0 times in all 15 Nginx error logs** on the VM (09-22 → 10-11). The scripts send `Content-Length: 1000000`, which exceeds `client_max_body_size 64k`, so Nginx answers **413** after the headers ("client intended to send too large body", 330× in `error.log.3.gz`). The engine is dead code under this configuration.
+* **SYN cookies.** `tcp_syncookies` is already **1** in a fresh netns: read via `nsenter` from the zombie netns of unprotected run 1, where no daemon ever ran. The daemon's `sysctl -w … =1` is a no-op, and "flag reset" never disables anything.
 * **`GRU_ONLY`** disables the non-GRU *bans* only. Suppression, the flow-age gate and the L7 computation (now quadratic) keep running.
 
 ### 4.3 Nginx (`nginx.conf`, `nginx_unprotected.conf`)
@@ -159,18 +159,18 @@ flowchart LR
 * `client_header_timeout 5s` covers the *whole* header, and the Slowloris script re-sends every 5 s (`test_distributed_suite.py:1278`), so connections die at 5 s. R.U.D.Y. sends 1 byte every 7 s against `client_body_timeout 5s` and is 413'd anyway.
 * `large_client_header_buffers 2 1k` (`:35`): real browsers with cookies/JWTs above 1 KiB get **400**. Those count as errors in the L7 ratio, so an L7 false ban is likely once their rate exceeds 10 rps. `client_max_body_size 64k` blocks normal uploads.
 * `listen 443 ssl; http2 on` (`:39-40`), but the legit traffic is `http://10.0.0.1/` only (`test_distributed_suite.py:46`). HTTPS and HTTP/2 are never exercised by clients or attackers.
-* Logging: `$time_iso8601` (1-s resolution). The format lacks `$msec`, `$remote_port`, `$connection`, `$connection_requests`, `$request_completion`, `$upstream_response_time`, `$limit_req_status`, `$server_protocol` and `$ssl_protocol`. `error_log … info` inside `http{}` only covers request-level messages. Core startup/bind errors go to **stderr** (build default) and are discarded by the suite. Default `limit_req_log_level error` writes one error line per rejected request: in the 10-09 capture, **1.12 GB access + 1.08 GB error log in ~188 s** (≈ 31 k lines/s, ≈ 44 GB/h) [FACT].
+* Logging: `$time_iso8601` (1-s resolution). The format lacks `$msec`, `$remote_port`, `$connection`, `$connection_requests`, `$request_completion`, `$upstream_response_time`, `$limit_req_status`, `$server_protocol` and `$ssl_protocol`. `error_log … info` inside `http{}` only covers request-level messages. Core startup/bind errors go to **stderr** (build default) and are discarded by the suite. Default `limit_req_log_level error` writes one error line per rejected request: in the 10-09 capture, **1.12 GB access + 1.08 GB error log in ~188 s** (≈ 31 k lines/s, ≈ 44 GB/h).
 * Listen backlog 511 (`ss -ltn` Send-Q). SYN-RECV saturates at **512 = backlog + 1** in every SYN/frag flood (Lead 18).
 
 ### 4.4 ML pipeline
-* **Generations** [FACT, git]:
+* **Generations** (git):
   * v0 `2229aa7`: inference took 3 Nginx request fields (`request_time×1e6`, `request_length`, `bytes_sent`) *by analogy* to CIC flow features, while the same commit's trainer selected 6 CICFlowMeter flow features. `INPUT_SIZE=3` vs 6, so the stack could not have run as committed.
   * v1 `ff0d546`: 6 per-IP XDP aggregates. Legacy training merged UNSW benign with CIC-DDoS2019 SYN, which `docs/ml_confounding_analysis.md` shows is confounded.
   * v2 `acdbf92`: CIC-IDS2017 completed flows, 8 fwd features.
   * v3 `2e93e0e/b1f1ff0` (deployed): testbed XDP snapshots.
-* **CIC-IDS2017 trainer leakage.** Stride-1 attack windows are split randomly (`GRU_ML_init.py:84-102`), so **90.9 %** of test windows have a training window that is the same window shifted by one row (14/15 rows identical) [FACT]. The reported F1 0.9962 is leakage-inflated. The data has 2 "attacker" IPs, one of which (192.168.10.50) is the *victim* server (reverse-direction flows).
-* **Domain gaps** [FACT]: the CIC model on testbed windows scores AUC **0.094** (inverted; FPR@0.5 87 %). The deployed model on CIC-IDS2017 scores AUC **0.115**, with recall@0.95 = **0.000** for DDoS, Slowloris, Slowhttptest, Hulk and GoldenEye. *Qualified 2026-10-13:* the 0.115 holds for a per-host benign sample (400 hosts × ≤ 60 windows); a per-flow sample gives 0.52, and with the TCP window moved into range 95 % of benign hosts score as attacks (`docs/ML_INVESTIGATION.md` §3.4).
-* **Reproducibility:** deployed weights are **bit-identical** to a re-run of the trainer logic (max |Δw| = 0) [FACT]. Seeds and config are consistent; `feature_config_testbed.json` matches the checkpoint shapes. Not reproducible: the capture itself (random, one-shot, and on the faulty L2), and `confound_analysis.py` cited by the docs (lost with its temporary directory).
+* **CIC-IDS2017 trainer leakage.** Stride-1 attack windows are split randomly (`GRU_ML_init.py:84-102`), so **90.9 %** of test windows have a training window that is the same window shifted by one row (14/15 rows identical). The reported F1 0.9962 is leakage-inflated. The data has 2 "attacker" IPs, one of which (192.168.10.50) is the *victim* server (reverse-direction flows).
+* **Domain gaps**: the CIC model on testbed windows scores AUC **0.094** (inverted; FPR@0.5 87 %). The deployed model on CIC-IDS2017 scores AUC **0.115**, with recall@0.95 = **0.000** for DDoS, Slowloris, Slowhttptest, Hulk and GoldenEye. *Qualified 2026-10-13:* the 0.115 holds for a per-host benign sample (400 hosts × ≤ 60 windows); a per-flow sample gives 0.52, and with the TCP window moved into range 95 % of benign hosts score as attacks (`docs/ML_INVESTIGATION.md` §3.4).
+* **Reproducibility:** deployed weights are **bit-identical** to a re-run of the trainer logic (max |Δw| = 0). Seeds and config are consistent; `feature_config_testbed.json` matches the checkpoint shapes. Not reproducible: the capture itself (random, one-shot, and on the faulty L2), and `confound_analysis.py` cited by the docs (lost with its temporary directory).
 * **Capture fragility:** `SCR` pointed at a temporary tmpfs directory (`capture_testbed_dataset.py:49-50`) and nothing creates it. The first `open(path,"w")` (`:97`) raises `FileNotFoundError` after the topology and Nginx are already up. It works today only because that session id was resumed after the 11:59 boot. The script also overwrites `dummy_app.py`.
 
 ### 4.5 Test harness (`test_distributed_suite.py`, 1,534 LOC)
@@ -198,11 +198,11 @@ flowchart LR
 Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.py`, `ml_retrain_ablation.py`, `ml_cross_domain.py`, `ml_yoyo_probe.py`. Outputs in `outputs/ml_*.txt|csv`. All runs used the CPU, `torch.load(weights_only=True)`, and wrote only under `/root/project_analysis`.
 
 ### 5.1 Data
-* 12,729 rows: **benign 1,378 (10.8 %) from 24 IPs; attack 11,351 (89.2 %) from 6 IPs. One IP (wrk -c50) supplies 8,862 rows (70 %)** [FACT].
-* Every benign flow is a single curl GET: **`Fwd Packet Length Max = Total Length = 72 B`**, 5–6 forward packets. Attack request sizes: wrk 34 B, Slowloris ≤ 36 B, R.U.D.Y. ≤ 51 B [FACT].
+* 12,729 rows: **benign 1,378 (10.8 %) from 24 IPs; attack 11,351 (89.2 %) from 6 IPs. One IP (wrk -c50) supplies 8,862 rows (70 %)**.
+* Every benign flow is a single curl GET: **`Fwd Packet Length Max = Total Length = 72 B`**, 5–6 forward packets. Attack request sizes: wrk 34 B, Slowloris ≤ 36 B, R.U.D.Y. ≤ 51 B.
 * Row-level single-feature AUC: `Total Length` **0.994**, `Fwd Header Length` 0.973, `Fwd Packet Length Max` 0.918, flow lifetime (`Fwd IAT Total`) only 0.727. A stump `fwd_pkts > 8` gives benign FPR 0 % at attack TPR 89.7 %.
 * `Init_Win_bytes_forward` is 64240 in 12,727 rows and 63 in 2 rows, so the scaler σ is 1,492, *not* 0 as the trainer's docstring claims (`train_testbed_gru.py:9`).
-* 271 benign rows last > 2 s (up to ≈ 10 s, i.e. timeouts) [FACT]. The capture used the same duplicate-MAC topology [INFERENCE: benign "stall" flows are artefacts of the L2 defect].
+* 271 benign rows last > 2 s (up to ≈ 10 s, i.e. timeouts). The capture used the same duplicate-MAC topology (inference: benign "stall" flows are artefacts of the L2 defect).
 
 ### 5.2 Reported vs re-computed performance (deployed checkpoint, exact split)
 
@@ -233,7 +233,7 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 * Request size 72 → **34 B: 84 % of windows p > 0.95**; → 51 B: 62 %; → 150…1,400 B: 0 %.
 * Initial window 64240 → **65535 (macOS/iOS default): 56 % p > 0.95**, median p 0.98; → 29200 / 14600 / 8192 / 63: 0 %.
 
-[FACT] The decision boundary therefore sits on client-tool and OS fingerprints.
+The decision boundary therefore sits on client-tool and OS fingerprints.
 
 **Synthetic protocol-consistent probes** [SIM; generator validated: curl-like flows p = 3·10⁻⁴, wrk-like p ≈ 1]:
 * Keep-alive browsers sending 400–600 B requests (1 or 6 connections) and 60 KB uploads → benign.
@@ -256,7 +256,7 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 
 ### 6.1 What exists
 * **System test only:** `test_distributed_suite.py` (10 scenarios × 3 modes; `ONLY_SCENARIOS`, `GRU_ONLY`, `MITIGATION_BACKEND`, `MITIGATION_MODE`). The legacy `test_mitigation_suite.py` targets the obsolete `attacker_ns` topology from `setup.sh`.
-* **No unit tests, no CI, no pytest config** [FACT: no test files besides the two suites].
+* **No unit tests, no CI, no pytest config** (no test files besides the two suites).
 * **PASS/FAIL meaning:** PASS = ≥80 % of bots banned within a scenario-specific timeout **and** every legit node answers 1 of 2 pings **and** 15 sampled legit curls succeed *after* the attack is killed. **In unprotected mode PASS is impossible by construction** (nothing can be banned), so the unprotected PASS/FAIL table carries no information about service quality. It says only "no daemon ran".
 
 ### 6.2 Gaps — the most important missing tests (sketches)
@@ -301,12 +301,12 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
   * Per run: 10 printed plus 11–14 rate-limited duplicate-address messages for MAC 12:af:eb:2d:8a:f2, and one "Possible SYN flooding on port 0.0.0.0:80. Sending cookies."
   * VM starvation: "e1000_watchdog hogged CPU >10000us" (up to 35×), "clocksource: Long readout interval … 1.019 s".
   * veth teardown: "page_pool_release_retry() stalled pool shutdown … inflight 60/121 s".
-* **False bans of 10.0.1.x:** one reported (XDP r3 ACK flood, 10.0.1.3, mobile_bad), detected **only by ping**. The engine is undeterminable. None of the 7 ban paths can plausibly fire on a single-connection curl client in that timeline, mobile_bad "after" requests were 2/2 OK, and Legit-HTTP was 15/15. With 5 % loss plus 1 % corruption plus residual FDB flapping, about 1 spurious ping-FP is expected in 60 scenario-runs. **Most likely a measurement artefact** [INFERENCE].
+* **False bans of 10.0.1.x:** one reported (XDP r3 ACK flood, 10.0.1.3, mobile_bad), detected **only by ping**. The engine is undeterminable. None of the 7 ban paths can plausibly fire on a single-connection curl client in that timeline, mobile_bad "after" requests were 2/2 OK, and Legit-HTTP was 15/15. With 5 % loss plus 1 % corruption plus residual FDB flapping, about 1 spurious ping-FP is expected in 60 scenario-runs. **Most likely a measurement artefact** (inference).
 * **Daemon CPU** (`CPU_Daemon_Pct` = psutil, % of **one** core):
   * XDP mode: HTTP 25 % (max 42.5), Yo-Yo 59 % (max 85), Multi P3 41 % (max 96).
   * iptables mode: UDP P3 35 % (max 101.6) with RSS 846 MB.
   * Baseline RSS ≈ 460 MB (torch + BCC/LLVM).
-  * Hot paths: `flow_map` iteration, unbatched GRU (≈1,250/s/core), per-line JSON with O(window) error ratio, `ss` every second, all under one GIL [FACT/INFERENCE]. At realistic production rates (≥10⁵ req/s, ≥10⁵ active flows) the daemon would be the bottleneck.
+  * Hot paths: `flow_map` iteration, unbatched GRU (≈1,250/s/core), per-line JSON with O(window) error ratio, `ss` every second, all under one GIL (/INFERENCE). At realistic production rates (≥10⁵ req/s, ≥10⁵ active flows) the daemon would be the bottleneck.
 * **Can an incident be reconstructed from logs alone? No.** There are no machine-readable ban events, no monotonic timestamps, no feature vector or probability or model hash at ban time, and no per-run log retention. Access-log timestamps have 1-s resolution, and access logs are truncated per scenario.
 
 ---
@@ -314,11 +314,11 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 ## 8. Results and collection-method assessment
 
 ### 8.1 Provenance and freshness
-* [FACT] All 9 runs were executed between 12:15 and 14:06 on 2026-10-11 (XDP → iptables → unprotected) with daemon, XDP, Nginx configs and models identical to HEAD (last changed 10-09/10-10).
-* The suite file was rewritten on disk at 12:34:09/12:34:15 by `git checkout main` plus a fast-forward merge **during XDP run 2**. Content before and after equals HEAD, and the running interpreter had already compiled it [INFERENCE: no effect].
+* All 9 runs were executed between 12:15 and 14:06 on 2026-10-11 (XDP → iptables → unprotected) with daemon, XDP, Nginx configs and models identical to HEAD (last changed 10-09/10-10).
+* The suite file was rewritten on disk at 12:34:09/12:34:15 by `git checkout main` plus a fast-forward merge **during XDP run 2**. Content before and after equals HEAD, and the running interpreter had already compiled it (inference: no effect).
 * The previous snapshot (`c9a7f0c`, 10-03) predates the concurrency fix, the Tier-1 GRU, Low-SYN, flow-age gating and the availability metric, so it was stale (Lead 1).
-* [FACT] The repo's 3 metrics CSVs are byte-identical to `/tmp`. The `/tmp` availability CSVs contain exactly these 9 runs: 30 scenario blocks per mode, the order asserted in `results_analysis.py`, and the tmpfs was reset at boot. Raw-derived "during" success equals the aggregated CSV (max diff 0.05 pp; identical n). The console tables, metrics CSVs and availability CSVs agree on scenarios, order and run boundaries.
-* [FACT] **Regenerated figures:** `plot_availability.py` (HEAD) run on the `/tmp` CSVs gives PNGs that are **byte-identical** to the committed `availability_phases.png` and `availability_crossmode.png` (`figures/regen_*`). The PDFs differ only in embedded dates (same size). *(Since 2026-10-13 these superseded figures and their CSVs are in `results/2026-10-11_superseded-dup-mac/`; see `docs/EVALUATION.md` for the reproducible evaluation.)*
+* The repo's 3 metrics CSVs are byte-identical to `/tmp`. The `/tmp` availability CSVs contain exactly these 9 runs: 30 scenario blocks per mode, the order asserted in `results_analysis.py`, and the tmpfs was reset at boot. Raw-derived "during" success equals the aggregated CSV (max diff 0.05 pp; identical n). The console tables, metrics CSVs and availability CSVs agree on scenarios, order and run boundaries.
+* **Regenerated figures:** `plot_availability.py` (HEAD) run on the `/tmp` CSVs gives PNGs that are **byte-identical** to the committed `availability_phases.png` and `availability_crossmode.png` (`figures/regen_*`). The PDFs differ only in embedded dates (same size). *(Since 2026-10-13 these superseded figures and their CSVs are in `results/2026-10-11_superseded-dup-mac/`; see `docs/EVALUATION.md` for the reproducible evaluation.)*
 
 ### 8.2 Availability metric definition — what "during" means
 * "during" = from the Phase-2 call (attack just launched) until `kill_procs` + `_avail_phase("after")` (`:1145-1146` etc.). **In protected modes the harness kills the attack as soon as all bots appear in the daemon log**; in unprotected mode it waits for the timeout (10/30/15/40/25/20 s).
@@ -337,14 +337,14 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 | Yo-Yo | 4.1 | 3.4 | 27.2 | 7–8× |
 | Multi | 16.9 | 19.6 | 34.7 | 2× |
 
-* Requests are tagged by **start** time with `--max-time 10`. **All 118 "before" failures were in flight at attack onset** (start −4.0 … +0.4 s), and **0 of 5,238 "after" requests failed** [FACT]. The "before" < 100 % is onset bleed, not netem loss or carry-over (Lead 16).
+* Requests are tagged by **start** time with `--max-time 10`. **All 118 "before" failures were in flight at attack onset** (start −4.0 … +0.4 s), and **0 of 5,238 "after" requests failed**. The "before" < 100 % is onset bleed, not netem loss or carry-over (Lead 16).
 * **Weighting:** `plot_availability.py:52-57` averages per-run percentages unweighted (n per cell 8–323) with population SD. Pooled and unweighted means differ by ≤ 7 pp (iptables SYN 18.2 vs 25.0). That is secondary to the window and L2 problems.
 
 ### 8.3 The duplicate-MAC defect — evidence chain (Leads 13, 16, 17)
-1. **Mechanism [FACT].** `create_client_ns()` names every inner end `veth_in` (`:375`) and moves it into its netns right after creation (`:391`). `/usr/lib/systemd/network/99-default.link` sets `MACAddressPolicy=persistent` for `OriginalName=*`. Recomputing systemd's `siphash24(machine-id ‖ "veth_in")` (`scripts/persistent_mac_check.py`) yields **12:af:eb:2d:8a:f2**, exactly the MAC in all 90 kernel DAD messages. Uniquely named devices (`vo_legit_1`, `veth_server`, …) get distinct MACs.
-2. **Extent [FACT].** Each run shows 10 printed plus 11–14 suppressed detections, so **22–25 of the 25 interfaces collided** per run (25, 25, 23 | 25, 23, 22 | 22, 25, 22). The same symptom appears in all 8 previous boots, so every historical result and the Tier-1 training capture are affected.
-3. **Every failure is a timeout [FACT].** 100 % of failed requests are curl `000`; there are no 5xx and no 503.
-4. **Bans don't restore service while the flood continues [FACT].** For requests started after all bots were banned and before the attack was killed (`figures/diag4_segments.png`):
+1. **Mechanism.** `create_client_ns()` names every inner end `veth_in` (`:375`) and moves it into its netns right after creation (`:391`). `/usr/lib/systemd/network/99-default.link` sets `MACAddressPolicy=persistent` for `OriginalName=*`. Recomputing systemd's `siphash24(machine-id ‖ "veth_in")` (`scripts/persistent_mac_check.py`) yields **12:af:eb:2d:8a:f2**, exactly the MAC in all 90 kernel DAD messages. Uniquely named devices (`vo_legit_1`, `veth_server`, …) get distinct MACs.
+2. **Extent.** Each run shows 10 printed plus 11–14 suppressed detections, so **22–25 of the 25 interfaces collided** per run (25, 25, 23 | 25, 23, 22 | 22, 25, 22). The same symptom appears in all 8 previous boots, so every historical result and the Tier-1 training capture are affected.
+3. **Every failure is a timeout.** 100 % of failed requests are curl `000`; there are no 5xx and no 503.
+4. **Bans don't restore service while the flood continues.** For requests started after all bots were banned and before the attack was killed (`figures/diag4_segments.png`):
 
 | Segment / scenario | XDP | iptables | Unprotected |
 |---|---|---|---|
@@ -354,9 +354,9 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 | Multi | 32.7 % (98) | 36.2 % (105) | 37.9 % (211) |
 
    Recovery coincides with the harness **kill**, not with the bans, in every mode (`figures/diag1_timeseries_by_mode.png`).
-5. **Run effect [FACT].** Mean flood availability per run vs colliding interfaces: **Spearman ρ = −0.84, p = 0.005**. All 25 colliding: 19.0 % (n = 4) vs 22–23 colliding: 44.4 % (n = 5), Mann-Whitney p = 0.032. Unprotected r2 (25 collide) = 8 %, while unprotected r1 (22) = 53 % (`figures/diag3_mac_collision_vs_availability.png`).
-6. **Per-client bimodality [FACT].** Unprotected r3 multi-vector (22 collide, so 3 unique MACs): during the 32-s flood, **10.0.1.18 (0.49 req/s) and 10.0.1.12 (0.31 req/s) are served at normal rates while the other 18 clients complete 1–3 requests**. The wrk bot itself logged exactly **50 requests (one per connection) in the first second, then nothing for 33 s**. In XDP r2 (all 25 collide), every client is uniformly starved during the post-ban flood.
-7. **Alternative explanations** [INFERENCE].
+5. **Run effect.** Mean flood availability per run vs colliding interfaces: **Spearman ρ = −0.84, p = 0.005**. All 25 colliding: 19.0 % (n = 4) vs 22–23 colliding: 44.4 % (n = 5), Mann-Whitney p = 0.032. Unprotected r2 (25 collide) = 8 %, while unprotected r1 (22) = 53 % (`figures/diag3_mac_collision_vs_availability.png`).
+6. **Per-client bimodality.** Unprotected r3 multi-vector (22 collide, so 3 unique MACs): during the 32-s flood, **10.0.1.18 (0.49 req/s) and 10.0.1.12 (0.31 req/s) are served at normal rates while the other 18 clients complete 1–3 requests**. The wrk bot itself logged exactly **50 requests (one per connection) in the first second, then nothing for 33 s**. In XDP r2 (all 25 collide), every client is uniformly starved during the post-ban flood.
+7. **Alternative explanations** (inference).
    * CPU contention by the generators is real: CPU_Total ≈ 62–70 % = 5 busy hping3 out of 8 vCPUs, the hot core is at 100 % in all modes, and VM starvation messages appear.
    * However, CPU contention cannot explain three observations: two specific clients served normally while 18 starve; a 5,000-pps SYN flood (CPU ~25–30 %) collapsing availability to ~34 %; and the run-level correlation with the collision count.
    * Most likely both act; the MAC collision dominates.
@@ -376,7 +376,7 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 * **"Phase 2: Pre-Mitigation"** *is* under attack (attack launched just before), but its 1-s window overlaps the bans (TTM ≈ 1.1 s).
 * **Same load across modes?** The attack commands are identical (`hping3 … --flood`). Achieved PPS differs by mode and run (UDP P2: 0.66–0.92 M pps), because generator CPU, bans and RST/ICMP replies differ. The legit population also differs per run (H10).
 * **Shared host.** Generators, bridge, clients, Nginx, Gunicorn and the daemon share 8 vCPUs. `CPU_Total_Pct` largely measures the attackers. `HotCore` is the NET_RX softirq CPU of the *sending* hping3: veth delivers in the sender's context, so in native XDP mode XDP itself runs on the attacker's CPU. No native-NIC numbers exist: everything is veth.
-* **`PreStack_Dropped` vs `IP_InReceives`** (`:956-960`): `PPS_Rx` = `veth_server` rx_packets delta; `IP_InReceives` = `/proc/net/snmp` Ip InReceives in `server_ns`, which includes loopback Nginx→Gunicorn packets. Under floods, XDP shows PreStack ≈ PPS (1.0–1.19 M) and InReceives 22–64 pps; iptables and unprotected show PreStack 0 and InReceives 0.54–0.97 M. **This is the one metric that cleanly shows the XDP mechanism** [FACT]. At low rates loopback traffic makes InReceives > PPS (clamped to 0).
+* **`PreStack_Dropped` vs `IP_InReceives`** (`:956-960`): `PPS_Rx` = `veth_server` rx_packets delta; `IP_InReceives` = `/proc/net/snmp` Ip InReceives in `server_ns`, which includes loopback Nginx→Gunicorn packets. Under floods, XDP shows PreStack ≈ PPS (1.0–1.19 M) and InReceives 22–64 pps; iptables and unprotected show PreStack 0 and InReceives 0.54–0.97 M. **This is the one metric that cleanly shows the XDP mechanism**. At low rates loopback traffic makes InReceives > PPS (clamped to 0).
 * **SYN-RECV = 512** = Nginx backlog 511 + 1 (queue full with cookies). It decays to ≈ 255 after bans in protected modes and stays at 512 unprotected (Lead 18).
 * **RAM_Total_MB** drifts by +≈ 65 MB per run with the orphan workers, plus ≈ 460 MB when the daemon is present. Cross-mode RAM comparisons are confounded by run order.
 
@@ -406,7 +406,7 @@ Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.p
 *Follow-up (2026-10-14):* the design and implementation plan for this move is `docs/L7_GRU_DESIGN.md`. Why the XDP-fed GRU never banned after the MAC fix is in `docs/ML_INVESTIGATION.md`.
 
 ### 9.1 Facts
-* **What each model generation was trained on vs fed with** [FACT, git + artifacts]:
+* **What each model generation was trained on vs fed with** (git + artifacts):
   * v0 `2229aa7` was fed 3 Nginx request fields mapped *by analogy* onto CICFlowMeter flow features (`request_time`→Flow Duration, `request_length`→Fwd bytes, `bytes_sent`→Bwd bytes) while its trainer used 6 flow features. That is a schema *and* semantics mismatch.
   * v1 `ff0d546` (2 minutes later) was fed per-IP XDP aggregates and trained on the confounded UNSW+CIC-DDoS2019 merge.
   * v2 used CIC-IDS2017 completed flows against XDP live snapshots (`todo.txt` #4; AUC 0.094/0.115 across domains).
@@ -495,7 +495,7 @@ Rationale:
 | 6 | `telemetry_map` saturation disables per-IP heuristics | **Confirmed by code, untested** | Non-LRU 100 k, silent `try_init` failure, 60-s idle eviction; no `--rand-source` scenario; LRU fix only on unmerged branch |
 | 7 | Capture depends on a session-specific `/tmp/…` path | **Confirmed** | `capture_testbed_dataset.py:49-50,97`, no makedirs; works today only because that session was resumed |
 | 8 | Wrong `bcc` in requirements; psutil/gunicorn missing | **Confirmed** | PyPI `bcc` = lattice library; venv bcc is a hand copy; pandas/torch pins also off |
-| 9 | SKB (capture) vs default flags (daemon) skew | **Confirmed (modes differ); impact likely small for current traffic** [INFERENCE] | `:155` vs `control_plane.py:114`; matters for GSO/bulk traffic. The veth no longer exists, so `ethtool -k` could not be checked |
+| 9 | SKB (capture) vs default flags (daemon) skew | **Confirmed (modes differ); impact likely small for current traffic** (inference) | `:155` vs `control_plane.py:114`; matters for GSO/bulk traffic. The veth no longer exists, so `ethtool -k` could not be checked |
 | 10 | Legit traffic never uses HTTPS/HTTP2 | **Confirmed** | `HTTP_URL = http://10.0.0.1/` (`:46`); capture identical |
 | 11 | GRU never sole engine | **Confirmed** | Co-engine in 13/60 (Yo-Yo 5/6, HTTP 3/6, Slowloris 3/6, R.U.D.Y. 2/6), never in SYN/vol/low-SYN/multi. **Per-bot first engine and margin: not recoverable** (daemon logs deleted). Yo-Yo bans = in-distribution wrk fingerprint (synthetic Yo-Yo flows p 0.9996), not generalisation |
 | 12 | PASS ≥80 % hides partial failures | **Confirmed** | XDP r2 HTTP 4/5, iptables r3 UDP 4/5 → PASS |
@@ -941,7 +941,7 @@ New scenario: `bot_1`: `hping3 -S -p 80 --flood --rand-source 10.0.0.1`; after 1
 * Another session's temporary directory was only listed, and its `avail_nruns.log` and charts read as result artifacts.
 
 **F. Deviations from the brief.**
-* I ran as `artur` with sudo, not as root.
+* The runs were made by an unprivileged user with sudo, not as root.
 * Read-only `nsenter` into the zombie netns of the orphan Nginx workers (`ss`, `ip`, `sysctl -n`).
 * `plot_availability.py` (a pure plotting script, not on the forbidden list) was executed with explicit output paths into `figures/`.
 * The re-training experiments wrote only to memory and `outputs/`, never to `training_results/`.

@@ -10,7 +10,7 @@ delta and stays a separate file: `design/benchmark-harm` is not to be merged, an
 `docs/BENCHMARK_HARM_DESIGN.md`, merged unchanged from `docs/harm-benchmark-f8` with a status note added on
 2026-11-12. Nothing here changes `bench/loadgen.py` (its sha256 stays as
 pinned in `bench/loadtools.json`), `test_distributed_suite.py`, the Nginx configurations, the daemon, or a published result.
-Tags: **[FACT]** read from a file; **[ARITHMETIC]** computed from facts; **[PROPOSAL]** a value fixed here and frozen before
+Tags: **** read from a file; **(arithmetic)** computed from facts; **(proposal)** a value fixed here and frozen before
 the data it will judge; **[RISK]** a hazard with its mitigation.
 
 ## 1. Scope
@@ -37,8 +37,8 @@ the data it will judge; **[RISK]** a hazard with its mitigation.
 
 | # | Delta | Why | Consequence |
 |---|---|---|---|
-| 1 | The executor (topology, origin, Nginx, streams, records, tear-down) and the calibration runner are HG1c. This cut fixes the contracts it must meet (section 5) and tests them with a synthetic end-to-end block. | The design names no component that runs a scenario spec in the namespaces. [FACT: design 12.1 lists `bench/calibrate.py` and no executor] | HG2 cannot start on this cut alone. |
-| 2 | Routes C0, C1, C2, C3 and C5, all GET. C4 login and C6 upload are deferred. | `bench/loadgen.py` sends GET and HEAD only (line 227); adding POST changes its pinned hash and forces a new verification. | The cheapest dynamic route to the dearest is 2 ms to 150 ms: 75 times, above the 50 the design requires (5.2). [ARITHMETIC, placeholder costs] |
+| 1 | The executor (topology, origin, Nginx, streams, records, tear-down) and the calibration runner are HG1c. This cut fixes the contracts it must meet (section 5) and tests them with a synthetic end-to-end block. | The design names no component that runs a scenario spec in the namespaces. (design 12.1 lists `bench/calibrate.py` and no executor) | HG2 cannot start on this cut alone. |
+| 2 | Routes C0, C1, C2, C3 and C5, all GET. C4 login and C6 upload are deferred. | `bench/loadgen.py` sends GET and HEAD only (line 227); adding POST changes its pinned hash and forces a new verification. | The cheapest dynamic route to the dearest is 2 ms to 150 ms: 75 times, above the 50 the design requires (5.2). (arithmetic: placeholder costs) |
 | 3 | A population is a set of **class-pure streams**: one engine process per (kind, route class, process, netem profile, rate group), with its source addresses, one User-Agent and a path list (a repeated path is a weight). | The engine has one schedule per process, picks a path uniformly, splits its requests round-robin over its identities (`i % len(idents)`), and its records carry no route. | The route class of a request is its stream's. Per-entity rate differences come from rate groups. The process count is printed by `--plan`. |
 | 4 | Heavy-tailed per-entity think times and page asset waves are approximated by per-stream Poisson, constant or pulse schedules. | Follows from 3. | Fit for Gate A (service harm); not for ML evaluation, which is outside this cut. |
 | 5 | C0 is served by the origin, not by Nginx. | Avoids a new Nginx profile in an offline cut. | The unloaded cost of C0 is a few microseconds more than a static file. |
@@ -57,14 +57,14 @@ below 50 ms; neither can be met on most vCPUs.
 
 **Rules, frozen before any gate data.**
 
-1. **Pinning [PROPOSAL, replaces design 7.4].** Server stack CPUs 0-1, daemon CPU 2, **legit streams CPU 6**, attack streams CPUs 3, 4, 5 and 7 (as approved on 2026-10-23; amended below).
-   **D14 amended 2026-10-31 by the user, before any capacity data (AP-1's origin step runs on CPU 0, unaffected; D-032):** the legit
+1. **Pinning (proposal: replaces design 7.4).** Server stack CPUs 0-1, daemon CPU 2, **legit streams CPU 6**, attack streams CPUs 3, 4, 5 and 7 (as approved on 2026-10-23; amended below).
+   **D14 amended 2026-10-31 by the user, before any capacity data (the origin step of the first packet runs on CPU 0, unaffected):** the legit
    streams, and the timer gate with them (rule 2: one probe, p99 below 10 ms, the limit unchanged), move to **CPU 7**, which the latest
-   idle timer probes found the quietest (T-000, 2026-10-29: only CPU 7 under 10 ms p99; CPU 6 at 12.6 ms) [CLAIMED, T-000/T-004]; the
+   idle timer probes found the quietest (2026-10-29: only CPU 7 under 10 ms p99; CPU 6 at 12.6 ms) (claimed); the
    attack streams take CPU 6 in exchange and keep four CPUs, 3-6, so their planned CPU share does not change; nothing else uses CPU 7.
    `population.PIN_PLAN` = server 0-1, daemon 2, legit 7, attack 3-6, pinned by a test.
 2. **Environment gate.** The timer probe (200 x 10 ms) is judged on the CPU of the legit streams: p99 below 10 ms. The other CPUs are
-   recorded, not judged. The probe is repeated before every run, as the harness already does. Since 2026-11-01 (D-045; HG1C departure 30) a refused probe is
+   recorded, not judged. The probe is repeated before every run, as the harness already does. Since 2026-11-01 (HG1C departure 30) a refused probe is
    made again within the wait, at the same limit.
 3. **Generator validity, profile `relative` (the default).** A stream is invalid when its CPU share exceeds 0.70, when it sent fewer
    than 99 % of its intended requests, when it ran out of descriptors or ports, or, for a legit stream, when it dropped a request. Slip is a
@@ -102,7 +102,7 @@ A JSON object with: `schema` (1), `status` (`placeholder` or `frozen`), `created
 The hash is that of the canonical JSON (sorted keys, no whitespace) without the `sha256` key. Derived, never stored: `rho = 0.5 c_slo`, the mean
 cost of the mix, and the spare capacity `S = (c_slo - rho) x mean cost` in CPU-seconds per second. The knee rule is the design's (7.2 step 4): the lowest
 level whose harm reaches the floor in both repeats; none means "cannot harm this server within the generator limit". The drift check
-reproduces `Q` within 2 pp and p95 within 25 % (7.2 step 7); an attack run, since 2026-11-04, within the gate's floors, 10 pp and a factor of 2 (D-062; HG1C
+reproduces `Q` within 2 pp and p95 within 25 % (7.2 step 7); an attack run, since 2026-11-04, within the gate's floors, 10 pp and a factor of 2 (HG1C
 departure 33).
 
 ### 5.3 Populations (`bench/population.py`)
@@ -206,7 +206,7 @@ suite was 958 tests OK at 91491cc, and ruff was clean on every new file at every
 
 ### 9.1 Where the build differs from sections 3 to 6
 
-* **No `ua` in a stream.** [FACT: `bench/loadgen.py` sends `User-Agent: loadgen/1` on every request.] The daemon's L7 engine
+* **No `ua` in a stream.** (`bench/loadgen.py` sends `User-Agent: loadgen/1` on every request.) The daemon's L7 engine
   keys on (IP, User-Agent); in this population the second part is one constant. Gate A does not read it; a study of
   detectors that does would need an engine change, which changes its pinned hash and its verification.
 * **Streams are per namespace.** An engine process runs in one network namespace and a namespace carries one link profile, so
@@ -227,7 +227,7 @@ suite was 958 tests OK at 91491cc, and ruff was clean on every new file at every
   calibration's recorded knee, an error if it has none), and `controls {control, placebo: "repeat"}`. The SLOs and floors stay in
   the calibration. `gate.metrics` is honoured by `eval/harm_gate.py --metrics`.
 
-### 9.2 What the build found [ARITHMETIC on placeholder numbers, not results]
+### 9.2 What the build found (arithmetic on placeholder numbers, not results)
 
 * With rho = 90 req/s and a mean cost of 6.14 ms, S is 0.5523 CPU-s/s. The shipped sub-threshold scenario (level 2 on C3, 100
   sources) is 36.8 req/s in total and **0.37 req/s per source: 81 times below `limit_req`'s 30 r/s and 136 times below the L7

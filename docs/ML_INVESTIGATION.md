@@ -19,8 +19,8 @@ runner, and the trainer and capture principles.
   weights bit for bit (≈ 7 min on CPU; nothing is saved).
 * The published runs in `results/`.
 
-Both scripts are deterministic. **Tags:** [FACT] verified by code, data or a reproducible
-computation; [INFERENCE] reasoned.
+Both scripts are deterministic. **Tags:** verified by code, data or a reproducible
+computation; (inference) reasoned.
 
 ## 1. Answers in brief
 
@@ -48,7 +48,7 @@ computation; [INFERENCE] reasoned.
 
 ## 2. Why the GRU has banned nothing since the MAC fix
 
-**2.1 Census [FACT, report §1].** The published runs cover 28 scenario-runs with the
+**2.1 Census (report §1).** The published runs cover 28 scenario-runs with the
 daemon: 18 knee HTTP-flood runs with 10 bots each, and one full 10-scenario suite (R2).
 They hold 232 bans, none by the GRU.
 * 13 of the 19 runs have the daemon's complete event log; the other 6 were imported from
@@ -57,7 +57,7 @@ They hold 232 bans, none by the GRU.
 * The addendum's EXP-1 records agree: 0 GRU bans in 150 bot-scenarios
   (`REPORT_ADDENDUM_EXP0_EXP1.md:105`).
 
-**2.2 How it decides [FACT, `control_plane.py`].**
+**2.2 How it decides (`control_plane.py`).**
 * The telemetry thread polls every 1 s (`:607`). For each TCP flow that advanced since
   the last poll, it appends one 8-feature snapshot to the source IP's 15-step sequence.
   Once 15 exist, every new snapshot queues a window for inference (`:767-798`).
@@ -70,7 +70,7 @@ They hold 232 bans, none by the GRU.
   * during flood suppression nothing is fed (`:755-762`) and no GRU ban is issued
     (`:555-558`).
 
-**2.3 Cause A: it loses every race [FACT, report §2–3].** Replaying this rule with the
+**2.3 Cause A: it loses every race (report §2–3).** Replaying this rule with the
 deployed model on the Tier-1 capture gives each attacker's earliest possible GRU ban.
 Times run from the attacker's launch and include the drain at the next poll. (REPORT.md
 §5.2 counted from the first captured row, without the drain, so its times are 2 s
@@ -84,7 +84,7 @@ shorter.)
 
 Once a heuristic has banned the IP, the GRU stops scoring it, so it can never catch up.
 
-**2.4 Cause B: floods pause it [FACT].**
+**2.4 Cause B: floods pause it.**
 * A per-IP SYN or volumetric ban re-arms flood suppression at once (`:661`, `:671`).
   Suppression clears the GRU's sequences and stops its feed for a 15-s cooldown
   (`:747-762`).
@@ -92,7 +92,7 @@ Once a heuristic has banned the IP, the GRU stops scoring it, so it can never ca
   (+0.48 to +0.97 s after the attack started), and every bot was banned by then.
 * Suppression then lasted 15.2–15.6 s (`ban_events.jsonl`).
 
-**2.5 Cause C: blind to hping3 flows [FACT, report §4].**
+**2.5 Cause C: blind to hping3 flows (report §4).**
 * All SYN, ACK and fragment floods in the suite use hping3. So does the Low & Slow SYN
   scenario, the one the suite labels "GRU ML Target" (`test_distributed_suite.py:1436`).
 * hping3 sends bare packets with a TCP window of 64 and no options. A window of such
@@ -101,46 +101,45 @@ Once a heuristic has banned the IP, the GRU stops scoring it, so it can never ca
   range the model learned.
 * In Low & Slow, each bot opens 10 new flows/s (`test_distributed_suite.py:1442`). Its
   sequence is therefore full after about 1.5 s, roughly 2.5 s before the low-SYN ban at
-  3.98 s [INFERENCE from the rate]. Suppression never switched on, yet the GRU logged no
-  event [FACT].
+  3.98 s (inference from the rate). Suppression never switched on, yet the GRU logged no
+  event.
 * *Refuted hypothesis:* the training data's only low windows are two benign one-packet
-  snapshots without payload (window 63, from 10.0.1.7 and 10.0.1.20) [INFERENCE: flow
-  entries created by a mid-flow packet, whose window field is scaled]. They do **not**
+  snapshots without payload (window 63, from 10.0.1.7 and 10.0.1.20) (inference: flow entries created by a mid-flow packet, whose window field is scaled). They do **not**
   cause the blind spot. With every window that contains them removed from training, the
   hping3 probe stays benign over 3 seeds (p ≤ 0.05), as in a control that removes as many
   random benign windows (CF1).
 
-**2.6 Cause D [FACT].** UDP floods are never fed to the GRU (`:771`).
+**2.6 Cause D.** UDP floods are never fed to the GRU (`:771`).
 
-**2.7 What it is not [FACT, report §3].** On its own distribution the model works. In the
+**2.7 What it is not (report §3).** On its own distribution the model works. In the
 replay, 97–100 % of each attacker's windows exceed the threshold, and none of the 24
 benign clients (1042 windows) would be banned. Before the MAC fix it was a co-engine in
 13 of 60 scenario-runs and never the sole engine (`REPORT.md:498`). The addendum
 attributes this to the L2 defect slowing the heuristics (`REPORT_ADDENDUM_EXP0_EXP1.md:75`)
-[INFERENCE].
+(inference).
 
-**2.8 The false-positive mechanism [FACT, report §4].** A legit handshake stalled by a
+**2.8 The false-positive mechanism (report §4).** A legit handshake stalled by a
 flood (two SYNs 1 s apart, no payload) scores p = 0.9996, as does a Linux client's bare
 SYN. This is why load-aware suppression is load-bearing, and why a GRU-only deployment
 would ban legit clients during floods.
 
 **2.9 New latent defect: the F-45 cap starves the feed.**
-* *Mechanism [FACT]:*
+* *Mechanism:*
   * The cap counts every *visited* flow-table entry, stale ones included
     (`control_plane.py:767-770`).
   * The daemon never deletes `flow_map` entries (`control_plane.py:343-344`).
   * The kernel evicts an entry only when a new flow needs room in the full LRU table of
     262,144 entries (`xdp_ddos_filter.c:47`).
-* *Consequence [INFERENCE]:* once the table holds more than 2000 entries, the feed sees
+* *Consequence (inference):* once the table holds more than 2000 entries, the feed sees
   only the first 2000 in hash order. A new flow is then scored with probability
   ≈ 2000 / (entries in the table), down to 0.8 % when the table is full.
 * *How soon:* legit clients open about 5 new connections/s in the capture's traffic
-  (868 benign flows in 170 s) [FACT]. Legit traffic alone therefore crosses 2000 entries
-  in about 6.5 minutes, and a port-incrementing flood does so at once [INFERENCE].
-* *The read is not bounded either [FACT]:* BCC's `items()` builds the full list of
+  (868 benign flows in 170 s). Legit traffic alone therefore crosses 2000 entries
+  in about 6.5 minutes, and a port-incrementing flood does so at once (inference).
+* *The read is not bounded either:* BCC's `items()` builds the full list of
   entries before the loop starts (`bcc/table.py`). The cap bounds the per-flow feature
   work, not the read itself, which costs 1.04 s at 262 k entries (EXP-5).
-* *Why the suite never showed it [FACT]:* the suite starts a fresh daemon, with fresh
+* *Why the suite never showed it:* the suite starts a fresh daemon, with fresh
   maps, for every scenario (one `start` event per scenario in R2). Any long-running
   deployment would hit it, and so would the soak test proposed in §5.
 
@@ -150,7 +149,7 @@ REPORT.md §5.3 already showed the shortcut: one feature, the maximum request si
 reproduces the GRU's F1 on its own (0.994), and leaving R.U.D.Y. out drops F1 to 0.484.
 The counterfactuals below show the mechanism and a remedy.
 
-**3.1 R.U.D.Y. left out [FACT, CF2].** Trained without R.U.D.Y., the model detects
+**3.1 R.U.D.Y. left out (CF2).** Trained without R.U.D.Y., the model detects
 19–29 % of R.U.D.Y. windows (3 seeds). The experiment then changes only the request size
 of those windows: the maximum forward payload, with total bytes scaled to match.
 
@@ -164,7 +163,7 @@ of those windows: the maximum forward payload, with total bytes scaled to match.
 The decision follows request size. R.U.D.Y.'s slow-connection timing, which it shares
 with Slowloris, is not enough on its own.
 
-**3.2 Feature hygiene [FACT, CF3].** Same hold-out, 3 seeds, threshold 0.95:
+**3.2 Feature hygiene (CF3).** Same hold-out, 3 seeds, threshold 0.95:
 
 | Feature set | Held-out R.U.D.Y. detected | Benign FP | hping3 probe p | Stalled-handshake p |
 |---|---|---|---|---|
@@ -177,12 +176,12 @@ with Slowloris, is not enough on its own.
   stalled-handshake false positive.
 * Dropping only the window makes every SYN-only flow look like an attack.
 
-**Caveat [INFERENCE]:** the only benign traffic in the data is one-shot curl. Without
+**Caveat (inference):** the only benign traffic in the data is one-shot curl. Without
 request size, the model must separate the classes by timing and connection pattern, and
 keep-alive browser sessions may then resemble wrk floods. The result must be re-checked
 on a diverse benign mix (§5, W4).
 
-**3.3 The slow families reflect nginx, not the tools [FACT].** In the capture, Slowloris
+**3.3 The slow families reflect nginx, not the tools.** In the capture, Slowloris
 and R.U.D.Y. flows both last about 5 s (median flow lifetime 5.00 s and 5.06 s, report
 §5). nginx closes both at that point (`nginx.conf:29-34`):
 * Slowloris hits `client_header_timeout 5s`.
@@ -191,7 +190,7 @@ and R.U.D.Y. flows both last about 5 s (median flow lifetime 5.00 s and 5.06 s, 
 
 The "slow attack behavior" the model learned is nginx's timeout behavior.
 
-**3.4 CIC-IDS2017: why the AUC is ≈ 0.1 [FACT, report §6].**
+**3.4 CIC-IDS2017: why the AUC is ≈ 0.1 (report §6).**
 * *The TCP window is out of range.* CIC's median TCP window per traffic type is 118 to
   29,200. The testbed's is 64,240 in all but 2 of 12,729 snapshots. Every CIC window
   therefore scores near zero: 0 % of attack windows and 0.2 % of benign windows exceed
@@ -215,9 +214,9 @@ The "slow attack behavior" the model learned is nginx's timeout behavior.
     packets/s, total length). In CIC, ordinary clients send faster and more than the
     attack flows do.
   * The request-size cue carries no signal in CIC (AUC 0.47). Large requests (GoldenEye
-    370 B, Hulk 325 B) look even more benign to the model than curl [INFERENCE].
+    370 B, Hulk 325 B) look even more benign to the model than curl (inference).
   * CIC's features describe completed bidirectional flows (CICFlowMeter), not live
-    forward snapshots, so the same names do not mean the same measurements [INFERENCE].
+    forward snapshots, so the same names do not mean the same measurements (inference).
 
 ## 4. Dataset and pipeline gaps (static analysis)
 
@@ -231,7 +230,7 @@ The "slow attack behavior" the model learned is nginx's timeout behavior.
 | C4 | Benign traffic is one-shot curl only: 72-B requests, one OS, one TCP window. | `:162`; REPORT.md §5.1 |
 | C5 | Attacks run unmitigated for 150 s, so the model learns steady-state flows, while deployment decides at onset. | `:166-171` |
 | C6 | nginx rejects R.U.D.Y. (413), so there is no real slow-body attack. | `:96`; `nginx.conf:34` |
-| C7 | Two benign snapshots carry a mid-flow window of 63 [INFERENCE: entry re-created mid-flow]. | §2.5 |
+| C7 | Two benign snapshots carry a mid-flow window of 63 (inference: entry re-created mid-flow). | §2.5 |
 | C8 | Recorded on the duplicate-MAC L2. New captures inherit D1, because the capture builds the suite's topology. | `:31` |
 
 **Trainer (`train_testbed_gru.py`)**

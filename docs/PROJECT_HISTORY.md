@@ -8,6 +8,10 @@ merges in UTC+1). Nothing is softened: where a check failed or a hypothesis was 
 anything named here is in [`GUIDE.md`](GUIDE.md); what each result may be cited for is in
 [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md); the published data are indexed in [`results/README.md`](../results/README.md).
 
+A note on identifiers: the registration records under `ml/`, `docs/` and `results/` are kept byte for byte as they were registered, so
+they still contain short identifiers (a letter and a number, for example for a decision, a task or an approval packet). These refer to entries of the project's working log, which
+is not part of the repository. Where a design note in this repository cites a decision or a packet, it gives its date instead.
+
 | Phase | Dates | In one line |
 |---|---|---|
 | [0](#phase-0-the-prototype-2026-09-05-to-10-03) | 2026-09-05 to 10-03 | prototype daemon, CIC-IDS2017 GRU, the first suites |
@@ -211,12 +215,12 @@ search 4. **PR #1** (394 commits, 2026-10-22 to 11-05) merged on 2026-11-05 (`fb
 
 **PR #2** (review fixes of P1 and P4, 40 commits) merged on 2026-11-07 (`1cdda9b`). Before any campaign may use a
 record, `bench/calibrate.py drift` must reproduce its reference.
-[`2026-11-11_harm-drift-check`](../results/2026-11-11_harm-drift-check/): "**The check never passed.**" AP-4
-(2026-11-08) failed twice (export Q -20.07 pp, then cheap Q -17.27 pp); the quiet repeats AP-5 and AP-5b (2026-11-10)
-were cut by host resets and AP-7 (2026-11-11) stopped when the origin refused its own start (routes 26-68 % above the
+[`2026-11-11_harm-drift-check`](../results/2026-11-11_harm-drift-check/): "**The check never passed.**" The packet of
+2026-11-08 failed twice (export Q -20.07 pp, then cheap Q -17.27 pp); the quiet repeats of 2026-11-10
+were cut by host resets and the packet of 2026-11-11 stopped when the origin refused its own start (routes 26-68 % above the
 frozen costs on a slowed host). All 5 complete attempts fall outside the single-run rule, in both directions. "The
 record is not confirmed ... and **no harm-benchmark result exists**." The guest's kernel (7.0.0-42 against the record's
--38) and memory (7,422 MiB from AP-5 on) had also changed. Claim HB1: **not confirmed**; no claim rests on that record.
+-38) and memory (7,422 MiB from 2026-11-10 on) had also changed. Claim HB1: **not confirmed**; no claim rests on that record.
 
 The thesis' practical chapters had been written just before this phase (2026-11-04 and 05), P1 and P4 gained ladder extensions and further review fixes, and **PR #3**
 (87 commits) merged on 2026-11-12 (`efa8f54`).

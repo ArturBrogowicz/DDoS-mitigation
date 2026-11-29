@@ -28,7 +28,7 @@ and L4 gained evidence; M1 now rests on four complete runs.
 **Updated 2026-10-21** with the prototype campaigns of 2026-10-12, now published
 (`results/2026-10-12_*_prototype`, `results/2026-10-12_exp1d-calibration-sweep_raw`) and compared
 number by number with the addendum (`results/2026-10-21_prototype-claims-check/`: 139 comparisons,
-129 match, 4 differ, 6 cannot be checked). M1 and M2 lose their [CLAIMED] items and gain evidence;
+129 match, 4 differ, 6 cannot be checked). M1 and M2 lose their (claimed) items and gain evidence;
 Q1 loses its first limit. No verdict changes; M2's enforcement-latency half is scoped to the HTTP flood.
 The ban-event census of the audit-derived directory includes the prototype campaigns since the same
 day: 52 distinct logs and 710 bans, still one GRU ban (L1, M5).
@@ -37,8 +37,8 @@ day: 52 distinct logs and 710 bans, still one GRU ban (L1, M5).
 120 runs). M4 is now scoped to the closed-loop attacker: against an open-loop one, at the rates tried, the
 evidence points the other way. M3's advantage of the daemon holds against both attackers. No other verdict changes.
 
-**Tags.** **[FACT]** recomputed from files in this repository (paths given). **[INFERENCE]**
-reasoned from code or design, not measured. **[CLAIMED]** stated in an earlier document with no
+**Tags.** **** recomputed from files in this repository (paths given). **(inference)**
+reasoned from code or design, not measured. **(claimed)** stated in an earlier document with no
 data in `results/`. **[NOT RUN]** needs a VM workload and explicit approval.
 
 **Verdicts.** *Supported*: holds as worded. *Supported with scope*: holds only in the stated
@@ -100,7 +100,7 @@ rules banned all 5 bots in each of 10 attack scenarios, in each of four complete
 on the change set of 2026-10-19), and no legitimate client was banned. The bans are enforced in
 XDP; the detection is done by the L4 and L7 rules."
 
-**Evidence [FACT].** In the four `scenario_results.csv`, `Banned_Events` equals `Bots` (5) in
+**Evidence.** In the four `scenario_results.csv`, `Banned_Events` equals `Bots` (5) in
 all 40 scenario-runs, `Result` is PASS, `FP_IPs` is empty, and the HTTP check from 15 sampled
 legitimate clients after each scenario (3 attempts each) passed (15/15). By engine, over all
 four runs, the 200 bans are `l4_volumetric` 72, `l7_rate` 44, `l4_slowconn` 40, `l4_syn` 24,
@@ -122,8 +122,7 @@ its 5 bots were banned at 1.35 s: the prototype harness's ping check listed one 
 * Detection by anything other than the rules: no GRU ban occurs in these runs.
 * Harm without mitigation. At the default point every mode, unprotected included, served 100 % of
   the legitimate requests started during the attacks (17,363 requests, one failed: an unprotected
-  UDP-flood request) [FACT, `results/2026-10-12_exp1-default-4modes_prototype`; addendum §H.1 and
-  §I.1, reproduced]. There is no harm to prevent at that point: "mitigates" here means "bans".
+  UDP-flood request) (`results/2026-10-12_exp1-default-4modes_prototype`; addendum §H.1 and §I.1, reproduced). There is no harm to prevent at that point: "mitigates" here means "bans".
   Service is protected only at the knee (M3).
 * Attacks away from the calibration points (other rates, socket counts, ports), or more than
   four runs.
@@ -143,7 +142,7 @@ ten blocks of EXP-A [+0.030, +0.120], 0.09-0.17 s in the three earlier campaigns
 answered requests did not differ consistently. In volumetric floods XDP drops the packets before
 the IP stack."
 
-**Evidence [FACT].**
+**Evidence.**
 * Median time to mitigate, XDP against iptables, in the three knee campaigns
   (`analysis/detection.csv`): 0.217 against 0.311 s (`2026-10-12_exp2a-knee_prototype`),
   0.198 against 0.336 s (`2026-10-13_exp2a-knee_reproduction`), 0.188 against 0.357 s
@@ -173,7 +172,7 @@ the IP stack."
 
 **It does not show.**
 * The cause of the 0.08-0.17 s difference. Plausibly the serial `iptables` calls against a map
-  update [INFERENCE]. Nor that the advantage holds beyond the HTTP flood (see the last evidence
+  update (inference). Nor that the advantage holds beyond the HTTP flood (see the last evidence
   bullet).
 * The pre-stack comparison on the current code and harness: it comes from the prototype harness
   (three runs per mode, 2026-10-12), not from `eval/run_campaign.py`.
@@ -189,7 +188,7 @@ In EXP-A, ten paired blocks, the daemon served 33.2 pp more than no protection [
 the same sign in 10 of 10 blocks; in the closed-loop cell of EXP-C, on the same seeds, it served
 22.5 pp more [+16.0, +29.0], because the unprotected server did better there (77.5 % against 66.8 %)."
 
-**Evidence [FACT]** (`analysis/availability.csv`, success during the attack, per run):
+**Evidence** (`analysis/availability.csv`, success during the attack, per run):
 
 | Campaign | xdp | iptables | Nginx limits only | unprotected |
 |---|---|---|---|---|
@@ -210,14 +209,13 @@ this cell (EXP-A, and the closed-loop cell of EXP-C: same scenario, operating po
 [+16.0, +29.0] in EXP-C. The two differ (Welch p = 0.021 on the per-block differences) because the
 unprotected baseline moved, 66.8 % against 77.5 %; five suite commits lie between the campaigns, and
 EXP-C interleaves its closed-loop runs with 90 open-loop runs. Each interval covers only the variation
-within its campaign, so quote the size as a range across campaigns (+22.5 to +33.2 pp) [FACT,
-recomputed from `availability_raw.csv` of both campaigns]. The three-block campaigns are consistent
+within its campaign, so quote the size as a range across campaigns (+22.5 to +33.2 pp) (recomputed from `availability_raw.csv` of both campaigns). The three-block campaigns are consistent
 with both and do not decide.
 Nine of the earlier runs are not nine independent blocks (R3 and R4 reuse the same three
 `PROFILE_SEED`s, EXP-2a was unseeded), so the review draft's sign test over them ("p = 0.002")
 stays withdrawn; the ten blocks of EXP-A are independent.
 
-**EXP-C [FACT]** (`2026-10-23_expc-open-vs-closed-loop`, same server, same ten `PROFILE_SEED`s, 10 paired
+**EXP-C** (`2026-10-23_expc-open-vs-closed-loop`, same server, same ten `PROFILE_SEED`s, 10 paired
 blocks): against an open-loop attacker at 250 and 500 requests/s per bot, where the unprotected server served
 42.1 % and 11.4 %, the daemon served 100 % in every block, +57.9 pp [+52.6, +63.2] and +88.6 pp [+84.7, +92.5]
 ("supported (+)", 10 of 10 blocks each); at 125 per bot the unprotected server was not harmed (100 %), so
@@ -243,7 +241,7 @@ every block, 57.9 pp (250) and 88.6 pp (500) more than no protection where the u
 penalty belongs to the closed-loop attacker, which sent 29.6 k requests/s into `limit_req`, almost all rejected with
 503, against 1.6 k/s without it."
 
-**Evidence [FACT].** The table in M3; `analysis/summary.md` and `run_level_*.md` of
+**Evidence.** The table in M3; `analysis/summary.md` and `run_level_*.md` of
 `2026-10-20_expa-knee-10-blocks`: limits only against unprotected -22.5 pp [-32.0, -13.1],
 "supported (-)"; daemon against limits only +55.7 pp [+47.5, +63.9]. The three-run campaigns before
 it (-37.6 pp unpaired, -6.4 [-33.8, +21.0] in R3, -34.9 [-85.4, +15.7] in R4) disagreed on the
@@ -251,7 +249,7 @@ size and did not decide; ten blocks put it at about -22 pp. The report's estimat
 came from R3's small effect; at -22.5 pp the power calculation gives 5. The requests it answered in
 EXP-A were far slower (all-client median 6.6 s against 1.0 s) and its Nginx CPU was 96 % against 33 %.
 
-**Onset [FACT]** (recomputed from `availability_raw.csv` and `scenario_results.csv`; onset is the run's
+**Onset** (recomputed from `availability_raw.csv` and `scenario_results.csv`; onset is the run's
 `Attack_Start`, and the left-out requests are those labelled `during` that started in the first seconds;
 the cuts are post hoc). In EXP-A the penalty sits at flood onset and depends on the counting window.
 Requests started in the first 2 s succeeded 11.4 % under limits only against 94.4 % unprotected (mean of
@@ -290,7 +288,7 @@ default and tolerant profile), whose benign traffic is one-shot `curl` requests.
 clients the default deterministic rules banned three of them, and the only ban the XDP-fed GRU
 made in the recorded ban-event logs hit a legitimate client."
 
-**Evidence [FACT].** `events_census.md` in the audit-derived directory lists 4 bans of legitimate
+**Evidence.** `events_census.md` in the audit-derived directory lists 4 bans of legitimate
 clients in 52 distinct ban-event logs (710 bans): in `2026-10-16_l7-p5c-baseline` a browser with a 60-asset
 page (10.0.1.16, `l7_rate`, 7.3 s after the daemon started) and two carrier-grade NAT gateways (10.0.1.17 and 10.0.1.18,
 `l4_slowconn`); in `2026-10-20_omitted-runs/p1_smoke_20261014T152428Z` client 10.0.1.6 by the GRU
@@ -308,7 +306,7 @@ run had.
 low-SYN rules in 3.5-4.7 s. The slow-rule times are set by the number of consecutive one-second
 polls the rule requires (3 and 4), plus where in the poll the attack began."
 
-**Evidence [FACT]** (`TTM_Exact_By_Bot` and `Engine_By_Bot` in the `scenario_results.csv` of the
+**Evidence** (`TTM_Exact_By_Bot` and `Engine_By_Bot` in the `scenario_results.csv` of the
 seven complete suite runs, four at the default profile and three tolerant; the table is the last one
 of `2026-10-20_audit-derived/suite_compare.md`):
 
@@ -326,8 +324,7 @@ SlowConn banned nothing under the tolerant profile, so its row is the four defau
 of the same flood scenario differs between runs by up to a factor 3.1 (SYN flood: 0.50 to 1.56 s;
 IP fragmentation 2.6, UDP 2.4). The slow scenarios differ by at most 1.3 (R.U.D.Y.: 3.57 to 4.64 s).
 The 3.82 s of the SYN rule is one bot of the multi-vector scenario in one tolerant run (the other
-four bots of that run: 0.13-0.41 s) [INFERENCE: it competes with a 0.85 M pps flood for the
-server's CPUs; not examined].
+four bots of that run: 0.13-0.41 s) (inference: it competes with a 0.85 M pps flood for the server's CPUs; not examined).
 
 **Would settle a single number.** A distribution over at least 10 default-profile runs [NOT RUN];
 seven complete runs bound it.
@@ -342,20 +339,19 @@ threshold of 180: 0 of 15 bots each in three runs (EXP-B). Slowloris opens exact
 threshold of 8 concurrent connections, so the default-profile scenario shows detection at the
 threshold."
 
-**Evidence [FACT].** `test_distributed_suite.py:1742` (`N = 8`) and `:1785` (`N = 10`);
+**Evidence.** `test_distributed_suite.py:1742` (`N = 8`) and `:1785` (`N = 10`);
 `control_plane.py:133-135` (at least 8 established connections, under 250 bytes per interval, 3
 consecutive polls); the bans in M6; `2026-10-20_expb-tolerant-profile-suite` (the other eight
 scenarios stay at 5/5, so the loss is exactly the two slow attacks, as predicted before the run).
 
 **It does not show** protection against a slow attack. A client with 7 sockets passes the rule.
 `docs/REPORT.md` F-10 reports that Nginx's own timeouts and body limit neutralise both scenarios
-even unprotected [CLAIMED]; EXP-B is consistent with it: during the two unbanned attacks the
+even unprotected (claimed); EXP-B is consistent with it: during the two unbanned attacks the
 legitimate clients were not hurt (1019 and 1000 requests, all served). The tolerant profile raises
-the SlowConn threshold to 180 (`control_plane.py:181`) and bans neither scenario [FACT, EXP-B]. The
+the SlowConn threshold to 180 (`control_plane.py:181`) and bans neither scenario (EXP-B). The
 L7 track's 6-socket slow families were caught by no engine (`docs/L7_GRU_DESIGN.md`, audit note 8).
 
-**The daemon's R.U.D.Y. error-log rule (`l7_rudy`) is inert with nginx 1.28.3** [FACT, `docs/EVALUATION.md`,
-H-26]. It matches a "while reading client request body" line that nginx 1.28.3 never writes: the string
+**The daemon's R.U.D.Y. error-log rule (`l7_rudy`) is inert with nginx 1.28.3** (`docs/EVALUATION.md`, H-26). It matches a "while reading client request body" line that nginx 1.28.3 never writes: the string
 is in neither its sources nor the installed `/usr/sbin/nginx` (0 matches, against 1 for "reading client
 request headers"), an HTTP/1.1 body timeout ends in a 408 with no error-log line, and none of the VM's 15
 Nginx error logs has such a line. It made none of the 710 bans of the census (52 logs) and none of all
@@ -363,8 +359,7 @@ Nginx error logs has such a line. It made none of the 710 bans of the census (52
 banned (50, in the daemon runs of five campaigns) was banned by SlowConn (8 or more connections); under
 the tolerant profile none was banned (EXP-B). The suite's R.U.D.Y. also declares a 1 MB body
 (`test_distributed_suite.py:1793`) against `client_max_body_size 64k` (`nginx.conf:75`), which Nginx
-answers with 413 before it reads the body [INFERENCE from the configuration; not seen in a published
-log]. The suite therefore never exercised this rule.
+answers with 413 before it reads the body (inference from the configuration; not seen in a published log). The suite therefore never exercised this rule.
 
 **Would settle it.** Slow attacks around and below the threshold, at default Nginx timeouts.
 
@@ -383,7 +378,7 @@ one false ban. A heuristic bans the same IP
 first in every scenario, and the model's inputs let it learn tool and TCP-stack fingerprints
 (request size) rather than behaviour. It is off by default since 2026-10-19."
 
-**Evidence [FACT].** `events_census.md` (audit-derived directory; the converted prototype
+**Evidence.** `events_census.md` (audit-derived directory; the converted prototype
 campaigns of 2026-10-12 folded in on 2026-10-21): `gru` 1 of 710 bans, a legitimate client. Of the 52
 distinct logs, 37 come from daemons with the XDP-fed GRU on (36 recorded before the `xdp_gru` field
 existed, when it was the default, and the pre-change baseline), 14 are L7-track logs with it off and 1
@@ -392,7 +387,7 @@ the same IP; with only the request size changed, held-out R.U.D.Y. detection goe
 100 %; the CIC-IDS2017 AUC of about 0.1 depends on how benign hosts are sampled (0.115 per host,
 0.52 per flow). `control_plane.py:122`: `XDP_GRU` defaults to off.
 
-**Never run alone [FACT]** (all published start events). Of the 233 `start` events under `results/`,
+**Never run alone** (all published start events). Of the 233 `start` events under `results/`,
 161 carry `gru_only` and all of them have it false; the 72 without the field are the converted
 prototype campaigns of 2026-10-12, and every one of the 236 `provenance.json` files that name
 `GRU_ONLY` says false. The GRU's standalone detection is therefore untested; in the deployed
@@ -408,7 +403,7 @@ sustained-rate rules and the tabular HGB baseline, tuned on the same runs, caugh
 flagged 2. The GRU also missed the usability criteria (9 % of benign IPs flagged against a 5 %
 budget; 1.8 against 1.0 false positives per client-hour in the soak)."
 
-**Evidence [FACT].** `results/2026-10-16_l7-p5c4-eval/p5c4_report.md`; `l7_roles_p5c4.md`
+**Evidence.** `results/2026-10-16_l7-p5c4-eval/p5c4_report.md`; `l7_roles_p5c4.md`
 (audit-derived): B4 at the deployed 0.95 x 3 flags 3 of 100.
 
 **Scope of the negative result.**
@@ -417,12 +412,10 @@ budget; 1.8 against 1.0 false positives per client-hour in the soak)."
 * Tuned the same way, the GRU does no better. A continuous threshold sweep, whose replay reproduces the
   live would-ban IPs in 5 of 5 runs, gives 0 of 20 attackers at 2 or fewer benign flags, 10 of 20 at 3
   (15 of 20 with a consecutive count of 1), and 20 of 20 only at 5 flags, which are the held-out
-  `api_bulk` client in every run [FACT, computed from `results/2026-10-16_l7-p5c4-eval` by the
-  independent verification of 2026-10-29; its replay script is not in this repository].
+  `api_bulk` client in every run (computed from `results/2026-10-16_l7-p5c4-eval` by the independent verification of 2026-10-29; its replay script is not in this repository).
 * The rules' win is a knife edge. Of the 54 B2 and 48 B3 settings, one each reaches 20 of 20 at 2 or
-  fewer benign flags (`key:mean60s>10` and `key:r=10,b=100`) [FACT, recomputed from the runs'
-  `baselines.json` and `manifest.json`]. For the 60 s mean per key, any threshold in [9.75, 11.15) rps
-  does it, a window 1.4 rps wide [FACT, same verification].
+  fewer benign flags (`key:mean60s>10` and `key:r=10,b=100`) (recomputed from the runs' `baselines.json` and `manifest.json`). For the 60 s mean per key, any threshold in [9.75, 11.15) rps
+  does it, a window 1.4 rps wide (same verification).
 * The attackers do not harm anyone: benign success is 1.0 and the median server time 2.0 ms with
   and without a fast attacker active, in all five runs (`l7_harm_p5c4.md`). The result shows that
   a model can classify labelled clients, not that it mitigates anything.
@@ -447,7 +440,7 @@ window decisions (0.21 %) and no IP-level decision. Reversing the order caught t
 attackers and dropped 2 of the 11 benign flags. On this data the trained model's decisions hardly
 depend on order."
 
-**Evidence [FACT].** `order_ablation.md` and `.json` (audit-derived directory; tool
+**Evidence.** `order_ablation.md` and `.json` (audit-derived directory; tool
 `ml/order_ablation.py`). Single windows can still move by up to 0.98 in probability (mean 0.003),
 so the effect is negligible, not zero. This tests the trained model on this data; it does not
 show that no model could use order. It tests the Nginx-log GRU only: no published result tests the
@@ -459,16 +452,15 @@ credstuff client, six (IP, UA) groups; `docs/L7_GRU_DESIGN.md`, audit note 3).
 
 **Verdict: partly supported; scope it to per-IP peak and connection-count rules.**
 
-**Evidence [FACT].** The benign side is measured for per-IP peak and connection-count rules (M5:
+**Evidence.** The benign side is measured for per-IP peak and connection-count rules (M5:
 the 60-asset browser under the rate rule, NAT gateways under SlowConn). The evasion side is true by
 construction: the attacks were calibrated at most 45 rps against a tolerant rule of 108 rps
-(`docs/L7_GRU_DESIGN.md:125` and `:612`, a design figure [CLAIMED]; in the recorded P5c.4 traffic the
+(`docs/L7_GRU_DESIGN.md:125` and `:612`, a design figure (claimed); in the recorded P5c.4 traffic the
 fast attackers' `l7_rate` rule rate peaked at 15.8-34.0 rps, so none is caught at 50 or 108). The
 lowest per-IP threshold that catches a fast sub-threshold attacker also bans legitimate 60-asset browsers
 and CGNAT pools: in the plan simulation a threshold low enough for the 45 rps attacker (below about
 44 rps) bans 6 configurations of 2 benign kinds, not 6 kinds, and in the recorded traffic any threshold
-below 34.0 rps bans 13 benign IP-runs of the same 2 kinds [FACT, independent verification of
-2026-10-29, from `results/2026-10-16_l7-p5c4-eval` and `ml/l7_admissibility`]. Rules
+below 34.0 rps bans 13 benign IP-runs of the same 2 kinds (independent verification of 2026-10-29, from `results/2026-10-16_l7-p5c4-eval` and `ml/l7_admissibility`). Rules
 keyed on (IP, UA) with a sustained rate escape the dilemma: B2 caught 20 of 20 at 2 benign flags.
 For the connection-count rule both sides are now measured: raising SlowConn from 8 to 180, which
 stops the false bans of CGNAT gateways, loses the suite's Slowloris and R.U.D.Y. in 3 of 3 runs
@@ -483,7 +475,7 @@ harm (`docs/L7_GRU_DESIGN.md` §7 admission rule).
 
 **Verdict: supported for what is published.**
 
-**Evidence [FACT].** Every campaign published by 2026-11-11 except `2026-10-11_superseded-dup-mac` has a
+**Evidence.** Every campaign published by 2026-11-11 except `2026-10-11_superseded-dup-mac` has a
 `SHA256SUMS` that verifies. Their analyses regenerate byte for byte. The second review also re-ran the
 verdict reports and retrained the P5c.3 model (seed 0, 25 epochs, about 80 s on CPU) and got
 identical files. The audit-derived directory regenerates from `results/` alone. All published figures
@@ -552,19 +544,19 @@ legit requests answered 2xx within their route's SLO. The single-run rule (chose
 2026-11-04, before any campaign data) passes the probe within 2 pp of Q and 25 % of p95, and an attack run
 within 10 pp of Q and a factor of 2 of p95. The check judges the record, not a mitigation.
 
-**Result [FACT]** (`results/2026-11-11_harm-drift-check/`: `README.md`, and `analysis/drift.json`,
-which judges every run again from the published files and agrees with each recorded verdict). AP-4
-(2026-11-08) failed twice: export Q -20.07 pp, then cheap Q -17.27 pp. Its three repeats, governed by a
-quiet-repeatability pre-registration written after AP-4 failed (`preregistration/`, labelled post hoc),
-gave no reading: host resets cut AP-5 and AP-5b, and in AP-7 the second invocation stopped when the
+**Result** (`results/2026-11-11_harm-drift-check/`: `README.md`, and `analysis/drift.json`,
+which judges every run again from the published files and agrees with each recorded verdict). The packet of
+2026-11-08 failed twice: export Q -20.07 pp, then cheap Q -17.27 pp. Its three repeats, governed by a
+quiet-repeatability pre-registration written after the packet of 2026-11-08 failed (`preregistration/`, labelled post hoc),
+gave no reading: host resets cut both packets of 2026-11-10, and in the packet of 2026-11-11 the second invocation stopped when the
 origin refused its own start-up cost check (routes 26-68 % above the frozen costs on a slowed host) and
 the third never started. All 5 complete attempts (5 `drift.json`, every one `ok=false`) are outside the
 single-run rule, in both directions: export -20.07, cheap -17.27, export +10.07, cheap -85.09 (an attempt
 that the session's own activity disturbed, which the rule keeps), export +10.74 pp. The record is not
 confirmed on the desktop host of 2026-11-08 to 11.
 
-**Configuration [FACT]** (`environment.json` of every run): kernel 7.0.0-42 in every attempt, against
-7.0.0-38 in the record; guest memory 9,426 MiB in AP-4 and 7,422 MiB from AP-5 on; every run at commit
+**Configuration** (`environment.json` of every run): kernel 7.0.0-42 in every attempt, against
+7.0.0-38 in the record; guest memory 9,426 MiB on 2026-11-08 and 7,422 MiB from 2026-11-10 on; every run at commit
 1cdda9b with a clean tree.
 
 **It does not show** which of the kernel, the memory, the host's slow stretches (a few minutes to about
@@ -585,7 +577,7 @@ frozen on 2026-11-16 and confirmed, after a reboot of the VM, in a later window 
 tolerances, for the legit probe and for all three attack families (the export flood with the wide-spread
 label). It says nothing about the desktop or the record of 2026-11-04."
 
-**Evidence [FACT]** (`bench/calibration/ddos-mitigation-2026-11-16.json`, status `frozen`, record hash
+**Evidence** (`bench/calibration/ddos-mitigation-2026-11-16.json`, status `frozen`, record hash
 `7005a2edfcbf0aca...`, file sha256 `e6b88a8564bbd67c...`): host AMD Ryzen 7 7730U, VirtualBox
 7.2.10r174163, 8 vCPUs, 7,422 MiB, kernel 7.0.0-42; route costs C0 0.0055, C1 5.11, C2 2.65, C3 42.71,
 C5 231.96 ms (1.43-1.50 times the 2026-11-04 record's on C1-C5); C_slo 84.5 and C_sat 241.3 req/s (the
@@ -628,7 +620,7 @@ identities were (median time to mitigate 0.87 s, max 1.72 s), but Q(M)/Q(C) was 
 pre-registered 0.99 in every block: protected 0 of 10, so the outcome is NOT MET. Descriptively, the loss
 fell in the first 2-3 s of the attack, as answers over the SLO."
 
-**Evidence [FACT]** (`results/2026-11-16_harm-p2-hg4/`; P2-2b's gate.json sha256 `cbf4d20e...`, gate.md
+**Evidence** (`results/2026-11-16_harm-p2-hg4/`; P2-2b's gate.json sha256 `cbf4d20e...`, gate.md
 `efe36cbd...`): 41 runs, 0 host-invalid, 0 unsound, 0 re-runs; attack start error -0.004 to +0.052 s.
 Unprotected fails 10 of 10 (needs 9); protected works 0 of 10 (needs 9); Q(M_xdp) 93.7-97.4 %, Q(C)
 99.9-100 %, Q(U) 0.9-2.2 %; legit identities banned 0; attack identities banned 50 of 50; refused legit
@@ -643,21 +635,21 @@ about 2 h, no legit ban. The strict validity profile (computed, not judged; the 
 `relative`) would fail the 4 runs of block 1 (one `mobile_bad` stream, not counted in Q: slip p99 54-55 ms
 against 50 ms).
 
-**No drift check of its own [FACT].** P2-2 and P2-2b ran in the same boot of the VM as R4 (from
+**No drift check of its own.** P2-2 and P2-2b ran in the same boot of the VM as R4 (from
 2026-11-16 11:19:37Z), 2-7 h after it, in a window that the author set by decisions recorded before each
-campaign's data (D-113, D-116), instead of a later drift check; H1 checked the host's speed against the
+campaign's data, instead of a later drift check; H1 checked the host's speed against the
 record in every run.
 
-**Descriptive, not judged [FACT].** HRR 0.96 [0.95, 0.97] on Q and 0.92 [0.88, 0.96] on log2 p95.
+**Descriptive, not judged.** HRR 0.96 [0.95, 0.97] on Q and 0.92 [0.88, 0.96] on log2 p95.
 Per-second Q of M_xdp (judged links): 31-59 % in second 0, 17-79 % in second 1, 92-100 % in second 2,
 100 % in 418 of the 420 run-seconds from 3 to 44; 31-77 requests lost per run, every one answered 2xx over
 its class's SLO, none refused or failed. P2-2's four valid blocks, read only after P2-2b ended: Q(M)/Q(C)
 0.956-0.979, no legit ban, median time to mitigate 0.857 s; but in those M_xdp runs the attack began
 0.21-0.44 s before the window, so part of the pre-ban loss may fall outside it. The 0.99 ratio leaves
-about 0.45 s of full loss in a 45-s window. [FACT, control_plane.py:1528-1531] The L7 rule bans a source
+about 0.45 s of full loss in a 45-s window. (control_plane.py:1528-1531) The L7 rule bans a source
 when the requests it has seen in its window divided by max(elapsed, 1 s) exceed 50, i.e. at the 51st
 request inside the first second, which at about 119 req/s can come after about 0.43 s; the measured time
-to mitigate was 0.603-1.723 s (median 0.868 s). [INFERENCE] The pre-ban loss and its backlog exceed the
+to mitigate was 0.603-1.723 s (median 0.868 s). (inference) The pre-ban loss and its backlog exceed the
 margin. A simulation on the fake host on 2026-11-11, before any P2 data, gave NOT MET with a daemon
 banning every source at 0.96 s (Q(M)/Q(C) 0.984-0.993, 4 of 10 blocks), so the outcome was foreseen as
 possible; its attack was weaker (the unprotected server lost about 30 % there, against dQ about 98.5 pp
@@ -665,12 +657,10 @@ here), so its ratios are no prediction for this level.
 
 **Labels.** P2-2 (the first campaign) was INVALID by its own rule: it stopped after 5 blocks, 4 of them
 valid, with both block re-runs spent; 3 runs were unsound because the attack began 0.51-0.52 s before the
-baseline's end (limit 0.5 s). The cause was a defect of the executor's attack launch: [INFERENCE from the
-run files and the code] the fixed 2.9 s start-up assumed for the legit engines was too short (P2-2b saw
+baseline's end (limit 0.5 s). The cause was a defect of the executor's attack launch: (inference from the run files and the code) the fixed 2.9 s start-up assumed for the legit engines was too short (P2-2b saw
 3.06-3.46 s). The pre-data rule R-5 allowed one repeat campaign after an INVALID only for environmental
 reasons, decided before any arm figure of the invalid one is read; this cause was not environmental.
-Before any arm figure of P2-2 was read, the author decided to fix the launch and repeat once (D-114,
-D-116): a post hoc decision. K23 (`docs/HG1C_DESIGN.md` departure 42) launches the attack from the engines'
+Before any arm figure of P2-2 was read, the author decided to fix the launch and repeat once: a post hoc decision. K23 (`docs/HG1C_DESIGN.md` departure 42) launches the attack from the engines'
 observed start; only the verdict, the reasons, run soundness and the attack's start errors of P2-2 were
 read before it. P2-2b is that single repeat; after NOT MET no further P2 campaign runs.
 
@@ -733,7 +723,7 @@ Run on 2026-10-22 and 23 with your approval: the open-loop probe and its refinem
 --modes unprotected,nginxlimits,xdp --runs 10 --seed-base 100 --loads wrk,loadgen:125,loadgen:250,loadgen:500`,
 published as `2026-10-23_expc-open-vs-closed-loop` (M3, M4; protocol `docs/EXPC_PROTOCOL.md`).
 
-Run on 2026-11-08 to 11: the harm benchmark's drift check (AP-4, AP-5, AP-5b, AP-7), published as
+Run on 2026-11-08 to 11: the harm benchmark's drift check, published as
 `2026-11-11_harm-drift-check` (HB1).
 
 Run on 2026-11-14 to 16 on the laptop, each step with its own approval: the host check HS1, the

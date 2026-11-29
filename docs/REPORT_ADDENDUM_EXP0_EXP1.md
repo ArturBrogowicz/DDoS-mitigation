@@ -4,19 +4,19 @@
 **Context:**
 * The VM had rebooted at about 08:06 UTC on 2026-10-12, which wiped `/tmp` (the 2026-10-11 CSVs and orphan Nginx workers). The baseline used below is my sha256-verified snapshot `outputs/tmp_snapshot/` (hashes unchanged).
 * `REPORT.md` and the patch had been moved by you into the repo's `docs/` (untracked). I left them untouched, so this addendum is a separate file.
-**Evidence tags** as in the main report: [FACT] / [INFERENCE].
+**Evidence tags** as in the main report: / (inference).
 
 ## A. How the experiments were run
 * **EXP-0** (08:10 UTC, ≈10 s, no traffic, no XDP): 3 transient netns + veth pairs, then deleted (0 left behind).
 * **EXP-1** (08:11:02 → 08:41:31 UTC):
   * `campaigns/2026-10-12_macfix_xdp/run_exp1.sh` ran 3 × `python3 <patched copy of test_distributed_suite.py>` in XDP mode, with CWD = repo.
-  * The patched copy is `patches/work/b/test_distributed_suite.py`, verified as the HEAD file plus the D1+D2 patch (byte-identical to your `docs/` copy). Running a copy instead of branching/patching the repo kept the working tree exactly as you left it [FACT: `git status` before and after shows only your two untracked `docs/` files].
+  * The patched copy is `patches/work/b/test_distributed_suite.py`, verified as the HEAD file plus the D1+D2 patch (byte-identical to your `docs/` copy). Running a copy instead of branching/patching the repo kept the working tree exactly as you left it (`git status` before and after shows only your two untracked `docs/` files).
   * A read-only observer (`tail -F` → ms timestamps) saved every daemon log line to `daemon_log_timestamped.txt`, because the suite deletes the daemon log per scenario.
   * Results: `console.log`, the 3 CSVs + `SHA256SUMS`, `provenance.txt` (HEAD 6fc27fa, sha256 of every input), and the journal cursor.
 * **Side effects (as approved):** the suite's usual pkills, netns/bridge rebuilds, XDP attach/detach, Nginx log truncation, a `dummy_app.py` rewrite (identical content), and new `/tmp/{mitigation_performance,availability_performance,availability_raw_performance}.csv`. These now hold *only* the EXP-1 runs; move them before your next campaign, because the suite appends.
-* **End state** [FACT]: 0 Nginx processes and 0 netns after the final cleanup (yesterday: 72 orphan workers / 9 zombie netns), no XDP attached, no attack or backend processes.
+* **End state**: 0 Nginx processes and 0 netns after the final cleanup (yesterday: 72 orphan workers / 9 zombie netns), no XDP attached, no attack or backend processes.
 
-## B. EXP-0 — duplicate MAC reproduced [FACT]
+## B. EXP-0 — duplicate MAC reproduced
 ```
 plain   : veth_in@if5  12:af:eb:2d:8a:f2 | veth_in@if7  12:af:eb:2d:8a:f2 | veth_in@if9  12:af:eb:2d:8a:f2
 patched : veth_in@if11 02:00:0a:00:01:01 | veth_in@if13 02:00:0a:00:01:02 | veth_in@if15 02:00:0a:00:01:03  (numrxqueues 8 honoured)
@@ -46,16 +46,16 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 ![EXP-1 — availability by time-aligned segment, duplicate-MAC vs unique-MAC.](figures/exp1_segments.png)
 
 **Interpretation**
-* [FACT] Fixing the MAC collision alone takes legit availability from ≈ 32–36 % to **100 %** under every flood, *including the first second before any ban*, with 1.5–1.6 M pps hitting `veth_server`, attackers still sharing the CPUs, and the hot core still at ~100 %. **The availability losses reported for 2026-10-11 (and every earlier run) were an artefact of the testbed's L2 defect, not of attack load or of the defence.** Shared-CPU contention, which I had listed as a possible co-cause, does not cause failures at these intensities [FACT for this setup].
-* [INFERENCE] The attack rate the testbed delivers rose by ≈ 50 % (1.0–1.1 M → 1.55–1.64 M pps). With one MAC on 25 bridge ports, the FDB entry moved on almost every frame (each move also emits a netlink notification), which throttled bridge forwarding.
-* **Consequence for the thesis** [INFERENCE, needs EXP-1b]:
+* Fixing the MAC collision alone takes legit availability from ≈ 32–36 % to **100 %** under every flood, *including the first second before any ban*, with 1.5–1.6 M pps hitting `veth_server`, attackers still sharing the CPUs, and the hot core still at ~100 %. **The availability losses reported for 2026-10-11 (and every earlier run) were an artefact of the testbed's L2 defect, not of attack load or of the defence.** Shared-CPU contention, which I had listed as a possible co-cause, does not cause failures at these intensities (for this setup).
+* (inference) The attack rate the testbed delivers rose by ≈ 50 % (1.0–1.1 M → 1.55–1.64 M pps). With one MAC on 25 bridge ports, the FDB entry moved on almost every frame (each move also emits a netlink notification), which throttled bridge forwarding.
+* **Consequence for the thesis** (inference: needs EXP-1b):
   * With correct L2, these attacks do not degrade legit service at all in XDP mode, even before bans.
   * Unless iptables and unprotected modes *do* degrade under the same corrected conditions, the availability metric cannot show any benefit of mitigation at these intensities. The demonstrable benefits would then be detection itself and stack offload (`PreStack_Dropped`), or would require stronger attacks or a resource-constrained server.
   * EXP-1 contains no iptables or unprotected runs, so no cross-mode statement can be made yet.
-* **Caveat:** the patch also makes Nginx restart between scenarios (D2). That plausibly affects per-scenario state, but it cannot explain a jump from ~33 % to 100 % *during a flood* while the failures were network-level timeouts. The duplicate-address count fell from 21–24 to 0 per run in lockstep [INFERENCE: D1 is the operative change].
+* **Caveat:** the patch also makes Nginx restart between scenarios (D2). That plausibly affects per-scenario state, but it cannot explain a jump from ~33 % to 100 % *during a flood* while the failures were network-level timeouts. The duplicate-address count fell from 21–24 to 0 per run in lockstep (inference: D1 is the operative change).
 
 ## D. Exact detection data (first time available: timestamped daemon log)
-* **TTM** (ban time − attack start), per bot, 3 runs [FACT]:
+* **TTM** (ban time − attack start), per bot, 3 runs:
 
 | Scenario | exact TTM median (min–max) | harness-reported TTM (3 runs) |
 |---|---|---|
@@ -71,18 +71,18 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 | Multi | 1.26 s (0.05–3.69) | 1.73 / 1.95 / 1.63 |
 
   The harness overestimates TTM by **0.52 s on average (0.65 s for floods, up to 1.26 s)**, confirming F-08 quantitatively (`outputs/exp1/ttm_harness_vs_exact.csv`).
-* **Engine attribution per bot (first ban), 150 bot-scenarios** [FACT]: L4 Volumetric 54, L4 SlowConn 30, L7 Heuristic 33, L4 SYN 18, L4 Low-SYN 15, **GRU 0**. No bot was banned twice. In Multi-vector the HTTP bot is now banned by L7 (yesterday by SlowConn in 2 runs, because its connections stalled under the L2 defect).
-* **The GRU banned nothing in EXP-1** (yesterday: co-engine in 7/30 XDP scenario-runs). [INFERENCE] With correct L2 the L7 rule bans wrk bots in 0.1–1.0 s, before the GRU accumulates 15 snapshots and 3 hits. Yesterday's GRU co-detections were enabled by the L2 defect slowing the heuristics. This further weakens any "GRU adds detection" claim (Lead 11, F-06).
+* **Engine attribution per bot (first ban), 150 bot-scenarios**: L4 Volumetric 54, L4 SlowConn 30, L7 Heuristic 33, L4 SYN 18, L4 Low-SYN 15, **GRU 0**. No bot was banned twice. In Multi-vector the HTTP bot is now banned by L7 (yesterday by SlowConn in 2 runs, because its connections stalled under the L2 defect).
+* **The GRU banned nothing in EXP-1** (yesterday: co-engine in 7/30 XDP scenario-runs). (inference) With correct L2 the L7 rule bans wrk bots in 0.1–1.0 s, before the GRU accumulates 15 snapshots and 3 hits. Yesterday's GRU co-detections were enabled by the L2 defect slowing the heuristics. This further weakens any "GRU adds detection" claim (Lead 11, F-06).
 * **No legit IP was banned in any EXP-1 scenario** [FACT: no `[BAN] 10.0.1.x` line in the daemon log]. Run 3's ACK scenario still reported "FP: 10.0.1.9 (mobile_bad)" → **the ping-based collateral check produced a false FP**, confirming the Lead-17 inference and F-25.
 
 ## E. New finding F-45 (High) — the GRU feed can stall L4 detection by ~10 s under a TCP flood
-* **Evidence** [FACT], run 2 ACK flood:
+* **Evidence**, run 2 ACK flood:
   * The daemon printed nothing from −5.3 s to **+10.32 s**, then banned all 5 bots in the same millisecond, logging "Rate: 1,350,230 … 1,471,750 pkts/s". These are un-normalised deltas over the stalled loop (F-17).
   * During the stall `CPU_Daemon_Pct` = **182–226 %** and the daemon RSS grew 460 → 526 → 611 MB.
   * At Phase 2, `PreStack_Dropped = 0` and `IP_InReceives = 582 k pps`: the flood was unmitigated.
   * The harness timed out at 10 s and reported 0/5 FAIL.
   * Runs 1 and 3 banned the same bots in 0.12 s and 1.35 s.
-* **Mechanism** [INFERENCE, strongly supported]:
+* **Mechanism** (inference: strongly supported):
   1. hping3 `-A` increments the source port, so every ACK-flood packet is a new **TCP** flow in `flow_map`.
   2. If the flood starts after a poll's per-IP rules have run but before its GRU-feed pass (no suppression yet, bots not yet banned), the pass computes features, appends to the bots' deques, and runs `scaler.transform` + an inference enqueue (`control_plane.py:725-753`) for each of tens of thousands of new flows.
   3. The GIL-bound thread, plus the inference worker, then spends ~10 s before the next poll can run the volumetric rule.
@@ -130,7 +130,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 ![EXP-1b — legit success over time by mode.](figures/exp1b_timeseries_macfix.png)
 ![EXP-1b — served-request latency by mode.](figures/exp1b_latency_macfix.png)
 
-### H.1 Availability — 100 % in every mode, including unprotected [FACT]
+### H.1 Availability — 100 % in every mode, including unprotected
 
 | Scenario | XDP | iptables | Unprotected (no daemon, no Nginx limits) |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 
 ### H.2 What does discriminate between modes
 
-**1. Latency under L7 floods** [FACT]. `perfect` clients (no netem) in the equal-exposure window [0, 2.5) s after attack start, p50 / p95 in ms:
+**1. Latency under L7 floods**. `perfect` clients (no netem) in the equal-exposure window [0, 2.5) s after attack start, p50 / p95 in ms:
 
 | Scenario | XDP | iptables | Unprotected |
 |---|---|---|---|
@@ -163,21 +163,21 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 * Network floods (UDP/ACK/Frag/SYN) leave latency unchanged in every mode.
 * *Attribution:* the gap is already present in the first second, before any ban (exact bans at 0.1–1.8 s). So it is largely Nginx `limit_req`/`limit_conn`, which the unprotected config removes (F-11). The daemon's share can only be isolated with a "Nginx limits, no daemon" mode.
 
-**2. Server CPU under L7 floods** [FACT] (mean of P2 / P2A / P3):
+**2. Server CPU under L7 floods** (mean of P2 / P2A / P3):
 
 | Scenario | Nginx CPU XDP / iptables / unprotected | CPU_Total XDP / iptables / unprotected |
 |---|---|---|
 | HTTP | 52 % / 55 % / **112 %** of a core | 25 / 35 / **88 %** |
 | Yo-Yo | 24 / 52 / **110 %** | 16 / 24 / **87 %** |
 
-**3. Stack offload** [FACT]:
+**3. Stack offload**:
 * XDP drops 1.24–1.36 M pps pre-stack under UDP/ACK/Frag. Its `IP_InReceives` mean is 108–199 k pps, including the pre-ban part of Phase 2.
 * iptables and unprotected pass 1.07–1.44 M pps into the IP layer.
 * CPU_Total is similar across modes (41–58 %): the attack generators dominate it.
 
-**4. Daemon cost in iptables mode** [FACT]: 105 % of a core during the SYN flood (XDP 37 %), plus HTTP 62 % and Yo-Yo 46 %. In iptables mode banned flood packets are not dropped in XDP, so they keep inserting into `flow_map`, which the daemon iterates every poll (F-15).
+**4. Daemon cost in iptables mode**: 105 % of a core during the SYN flood (XDP 37 %), plus HTTP 62 % and Yo-Yo 46 %. In iptables mode banned flood packets are not dropped in XDP, so they keep inserting into `flow_map`, which the daemon iterates every poll (F-15).
 
-### H.3 Detection — exact TTM from daemon timestamps [FACT]
+### H.3 Detection — exact TTM from daemon timestamps
 * Medians, XDP vs iptables:
 
 | Scenario | XDP | iptables |
@@ -196,7 +196,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 * First-ban engines are identical in both modes. **GRU bans: 0. Legit IPs banned: 0** (300 bot-scenarios across XDP + iptables).
 * The F-45 stall did not recur in the three iptables ACK runs (max 1.09 s). It has occurred in 1 of 6 protected ACK runs so far.
 
-### H.4 SYN-RECV (Lead 18, refined) [FACT]
+### H.4 SYN-RECV (Lead 18, refined)
 * With unique MACs, unprotected SYN-RECV during the fragmentation flood is ≈ 2 (was 512); protected modes show ≈ 340.
 * The constant 512 seen in all modes on 2026-10-11 was a product of the L2 defect: misdelivered SYN-ACKs never drew RSTs from the bots, so request sockets piled up to the backlog cap (511 + 1).
 * With correct L2, bots RST the cookies immediately in unprotected mode, while in protected modes the bans drop those RSTs.
@@ -224,17 +224,17 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 
 **Run:**
 * `campaigns/run_exp1c.sh`, 3 runs with `MITIGATION_MODE=none NGINX_PROTECTED=1`, using suite copy `patches/work/c/` = the verified D1+D2 copy plus a 5-site switch (`patches/EXP1c_nginxlimits_mode.diff`) that keeps the protected `nginx.conf` without the daemon and writes `*_nginxlimits.csv`.
-* Verified during the run [FACT]: `nginx: master process nginx -c …/code/nginx.conf`, no `control_plane.py` process, 25 unique MACs per run, 0 duplicate-address messages.
+* Verified during the run: `nginx: master process nginx -c …/code/nginx.conf`, no `control_plane.py` process, 25 unique MACs per run, 0 duplicate-address messages.
 * End state: 0 Nginx processes, 0 netns, repo tracked files unchanged.
 * Data: `campaigns/2026-10-12_macfix_nginxlimits/`. Analysis: `outputs/exp1c/exp1c_summary.txt`.
 
 ![EXP-1c — L7-flood latency by mode including nginx-limits-only.](figures/exp1c_latency_4modes.png)
 ![EXP-1c — nginx worker CPU under L7 floods (rate-limiting alone ≈ 4× unprotected).](figures/exp1c_nginx_cpu_4modes.png)
 
-### I.1 Availability — 100 % in all four modes [FACT]
+### I.1 Availability — 100 % in all four modes
 Every scenario in Nginx-limits-only mode is 100 % (n = 299–992 per scenario). Across XDP / iptables / Nginx-limits-only / unprotected, the only failure in 12 runs is one unprotected UDP-flood request.
 
-### I.2 Latency under L7 floods — where the benefit comes from [FACT]
+### I.2 Latency under L7 floods — where the benefit comes from
 `perfect` clients (no netem), successful requests, p50 / p95 in ms:
 
 | Window | Scenario | XDP + daemon | iptables + daemon | **Nginx limits only** | Unprotected |
@@ -250,7 +250,7 @@ Every scenario in Nginx-limits-only mode is 100 % (n = 299–992 per scenario). 
 * The daemon's bans (0.1–1.8 s) remove the remaining ≈ 10–20× within the first seconds.
 * Network floods (UDP/ACK/Frag/SYN) leave `perfect`-client latency unchanged in every mode (p50 2–6 ms).
 
-### I.3 Server cost — rate limiting alone is *more* expensive than no protection [FACT]
+### I.3 Server cost — rate limiting alone is *more* expensive than no protection
 
 | HTTP flood (mean P2 + P3) | XDP + daemon | iptables + daemon | **Nginx limits only** | Unprotected |
 |---|---|---|---|---|
@@ -261,7 +261,7 @@ Every scenario in Nginx-limits-only mode is 100 % (n = 299–992 per scenario). 
 
 Yo-Yo shows the same pattern: Nginx CPU 24 / 52 / **374** / 110 %.
 
-[INFERENCE, consistent with the PPS numbers] The mechanism:
+(inference: consistent with the PPS numbers) The mechanism:
 * wrk is a closed-loop generator.
 * Without limits, each request waits for Gunicorn, so the flood throttles itself (1.2 k pps).
 * With `limit_req`, the bots get an immediate, cheap 503 and fire the next request at once, so ≈ 40× more packets arrive.
@@ -300,7 +300,7 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 
 ![EXP-2a — 4-mode comparison at the capacity-limited knee. Left: legitimate-client HTTP success during the flood (XDP/iptables + daemon = 100 %, unprotected = 90 %, nginx-limits-only = 52 %); dots are the 3 runs. Right: latency of served legitimate requests over time.](figures/exp2a_knee_4modes.png)
 
-### J.1 Result — availability DURING the HTTP flood [FACT]
+### J.1 Result — availability DURING the HTTP flood
 
 | Mode | 'during' success (pooled, 3 runs) | per-run | perfect-client latency p50 / p95 | Fisher vs unprotected |
 |---|---|---|---|---|
@@ -309,8 +309,8 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 | nginx limits only (no daemon) | **52 %** (n=113) | 53/53/51 | 3837 / 4613 ms | p = 1.2e-13 |
 | unprotected | **90 %** (n=208) | 89/87/93 | 1102 / 6395 ms | — |
 
-* **The daemon (XDP or iptables) restores availability to 100 %** with sub-millisecond median latency, versus 90 % unprotected. This is the first clean, significant demonstration in this project that mitigation preserves legitimate service under attack. [FACT]
-* **Rate-limiting alone (no daemon) is *worse* than no protection here: 52 % vs 90 %** (p = 1.2e-13). [FACT] Mechanism, from the server metrics (mean of Phase 2 + 3):
+* **The daemon (XDP or iptables) restores availability to 100 %** with sub-millisecond median latency, versus 90 % unprotected. This is the first clean, significant demonstration in this project that mitigation preserves legitimate service under attack.
+* **Rate-limiting alone (no daemon) is *worse* than no protection here: 52 % vs 90 %** (p = 1.2e-13). Mechanism, from the server metrics (mean of Phase 2 + 3):
 
 | Mode | nginx CPU (% of cpu0) | PPS reaching server | CPU_Total | daemon CPU |
 |---|---|---|---|---|
@@ -321,7 +321,7 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 
   The closed-loop `wrk` bots get instant 503s from `limit_req`, so they re-fire immediately → **~9× more requests (34 k vs 3.7 k pps)**, each generating a 503 **plus an access-log line and an `[error] limiting requests` line**. On the single shared cpu0 this saturates nginx (98 %) and starves legit request handling. Unprotected has no such amplification (bots block on the real response), so cpu0 is less contended and legit service is actually better. **Shedding the attacker at L7 without dropping it at the network is counterproductive on a constrained server.**
 
-### J.2 Detection [FACT]
+### J.2 Detection
 * The **L7 rate heuristic** bans the HTTP-flood bots in **0.22 s (XDP) / 0.31 s (iptables)** median, range 0.07–0.49 s, 30 bots per mode over the 3 runs (corrected 2026-10-13, see §J.5; first published as 0.19 / 0.34 s from run 3 only). First-ban engines: L7 rate 24 + L4 SYN 6 (XDP), L7 rate 28 + L4 SYN 2 (iptables); the SYN co-bans come from wrk's connection churn. **GRU: 0 bans. No legit IP banned.** Consistent with EXP-1/1b (the heuristics act long before the GRU accumulates 15 snapshots).
 * XDP drops banned-bot packets before the stack (`PreStack_Dropped` 3.7 k; `IP_InReceives` 7.4 k vs iptables 17.3 k). XDP's perfect-client p95 latency is lower than iptables (147 vs 418 ms) — a marginal XDP edge.
 
@@ -345,7 +345,7 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 
 **Why:** §J showed nginx-limits-only (52%) was worse than unprotected (90%) at the knee, with the 503s + per-rejection logging as a suspected cause. §K re-runs nginx-limits-only at the same knee with a **tuned config** (`configs/nginx_limits_tuned.conf`, `nginx -t` OK): `limit_req_status 429` / `limit_conn_status 429`, `limit_req_log_level warn` + `error_log … error` (suppress per-rejection error lines), and `access_log … if=$loggable` (skip logging 429s). 3 runs, HTTP flood. Data: `campaigns/2026-10-12_knee_nginxtuned/`.
 
-**Result [FACT]:**
+**Result:**
 
 | config | 'during' availability (3 runs) | nginx CPU (% of cpu0) | PPS reaching server |
 |---|---|---|---|
@@ -372,7 +372,7 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 1. Arm volumetric suppression from the **current** poll's aggregate deltas *before* the feed (not only the previous poll's), so a flood that begins mid-poll skips the feed immediately.
 2. Hard-cap the per-poll feed at `MAX_GRU_FLOWS_PER_POLL = 2000` entries visited (legit traffic has only tens of active flows/poll, so it is never affected). This bounds worst-case feed work to ~8 ms iteration + ~0.25 s scaling instead of 1 s + tens of seconds.
 
-**Validation (`campaigns/2026-10-12_f45/`): patched daemon (suite copy g/ → cp_f45), 6 ACK-flood runs, XDP mode** [FACT]:
+**Validation (`campaigns/2026-10-12_f45/`): patched daemon (suite copy g/ → cp_f45), 6 ACK-flood runs, XDP mode**:
 
 | run | bots banned | harness Avg TTM | exact last-ban TTM |
 |---|---|---|---|

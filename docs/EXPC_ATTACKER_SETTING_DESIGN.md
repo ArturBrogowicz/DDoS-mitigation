@@ -24,13 +24,13 @@ campaigns regenerates byte for byte); `publish_campaign.py` copies `server_reque
 written down in `docs/EXPC_PROTOCOL.md` (`095684d`). **The EXP-C campaign ran on 2026-10-23** (120 runs, all exit 0, no
 leftover) and is published as `results/2026-10-23_expc-open-vs-closed-loop/` (`2709781`): against an open-loop attacker limits-only
 and the daemon both serve 100 % in every block at 125, 250 and 500 requests/s per bot (unprotected 100, 42.1 and 11.4 %), and the
-closed-loop `wrk` cell gives the daemon +22.5 pp and limits-only -34.3 pp. Tags: **[FACT]** read from the code or a published file; **[PROPOSAL]** for you to
+closed-loop `wrk` cell gives the daemon +22.5 pp and limits-only -34.3 pp. Tags: **** read from the code or a published file; **(proposal)** for you to
 confirm; **[RISK]** a hazard with its mitigation. The experiment itself is `docs/BENCHMARK_HARM_DESIGN.md`
 8.5 on `design/benchmark-harm`: EXP-A's design with only the attacker's load model changed, in the same
 campaign: the closed-loop `wrk -c400` reference arm and open-loop arms at 0.5, 1 and 2 x R50 split over the
 10 bots, for three modes (unprotected, Nginx limits, daemon + XDP), 10 paired blocks, 120 runs.
 
-## 1. What the code does today [FACT]
+## 1. What the code does today
 
 * **The flood is `wrk`, fixed.** `scenario_http_flood` (S4) runs `wrk -t{WRK_THREADS} -c{WRK_CONNS}
   -d{_wrk_seconds()}s {HTTP_URL}` in every bot namespace through `run(..., ns=ns, bg=True)`, which prefixes
@@ -59,7 +59,7 @@ campaign: the closed-loop `wrk -c400` reference arm and open-loop arms at 0.5, 1
 
 ## 2. Proposal
 
-### 2.1 Two suite settings; the defaults reproduce today's run [PROPOSAL]
+### 2.1 Two suite settings; the defaults reproduce today's run (proposal)
 
 * `FLOOD_TOOL` = `wrk` (default) | `loadgen` | `k6`. `FLOOD_RATE` = requests/s **per bot**, constant
   schedule; empty or 0 for wrk, which is closed-loop; a rate with wrk, or no rate with an open-loop tool, is an
@@ -82,7 +82,7 @@ campaign: the closed-loop `wrk -c400` reference arm and open-loop arms at 0.5, 1
   default label is unchanged. Reason: the analysis groups by label, and two loads under one label would
   collide in `find_runs`.
 
-### 2.2 Runner: the load model is a factor of the block [PROPOSAL]
+### 2.2 Runner: the load model is a factor of the block (proposal)
 
 * `--loads wrk,loadgen:50,loadgen:100,loadgen:200`: each block runs every (mode x load) pair once, in a
   random order from `--order-seed`, all with the block's `PROFILE_SEED`, so every cell of a block is paired.
@@ -95,7 +95,7 @@ campaign: the closed-loop `wrk -c400` reference arm and open-loop arms at 0.5, 1
   anything starts.
 * **Not here:** the three rates (they follow from the R50 probe, a later session), and the analysis by cell.
 
-### 2.3 Server-side offered load, as a separate commit [PROPOSAL, recommended]
+### 2.3 Server-side offered load, as a separate commit (proposal: recommended)
 
 At the end of each scenario, before the log is truncated, aggregate the access log into
 `server_requests.csv` in the run directory: second since attack start x client class (bot, legit, other) x
