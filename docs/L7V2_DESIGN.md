@@ -607,18 +607,18 @@ Every departure from the text above is labelled here, as section 13 requires. Th
     fixes that number.
 
 **Re-registered by the user on 2026-10-31, before any capture**:
-- **The never-sent guard (L7V2-01, L7V2-02).** Each view, and each paced request, is judged against the device's own
+- **The never-sent guard (review findings).** Each view, and each paced request, is judged against the device's own
   closed-loop schedule: the previous view's or request's completion plus its pause or gap. One stall then fails only the
   views that were slow, and a paced kind's own latency books no failure. (`ml/l7v2_prereg.json` harm;
   `eval/l7v2_harm.py`.)
-- **Arrivals (L7V2-03).**
+- **Arrivals (review finding).**
   - Benign entities arrive across the whole timeline in every role, and attack entities arrive across their slot.
   - Held-out benign kinds arrive like the trained ones. The flash crowd's minute starts at least 60 s from every slot start.
   - A plan is refused unless the first-seen times of the two roles are matched: KS ≤ 0.3, AUC within 0.5 ± 0.15, and the
     held-out kinds' KS ≤ 0.45. (`ml/l7v2_prereg.json` arrivals; `ml/l7_pools.age_check`.)
   - **This replaces section 5's reading** that the held-out benign kinds share the evaluation tail with C3b at M3. The
     tail slot holds C3b at M3. The held-out kinds arrive over the whole capture.
-- **C3b's costly request (L7V2-04).** After each navigation view, the bot loads the costly route's form page, and a dwell
+- **C3b's costly request (review finding).** After each navigation view, the bot loads the costly route's form page, and a dwell
   later issues one costly request in-page from it. Its Referer and its timing are those of a benign search or export.
   C2 and C3a, the controls, keep their tells.
 - **C3b's costly route is export (C5), search (C3) the variant** (the user's "Keep, aim at export", 2026-10-31). Its form
@@ -893,7 +893,7 @@ same engine, which also hands the windows it is about to score to the arm. A key
 the evaluator's deciding window. Tests check that the rule arms, the age-only arm and a view arm decide in the replay
 exactly the keys `train_l7v2` decides on the same records.
 
-**L7V2-08.** Knees carry `record_sha256`, the digest of the calibration record they were measured on.
+**Knee record (review finding).** Knees carry `record_sha256`, the digest of the calibration record they were measured on.
 `l7_pools.build_plan` refuses knees whose record is not the one in use (any role), and a training, validation or
 evaluation plan on a record that is not frozen or with knees that name no record. The offline review's age check of the 36
 pre-registered plans ran on the placeholder; a frozen record with the placeholder's numbers gives the same plans

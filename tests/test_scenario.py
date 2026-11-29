@@ -104,7 +104,7 @@ class SpecsTest(unittest.TestCase):
         self.assertAlmostEqual(a["per_source_rate"], 61.67, places=2, msg="61.6 req/s a source")
         self.assertEqual((a["rules"]["limit_req_sheds"], a["rules"]["l7_rule_bans"]), (True, True))
         knee = S.plan(S.load(path_of("cheap_static_flood")), frozen)["attack"]
-        self.assertAlmostEqual(knee["per_source_rate"], 30.83, places=2, msg="R-020's 30.8 req/s at the knee")
+        self.assertAlmostEqual(knee["per_source_rate"], 30.83, places=2, msg="30.8 req/s at the knee")
         self.assertEqual((knee["rules"]["limit_req_sheds"], knee["rules"]["l7_rule_bans"]), (True, False))
         self.assertEqual(p["warnings"], ["the attack family's grounding is 'assumed': no external reference motivates it"])
         new = C.load(os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-16.json"))
@@ -117,7 +117,7 @@ class SpecsTest(unittest.TestCase):
         self.assertEqual(p["warnings"], ["the attack family's grounding is 'assumed': no external reference motivates it"])
 
     def test_cheaps_description_says_what_holds_at_its_knee_on_the_frozen_record(self):
-        """'The control where the rules win ... each far above the per-source rules' no longer held at the knee (R-020)."""
+        """'The control where the rules win ... each far above the per-source rules' no longer held at the knee."""
         text = record("cheap_static_flood")["description"]
         a = S.plan(S.load(path_of("cheap_static_flood")), C.load(FROZEN))["attack"]
         limit_req = next(r for r in a["thresholds"] if r["name"] == "limit_req") if "thresholds" in a else None

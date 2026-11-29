@@ -569,7 +569,7 @@ a legacy capture; review finding E05), and the replay-only ablations are refused
 | `L7_SELECTION`, `L7_SELECTION_SHA256`, `L7_ARM` | (none) | the frozen selection, its recorded sha256, and the arm's name (`view_gru`, `hgb`, `lr` from the learned selection; `R*` from the rule selection) |
 | `L7_SOCKET_GROUP` | `nogroup` | the group of the L7 socket, bound 0660 instead of 0666 while the arm runs (review finding E06): a datagram there can drive a ban. Assumption: nginx's workers run as nobody:nogroup, the compiled defaults of the installed nginx 1.28.3 (no `--user`/`--group` in its configure string) with no `user` directive in `nginx.conf` or the runner's copy; with a `user` directive, set its group. Without `L7_ENFORCE=1` the socket stays 0666 as before |
 
-**The runner's confs** (review L7V2-09): `l7_conf.unprotected(text)` adds `ref`, `sid` and `sid_set` to
+**The runner's confs** (review finding): `l7_conf.unprotected(text)` adds `ref`, `sid` and `sid_set` to
 the l7json of a run's own copy of `nginx_unprotected.conf` (C, C', U); `l7_conf.protected(text, run_dir)` adds the
 deny map, `map_hash_bucket_size 1024`, `map_hash_max_size 8192` and `if ($l7_deny) { return 429; }` to a run's own
 copy of `nginx.conf` (the M arms). The tracked files are not changed (`nginx_unprotected.conf` is pinned by the harm
