@@ -22,7 +22,7 @@ citation forms are those of `docs/L7V2_DESIGN.md` (header): `path:line` refers t
   - Attacks are split by time within the same address (85/15). Benign addresses are split 67/16/17 (`ml/train_l7.py:106-151`).
   - The variant is selected on the held-out families and on `benign_test` (`ml/train_l7.py:403-416`).
 - **F-D4: raw captures default to `/var/tmp/ddos_l7_datasets`** (`ml/capture_l7.py:42`), which the 30-day tmpfiles purge
-  empties. The existing raw data were backed up before the re-capture.
+  empties. The existing raw data were backed up.
 - **F-D5: today's data cannot rank the models.** The "attack" class was learned from 3 addresses. Swapping the benign split seed
   moves the GRU's online benign flags from 9 to 6, and the HGB's from 3 to 8.
 - **F-D6: the volume fits on disk.** P5c.3 logged 31,623 lines from 29 addresses in 600 s: 11.7 MB raw, 0.66 MB gzipped. That is ~670 B per address-second (arithmetic).
@@ -46,7 +46,7 @@ citation forms are those of `docs/L7V2_DESIGN.md` (header): `path:line` refers t
 
 | In | Out |
 |---|---|
-| The capture pipeline's changes (pools, netem, per-entity parameters, manifests, storage, rebuild, disjointness, selection); seeds and volume; the learning-curve protocol; compute and VM budget | The traffic content (classes, benign mix, navigation model), which is defined in `docs/L7V2_DESIGN.md` §7 and §12 and frozen with it; P4's connection snapshots (`docs/P4_SLOW_DESIGN.md`), which reuse the manifest and the storage; the XDP datasets (`S1: rows 2-4: out of the current pipeline) |
+| The capture pipeline's changes (pools, netem, per-entity parameters, manifests, storage, rebuild, disjointness, selection); seeds and volume; the learning-curve protocol; compute and VM budget | The traffic content (classes, benign mix, navigation model), which is defined in `docs/L7V2_DESIGN.md` §7 and §12 and frozen with it; P4's connection snapshots (`docs/P4_SLOW_DESIGN.md`), which reuse the manifest and the storage; the XDP datasets (out of the current pipeline) |
 
 ## 3. What exists (facts)
 - **The capture** (`ml/capture_l7.py`) stands up the testbed with the multi-path app behind the capture nginx. The log goes to a
@@ -122,8 +122,7 @@ These follow `docs/L7V2_DESIGN.md` §6:
   hashes, and only then deletes the staged copy.
 - **Ownership.** The capture runs as root. The directory is created by user artur beforehand, and the files are handed back to
   artur at the end.
-- **Permissions.** Logs are no longer world-writable. The capture currently does `chmod 0o666` (`ml/capture_l7.py:286`;
-  `S1: S8). The nginx master process opens its logs as root (claimed: nginx behaviour; checked in the smoke capture).
+- **Permissions.** Logs are no longer world-writable. The capture currently does `chmod 0o666` (`ml/capture_l7.py:286`). The nginx master process opens its logs as root (claimed: nginx behaviour; checked in the smoke capture).
 - **What git keeps.** `results/` holds only the manifests, a 1 % sample of each log, and the learning-curve outputs.
 
 ### 4.6 Rebuild from the manifests

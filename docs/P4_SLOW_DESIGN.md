@@ -3,8 +3,7 @@
 **Status (2026-11-12): no P4 run exists; `feat/p4-runner` is on `main`.** **Status (2026-11-07): the extension of the loris ladder, the halving rule's controls, the CPU layout, the cut to Slowloris and the
 grouped generator are approved and re-registered below (2026-11-06T16:30Z and 2026-11-07T08:33Z in the table), before any ladder data.** **Status (2026-11-02): approved, and built offline on `feat/p4-runner`; nothing has run on the VM. The text below is the design as
 approved, with its dated re-registrations.** **Status (2026-10-30): a design for approval. Nothing in it is built or run.** It was written on `design/priority-p1-p4`, branched from
-`feat/hg1c` at e413a34, and changed no code. It details priority P4 of the approved direction
-. It uses the L7 v2 runner as its harm vehicle
+`feat/hg1c` at e413a34, and changed no code. It details priority P4 of the approved direction. It uses the L7 v2 runner as its harm vehicle
 (`docs/L7V2_DESIGN.md` §5, §6). The labels and the citation forms are those of `docs/L7V2_DESIGN.md` (header):
 - `path:line` refers to e413a34;
 - `[Gx-yy-Qz]` is a literature quote id.
@@ -45,7 +44,7 @@ was; each place a re-registration changes carries a marker "[re-registered: ...]
 | 2026-11-05T10:51Z (2) | Every P4 run takes the harm benchmark's timer gate first, as P1 does: CPU 7's timer at the record's `validity.timer_p99_ms`, with up to 30 min of re-probes, the probes in `run.json`; a refusal starts nothing and invalidates the run (the task brief, pre-data). P4's clients stay on CPUs 3-7, so the gate says that the host is calm, not that their CPUs are | §12's row, corrected there |
 | 2026-11-05T10:51Z (3) | A validation's and a campaign's sources and halvings must be the ladder's, read from its runs by `eval/p4_ladder.py` (§5's knee: `bench/calibration.knee` over `bench/calibrate.harm` at P4's floors) and bound by `--knees` to the calibration record, on any host that measures (the task brief, pre-data). **Left open, for a decision; nothing runs across them:** what a family with no knee means, and which "two pilot controls" §4.2's halving rule reads | §5, §4.2: the runner took them as typed |
 | 2026-11-05T10:51Z (4) | An nginx log replaced or removed during a run, by logrotate's daily timer or anything else, is a reason, HG's check (review finding F-04): its copy holds only what came after, and the daemon loses what came between. Q is client-side and would not move, but M arms' daemon could, so it invalidates rather than notes. A 13-h campaign meets the timer at most once, which costs one of its 2 re-runs (the task brief, pre-data) | §12, silent |
-| 2026-11-06T08:29Z | P4's ladder reader treats a repeat with no sound attempt as missing, not as harm 0: it reads no knee while such a repeat sits at or below the knee, the knee needs 2 sound repeats, "no knee" needs 2 sound repeats at every level that ran, and the refusal names the repeat, to be re-run with its reason. P4's ladder labels are bound to family, level and repeat 1-2, like P1's (pre-data; the user may overrule; review finding) | the reader of 2026-11-05T10:51Z (3) counted it as harm 0 |
+| 2026-11-06T08:29Z | P4's ladder reader treats a repeat with no sound attempt as missing, not as harm 0: it reads no knee while such a repeat sits at or below the knee, the knee needs 2 sound repeats, "no knee" needs 2 sound repeats at every level that ran, and the refusal names the repeat, to be re-run with its reason. P4's ladder labels are bound to family, level and repeat 1-2, like P1's (pre-data; the user may overrule; review findings) | the reader of 2026-11-05T10:51Z (3) counted it as harm 0 |
 | 2026-11-06T13:09Z | P4's runner follows P1 on interrupts: only the interrupted finish is shielded. A Ctrl-C, TERM or HUP during an ordinary run's stop phase reaches the interrupt handler, whose shielded pass completes the stop and the teardown, and the block stops, instead of the signal being dropped while the block goes on; a second interrupt in that pass is still lost (review finding). HG's executor is not changed (pre-data; the user may overrule; review finding) | every finish was shielded |
 | 2026-11-06T16:30Z | P4 runs **Slowloris only** (the user's minimum cut of the VM plan). Every block records its `families` in its settings, ["loris"] by default (`eval/p4_runner.py --families`), and the arms, the needed arms, the validation's and the smoke's runs, the ladder's families and the knees follow it; a campaign holds one setting. Slow POST's code, arms and tests stay, fenced: they run only under `--families loris,post` | §4.3 arms; §10 "per family (loris, post)"; §11 "the cut" |
 | 2026-11-07T08:33Z (1) | The loris ladder is **(100, 175, 250, 300, 400, 500)** sources ("extend the ladder", before any ladder data). The first three levels of a family always run; each higher level runs only once every lower level has 2 sound repeats and none of them is a knee, and the runner refuses it otherwise. Slow POST's ladder (5, 10, 20, 40) keeps its 4th-level rule, which is the same rule. Nothing else moves: 6 connections per source, a header line of at most 32 B every U[10, 40] s. The pool is drawn at its largest, 60 + 500 + 40 = 600 addresses of 10.0.16.0/20, and keeps every address the 400-address pool gave (tested) | §5 the ladder and "Held connections"; §11 "the 4th only if no knee" |
@@ -129,7 +128,7 @@ Two further forms appear here:
 
 | In | Out |
 |---|---|
-| Profile R; Slowloris and slow POST at realistic scale; the per-connection detector and its enforcement; the comparison with SlowConn default (8) and tolerant (180); a co-resident CGNAT pool; the harm outcome on the L7 v2 runner; tests with fakes; an admissibility replica; the pre-registered outcome | Slow read in the verdict (recorded for replay only); HTTP/2 slow attacks (L7-01, `docs/targeted_literature_selection.md:286-313` via `S1: 5(a)); in-flight event-sequence models (`S1: §2: a scalar tuple, not an order); XDP per-flow drops; tightening nginx timeouts as an arm (that is the hardened baseline, already shown harmless: `results/2026-10-20_expb-tolerant-profile-suite/README.md` per `S1: §5) |
+| Profile R; Slowloris and slow POST at realistic scale; the per-connection detector and its enforcement; the comparison with SlowConn default (8) and tolerant (180); a co-resident CGNAT pool; the harm outcome on the L7 v2 runner; tests with fakes; an admissibility replica; the pre-registered outcome | Slow read in the verdict (recorded for replay only); HTTP/2 slow attacks (L7-01, `docs/targeted_literature_selection.md:286-313`); in-flight event-sequence models (a scalar tuple, not an order); XDP per-flow drops; tightening nginx timeouts as an arm (that is the hardened baseline, already shown harmless: `results/2026-10-20_expb-tolerant-profile-suite/README.md`) |
 
 ## 3. What exists (facts)
 - **Generators.**
@@ -152,11 +151,9 @@ Two further forms appear here:
     origins) `[G3-09-Q1]`.
 - **The literature.**
   - Connection idle time is the best discriminant for slow attacks `[G4-03-Q1]`.
-  - "Simple detection methods which use x number of such connections in y time can be easily evaded" (L7-02, via
-    `S1: §0).
-  - About 1,900 connections exhausted an unhardened nginx in L7-03 (`S1: 5(a), 5(c)).
-  - No scholarly measurement of the mitigations' collateral on legitimate slow clients was found
-.
+  - "Simple detection methods which use x number of such connections in y time can be easily evaded" (L7-02).
+  - About 1,900 connections exhausted an unhardened nginx in L7-03.
+  - No scholarly measurement of the mitigations' collateral on legitimate slow clients was found.
 
 ## 4. The realistic "unprotected" profile R (P4.1)
 
@@ -216,7 +213,7 @@ daemon and lifts every XDP ban (NEW-1), and the telemetry thread has no guard (N
 | Generator | `ml/l7_gen.py` slowloris (`:325`) | slowpost (`:345`) | slowread (`:375`) |
 | Sources (ladder) | {100, 175, 250, 300} from the per-seed pool (`docs/L7V2_DESIGN.md` §6) [re-registered: (100, 175, 250, 300, 400, 500), a level above the third only if no lower level is a knee; P4 runs Slowloris only] | {5, 10, 20, 40} | 50 |
 | Connections per source | 6, the benign device's footprint; < SlowConn's 8 and < `limit_conn` 50 | 1-2 | 6 |
-| Held connections at the top level | ~1,800 (L7-03 needed ~1,900 against an unhardened nginx) [re-registered: 3,000 planned at 500 sources; L7-03's ~1,900 was Slow Read's figure H-2] | ≤ 80 | ~300 |
+| Held connections at the top level | ~1,800 (L7-03 needed ~1,900 against an unhardened nginx) [re-registered: 3,000 planned at 500 sources; L7-03's ~1,900 was Slow Read's figure, 2026-11-07T08:33Z (1)] | ≤ 80 | ~300 |
 | Pacing | a header line every U[10, 40] s per connection, ≤ 32 B; it must stay under R's 60 s header timeout (L7-02: a gap longer than the timeout keeps the attack alive only part of the time) [re-registered: the gaps stay; whether the timeout bounds each gap or the whole header is read in P4-S s2, 2026-11-07T08:33Z (5)] | Content-Length U[100 KB, 1 MB] (≤ 10m); a chunk of ≤ 16 B every U[5, 30] s | reads ≤ 64 B every U[5, 30] s from `/download/large` |
 | Port | 80 (443 secondary, D-S8) | 80, `/upload` | 80 |
 | Re-opening | a closed connection is re-opened, as the in-repo generators do | same | same |
@@ -325,7 +322,7 @@ The fakes test each of these (section 9).
   bots banned.
 - **The co-resident CGNAT pool.** CGNAT-12 and CGNAT-24 are present in every run (section 4.2). CGNs are in > 90 % of cellular
   ASes `[G3-05-Q1]`; the pool sizes match AS12978's allocation of 4K ports per subscriber `[G3-05-Q2]` (≤ 16 subscribers per
-  address; (inference) in `S1: G3-05).
+  address; (inference)).
 - **The harm vehicle** is the L7 v2 runner: client-side Q and p95 on judged links, with blocks of C, C', U and M
   (`docs/L7V2_DESIGN.md` §5).
   - A connect or accept failure counts as a failed request with `err = "connect"`.

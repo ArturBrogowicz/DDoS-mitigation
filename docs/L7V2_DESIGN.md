@@ -96,7 +96,7 @@ capture pipeline and the learning curves). The form follows `docs/HG1C_DESIGN.md
 | Need | L7 track today (`ml/`, `l7_*`) | Harm benchmark (`bench/`, `eval/`) |
 |---|---|---|
 | Backend cost | none: deterministic bodies; `/search` sleeps 40 ms (`l7_webapp.py:38`, `:124-126`) | measured work per class C0-C5 with a frozen-record self-check (`bench/origin.py:51-52`, `:263-305`) |
-| Realistic benign | browser devices with asset waves, cache, TPC-W think time, UA table, CGNAT pools (`ml/l7_benign.py:35-41`, `:68-86`, `:115-142`) | Poisson streams per identity; one UA; GET only (`S1: 1(f), 2(f)) |
+| Realistic benign | browser devices with asset waves, cache, TPC-W think time, UA table, CGNAT pools (`ml/l7_benign.py:35-41`, `:68-86`, `:115-142`) | Poisson streams per identity; one UA; GET only |
 | Attacks | sub-threshold rate families, slow families, credstuff (`ml/l7_traffic.py:129-147`) | open-loop cost floods |
 | Harm metric | none (P5c.4 attacks were harmless: benign success 1.0 (claimed)) | Q and p95 per block of C, C', U; floors 10 pp or log2 p95 ≥ 1; ≥ 10 blocks; control Q ≥ 99 % (`eval/harm_gate.py:9-31`; `bench/calibration/placeholder.json` `gate`) |
 | Enforcement | shadow only: the engine "never bans" (`l7_engine.py:3-5`; `control_plane.py:521-531`) | unprotected stack only (14 gaps) |
@@ -235,11 +235,11 @@ All of these are the harm gate's rules, unchanged (`eval/harm_gate.py:191-257`, 
 
 | Class | Threat and grounding | Harm route and intensity | Sources and per-source pacing | UA, cookies, assets | Expected separator | Role |
 |---|---|---|---|---|---|---|
-| **C2** request-cost abuse | Few expensive requests exhaust back-end CPU and are "difficult to detect by state-of-the-art detection systems" `[G5-03-Q1]` `[G5-03-Q2]`; mimics target expensive resources `[G5-01-Q1]`; OWASP API4 (`S1: 2(a)) | C3 `/search` (and C5 `/export` as a variant); level of S from the ladder. On the draft record, L = 4 is 35.3 req/s of C3 in total | 100 sources; Poisson at level × S / (cost × 100), e.g. 0.35 req/s each at L = 4; search terms drawn like the benign search users' | one browser UA per source from `UA_TABLE` (`ml/l7_benign.py:68-86`); cookies kept; no assets | per-key cost budget; per-request CPU time is the best discriminant for CPU attacks `[G4-03-Q1]` | **control** (rules or cost should win) |
+| **C2** request-cost abuse | Few expensive requests exhaust back-end CPU and are "difficult to detect by state-of-the-art detection systems" `[G5-03-Q1]` `[G5-03-Q2]`; mimics target expensive resources `[G5-01-Q1]`; OWASP API4 | C3 `/search` (and C5 `/export` as a variant); level of S from the ladder. On the draft record, L = 4 is 35.3 req/s of C3 in total | 100 sources; Poisson at level × S / (cost × 100), e.g. 0.35 req/s each at L = 4; search terms drawn like the benign search users' | one browser UA per source from `UA_TABLE` (`ml/l7_benign.py:68-86`); cookies kept; no assets | per-key cost budget; per-request CPU time is the best discriminant for CPU attacks `[G4-03-Q1]` | **control** (rules or cost should win) |
 | **C3a** browser-claiming HTTP-library bots | 86.2 % of bots claim Firefox or Chrome but are HTTP libraries `[G1-01-Q2]`; 0.63 % of bot sessions run JavaScript `[G1-01-Q3]`; crawlers forge UAs, cookies and referrers `[G1-03-Q2]` | pages (C1) plus one costly request per page; level of S from the ladder | 50-100 sources; one page every U[2, 8] s (assumption) | browser UA; cookies kept; **no assets, no JS** | asset/page ratio per session, a summary feature (inference from `[G1-01-Q3]`) | **control** (features and rules should win) |
 | **C3b** headless-browser bots, non-human navigation | Bots that use real browsers become hard to distinguish from users `[G1-02-Q1]`; a traversal-graph model separates them on real traffic, with about the same AUROC as a feature model (0.9892 vs 0.9886) `[G1-02-Q3]`; they differ from users "in intent but not in content" `[G5-01-Q2]` | the views load like a browser's; each view issues one costly request (C3; C5 as a variant). Intensity = the number of bots, from the ladder {50, 100, 200, 300} | ~200 bots (estimate: 200 bots × one C3 request per 7 s ≈ 28.6 req/s ≈ 1.0 CPU-s/s, inside the 0.75-1.06 CPU-s/s range where expects harm) | browser UA from `UA_TABLE`; cookies and Referer like the benign browser (section 8.4); **asset waves and cache like a browser device** (`ml/l7_gen.py:199-216`) | navigation: entry, dwell, revisits and transitions (mimicry levels below) | **the GRU's fair chance** |
 | C4 pulsing (optional) | Pulse period tuned to the defender's timescale with a low mean `[G2-01-Q2]` `[G2-02-Q5]`; parameters (R, L, T) `[G2-02-Q1]`; autocorrelation detects it `[G2-02-Q4]` | C2's route and level delivered in on/off pulses: T ∈ {10, 15} s against the 10 s rule window (`control_plane.py:132`); duty 0.2 | 100 sources, each with a per-key mean below the tuned B2/B3 thresholds | as C2 | multi-scale rate | secondary |
-| C1 distributed low rate with UA rotation (optional) | The UA is attacker-chosen `[G1-01-Q2]`; volume statistics miss low-rate attacks (P3-02 in `docs/sota_broad_review.md:287`, via `S1: 1(a)) | C1 or C2 at 3-6 req/s per source (claimed: 1(c)); level from the ladder | 100 sources | a new UA per session from `UA_TABLE` | population level only (new keys per IP) | negative control for per-key models |
+| C1 distributed low rate with UA rotation (optional) | The UA is attacker-chosen `[G1-01-Q2]`; volume statistics miss low-rate attacks (P3-02 in `docs/sota_broad_review.md:287`) | C1 or C2 at 3-6 req/s per source (claimed); level from the ladder | 100 sources | a new UA per session from `UA_TABLE` | population level only (new keys per IP) | negative control for per-key models |
 
 **C3b mimicry levels** (proposal; the values are assumptions, frozen before any model sees data). They sit on the
 navigation model of section 12:
@@ -404,8 +404,7 @@ scored. The harm ladder may change only the number of bots.
   - ≤ 20 level-2 bans per minute;
   - ≤ 2,000 active denies;
   - beyond either cap the event is logged as "capped" and not enforced.
-- **Logging.** Every action is a ban event with the arm, θ, k, p and the level (`ban_events.py` engines plus a new id, as
-  `S1: §1 describes).
+- **Logging.** Every action is a ban event with the arm, θ, k, p and the level (`ban_events.py` engines plus a new id).
 
 ### 9.4 What may be written into nginx's configuration (proposal: F-V7)
 - **What is written:** only keys whose decoded UA is printable ASCII (0x20-0x7E), at most 256 bytes, without `"`, `\`, `;`,
@@ -526,8 +525,8 @@ P5b's verdict was (`docs/L7_GRU_DESIGN.md` §7.2).
      (assumption): no α was found); page weight `[G3-01-Q1]`; connections per page `[G3-09-Q1]`.
    - Added: a **published multi-step transition model**, the TPC-W customer-behaviour mixes (browsing, shopping, ordering)
      mapped onto the testbed's page types: home → `/`, search → `/search`, product → `/page/<n>`, order → `/export`.
-   - The TPC-W specification clause with the transition matrices was not retrieved: tpc.org returned HTML for the spec URLs
-     (`S1: G3-07). Retrieving it, or the customer-behaviour-model-graph literature it comes from, is a
+   - The TPC-W specification clause with the transition matrices was not retrieved: tpc.org returned HTML for the spec URLs).
+     Retrieving it, or the customer-behaviour-model-graph literature it comes from, is a
      W-LIT task before the generators are frozen.
    - Until then the i.i.d. Zipf model stays. Any C3b result is then labelled "against a structureless benign model" and
      cannot support V-A.

@@ -205,8 +205,8 @@ G-17 checks (`doff`, fragments, IPv6 / 802.1Q, `tot_len`), which the program sti
 
 ## Defaults changed on 2026-10-30
 
-The review of 2026-10-29 (its report, not in the repository, H-03; security
-review S11 of task the earlier analysis) led to one change in what a suite run executes:
+The review of 2026-10-29 (its report is not in the repository; finding H-03 and
+the security review's finding S11) led to one change in what a suite run executes:
 
 | Change | Before | Now | Why |
 |---|---|---|---|
