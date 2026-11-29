@@ -50,8 +50,10 @@ The `environment.json` files of the P2 runs (`results/2026-11-16_harm-p2-hg4`) r
 comments and docstrings; their syntax trees are identical. Their sha256 at the release: `control_plane.py` `617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd`,
 `bench/executor.py` `37989323a229f264167c781499512a1f0cf1cb30834d0ec742fd57af13e73849`.
 
-After the import, the comments and docstrings across the code were edited to remove working-log identifiers. Behaviour is
-unchanged, verified by comparing the syntax trees of the edited files with the development tree.
+After the import, the comments and docstrings across the code and the tests, and assertion messages of the tests, were edited
+to remove working-log identifiers. The behaviour of the code outside `tests/` is unchanged, verified by comparing the syntax trees
+of the edited files with the development tree; the one intended change is that `bench/vm/hs1_series.sh` reads its base directory
+and its sandbox wrapper from environment variables ([`bench/vm/README.md`](../bench/vm/README.md)).
 
 ## Phase 0: the prototype (2026-09-05 to 10-03)
 
