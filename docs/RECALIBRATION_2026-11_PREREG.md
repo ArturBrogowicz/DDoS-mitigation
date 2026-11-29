@@ -9,7 +9,7 @@ records the file's sha256 and the commit's tree hash next to each other (`DECISI
 Where this file and `docs/RECALIBRATION_2026-11_DESIGN.md` (the design) disagree, this file wins. Where this file is silent, the design
 at the pinned commit applies. "design N" is a section of the design; "harm design N" is a section of `docs/BENCHMARK_HARM_DESIGN.md`.
 "HS1" is `docs/HS1_PREREG.md` (v1 as amended by D-102) and its run of 2026-11-14 (RES-05). `path:line` references are to the code at
-the pinned commit as it stood at review (T-115, T-116); C-, D-, R-, T-, AP- and RES- ids are the decision log at
+the pinned commit as it stood at review (T-115, T-116); C-, D-, R-, T-, AP- and RES- ids are the orchestrator's ledger at
 `/home/artur/agent_workspace/ledger/`. Tags: **[FACT]**, **[ARITHMETIC]**, **[ESTIMATE]**, **[INFERENCE]**, **[PROPOSAL]** (a rule
 fixed here, before the data it judges).
 
@@ -61,7 +61,7 @@ AP-7's data were seen, and from no run of this re-calibration, none of which exi
   feat/bench-vm-helpers, feat/recalibration-k (K1..K13, K14b..K18b, K19, then K20b or K20c by P-1, and K21B if P-2 is B),
   feat/hs1-check (85c778c) and
   feat/paired-check (3bf3b8e), then this file. Every file's content is what that commit holds; the packet's pre-checks compare the
-  working tree with the commit's blobs (K14). Before each window the operator also checks the table below with
+  working tree with the commit's blobs (K14). Before each window the orchestrator also checks the table below with
   `git show <PINNED>:<path> | sha256sum`.
 * [FACT, sha256 at K15's candidate f72474f and at 85c778c; the fix round changes none of these files]:
 
@@ -167,19 +167,19 @@ recorded, `--paired OUT_DIR` is optional and only copies `paired.json` into the 
 
 ### 5.4 The session-quiet protocol (design 5.3 as amended on 2026-11-13, by K15b and K16b)
 
-1. Before a window: the laptop awake, plugged in, nothing heavy on it. Every interactive session is idle (no command running);
+1. Before a window: the laptop awake, plugged in, nothing heavy on it. The orchestrator and every agent are idle (no turn running);
    no unit suite, no offline job on the VM.
 2. The user starts each packet from a plain terminal (the VM's console or SSH):
    `sudo bench/packets/packet.sh PACKET --commit <pinned> [--medians FILE --paired DIR (R1)] [--record FILE (R4, P2)] [--session DIR]`.
    `--medians` is required for R1 (an `HS1_MEDIANS=` variable does not survive sudo); the session defaults to
    `/var/tmp/ddos_campaigns/recal_2026-11`. It runs the pre-checks, starts the step(s) detached and prints the stage's pid and its log.
-3. During the packet the remote development client may stay open but idle: no message typed, no compaction command, no session opened or resumed. Nobody else
+3. During the packet the Claude app may stay open but idle: no message typed, no `/compact`, no session opened or resumed. Nobody else
    logs into the VM. **To stop: `sudo kill -TERM <the printed pid>`**: the stage forwards it to the running step, the testbed is taken
    down, no further step starts, and the tar, sha256 and summary ("stopped by TERM") are written. A TERM that arrives during a run's
    teardown (under a second; the executor shields it) does not interrupt the step, which goes on to its next run: when the log shows
    the step going on a minute after the TERM, the user sends `sudo kill -TERM` again, and the summary notes a TERM that interrupted
    nothing [FACT, T-117 L-1; K19]. The same command resumes.
-4. After: the log's last line is the one-line summary. The client may be used again; the outputs are read offline.
+4. After: the log's last line is the one-line summary. The app may be used again; an agent reads the outputs offline.
 5. If a rule is broken anyway, H6 voids the runs the load reached, by its numbers. Nothing is excluded by hand.
 
 ### 5.5 The capacity step's levels on the laptop **[PROPOSAL P-2]**

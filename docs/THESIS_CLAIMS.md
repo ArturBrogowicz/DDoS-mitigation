@@ -596,7 +596,7 @@ same grid levels as on 2026-11-04); rho 42.25 req/s; knees cheap 4, export 4, se
 the formula's cap; k s = 12.6 pp), search 5 / 0.5; legit 2 pp and p95 within 25 %. R4, 3 rounds (`results/2026-11-16_harm-p2-hg4/`, R4's
 `drift.json`): legit Q 100.00 %, p95 1.02 times the reference; cheap -0.30 pp / -0.08; export
 +2.48 pp / -0.43; search -1.67 pp / +0.07: confirmed for every family. Rules:
-`docs/RECALIBRATION_2026-11_PREREG.md` (sha256 `f54b48ca...`; approved 2026-11-15, before R1), the host
+`docs/RECALIBRATION_2026-11_PREREG.md` (sha256 `5c22334d...`; approved 2026-11-15, before R1), the host
 check `docs/HS1_PREREG.md` (passed 2026-11-14, its pause rule at the boundary: three 6-s spacings between
 samples that are normally 5 s apart, and the rule counts gaps above 6 s).
 

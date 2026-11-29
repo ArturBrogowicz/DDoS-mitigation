@@ -63,7 +63,7 @@
   "ranking_pp": 10.0,
   "sequence_pp": 10.0,
   "age_only_ip_ua": {
-   "label": "registered 2026-10-31 under D-040 (the T-042 follow-ups, 15:48:50Z; finding T042-F01), before any capture",
+   "label": "registered 2026-10-31 under D-040 (the orchestrator's T-042 follow-ups, 15:48:50Z; finding T042-F01), before any capture",
    "key": "the request level's key, (IP, UA): l7_ingest.key_of, as train_l7.group_windows groups the windows",
    "score": "age = the window's last request start minus the start of its (IP, UA) key's first request in its capture; p = the share of the training benign windows that are older (ties count one half), so a younger window scores higher",
    "operating_point": "the curves' own rule (train_l7.operating_point on the validation windows, the theta and k grids and the benign budget above)",

@@ -1,6 +1,6 @@
 # HS1: the standalone host stability check before the re-calibration (pre-registration v1)
 
-Status: **draft v1, 2026-11-14** (W-HOST, task T-110). It binds once the user approves it and the experiment log records the
+Status: **draft v1, 2026-11-14** (W-HOST, task T-110). It binds once the user approves it and the orchestrator records the
 sha256 of this file and of `bench/vm/hs1_series.sh`, `bench/vm/hs1_probe.py` and `bench/vm/hs1_eval.py` in the ledger before
 the series starts. A change after that is a new, dated version. Tags: [FACT] (with its source), [INFERENCE], [CLAIMED] (ledger
 or the user's word, not re-checked here), [ESTIMATE], [PROPOSAL]. The name is HS1 because the re-calibration design
@@ -38,14 +38,14 @@ or the user's word, not re-checked here), [ESTIMATE], [PROPOSAL]. The name is HS
    * chrony: leap status Normal, |System time| < 0.1 s, a selected source within 1 s.
    * The guest's time zone is UTC (`date +%z` = +0000), so that dpkg.log's local times read as UTC; the monitors run with
      TZ=UTC. (Added after review T-105, F11; the guest is Etc/UTC [FACT, `timedatectl`, 2026-11-14].)
-   * The operator also checks, by hand just before the launch, that the guest clock agrees with an outside HTTPS Date header
+   * The orchestrator also checks, by hand just before the launch, that the guest clock agrees with an outside HTTPS Date header
      within 1 s. The script has no network.
 4. **Quiet guest.**
-   * Background jobs idle: no worker, no unit suite (the pre-check refuses if `-m unittest`, `bench/executor.py`, `bench/calibrate.py` or
+   * Agents idle: no worker, no unit suite (the pre-check refuses if `-m unittest`, `bench/executor.py`, `bench/calibrate.py` or
      `eval/run_campaign.py` runs), no offline job.
-   * The operator launches HS1 as the last action before the window.
-5. **The remote development client open but idle** (D3), under the session-quiet protocol of the design's section 5.3: nobody types into any
-   session, no compaction command, no session opened. The app's own load is measured, not excluded (section 6).
+   * The orchestrator launches HS1 as the last action of its turn.
+5. **The Claude app open but idle** (D3), under the session-quiet protocol of the design's section 5.3: nobody types into any
+   session, no /compact, no session opened. The app's own load is measured, not excluded (section 6).
 6. **The PC side** [CLAIMED, the user's report of 2026-11-14]: plugged in; power mode Best performance; lid "Do nothing" on AC;
    sleep and hibernation off on AC; VirtualBox's engine VT-x/AMD-V, no turtle. Add the laptop addendum to HAR-1
    (tasks/T-110/artifacts/HAR1_laptop_addendum.md): power throttling off for the VirtualBox processes, and the VM window not
@@ -54,7 +54,7 @@ or the user's word, not re-checked here), [ESTIMATE], [PROPOSAL]. The name is HS
    * v1 expects the VM's disk on **the laptop's internal SSD**. The launch passes `HS1_STORAGE="internal SSD"`. The value is
      recorded, and P7 requires it to equal the expected one.
    * Today the disk is on an external spinning USB hard disk [CLAIMED, the user, 2026-11-14]. Evidence of its cost [CLAIMED,
-     operator, this boot]: `sar -d` showed sda await about 27 ms and the LVM volume (dm-0) about 93 ms while the unit suite
+     orchestrator, this boot]: `sar -d` showed sda await about 27 ms and the LVM volume (dm-0) about 93 ms while the unit suite
      ran; iowait 53 % at 12:40Z [FACT, sar]; main's full suite took 2,311 s here against about 1,390 s on the desktop.
    * **If the user keeps the USB HDD**, a dated amendment before the start must change four things:
      * the expected storage becomes "USB HDD" (in `EXPECTED` of `hs1_eval.py`, so its sha256 changes);
@@ -164,7 +164,7 @@ figures, the constants, both identities) and `medians.json` (section 7). Exit co
 * pidstat names every process. HS1's own processes and the kernel's threads (UID 0, a bare name) are left out. HS1's own are:
   the script, the sandbox, sudo, unshare, taskset, the probe, mpstat, pidstat, iostat, chronyc, sleep and the snapshot tools.
 * A sample time is **guest-busy** if, within 30 s of it, the other processes (the app's server
-  `~/.remote-client/srv/.../server`, its bridge, sshd and anything else) use more than 5 % of one CPU on average, or more than 50 %
+  `~/.claude/remote/srv/.../server`, its bridge, sshd and anything else) use more than 5 % of one CPU on average, or more than 50 %
   in a single 10-s sample. These are H6's two lines.
 * A sample time with no pidstat record nearby counts as busy (fail closed).
 * Busy probes are kept and judged. More than 5 % busy sample times (2 or more of 36) makes the series NO READING.
@@ -313,5 +313,5 @@ No rule, constant or step of the verdict order changed. The code now does what s
   2026-11-14 morning, 7,600,856 since 14:37:42Z), so the exact value failed both dry runs on P7 alone (T-112). The tolerance is K5's
   (bench/calibration.py); a change of the VM's memory setting (8 to 10 GiB: +25 %) is still refused. The start-to-end comparison of
   P7 within one boot stays exact. Constant `MEMTOTAL_TOL = 0.01` in hs1_eval.py, pinned in tests (MemTotalAmendmentD102).
-* Not changed: F12b (chrony's unsynchronised state) stays reported only, as in 12a; that is the review's recommendation, and the
+* Not changed: F12b (chrony's unsynchronised state) stays reported only, as in 12a; that is the orchestrator's recommendation, and the
   user may still make it a rule before any HS1 data.
