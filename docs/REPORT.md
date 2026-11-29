@@ -2,7 +2,7 @@
 
 **Repository:** `/home/artur/DDoS-mitigation/code` @ `6fc27fa` (= `origin/main`, clean tree) · **VM:** `ddos-mitigation`, Ubuntu 26.04, kernel 7.0.0-38 · **Review date:** 2026-10-11 (UTC)
 **Reviewer access:** user `artur` (uid 1000) with passwordless sudo — *not* a root login as the brief assumed. All outputs live in `/root/project_analysis/` (written via `sudo tee`); every command is in `commands.log`. Nothing in the repo was modified; no forbidden script was run; no traffic was sent; no XDP/sysctl/iptables change was made.
-**Evidence tags:** **** = verified by file:line, command output or computation; **(inference)** = reasoned from facts; **[SIM]** = offline simulation (synthetic inputs through the real model).
+**Evidence tags:** no tag = verified by file:line, command output or computation; **(inference)** = reasoned from facts; **[SIM]** = offline simulation (synthetic inputs through the real model).
 
 ---
 
@@ -26,7 +26,7 @@
 4. Re-scope the ML claims. Report IP-level results with CIs, the deployment policy (0.95×3) and its time-to-detect. Add GRU-only vs heuristics-only ablations, and re-capture with a realistic benign mix (keep-alive, HTTPS/HTTP2, browsers, NAT, varied request sizes and OS fingerprints) and held-out families.
 5. For the GRU's input, move to **Nginx request sequences** with an extended log format, keeping XDP for L3/L4 detection and for enforcement. Decide with the decisive experiment in §9.5. Confidence: moderate.
 
-**What the current data *does* support:** XDP drops banned traffic before the IP stack (strong). The heuristics ban ≥4/5 bots within the timeouts in all 10 scenarios in both protected modes. The protected Nginx config (`limit_req`/`limit_conn`) materially protects availability against the HTTP and Yo-Yo floods used here (/INFERENCE).
+**What the current data *does* support:** XDP drops banned traffic before the IP stack (strong). The heuristics ban ≥4/5 bots within the timeouts in all 10 scenarios in both protected modes. The protected Nginx config (`limit_req`/`limit_conn`) materially protects availability against the HTTP and Yo-Yo floods used here (partly inference).
 
 ---
 
@@ -306,7 +306,7 @@ The decision boundary therefore sits on client-tool and OS fingerprints.
   * XDP mode: HTTP 25 % (max 42.5), Yo-Yo 59 % (max 85), Multi P3 41 % (max 96).
   * iptables mode: UDP P3 35 % (max 101.6) with RSS 846 MB.
   * Baseline RSS ≈ 460 MB (torch + BCC/LLVM).
-  * Hot paths: `flow_map` iteration, unbatched GRU (≈1,250/s/core), per-line JSON with O(window) error ratio, `ss` every second, all under one GIL (/INFERENCE). At realistic production rates (≥10⁵ req/s, ≥10⁵ active flows) the daemon would be the bottleneck.
+  * Hot paths: `flow_map` iteration, unbatched GRU (≈1,250/s/core), per-line JSON with O(window) error ratio, `ss` every second, all under one GIL (partly inference). At realistic production rates (≥10⁵ req/s, ≥10⁵ active flows) the daemon would be the bottleneck.
 * **Can an incident be reconstructed from logs alone? No.** There are no machine-readable ban events, no monotonic timestamps, no feature vector or probability or model hash at ban time, and no per-run log retention. Access-log timestamps have 1-s resolution, and access logs are truncated per scenario.
 
 ---

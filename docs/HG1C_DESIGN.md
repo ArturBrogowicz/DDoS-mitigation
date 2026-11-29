@@ -12,7 +12,7 @@ Section 14 records what was built, what S1, S1b, S2 and S3 found and what came o
 promised in its section 7 (decision D16): the part that runs a scenario in the namespaces and writes the run contract that
 `eval/harm_gate.py` reads; the loop that makes blocks of three runs under the re-run rule; and the runner that measures and freezes
 the calibration. "design N" is a section of `docs/BENCHMARK_HARM_DESIGN.md` (its 7.2 step 7 is changed by departure 33), "HG1b N" a section of
-the note above. Tags: **** read from a file or a command (`path:line` at 7528089); **(arithmetic)**; **(estimate)**;
+the note above. Tags: a statement without a tag is read from a file or a command (`path:line` at 7528089); **(arithmetic)**; **(estimate)**;
 **(inference)**; **(proposal)** a value or rule fixed here and frozen before the data it will judge; **[RISK]**; **[UNVERIFIED]** not
 checked yet, with the step that will check it.
 

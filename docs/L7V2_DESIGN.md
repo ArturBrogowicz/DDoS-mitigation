@@ -9,7 +9,7 @@ companion notes reuse the harness defined here: `docs/P4_SLOW_DESIGN.md` (slow a
 capture pipeline and the learning curves). The form follows `docs/HG1C_DESIGN.md`.
 
 **Tags.**
-- ****: read now. The source is one of:
+- No tag: read now. The source is one of:
   - a file at e413a34 (`path:line`; every line reference in this note is at e413a34);
   - an accepted analysis note of the project's earlier work, or a row of its reconciled verification, whose numbers replace the
     producers' where the two differ (those notes are not part of this repository; the statements that rested on them are kept as

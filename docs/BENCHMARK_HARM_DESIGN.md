@@ -21,7 +21,7 @@ protocol applies: feature branch, static analysis first, approval of the
 design before code, approval of every VM workload with its duration and side effects, one concern
 per commit gated on `unittest` + ruff, the user merges and pushes.
 
-**Tags.** **** read from a file or a published result (path given). **(inference)** reasoned,
+**Tags.** A statement without a tag is read from a file or a published result (path given). **(inference)** reasoned,
 not measured. **(proposal)** a value or choice for the user to confirm or change (decisions D1-D12,
 section 15). **[RISK]** a hazard with its mitigation. **(claimed)** stated elsewhere without data.
 Citations are from memory and carry **[verify before citing]**.

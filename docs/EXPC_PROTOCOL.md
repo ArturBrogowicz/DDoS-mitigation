@@ -7,7 +7,7 @@
 attacker's load model changed. This file fixes what that section leaves open: the three open-loop rates, how they
 sit against the per-IP rules, how each hypothesis is read, and what is reported whatever the outcome. The tools are
 `docs/EXPC_ATTACKER_SETTING_DESIGN.md` (the setting, the probe, amendment A) and `eval/` (`docs/EVALUATION.md`).
-Tags: **** from the code or a published file; **(arithmetic)** computed from them; **[RULE]** fixed here.
+Tags: a statement without a tag is from the code or a published file; **(arithmetic)** computed from them; **[RULE]** fixed here.
 
 ## 1. Design
 
@@ -26,7 +26,7 @@ Tags: **** from the code or a published file; **(arithmetic)** computed from the
 ## 2. The rates against the per-IP rules (design 8.5: written down before the blocks run)
 
 Nginx: `limit_req` 30 r/s with `burst=100 nodelay` and `limit_conn` 50 per source address. Daemon: the L7 rate rule
-bans a source above `HEURISTIC_MAX_RPS` = 50 requests/s over a 10 s window. ****
+bans a source above `HEURISTIC_MAX_RPS` = 50 requests/s over a 10 s window.
 
 | Per bot | x `limit_req` rate | x L7 rule | Burst used up after | Rejected by `limit_req` afterwards |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ field; a 503 is a `limit_req` or `limit_conn` rejection and is counted as such.
 
 ## 4. Validity and what is not known
 
-* **** The generators are killed before they write a summary, so what they sent is not recorded. The server's log
+* The generators are killed before they write a summary, so what they sent is not recorded. The server's log
   holds 97-99 % of the nominal count up to 190 per bot and 82, 63, 49 and 20 % at 230, 270, 320 and 640 per bot
   (`results/2026-10-23_expc-r50-refinement/`). For the 250 and 500 cells the nominal rate is the schedule, unverified at
   the sender, and `offered.csv` is a floor. The design's server-side check (8.3: the log within 5 % of the requests

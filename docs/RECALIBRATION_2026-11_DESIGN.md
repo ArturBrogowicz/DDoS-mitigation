@@ -8,7 +8,7 @@ attempts stay failures by the rule they were judged under. This note plans a **n
 every run, and the packets that fit the 3-4 hour windows the user can arrange in the next 1-3 weeks. "design N" is a section of
 `docs/BENCHMARK_HARM_DESIGN.md`; "HG1c N" and "departure N" are sections and departures of `docs/HG1C_DESIGN.md`; "the drift README" is
 `results/2026-11-11_harm-drift-check/README.md`; "the prereg of 2026-11-08" is that directory's `preregistration/ap5_prereg.md`
-(sha256 `ded45fe9...`) with its two dated addenda; C-, R-, D-, T- and AP- ids are those of the experiment's decision log. Tags: **** read
+(sha256 `ded45fe9...`) with its two dated addenda; C-, R-, D-, T- and AP- ids are those of the experiment's decision log. Tags: a statement without a tag is read
 from a file, a log or the code (`path:line` at `efa8f54`), or computed from them by a command named in section 10; **(arithmetic)**;
 **(estimate)**; **(inference)**; **(claimed)** from the ledger, not re-checked here; **(proposal)** a value or rule fixed here, to be
 frozen before the data it judges; **[RISK]**.

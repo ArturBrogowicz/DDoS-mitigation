@@ -37,7 +37,7 @@ day: 52 distinct logs and 710 bans, still one GRU ban (L1, M5).
 120 runs). M4 is now scoped to the closed-loop attacker: against an open-loop one, at the rates tried, the
 evidence points the other way. M3's advantage of the daemon holds against both attackers. No other verdict changes.
 
-**Tags.** **** recomputed from files in this repository (paths given). **(inference)**
+**Tags.** A statement without a tag is recomputed from files in this repository (paths given). **(inference)**
 reasoned from code or design, not measured. **(claimed)** stated in an earlier document with no
 data in `results/`. **[NOT RUN]** needs a VM workload and explicit approval.
 

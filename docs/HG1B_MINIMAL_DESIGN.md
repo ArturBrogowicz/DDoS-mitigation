@@ -10,7 +10,7 @@ delta and stays a separate file: `design/benchmark-harm` is not to be merged, an
 `docs/BENCHMARK_HARM_DESIGN.md`, merged unchanged from `docs/harm-benchmark-f8` with a status note added on
 2026-11-12. Nothing here changes `bench/loadgen.py` (its sha256 stays as
 pinned in `bench/loadtools.json`), `test_distributed_suite.py`, the Nginx configurations, the daemon, or a published result.
-Tags: **** read from a file; **(arithmetic)** computed from facts; **(proposal)** a value fixed here and frozen before
+Tags: a statement without a tag is read from a file; **(arithmetic)** computed from facts; **(proposal)** a value fixed here and frozen before
 the data it will judge; **[RISK]** a hazard with its mitigation.
 
 ## 1. Scope
