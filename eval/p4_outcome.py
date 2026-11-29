@@ -45,7 +45,7 @@ Re-registration record. The P4 attack length 120 → 210 s, re-registered 2026-1
 data, so that the window of (b), from attack start + T_mit (90 s) to the attack's end, is 120 s long; a run
 is now 270 s.
 
-Re-registration record (D-035, V-01; 2026-10-31T12:44Z, the user's "Approve all four", before any data). The harmed second of (a) is the first of RECOVERY_BINS = 5 consecutive 1-s bins below 0.99 x Q(C)
+Re-registration record (2026-10-31T12:44Z, harm onset and recovery; the user's "Approve all four", before any data). The harmed second of (a) is the first of RECOVERY_BINS = 5 consecutive 1-s bins below 0.99 x Q(C)
 inside the attack window (one bin below the bar is sampling noise when a second holds 20-50 judged requests);
 the recovery is the end of the first 5 consecutive bins at or above 0.99 x Q(C) after it, in seconds from the
 attack's start; a run with no such harm has recovered at once (0). recovery() reports the recovery together with
@@ -53,12 +53,12 @@ the onset it was counted from, and mitigation() reports both per block. The nois
 tests/test_p4_outcome.py (binomial bins, seeded) pin it: with the harm starting 30 s into the attack, a true
 recovery at +95 s fails (a) and one at +60 s passes, at 20 and 50 judged requests a second and Q(C) 99.5 and 99.9.
 
-Re-registration record (D-035, V-02; 2026-10-31T12:44Z, before any data). Fewer than 10 valid
+Re-registration record (2026-10-31T12:44Z, invalid family; before any data). Fewer than 10 valid
 blocks decide nothing: the family is "invalid (k of 10 valid)", never "not harmful" or "harmful but not
 mitigated", and so is M7 unless another family qualifies (then M7 names the invalid family next to its claim), as
 the harm gate this code cites says INVALID (eval/harm_gate.py).
 
-Re-registration record (D-035, V-03; 2026-10-31T12:44Z, before any data). The outcome takes
+Re-registration record (2026-10-31T12:44Z, all attempts; before any data). The outcome takes
 every attempt of the run index: each record names its attempt, and a block may hold several attempts of an arm.
 The harm and (a) and (b) are judged on the last valid attempt of each (block, arm); (c), the benign connections
 closed and the bans per arm are counted over ALL attempts, invalid ones included, so a re-run cannot hide a ban.

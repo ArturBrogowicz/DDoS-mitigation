@@ -146,7 +146,7 @@ class RecoveryTest(unittest.TestCase):
                           "user accepted on 2026-10-31", " ".join(fh.read().split()))
         q = bins(99.5, 50.0, start=60, until=100)        # harm builds up for 30 s, then 40 s low
         self.assertEqual(O.recovery_s(q, 98.5), 75)       # 100 + 5 - 30, not the first 5 seconds
-        self.assertIn("Re-registration record (D-035, V-01", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, harm onset and recovery", O.__doc__)
 
     def test_the_share_of_blocks(self):
         self.assertEqual([O.enough(k, 10) for k in (8, 9, 10)], [False, True, True])
@@ -282,7 +282,7 @@ class OutcomeTest(unittest.TestCase):
         res = O.outcome(campaign(over))
         self.assertEqual(res["M7"], "invalid (9 of 10 valid)")                             # never "not harmful"
         self.assertEqual(O.invalid(7), "invalid (7 of 10 valid)")
-        self.assertIn("Re-registration record (D-035, V-02", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, invalid family", O.__doc__)
 
     def test_the_level_window_alone_can_fail_mitigation(self):
         res = O.outcome(campaign({"M_pc_loris": {"q_level": 98.0}}))
@@ -372,7 +372,7 @@ class AttemptsTest(unittest.TestCase):
         runs.append(dict(runs[3]))
         with self.assertRaisesRegex(ValueError, "two records"):
             O.outcome(runs)
-        self.assertIn("Re-registration record (D-035, V-03", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, all attempts", O.__doc__)
 
     def test_the_command_line_lists_what_is_superseded(self):
         with tempfile.TemporaryDirectory() as tmp:
