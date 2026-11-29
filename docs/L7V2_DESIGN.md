@@ -4,7 +4,7 @@
 `main`); the re-registrations up to 2026-11-10 are dated in the text; no P1 run exists.** History: Status (2026-10-30): a
 design for approval. Nothing in it is built or run. It was written on `design/priority-p1-p4`, branched
 from `feat/hg1c` at e413a34, and changed no code. It carries out harness architecture B of the priority plan (P1, P3 and P4 on
-"L7 track v2", P2 on the harm benchmark), which you approved on 2026-10-30, for the 2-4 week deadline. Two
+"L7 track v2", P2 on the harm benchmark), which the user approved on 2026-10-30, for the 2-4 week deadline. Two
 companion notes reuse the harness defined here: `docs/P4_SLOW_DESIGN.md` (slow attacks) and `docs/P3_DATASET_DESIGN.md` (the
 capture pipeline and the learning curves). The form follows `docs/HG1C_DESIGN.md`.
 
@@ -351,7 +351,7 @@ scored. The harm ladder may change only the number of bots.
   - The P5c probe `uri_bijection` and the P5c gate `GATE_PROBES` are unchanged and remain the defaults of `run_probes`
     and `gate_pass`, so the published P5c runs reproduce. L7 v2 reports still list `uri_bijection`, ungated: a model
     that reads `ref_known` fails it by construction (F-V8).
-- **What the v2 gate is, re-registered 2026-10-31 under D-034 (review T-038, T038-02; labelled post hoc, before any
+- **What the v2 gate is, re-registered 2026-10-31 (review finding; labelled post hoc, before any
   data): a pipeline-invariance check, not a test of what a view arm learned.**
   - `server_load` holds every request's start fixed and scales its rt and urt. View tokens are built from start times
     (dwell, counts, shares, the status and method mix, creq), so every view arm passes it exactly, whatever it learned.
@@ -546,7 +546,7 @@ P5b's verdict was (`docs/L7_GRU_DESIGN.md` §7.2).
 
 | # | Frozen content | Before |
 |---|---|---|
-| 1 | this note, as approved (with your edits) | any L7 v2 code |
+| 1 | this note, as approved (with the user's edits) | any L7 v2 code |
 | 2 | the costed backend's route map, and the calibration record's sha256 (frozen HG2, or L7 v2's own) | any run that judges harm |
 | 3 | generators, benign mix, class parameters, mimicry levels, seed lists (pilot 9001-9008, P3's training and validation seeds, evaluation 3001-3010) | the first P3 capture |
 | 4 | the verdict code with fixtures for V-A, V-B, V-C, V-D and inconclusive; effect sizes; the testing order; the live set | the first evaluation block |
@@ -1251,7 +1251,7 @@ against its bound of 50-100: only level 2 is reachable, where the placeholder re
 - **What is halved.** Every benign spec of count > 1 keeps its first `count >> halvings` entities, at least 1. A spec of count 1 stays: both CGNAT
   pools, the NAT gateway, each single-entity kind. The draws run over the full mix, so an entity keeps its index, sub-seed, address, parameters
   and netem profile whatever the halvings, and the attack's addresses do not move.
-- **The floor, my choice: 2 halvings.** 138, 74 and 41 addresses. At 2 the pools hold 36 of about 81 users and the flash crowd has 7 devices;
+- **The floor, chosen here: 2 halvings.** 138, 74 and 41 addresses. At 2 the pools hold 36 of about 81 users and the flash crowd has 7 devices;
   at 3 they would hold 36 of about 65, a majority, and the crowd 3. A halving raises the share of users behind the pools (20 %, 32 %, 44 %), so
   a flagged pool costs a larger share of the budget's users: the factor is recorded with every run and must be reported with every result.
 - **Frozen.** The factor is in a health file bound to the record's digest. A ladder and a campaign take it from there (`--health`), a campaign's
@@ -1435,7 +1435,7 @@ does `ml/p1_prereg_5.json`, which carries the same note.
 - **The factor file.** `--health` records the root and the sha256 of its health index lines, and `load_factor` refuses
   a file of another root or of changed steps.
 
-## References (T-012 ids; full IEEE entries in `S1:T-012/bib_ieee.txt`)
+## References
 - G1-01 Li et al., S&P 2021.
 - G1-02 Kadel et al., BOTracle, ESORICS Workshops 2024.
 - G1-03 Jacob et al., PUBCRAWL, USENIX Security 2012.
