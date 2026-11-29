@@ -6,7 +6,7 @@
 #                                             after a host reset, run it once in the next boot before hs1_eval.py)
 #   bench/vm/hs1_eval.py RUN_DIR              the verdict (verdict.json, medians.json)
 #
-# RUN_DIR must be a new or empty directory under /home/artur/agent_workspace/host/; nothing is written anywhere else.
+# RUN_DIR must be a new or empty directory under $HS1_HOST_BASE (default: $HOME/hs1_host); nothing is written anywhere else.
 # Every INTERVAL s (300) one probe (bench/vm/hs1_probe.py) on CPU 0, then 1, then 7, N times (HS1_SAMPLES, 36 = 3 h), each in
 # the offline sandbox (HS1_SBX; empty = without it); beside it mpstat 5 s, pidstat 10 s, chrony every 30 s and the disk's
 # latency (iostat -dx 30 s for sda and dm-0, reported only), all with TZ=UTC. HS1_STORAGE (user-reported: "internal SSD" or
@@ -20,14 +20,14 @@
 # dry_run=1 and can never be an HS1 reading. Tier: T1 (offline; no network, no root state change; sudo only via the sandbox).
 set -u
 export TZ=UTC
-HOST_BASE=/home/artur/agent_workspace/host
+HOST_BASE=$(realpath -m -- "${HS1_HOST_BASE:-$HOME/hs1_host}")
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 N=${HS1_SAMPLES:-36}
 INTERVAL=${HS1_INTERVAL:-300}
 REPEATS=${HS1_REPEATS:-21}
 PY=${HS1_PY:-/home/artur/DDoS-mitigation/.venv/bin/python}
 EPY=${HS1_EVAL_PY:-/home/artur/DDoS-mitigation/.venv/bin/python}
-SBX=${HS1_SBX-/home/artur/agent_workspace/skills/sandboxed-offline-run/sbx.sh}
+SBX=${HS1_SBX-}
 DRY=${HS1_DRYRUN:-0}
 TIMERS="apt-daily.timer apt-daily-upgrade.timer fwupd-refresh.timer logrotate.timer man-db.timer"
 
