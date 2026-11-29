@@ -1,9 +1,9 @@
 #!/bin/bash
 
-PROJECT_DIR="/home/artur/DDoS-mitigation/code/server"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 NGINX_CONF="${PROJECT_DIR}/nginx.conf"
 CONTROL_PLANE="${PROJECT_DIR}/control_plane.py"
-PYTHON_VENV="/home/artur/DDoS-mitigation/code/venv/bin/python"
+PYTHON_VENV="$(dirname "${PROJECT_DIR}")/venv/bin/python"
 
 if [ "$EUID" -ne 0 ]; then
   echo "[-] Please run this script with root privileges (sudo bash setup.sh)"
