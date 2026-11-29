@@ -1,4 +1,4 @@
-"""train_l7 on L7 v2 (schema-3) captures: the default selection rule (review finding of 2026-10-30). Offline: fixture captures are
+"""train_l7 on L7 v2 (schema-3) captures: the default selection rule (review finding). Offline: fixture captures are
 written under temporary directories."""
 import os
 import sys

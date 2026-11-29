@@ -1,7 +1,7 @@
 """The P1 verdict code (ml/l7v2_verdict.py; docs/L7V2_DESIGN.md section 11, ml/l7v2_verdict_prereg_v4.json): synthetic
 fixtures for V-A, V-B, V-C, V-D and inconclusive, each reachable and each made unreachable by one change, the contrasts
-(the GRU vs R*, vs the HGB, vs the shuffled-GRU, vs the age-only arm), the settled choices of the decisions of 2026-10-31, C3b's primary
-detection family, and the refusals. Offline and pure; no evaluation data exists."""
+(the GRU vs R*, vs the HGB, vs the shuffled-GRU, vs the age-only arm), the settled choices of the second decision of 2026-11-01, C3b's primary
+detection family of the first one (docs/L7V2_DESIGN.md section 19), and the refusals. Offline and pure; no evaluation data exists."""
 import copy
 import os
 import sys

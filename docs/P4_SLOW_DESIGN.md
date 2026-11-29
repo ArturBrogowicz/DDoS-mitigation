@@ -1,7 +1,7 @@
 # P4: slow-connection attacks that harm a realistic server, mitigated per connection without CGNAT collateral (design note, written before the code)
 
 **Status (2026-11-12): no P4 run exists; `feat/p4-runner` is on `main`.** **Status (2026-11-07): the extension of the loris ladder, the halving rule's controls, the CPU layout, the cut to Slowloris and the
-grouped generator are approved (the decisions of 2026-11-07) and re-registered below, before any ladder data.** **Status (2026-11-02): approved, and built offline on `feat/p4-runner`; nothing has run on the VM. The text below is the design as
+grouped generator are approved and re-registered below (2026-11-06T16:30Z and 2026-11-07T08:33Z in the table), before any ladder data.** **Status (2026-11-02): approved, and built offline on `feat/p4-runner`; nothing has run on the VM. The text below is the design as
 approved, with its dated re-registrations.** **Status (2026-10-30): a design for approval. Nothing in it is built or run.** It was written on `design/priority-p1-p4`, branched from
 `feat/hg1c` at e413a34, and changed no code. It details priority P4 of the approved direction
 . It uses the L7 v2 runner as its harm vehicle
