@@ -1,5 +1,5 @@
-"""D-073 (1) and (2) (2026-11-07T08:33Z): the loris ladder to 500 sources, its pool drawn at 600 addresses without moving any address the
-400-address pool gave, and the attack-validity floor 0.5 x min(planned, 1,800) (T-074). Nothing touches the machine."""
+"""The re-registration of 2026-11-07T08:33Z: the loris ladder to 500 sources, its pool drawn at 600 addresses without moving any address the
+400-address pool gave, and the attack-validity floor 0.5 x min(planned, 1,800). Nothing touches the machine."""
 import os
 import re
 import sys
@@ -16,7 +16,7 @@ import p4_fake_host as F
 import p4_runner as R
 import p4_traffic as P
 
-OLD_POOL = 60 + 300 + 40           # the pool before D-073 (1)
+OLD_POOL = 60 + 300 + 40           # the pool before the extension
 
 
 class LadderTest(unittest.TestCase):

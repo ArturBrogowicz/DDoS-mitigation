@@ -36,7 +36,7 @@ RUN_NAMES = ["C", "Cp", "M_default_rules_C3b", "M_gru_C2", "M_gru_C3a", "M_gru_C
              "M_rstar_C3b", "U_C2", "U_C3a", "U_C3b"]
 
 
-NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created (T078-10)
+NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created
 
 
 def thin(frozen, root, seed=3001, **kw):
@@ -213,7 +213,7 @@ FEEDS_ITS_SOCKET = {"C": False, "U_C3b": False, "M_default_rules_C3b": False, "M
 
 
 class AttackGeneratorTest(Base):
-    """T050-02: P1's attack generators, on the fake and on the real ml/l7_gen.py with P1's own argv, on a loopback sink."""
+    """P1's attack generators, on the fake and on the real ml/l7_gen.py with P1's own argv, on a loopback sink."""
 
     def block(self):
         return R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["U_C2"], label="stats",
@@ -246,7 +246,7 @@ class AttackGeneratorTest(Base):
 
 
 class WrittenConfTest(Base):
-    """T050-01: what execute_run writes, and nginx reads, not what the table's row renders. An enforcing arm's conf feeds its socket."""
+    """What execute_run writes, and nginx reads, not what the table's row renders. An enforcing arm's conf feeds its socket."""
 
     def written(self):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C3b": 3}, runs=list(FEEDS_ITS_SOCKET), label="conf",
@@ -305,7 +305,7 @@ class ConfTest(Base):
         self.assertIn("access_log /var/tmp/p1/run/access.log l7json;", text)
 
     def test_every_m_arm_has_one_conf_shape(self):
-        # T-025e's F8: one conf for every M arm, or R* alone pays the second map's lookup
+        # one conf for every M arm, or R* alone pays the second map's lookup
         for arm in ("default_rules", "hgb", "view_gru", "R*"):
             with self.subTest(arm):
                 self.assertEqual(R.ARM_TABLE[arm]["conf_kw"], {"key_map": True})
@@ -399,7 +399,7 @@ class ExecuteTest(Base):
         return " | ".join(res["reasons"])
 
     def test_nginx_starts_with_no_pipe_for_its_daemon_to_hold(self):
-        """Review T-057 T057-01: `host.run` of this start comes back only at the 120-s timeout on the real nginx, and now on the fake."""
+        """`host.run` of this start comes back only at the 120-s timeout on the real nginx, and now on the fake."""
         host = F.P1FakeHost()
         block = self.block(runs=("C",))
         ((_n, res),) = R.run_block(host, block)
@@ -413,14 +413,14 @@ class ExecuteTest(Base):
         self.assertRegex(self.invalid(F.P1FakeHost(nginx_fails=True)), r"nginx did not start: .* exited 1: nginx: \[emerg\]")
 
     def test_a_failed_alias_makes_the_run_invalid_and_names_the_step(self):
-        """Review T-057 T057-03, through P4's topology."""
+        """Through P4's topology."""
         host = F.P1FakeHost(ip_batch_fails=True)
         self.assertRegex(self.invalid(host), r"ip -batch in \S+ exited 2: RTNETLINK answers: File exists")
         self.assertEqual(host.kinds().get("gen", 0), 0)
         self.assertTrue(host.ran("ip", "netns", "del", "server_ns"))
 
     def test_the_fakes_share_one_shield(self):
-        """Review T-067 T067-02: P1's fake kept a shield of its own, which the base fake's interrupt_again never saw."""
+        """P1's fake kept a shield of its own, which the base fake's interrupt_again never saw."""
         host = F.P1FakeHost(interrupt_again=True)
         with host.shielded():
             self.assertTrue(host.shield)
@@ -504,7 +504,7 @@ class ExecuteTest(Base):
 
 
 class LadderRegisteredTest(Base):
-    """T057-05: the ladder runs what ml/l7v2_prereg.json harm.ladder registered, and a repeat that fell short stays where it fell."""
+    """The ladder runs what ml/l7v2_prereg.json harm.ladder registered, and a repeat that fell short stays where it fell."""
 
     def plan(self, seed=9001, cls="C2", level=1.0, label="C2_L1_r1", attempt=1):
         return R.plan_block("ladder", seed, self.root, frozen=self.frozen, levels={cls: level}, runs=["C", f"U_{cls}"], label=label, attempt=attempt,
@@ -537,7 +537,7 @@ class LadderRegisteredTest(Base):
         before = index(self.root)
         with self.assertRaisesRegex(R.PlanError, "C2_L1_r1 runs on pilot seed 9001, not 9002"):
             self.plan(9002)
-        with mock.patch.object(R.PT, "ladder_seed", return_value=9002):      # behind the map, the index still refuses it (T057-05)
+        with mock.patch.object(R.PT, "ladder_seed", return_value=9002):      # behind the map, the index still refuses it
             block = self.plan(9002)
             with self.assertRaisesRegex(R.PlanError, "C2_L1_r1 ran on seed 9001.*not rolled again on 9002"):
                 R.run_block(F.P1FakeHost(), block)
@@ -555,7 +555,7 @@ class LadderRegisteredTest(Base):
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.plan(9002, label="C2_L1_r2"))))
 
     def test_the_seed_map_refuses_a_repeat_on_another_seed(self):
-        """D-073: repeat r of the level at index i runs on 9001 + ((2 i + r - 1) mod 8), so a level's repeats never share one."""
+        """Repeat r of the level at index i runs on 9001 + ((2 i + r - 1) mod 8), so a level's repeats never share one."""
         for seed, level, label in ((9002, 1.0, "C2_L1_r1"), (9001, 1.0, "C2_L1_r2"), (9001, 2.0, "C2_L2_r1"), (9003, 16.0, "C2_L16_r1")):
             with self.subTest(label=label, seed=seed), self.assertRaisesRegex(R.PlanError, "ladder.seed_map"):
                 self.plan(seed=seed, level=level, label=label)
@@ -563,7 +563,7 @@ class LadderRegisteredTest(Base):
 
 
 class MemoryReadTest(Base):
-    """D-075: P1 keeps one process per client, so the smoke reads MemAvailable at the heaviest planned run; the runner samples it."""
+    """P1 keeps one process per client, so the smoke reads MemAvailable at the heaviest planned run; the runner samples it."""
 
     def test_meminfo_is_read_and_a_missing_line_is_none(self):
         text = "MemTotal:        9652224 kB\nMemFree:         1038336 kB\nMemAvailable:    7804928 kB\n"
@@ -583,7 +583,7 @@ class MemoryReadTest(Base):
 
 
 class ConditionalLevelTest(Base):
-    """D-079 (T078-02): a conditional level runs only when its condition holds, checked before the block runs."""
+    """A conditional level runs only when its condition holds, checked before the block runs."""
 
     def block(self, cls, level, repeat=1):
         return R.plan_block("ladder", R.PT.ladder_seed(cls, level, repeat), self.root, frozen=self.frozen, levels={cls: level},
@@ -611,12 +611,12 @@ class ConditionalLevelTest(Base):
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.block("C2", 16.0))))
 
     def test_a_level_that_is_not_conditional_is_not_checked(self):
-        """A guard: the ascending stop stays a procedure, as T-070's design said: no other level is refused here."""
+        """A guard: the ascending stop stays a procedure, as the design said: no other level is refused here."""
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.block("C2", 4.0))))
 
 
 class UnreachableRecordTest(Base):
-    """D-074: a registered ladder level the plan refuses as not reachable is recorded for the knees file, never read as no harm."""
+    """A registered ladder level the plan refuses as not reachable is recorded for the knees file, never read as no harm."""
 
     def main(self, *argv):
         orig = R.PT.build_block
@@ -653,7 +653,7 @@ class UnreachableRecordTest(Base):
 
 
 class OperationsTest(Base):
-    """T057-07, P1's side: a refusal is a reason and not a traceback, an interrupt goes through the teardown, and a generator's stderr stays."""
+    """P1's side: a refusal is a reason and not a traceback, an interrupt goes through the teardown, and a generator's stderr stays."""
 
     RUNS = ("C", "U_C2")
 
@@ -710,7 +710,7 @@ class OperationsTest(Base):
         self.assertEqual(daemon.returncode, 0, "SIGINT runs its finally")
 
     def test_a_second_interrupt_cannot_cut_the_stop_or_the_teardown_short(self):
-        """T063-02: Ctrl-C, then another as the runner quits nginx or deletes a namespace. The interrupted stop and teardown run inside
+        """Ctrl-C, then another as the runner quits nginx or deletes a namespace. The interrupted stop and teardown run inside
         host.shielded(), as HG's do, so the second one is lost and the testbed still goes down."""
         for words in (("-s", "quit"), ("netns", "del")):
             with self.subTest(words=words):
@@ -793,7 +793,7 @@ class OperationsTest(Base):
 
 
 class HostLogsTest(Base):
-    """T063-06: the daemon's heuristic feed and nginx's error log sit in /var/log/nginx, inside logrotate's glob. A rotation in a run would
+    """The daemon's heuristic feed and nginx's error log sit in /var/log/nginx, inside logrotate's glob. A rotation in a run would
     blind default_rules, whose feed it is, more than the learned arms, which read the socket sink: the run is invalid, in P4's words."""
 
     def run_with(self, host, run="M_default_rules_C3b"):
@@ -837,7 +837,7 @@ class HostLogsTest(Base):
 
 
 class BackendExitTest(Base):
-    """D-063: a gunicorn that exits by itself. On the fake's real path through execute_run; its requests get 502s from its death on."""
+    """A gunicorn that exits by itself. On the fake's real path through execute_run; its requests get 502s from its death on."""
 
     BOOT = "[ERROR] Worker (pid:7) exited with code 3.\n[ERROR] Reason: Worker failed to boot.\n"
 
@@ -919,7 +919,7 @@ class BackendExitTest(Base):
 
 
 class TimerGateTest(Base):
-    """T050-11: the harm benchmark's gate before a run, at the record's limit, with its probes in run.json."""
+    """The harm benchmark's gate before a run, at the record's limit, with its probes in run.json."""
 
     def run_with(self, p99):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{len(os.listdir(self.root))}", benign_specs=F.thin_benign())
@@ -970,7 +970,7 @@ class RunnerReportTest(Base):
 
 
 class OneSettingTest(Base):
-    """T050-12, -17: a campaign at one setting; the order; the index before and after a run; the executor's CPU."""
+    """A campaign at one setting; the order; the index before and after a run; the executor's CPU."""
 
     def knees(self, **fields):
         path = os.path.join(tempfile.mkdtemp(dir=self.tmp.name), "knees.json")
@@ -1045,7 +1045,7 @@ class OneSettingTest(Base):
 
 
 class ArmCouldActTest(Base):
-    """T050-07: no M run with an empty feed, failing reloads or a failing step passes as valid."""
+    """No M run with an empty feed, failing reloads or a failing step passes as valid."""
 
     def run_with(self, acts=(), **host):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_gru_C2"], label=f"a{len(os.listdir(self.root))}",
@@ -1065,7 +1065,7 @@ class ArmCouldActTest(Base):
         self.assertAlmostEqual(meta["shadow"]["socket_loss"], 1.0 - 0.8 * (1.0 - last_s), delta=0.005)
 
     def test_the_fake_reports_as_the_real_daemon_does(self):
-        """T057-10: control_plane.py reports l7_shadow every 5 s, and at its end only l7_gru_poll. No report comes at the daemon's stop."""
+        """Control_plane.py reports l7_shadow every 5 s, and at its end only l7_gru_poll. No report comes at the daemon's stop."""
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_gru_C2"], label="reports",
                              benign_specs=F.thin_benign(), max_sources=3)
         host = F.P1FakeHost()
@@ -1078,7 +1078,7 @@ class ArmCouldActTest(Base):
         self.assertGreater(daemon.exit_time, times[-1], "the last one comes before the stop, not at it")
 
     def test_a_conf_without_the_socket_sink_invalidates_the_run(self):
-        """T050-01's failure itself: armed, sha256s right, no error anywhere, and nothing received."""
+        """The failure itself: armed, sha256s right, no error anywhere, and nothing received."""
         real = R.render_conf
         with mock.patch.object(R, "render_conf", lambda spec, out, deny: real({**spec, "daemon": {"L7_SHADOW": "0"}}, out, deny)):
             res, meta = self.run_with()
@@ -1124,7 +1124,7 @@ class ArmCouldActTest(Base):
 
 
 class AttackRanTest(Base):
-    """T050-08: a U whose bots send nothing is not 'no harm', an M whose bots send nothing is not 'mitigated'."""
+    """A U whose bots send nothing is not 'no harm', an M whose bots send nothing is not 'mitigated'."""
 
     def run_with(self, silent_count, sources=10):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["U_C2"], label=f"b{silent_count}",
@@ -1150,7 +1150,7 @@ class AttackRanTest(Base):
 
 
 class BenignSilenceTest(Base):
-    """T050-11: an attack's lines must not hide a silent benign side."""
+    """An attack's lines must not hide a silent benign side."""
 
     def test_a_silence_of_the_benign_addresses_under_an_attack_s_lines(self):
         sink = os.path.join(self.root, "access.log")
@@ -1178,7 +1178,7 @@ class BenignSilenceTest(Base):
 
 
 class ShadowValidityTest(Base):
-    """D-054, T048-14: the conditions the parity claim names, per M run; what makes a run invalid, and what is only recorded."""
+    """The conditions the parity claim names, per M run; what makes a run invalid, and what is only recorded."""
 
     def run_with(self, acts):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_rstar_C2"], label=f"s{len(os.listdir(self.root))}",
@@ -1234,7 +1234,7 @@ class ShadowValidityTest(Base):
 
 
 class PointsTest(Base):
-    """D-052: a campaign takes the pilot's check of the frozen points, bound to what it runs, and an arm over the budget stops it."""
+    """A campaign takes the pilot's check of the frozen points, bound to what it runs, and an arm over the budget stops it."""
 
     def points(self, **fields):
         path = os.path.join(tempfile.mkdtemp(dir=self.tmp.name), "points.json")
@@ -1279,11 +1279,11 @@ class PointsTest(Base):
 
 
 class SmokeReadsTest(Base):
-    """What a smoke reads (D-049, E-2, E-4): a level above the verified address limit, in a smoke only; the load against rho."""
+    """What a smoke reads: a level above the verified address limit, in a smoke only; the load against rho."""
 
     def setUp(self):
         super().setUp()
-        patcher = mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE)      # the verified 300, whatever the read decided (T078-10)
+        patcher = mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE)      # the verified 300, whatever the read decided
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -1319,7 +1319,7 @@ class SmokeReadsTest(Base):
 
 
 class AgeCheckTest(Base):
-    """arrivals.age_check on P1's runs (D-049): recorded per run, not applied."""
+    """arrivals.age_check on P1's runs: recorded per run, not applied."""
 
     def test_every_run_records_its_class_s_report_and_a_control_none(self):
         block = thin(self.frozen, self.root)
@@ -1347,7 +1347,7 @@ class AgeCheckTest(Base):
 
 
 class HalvingTest(Base):
-    """The halving rule of ml/p1_prereg.json in the runner (D-049): a health step's two controls, a factor frozen before the ladder."""
+    """The halving rule of ml/p1_prereg.json in the runner: a health step's two controls, a factor frozen before the ladder."""
 
     def health_file(self, **fields):
         """A health file on the fixture's record, in a directory of its own."""

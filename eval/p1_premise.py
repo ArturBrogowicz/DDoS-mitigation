@@ -1,4 +1,4 @@
-"""P1's premise check (ml/p1_prereg_5.json premise, D-073): on the pilot plans at nominal times, each ladder level's sources against the
+"""P1's premise check (ml/p1_prereg_5.json premise): on the pilot plans at nominal times, each ladder level's sources against the
 benign per-key window maxima. It writes ml/p1_premise.json before any ladder run; the analysis keeps a level marked 'crosses' from ever
 becoming a knee.
 

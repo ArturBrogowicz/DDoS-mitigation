@@ -9,7 +9,7 @@ applied to closed-loop benign clients:
   * every benign client writes one row per request (ml/l7_gen.py --records): t_intended, t_sent, t_done, status, err,
     route_class, user, view, wave, t_nominal, t_origin (wall-clock seconds). A closed-loop client has no schedule
     within a view, so a sent request has t_intended = t_sent;
-  * the never-sent guard, on each device's own closed-loop schedule (re-registered 2026-10-31, T-030 L7V2-01/02): a
+  * the never-sent guard, on each device's own closed-loop schedule (re-registered 2026-10-31): a
     view's intended start is the completion of the device's previous view plus that one's pause, so one stall fails
     only the views that were slow and a paced kind's latency books no failure; a view whose intended start falls in the
     attack window and that has not started `never_sent_after_s` (10 s) after it counts every request it planned as
@@ -62,7 +62,7 @@ RECORD_COLUMNS = ("t_intended", "t_sent", "t_done", "status", "err", "route_clas
                   "t_nominal", "t_origin")
 NEVER_SENT = "never_sent"
 PLAN_KINDS = tuple(l7_benign.KINDS) + tuple(l7_benign.L7V2_KINDS)   # the kinds whose generators record and whose plans
-                                                                    # the guard recomputes (T-030 L7V2-05)
+                                                                    # the guard recomputes
 CONTROL, PLACEBO, ATTACK_PREFIX, MITIGATED_PREFIX = "C", "Cp", "U_", "M_"
 
 
@@ -70,7 +70,7 @@ class HarmError(ValueError):
     """The run or block does not follow the contract above."""
 
 
-CONTROL_CLASS_MIN_N = 20        # D-058: the class floor of a control applies from this many judged requests (ml/p1_prereg_4.json)
+CONTROL_CLASS_MIN_N = 20        # the class floor of a control applies from this many judged requests (ml/p1_prereg_4.json)
 
 
 def _rule():
@@ -127,7 +127,7 @@ def with_never_sent(rows, planned, origin, window_abs, after_s=None, slips=None)
     view's is its nominal start, origin + t; a view that never completed hands its intended start on). A view whose
     intended start is in window_abs and that did not start within `after_s` of it fails every request it planned, at that
     start; a started view's planned requests that have no row fail the same way. A paced request is a one-request view. With a list
-    `slips`, each started view adds (actual start - intended start, intended start): a stall in mid-life shows there (T050-11)."""
+    `slips`, each started view adds (actual start - intended start, intended start): a stall in mid-life shows there."""
     after_s = _rule()["never_sent_after_s"] if after_s is None else after_s
     lo, hi = window_abs
     by_view = {}
@@ -162,7 +162,7 @@ def run_rows(run_dir, manifest, window_rel, duration_s=None):
     """Every benign row of a run, with its entity's netem, after the never-sent guard, and which entities it covers:
     (rows, t0, {"recorded": [entity ids], "unrecorded": {kind: count}, "view_slip": the largest gap between a device's intended view
     start and its actual one, over the whole run, with its entity and its time from the run's start}). A kind without a plan (the P5
-    kinds) writes no records and is left out, by name, here and in the server-side cross-check (T-030 L7V2-05, L7V2-10)."""
+    kinds) writes no records and is left out, by name, here and in the server-side cross-check."""
     t0 = l7_dataset.time_origin(manifest)
     if t0 is None:
         raise HarmError(f"{run_dir}: manifest timeline.t0_wall missing")
@@ -299,7 +299,7 @@ def assess_run(run_dir, cal, timeline):
 
 
 def window_figures(run_dir, cal, timeline, window_rel):
-    """One run's client-side figures over a window of its own, in seconds from its start (P1's level window, D-053): the rows, the never-sent
+    """One run's client-side figures over a window of its own, in seconds from its start (P1's level window): the rows, the never-sent
     guard and the definitions of assess_run, which reads the attack window."""
     manifest = _json(os.path.join(run_dir, l7_dataset.MANIFEST_FILE))
     total = sum(float(timeline[k]) for k in ("baseline_s", "attack_s", "recovery_s"))
@@ -308,7 +308,7 @@ def window_figures(run_dir, cal, timeline, window_rel):
 
 
 def control_health(metrics, cal):
-    """P1's control health (D-058, T050-10; ml/p1_prereg_4.json control_health): (reasons, small classes). eval/harm_gate.control_health,
+    """P1's control health (ml/p1_prereg_4.json control_health): (reasons, small classes). eval/harm_gate.control_health,
     unchanged, on Q(C) and on the route classes with at least CONTROL_CLASS_MIN_N judged requests; a smaller class, where one slow export would
     decide the block (C5 holds 1-8 judged requests in a control), is reported, not judged."""
     classes = metrics["by_class"]

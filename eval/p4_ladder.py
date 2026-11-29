@@ -1,36 +1,36 @@
-"""P4's ladder (docs/P4_SLOW_DESIGN.md §5, §11; review T-057 T057-04): the knee of each family from the runs of a finished ladder, in the
+"""P4's ladder (docs/P4_SLOW_DESIGN.md §5, §11): the knee of each family from the runs of a finished ladder, in the
 file the validation and the campaign must take (--knees), so that their level and halvings are read and not typed.
 
 The knee is §5's: the lowest level that harms in 2 of 2 repeats (bench/calibration.knee). Harm is the either-or of the gate, against the
 repeat's own control, by bench/calibrate.harm at P4's pinned floors. A repeat is one (seed, label) of the run index; of its attempts the
-last with both runs valid counts. One with no such attempt is missing, not harm 0 (D-067, review T-063 T063-01): no knee is read while a
+last with both runs valid counts. One with no such attempt is missing, not harm 0: no knee is read while a
 repeat at or below it is missing, the knee needs 2 sound repeats, and "no knee" needs 2 sound repeats at every level that ran. The refusal
 names the repeat, to be re-run with its reason. Asking every repeat to pass means a further repeat can only make a level harder to pass, so
 it cannot re-roll one. A lower level of the ladder that was skipped is refused.
 
-The families read are the ones the ladder's blocks name in their settings (D-069, 2026-11-06T16:30Z: Slowloris only, ("loris",)), one
+The families read are the ones the ladder's blocks name in their settings (2026-11-06T16:30Z: Slowloris only, ("loris",)), one
 setting for the whole ladder; the record names them (`family_set`), and the runner refuses a validation or a campaign of other families.
 
-Re-registration record (D-073 (1), D-073 (5) and D-074, 2026-11-07T08:33Z, the user's approval of T-071, before any ladder data), committed
+Re-registration record (2026-11-07T08:33Z, the user's approval, before any ladder data), committed
 before the code it judges. A ladder's first ml/p4_traffic.ALWAYS_RUN = 3 levels always run; a higher level runs only once every lower level
 has 2 sound repeats and none of them is a knee (next_allowed(), which eval/p4_runner.py asks before it runs a ladder block). Each family's
 reading has a status, in the record's `results`:
   * "knee": the lowest level that harms in 2 of 2 repeats, every level under it with 2 sound repeats;
-  * "no knee": every level up to the reachable top has 2 sound repeats and none harms in 2 of 2. This is D-074's rule A, a reported result:
+  * "no knee": every level up to the reachable top has 2 sound repeats and none harms in 2 of 2. This is rule A, a reported result:
     P4 reads "<family> below the default rules' thresholds did not harm profile R up to N sources" (eval/p4_outcome.py --knees), with each
     level's figures, and no validation and no campaign run (eval/p4_runner.py refuses them on the file);
   * "incomplete": no knee among the levels that ran, and `next_level` has not run: the ladder goes on.
-A level is "not reachable" (D-073 (5), D-080) only as `--unreachable LEVEL --s2 DIR --why TEXT`: the ladder's top, above the always-run
+A level is "not reachable" only as `--unreachable LEVEL --s2 DIR --why TEXT`: the ladder's top, above the always-run
 levels, when P4-S s2's feasibility reading fails there. DIR is that s2 run's directory; the tool reads its run.json and refuses a reading
 dated (started_utc) after the ladder's first run (the earliest run in the ladder's index), so a 'not reachable' is read before the ladder and
-not after its data (T078-06). The dated TEXT stays. It must not have run, and it never reads as no harm: "no knee" then stops at the level
+not after its data. The dated TEXT stays. It must not have run, and it never reads as no harm: "no knee" then stops at the level
 below it, and the record names the level, its s2 run and why. The exit code is 0 when every family has a knee, 1 when one has none (rule A)
 and none is incomplete, 3 when one is incomplete, and 2 on a refusal.
 
-Re-registration record (D-073 (3), 2026-11-07T08:33Z, R-021), committed before the code it judges: the halving rule reads the health
+Re-registration record (2026-11-07T08:33Z), committed before the code it judges: the halving rule reads the health
 phase's two controls (eval/p4_health.py), not the ladder's. A ladder attempt whose C is unhealthy (eval/p4_outcome.control_health) is not
 sound: the repeat reads as missing until it is re-run, with that reason (eval/p4_runner.py check_attempt); it never fires the rule. Every
-control read is in the record, with its reasons (D-080, T078-05): a repeat's superseded attempts, those whose C was unhealthy or that were
+control read is in the record, with its reasons: a repeat's superseded attempts, those whose C was unhealthy or that were
 replaced by a later sound one, are all listed in `controls`, with `judged` marking the one its harm came from, so keeping only the healthy C
 does not drop the reference arm silently.
 
@@ -58,7 +58,7 @@ EXIT = {"knee": 0, "no knee": 1, "incomplete": 3}
 
 def _repeats(root, rows, named):
     """{(family, level, seed, label): [(attempt, {arm: index row})]} of the ladder's blocks, the halvings they ran at and the families
-    their settings name (D-069)."""
+    their settings name."""
     blocks, repeats, halvings, families = {}, {}, set(), set()
     for x in rows:
         blocks.setdefault(x["block_dir"], {})[x["arm"]] = x
@@ -92,8 +92,8 @@ def _harms(root, repeats, cal, families):
             control = R.run_record(os.path.join(root, c["dir"]), cal, seed, attempt)
             row = {"family": family, "level": level, "seed": seed, "label": label, "attempt": attempt, "Q": control["Q"],
                    "reasons": control["control_reasons"], "judged": False}
-            controls.append(row)                             # D-080 (T078-05): every readable attempt, superseded ones included
-            if control["control_reasons"] or harm is not None:    # D-073 (3): an unhealthy C makes the attempt unsound
+            controls.append(row)                             # every readable attempt, superseded ones included
+            if control["control_reasons"] or harm is not None:    # an unhealthy C makes the attempt unsound
                 continue
             attack = R.run_record(os.path.join(root, u["dir"]), cal, seed, attempt)
             harm = K.harm([control], attack, OUT.GATE["floor_pp"], OUT.GATE["floor_log2_p95"])[0] or 0.0
@@ -126,7 +126,7 @@ def _ladder(root, record_path):
 
 
 def next_allowed(root, record_path, family, level):
-    """D-073 (1): may a ladder block of `family` at `level` run? The first ALWAYS_RUN levels always may; a higher one only once every lower
+    """May a ladder block of `family` at `level` run? The first ALWAYS_RUN levels always may; a higher one only once every lower
     level has 2 sound repeats and none of them is a knee. Returns None, or raises ValueError saying why not."""
     ladder = PT.FAMILIES[family]["levels"]
     lower = ladder[:ladder.index(level)]
@@ -148,7 +148,7 @@ def next_allowed(root, record_path, family, level):
 
 
 def _result(f, harms, missing, gone, controls=()):
-    """One family's knee and status (see the module docstring), or ValueError for a reading D-067 refuses."""
+    """One family's knee and status (see the module docstring), or ValueError for a reading the registered rule refuses."""
     ladder = PT.FAMILIES[f]["levels"]
     reachable = [n for n in ladder if n not in gone]
     ran = sorted(set(harms) | set(missing))
@@ -181,7 +181,7 @@ def _result(f, harms, missing, gone, controls=()):
 
 
 def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None):
-    """D-073 (5), D-080: --unreachable names only a ladder's top, above its always-run levels, that has not run, with a dated reading from a
+    """--unreachable names only a ladder's top, above its always-run levels, that has not run, with a dated reading from a
     P4-S s2 run whose run.json (`s2_started`) is dated no later than the ladder's first run (`ladder_start`)."""
     for f, spec in unreachable.items():
         if f not in family_set:
@@ -206,12 +206,12 @@ def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None
 
 
 def knees(root, record_path, unreachable=None):
-    """The record --out writes, or ValueError: what stops it is named. `unreachable`: {family: {"levels": [top], "why": text}} (D-073 (5)).
+    """The record --out writes, or ValueError: what stops it is named. `unreachable`: {family: {"levels": [top], "why": text}}.
     See the module docstring."""
     unreachable = unreachable or {}
     status, named, halvings, family_set, harms, missing, controls = _ladder(root, record_path)
     ladder_start = min((x["started_utc"] for x in R.read_index(root) if x["phase"] == "ladder" and x.get("started_utc")), default=None)
-    for f, spec in unreachable.items():                              # D-080: the s2 run's started_utc, read before the structural checks
+    for f, spec in unreachable.items():                              # the s2 run's started_utc, read before the structural checks
         s2 = spec.get("s2")
         if s2:
             s2_dir = s2 if os.path.isabs(s2) else os.path.join(root, s2)

@@ -1,4 +1,4 @@
-"""The P4 design note carries its dated re-registrations (review T-039 V-07, T-029 P4-04): a reader of
+"""The P4 design note carries its dated re-registrations: a reader of
 docs/P4_SLOW_DESIGN.md meets T_mit 90 s, the 210 s attack and the recovery reading next to the superseded text, and
 the values are the pinned code's."""
 import os
@@ -49,7 +49,7 @@ class ReRegistrationTest(unittest.TestCase):
             self.assertIn("**Re-registration record (T-052).** 2026-11-03T15:01Z", fh.read())
         for path in ("eval/p4_runner.py", "eval/p4_outcome.py", "eval/p4_validation.py"):
             with open(os.path.join(REPO, path), encoding="utf-8") as fh:
-                self.assertIn("Re-registration record (T-052, 2026-11-03T15:01Z", fh.read(), path)
+                self.assertIn("Re-registration record (2026-11-03T15:01Z", fh.read(), path)
 
     def test_t052b_is_dated_everywhere_before_the_code_it_judges(self):
         text = note()
@@ -61,7 +61,7 @@ class ReRegistrationTest(unittest.TestCase):
             self.assertIn("**Re-registration record (T-052b).** 2026-11-04T12:16Z", fh.read())
         for path in ("eval/p4_runner.py", "eval/p4_outcome.py"):
             with open(os.path.join(REPO, path), encoding="utf-8") as fh:
-                self.assertIn("Re-registration record (T-052b, 2026-11-04T12:16Z", fh.read(), path)
+                self.assertIn("Re-registration record (2026-11-04T12:16Z", fh.read(), path)
 
     def test_d063_is_dated_everywhere_before_the_code_it_judges(self):
         text = note()
@@ -86,7 +86,7 @@ class ReRegistrationTest(unittest.TestCase):
         self.assertEqual(text[text.index("Two further forms"):].count("[re-registered:"), 20)
 
     def test_t071_is_dated_before_the_code_it_judges(self):
-        # T-074: the extension of T-071 as approved (D-069, D-073 to D-075), re-registered before any ladder data and before its code.
+        # the extension as approved, re-registered before any ladder data and before its code.
         text = note()
         block = text[text.index("**Re-registrations, dated, all before any P4 data**"):text.index("Two further forms")]
         for row in ("| D-069 | 2026-11-06T16:30Z |", "| D-073 (1) | 2026-11-07T08:33Z |", "| D-073 (2) | 2026-11-07T08:33Z |",
@@ -117,7 +117,7 @@ class ReRegistrationTest(unittest.TestCase):
         self.assertIn("**Status (2026-11-07):", text)
 
     def test_d080_is_dated_before_the_code_it_judges(self):
-        # T-080: D-080's P4 ladder hygiene (T078-05..08 and section 2), registered 2026-11-08 before the code it judges.
+        # the P4 ladder hygiene (section 2), registered 2026-11-08 before the code it judges.
         text = note()
         block = text[text.index("**Re-registrations, dated, all before any P4 data**"):text.index("Two further forms")]
         for row in ("| D-080 (1) | 2026-11-08T09:50Z |", "| D-080 (2) | 2026-11-08T09:50Z |",
@@ -144,7 +144,7 @@ class ReRegistrationTest(unittest.TestCase):
             self.assertIn(marker, text[text.index("Two further forms"):])
         with open(os.path.join(REPO, "docs", "EVALUATION.md"), encoding="utf-8") as fh:
             self.assertIn("**Re-registration record (D-046).** 2026-11-01T15:52Z", fh.read())
-        self.assertIn("Re-registration record (D-046; 2026-11-01T15:52Z", O.__doc__)
+        self.assertIn("Re-registration record (2026-11-01T15:52Z", O.__doc__)
 
     def test_d041_is_dated_everywhere_before_the_code_it_judges(self):
         text = note()
@@ -159,10 +159,10 @@ class ReRegistrationTest(unittest.TestCase):
             self.assertIn(needle, block)
         with open(os.path.join(REPO, "docs", "EVALUATION.md"), encoding="utf-8") as fh:
             self.assertIn("**Re-registration record (D-041).** 2026-10-31T16:06Z", fh.read())
-        self.assertIn("Re-registration record (D-041; 2026-10-31T16:06Z", O.__doc__)
-        for path in ("eval/p4_runner.py", "l7_backend.py"):
+        self.assertIn("Re-registration record (2026-10-31T16:06Z", O.__doc__)
+        for path, phrase in (("eval/p4_runner.py", "for the limits' own cost"), ("l7_backend.py", "until a measured C6 cost exists")):
             with open(os.path.join(REPO, path), encoding="utf-8") as fh:
-                self.assertIn("D-041", fh.read(), path)
+                self.assertIn(phrase, " ".join(fh.read().split()), path)
 
     def test_d050_is_dated_everywhere_before_the_code_it_judges(self):
         text = note()
@@ -177,12 +177,12 @@ class ReRegistrationTest(unittest.TestCase):
         self.assertIn("a block is judged on one attempt, D-050]", text[text.index("Two further forms"):])
         with open(os.path.join(REPO, "docs", "EVALUATION.md"), encoding="utf-8") as fh:
             self.assertIn("**Re-registration record (D-050).** 2026-11-02T08:48Z", fh.read())
-        self.assertIn("Re-registration record (D-050; 2026-11-02T08:48Z", O.__doc__)
+        self.assertIn("Re-registration record (2026-11-02T08:48Z", O.__doc__)
         with open(os.path.join(REPO, "eval", "p4_runner.py"), encoding="utf-8") as fh:
-            self.assertIn("Re-registration record (D-050, 2026-11-02T08:48Z", fh.read())
+            self.assertIn("Re-registration record (2026-11-02T08:48Z", fh.read())
 
     def test_the_budget_counts_what_it_left_out(self):
-        # Review T-047 P-17: the packet, the ladder's 4th level and each halving's repeat.
+        # the packet, the ladder's 4th level and each halving's repeat.
         run_h = 5.5 / 60
         packet, ladder, validation, campaign, reruns = 0.8, 24 * run_h, 6 * run_h, 90 * run_h, 18 * run_h
         total = packet + ladder + validation + campaign + reruns

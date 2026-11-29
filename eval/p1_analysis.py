@@ -7,20 +7,20 @@ moves here. For each class:
     campaign the admission finds INVALID (too few valid blocks, too many re-runs) gets no verdict, with its reasons, which is
     not the same as V-D "no harm";
   * the blocks it judges: the final attempts whose class is valid and whose live M runs are sound; the others are listed, and fewer than
-    10 give no verdict, 'invalid (k of 10)' with their reasons (D-058, T050-05), which is not V-D either;
-  * harm per block: Q of every live arm in the level window, from the attack's start + 90 s to its end (D-053, eval/l7v2_harm.py's
+    10 give no verdict, 'invalid (k of 10)' with their reasons, which is not V-D either;
+  * harm per block: Q of every live arm in the level window, from the attack's start + 90 s to its end (eval/l7v2_harm.py's
     figures); the whole attack window's Q is secondary, and admission reads that window, as registered;
-  * the budget: live (D-044 OC-2), the benign users wrongly acted on in the arm's own M runs (eval/p1_records.acted_on), pooled over all
-    attempts of all blocks, superseded and excluded ones too (D-058); and, reported beside it, the replay's benign units on the judged U runs;
+  * the budget: live (OC-2), the benign users wrongly acted on in the arm's own M runs (eval/p1_records.acted_on), pooled over all
+    attempts of all blocks, superseded and excluded ones too; and, reported beside it, the replay's benign units on the judged U runs;
   * detection per entity: each U run's recording through every arm (ml/l7v2_replay.py), the caught flags of the GRU, the HGB, the
     shuffled-GRU, R* and the age-only arm over the class's attack entities, with their block and family; l7v2_verdict reads the
-    primary families (D-043) and reports the others;
+    primary families and reports the others;
   * the validation recall of the learned arms and the age-only AUC, from the frozen selection;
 and then ml/l7v2_verdict.judge, with the minimum cut's live set when the campaign ran it. A record that is not frozen gets no
 verdict (a dry run stops before judging, and says so).
 
-Beside the judge, nothing reading it: each class's reported, the whole-window Q, time to decision and attack cost left (D-053,
-ml/p1_prereg_2.json reported_per_class); and (D-049, ml/p1_prereg.json age_check) each class's age_only_on_U, the window-age AUC of its U
+Beside the judge, nothing reading it: each class's reported, the whole-window Q, time to decision and attack cost left
+(ml/p1_prereg_2.json reported_per_class); and (ml/p1_prereg.json age_check) each class's age_only_on_U, the window-age AUC of its U
 replays, per block and per family, and the age-only arm's recall at its frozen point, with each U run's recorded age check; and
 view_level_contrasts, every contrast of the judge's output naming a view-level arm with that reading beside it.
 
@@ -30,10 +30,10 @@ last sound attempt. --ladder writes the file a campaign takes (--knees).
 
 health_result() reads the halving rule's steps (phase health, ml/p1_prereg.json) into the next step, the frozen factor or a refusal,
 in the file that the ladder and the campaign take (--health). Its exit code is 1 on a refusal, and on a stop: a control unhealthy with a
-server-side Q of at least 99 % waits for a dated decision (--health-decision, D-058).
+server-side Q of at least 99 % waits for a dated decision (--health-decision).
 
 point_check() replays the pilot's benign traffic through each arm at its frozen point, before the campaign (ml/p1_prereg_2.json
-point_check, D-052), into the file the campaign takes (--points): one valid control per pilot seed at the frozen factor. An arm that may
+point_check), into the file the campaign takes (--points): one valid control per pilot seed at the frozen factor. An arm that may
 stop the campaign and is over the budget there is named, the exit code is then 1, and nothing is re-tuned.
 
     ./venv/bin/python eval/p1_analysis.py ROOT --calibration REC --selection SEL/selection.json --selection-sha256 H \\
@@ -168,12 +168,12 @@ def selection_inputs(frozen):
 
 
 def admitted_on(adm):
-    """What admitted a class: 'Q' if the Q criterion passed, else 'latency', the p95 criterion alone (D-051)."""
+    """What admitted a class: 'Q' if the Q criterion passed, else 'latency', the p95 criterion alone."""
     return "Q" if adm["criteria"]["Q"]["passed"] else "latency"
 
 
 def level_q(root, block, run, cal):
-    """A run's Q in the level window (D-053), which the verdict's harm contrasts read."""
+    """A run's Q in the level window, which the verdict's harm contrasts read."""
     timeline = REC.read_json(os.path.join(root, "campaign", block["dir"], "block.json"))["timeline"]
     return LH.window_figures(os.path.join(root, "campaign", block["dir"], run), cal, timeline, PT.level_window(timeline))["Q"]
 
@@ -195,7 +195,7 @@ def arm_runs(root, arm, cls):
 
 
 def live_budget(root, arm, cls):
-    """(benign users wrongly acted on, benign users) of an arm in a class, pooled over all attempts (D-058, ml/p1_prereg_4.json over_all_attempts): an
+    """(benign users wrongly acted on, benign users) of an arm in a class, pooled over all attempts (ml/p1_prereg_4.json over_all_attempts): an
     arm's worst run does not vanish from the budget by being invalid. A run that never started has acted on nobody."""
     flagged = users = 0
     for run_dir in arm_runs(root, arm, cls):
@@ -209,7 +209,7 @@ def live_budget(root, arm, cls):
 
 
 def bans_over_attempts(root, arm, cls):
-    """An arm's bans by engine in a class, over all attempts (D-058): {engine: count}."""
+    """An arm's bans by engine in a class, over all attempts: {engine: count}."""
     out = {}
     for run_dir in arm_runs(root, arm, cls):
         for engine, n in (REC.read_json(os.path.join(run_dir, "run.json")).get("bans_by_engine") or {}).items():
@@ -218,7 +218,7 @@ def bans_over_attempts(root, arm, cls):
 
 
 def class_report(root, cal, cls, blocks, live, per_arm):
-    """What is reported per class beside the verdict, and judges nothing (D-053, ml/p1_prereg_2.json reported_per_class; T050-11, T050-15,
+    """What is reported per class beside the verdict, and judges nothing (ml/p1_prereg_2.json reported_per_class,
     ml/p1_prereg_3.json reported): the whole attack window's Q; the server-side Q; the late window's Q; each run's largest view slip; time to
     decision per arm and family; the attack cost left, by the replay's worst case and, for an arm with M runs, measured."""
     ttd = {}
@@ -294,7 +294,7 @@ def class_inputs(root, cal, cls, blocks, live, frozen, arms_factory, on="Q"):
 
 
 def age_only_on_u(root, blocks, cls, per_arm):
-    """The age-only reading on a class's U replays (D-049): descriptive, and nothing judges it. The window-age AUC pooled, per family
+    """The age-only reading on a class's U replays: descriptive, and nothing judges it. The window-age AUC pooled, per family
     and per block; the age-only arm's recall from the replay; each U run's recorded arrivals.age_check, which is not applied."""
     pooled, per_block = [], []
     for b in blocks:
@@ -333,13 +333,13 @@ def view_level_contrasts(judged, reading, primary):
 
 
 class SettingsError(ValueError):
-    """The campaign's blocks did not run one setting, or the analysis was not given what they ran (T050-12)."""
+    """The campaign's blocks did not run one setting, or the analysis was not given what they ran."""
 
 
 def check_campaign(root, cal, frozen, cut=False):
     """One setting across the blocks, and the record, the selections and the live set the analysis judges with are the ones they ran under
-    (T050-12, ml/p1_prereg_3.json one_setting): an arm replayed at X beside M runs made under Y is not a contrast. `cut` decides which
-    baselines V-A has to beat, so a full campaign read with --cut would drop default_rules in the GRU's favour (T057-02)."""
+    (ml/p1_prereg_3.json one_setting): an arm replayed at X beside M runs made under Y is not a contrast. `cut` decides which
+    baselines V-A has to beat, so a full campaign read with --cut would drop default_rules in the GRU's favour."""
     settings = {}
     for x in REC.index_lines(root):
         if x["phase"] == "campaign" and x["block_dir"] not in settings:
@@ -374,7 +374,7 @@ def analyse(root, cal, frozen, *, arms_factory=None, cut=False, dry_run=False, p
     ran = check_campaign(root, cal, frozen, cut)
     pre = live_set(pre or VP.load(), cut)
     left_out = []
-    if ran is not None:                       # D-074: the classes that ran, those with a knee; the others are named, not judged
+    if ran is not None:                       # the classes that ran, those with a knee; the others are named, not judged
         left_out = sorted(c for c in pre["live_set"]["per_class"] if c not in ran["live_classes"])
         pre = copy.deepcopy(pre)
         pre["live_set"]["per_class"] = {c: v for c, v in pre["live_set"]["per_class"].items() if c in ran["live_classes"]}
@@ -401,7 +401,7 @@ def analyse(root, cal, frozen, *, arms_factory=None, cut=False, dry_run=False, p
         row["excluded"] = excluded
         row["blocks_judged"] = [b["block"] for b in blocks]
         least = pre["units"]["min_blocks"]
-        if len(blocks) < least:                # D-058, T050-05: too few blocks are no verdict, and never V-D "no arm mitigates"
+        if len(blocks) < least:                # too few blocks are no verdict, and never V-D "no arm mitigates"
             row["status"] = f"invalid ({len(blocks)} of {least})"
             row["why_no_verdict"] = [f"{len(blocks)} judged blocks, fewer than {least}"] + [f"block {b}: {r}" for b, why in sorted(excluded.items()) for r in why]
             continue
@@ -417,7 +417,7 @@ def analyse(root, cal, frozen, *, arms_factory=None, cut=False, dry_run=False, p
         row["view_level_contrasts"] = view_level_contrasts(row["judge"], row["age_only_on_U"],
                                                            pre["detection_entities"]["per_class"][cls]["primary"])
     lines = (ran or {}).get("left_out") or {}
-    for cls in left_out:                      # D-079: the knees file's own line, as the campaign's blocks recorded it
+    for cls in left_out:                      # the knees file's own line, as the campaign's blocks recorded it
         out[cls] = {"class": cls, "verdict": None,
                     "status": f"not in the campaign (D-074, D-079): {lines.get(cls) or 'its line is in the ladder knees file'}"}
     return out
@@ -427,10 +427,10 @@ def analyse(root, cal, frozen, *, arms_factory=None, cut=False, dry_run=False, p
 
 def ladder_harm(root, cal):
     """A finished ladder's harm, as bench/calibrate.harm against the attempt's own control: ({class: {level: [harm per repeat]}}, the repeats
-    with no sound attempt). Per (class, level, repeat) the last attempt with both runs sound counts (T050-13, ml/p1_prereg_3.json ladder):
+    with no sound attempt). Per (class, level, repeat) the last attempt with both runs sound counts (ml/p1_prereg_3.json ladder):
     a clean re-run restores a level, and one with no sound attempt counts as no harm: never as passing. Those are named as well, so that
-    the rule's zero is not read as a measured one (T063-01). A level the plan refused has no attempt and no row: it is 'not reachable'
-    (ladder_status, D-074), never no harm. The third item is each repeat's harm as read (T078-03): {class: {level: [{repeat, sound,
+    the rule's zero is not read as a measured one. A level the plan refused has no attempt and no row: it is 'not reachable'
+    (ladder_status), never no harm. The third item is each repeat's harm as read: {class: {level: [{repeat, sound,
     attempts, harm, dQ_pp, dlog2_p95}]}}, dQ in percentage points and dlog2 p95 in log2, before bench/calibrate.harm's floors."""
     import calibrate as K
     gate = cal["gate"]
@@ -473,7 +473,7 @@ def ladder_knees(root, cal, harm=None):
 
 
 def ladder_status(root, harm):
-    """D-074 and D-079 (ml/p1_prereg_5.json ladder.statuses, no_knee and its dated note), per class: each registered level's status, 'run'
+    """The ladder statuses (ml/p1_prereg_5.json ladder.statuses, no_knee and its dated note), per class: each registered level's status, 'run'
     (each repeat's harm, its repeats that had no sound attempt, passed from its raw harms), 'not reachable' (the plan's reason, from the
     runner's ladder_unreachable.jsonl) or 'not run'; for a conditional level, whether its condition holds (ladder.conditional); and the
     class's status, its top tested level X and its line. Of the levels the conditions call for:
@@ -551,7 +551,7 @@ def _class_status(cls, levels, repeats):
 
 
 def harm_text(level_status):
-    """One run level's repeats as --ladder prints them (T078-03)."""
+    """One run level's repeats as --ladder prints them."""
     parts = []
     for r in level_status.get("harm") or []:
         if not r["sound"]:
@@ -564,7 +564,7 @@ def harm_text(level_status):
 
 
 def _ladder_line(cls, status, knee, top, why, levels, repeats):
-    """A class's line in the ladder's report (D-074, D-079): the knees file's own words, which a campaign copies for a class left out."""
+    """A class's line in the ladder's report: the knees file's own words, which a campaign copies for a class left out."""
     gone = [f"{lv:g} ({st['reason']})" for lv, st in levels.items() if st["status"] == "not reachable"]
     holes = [f"{lv:g} r{r}" for lv, st in levels.items() if st["status"] == "run" for r in st["no_sound_attempt"]]
     crossing = [f"{lv:g}" for lv, st in levels.items() if st.get("premise") == "crosses"]
@@ -583,10 +583,10 @@ def _ladder_line(cls, status, knee, top, why, levels, repeats):
 
 
 def knees_file(root, cal):
-    """What --ladder writes and --knees takes (T050-13): each class's knee at the top of the file, null for a class without one, bound to the
-    record and the factor. D-079: statuses gives each class's status (ladder_status), and no_knee lists only the no_knee classes; a campaign
+    """What --ladder writes and --knees takes: each class's knee at the top of the file, null for a class without one, bound to the
+    record and the factor. Statuses gives each class's status (ladder_status), and no_knee lists only the no_knee classes; a campaign
     and P3 take a class only at knee or no_knee. Under no_sound_attempt, every (class, level, repeat) that had no sound attempt and so counted
-    as no harm (T063-01); under levels, top_tested, incomplete and results, the statuses and lines; P3 sizes a no_knee family at its top
+    as no harm; under levels, top_tested, incomplete and results, the statuses and lines; P3 sizes a no_knee family at its top
     tested level (ml/p3_sizing_prereg.json). knees keeps bench/calibration.knee's reading, monotone among it."""
     harm = ladder_harm(root, cal)
     knees = ladder_knees(root, cal, harm)
@@ -639,7 +639,7 @@ def health_step(root, block_dir, cal):
 
 
 def parse_health_decision(text):
-    """{step's dir: {"action", "text"}} of one --health-decision DIR=ACTION:TEXT; the text must name a date (D-058)."""
+    """{step's dir: {"action", "text"}} of one --health-decision DIR=ACTION:TEXT; the text must name a date."""
     head, _colon, words = text.partition(":")
     step, _eq, action = head.partition("=")
     if action not in ("fire", "repeat") or not re.search(r"\d{4}-\d{2}-\d{2}", words):
@@ -655,7 +655,7 @@ def health_result(root, cal, decisions=None):
             dirs.append(x["block_dir"])
     steps = [health_step(root, d, cal) for d in dirs]
     return {"format": RUN.HEALTH_FORMAT, "record_sha256": cal.get("sha256"), "record_status": cal.get("status"),
-            "root": os.path.realpath(root), "health_index_sha256": RUN.health_index_sha256(root),     # D-080: bound to these steps
+            "root": os.path.realpath(root), "health_index_sha256": RUN.health_index_sha256(root),     # bound to these steps
             "rule": "ml/p1_prereg.json halving", **PT.next_step(steps, decisions), "decisions": decisions or {}, "steps": steps}
 
 
@@ -672,7 +672,7 @@ def pilot_controls(root, factor):
 
 
 def point_check(root, cal, frozen, factor, arms_factory=None):
-    """The file of the check (D-052): per arm the benign units flagged at its frozen point, pooled over the pilot's seeds, against the
+    """The file of the check: per arm the benign units flagged at its frozen point, pooled over the pilot's seeds, against the
     budget; the arms that stop the campaign; the seeds missing. It reads the points and changes none."""
     rule = PT.prereg_2()["point_check"]
     arms_factory = arms_factory or default_factory(frozen)

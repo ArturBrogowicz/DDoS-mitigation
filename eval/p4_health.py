@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""P4's halving rule (docs/P4_SLOW_DESIGN.md §4.2; D-073 (3), R-021; ml/p4_prereg.json halving): the health phase's steps read into the next
+"""P4's halving rule (docs/P4_SLOW_DESIGN.md §4.2; ml/p4_prereg.json halving): the health phase's steps read into the next
 step, the frozen factor or a refusal, in the file the ladder, the validation and the campaign take (eval/p4_runner.py --health).
 
-Re-registration record (D-073 (3), 2026-11-07T08:33Z, the user's approval of T-071, before any P4 data; P1's D-049 rule with D-058's guard),
+Re-registration record (2026-11-07T08:33Z, the user's approval, before any P4 data; P1's rule with its guard),
 committed before the code it judges. The two pilot controls the rule reads are C and C' of the health phase (eval/p4_runner.py --phase
 health) on pilot seed 9101 at --halvings, before the ladder. Each step (one attempt of a health block, in the order of the run index) gives,
 per control, whether it ran soundly (its run checks), its health (eval/p4_outcome.control_health: Q(C) at least 99 %, each route class of at
@@ -79,7 +79,7 @@ def health_step(root, block_dir, rows, cal):
 
 
 def parse_health_decision(text):
-    """{step's dir: {"action", "text"}} of one --health-decision DIR=ACTION:TEXT; the text must name a date (D-058)."""
+    """{step's dir: {"action", "text"}} of one --health-decision DIR=ACTION:TEXT; the text must name a date."""
     head, _colon, words = text.partition(":")
     step, _eq, action = head.partition("=")
     if action not in ("fire", "repeat") or not re.search(r"\d{4}-\d{2}-\d{2}", words):
@@ -88,7 +88,7 @@ def parse_health_decision(text):
 
 
 def health_index_digest(root):
-    """A digest of ROOT/index.jsonl's health lines (D-080, T078-08): the factor file is bound to the health runs it read, so a ladder in
+    """A digest of ROOT/index.jsonl's health lines: the factor file is bound to the health runs it read, so a ladder in
     another root, or after the health phase was re-run, cannot borrow it. The raw lines are hashed in order; no health line hashes the empty
     string, as it does when the index does not exist."""
     import hashlib
@@ -109,7 +109,7 @@ def health_index_digest(root):
 
 def health_result(root, calibration, decisions=None):
     """The rule over its steps in the order they ran (ROOT/index.jsonl): the health file, bound to the calibration record and to the root and
-    health index it read (D-080, T078-08)."""
+    health index it read."""
     cal, status = R.read_record(calibration)
     rows = [x for x in R.read_index(root) if x["phase"] == "health"]
     dirs = []

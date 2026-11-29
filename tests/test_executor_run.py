@@ -244,7 +244,7 @@ class OutcomeRecordTest(RunCase):
 
 
 class PostBanRunTest(RunCase):
-    """T-028 F-02 on the simulated host: banned attack sources make their engine's requests wait out the timeout, the in-flight cap
+    """On the simulated host: banned attack sources make their engine's requests wait out the timeout, the in-flight cap
     fills and the engine drops requests; the old rule voided that run for what the mitigation did, the new one judges the attack
     streams up to their sources' bans only, and still voids a generator that failed before them."""
 
@@ -595,7 +595,7 @@ class TimelineTest(RunCase):
 
 
 class LoopWatchTest(RunCase):
-    """K23 (post hoc, D-114): the attack is launched from the legit engines' loops as the executor sees them start, so that a
+    """K23 (post hoc): the attack is launched from the legit engines' loops as the executor sees them start, so that a
     slower legit start-up than startup_delay_legit_s no longer leaves it early; the fixed delay stays for a host that cannot tell
     and for a start that a majority of the engines does not make in time."""
 
@@ -1010,7 +1010,7 @@ class TimerLimitTest(RunCase):
 
 
 class ReprobePreRegisteredTest(unittest.TestCase):
-    """docs/HG1C_DESIGN.md departure 30 (D-045), pre-registered on 2026-11-01, post hoc but before any capacity or campaign data. Moving
+    """docs/HG1C_DESIGN.md departure 30, pre-registered on 2026-11-01, post hoc but before any capacity or campaign data. Moving
     one of these is a new departure, not a fix."""
 
     def test_the_wait_between_probes_the_limit_and_the_cpu_are_the_pre_registered_ones(self):
@@ -1029,7 +1029,7 @@ class ReprobePreRegisteredTest(unittest.TestCase):
 
 
 class TimerReprobeTest(RunCase):
-    """docs/HG1C_DESIGN.md departure 30 (D-045): after a refused probe the gate waits 30 s and probes again, until a probe passes or
+    """docs/HG1C_DESIGN.md departure 30: after a refused probe the gate waits 30 s and probes again, until a probe passes or
     the wait has passed since the first; the limit does not move, and every probe is recorded."""
 
     def probes(self, host):
@@ -1176,7 +1176,7 @@ class TimerReprobeTest(RunCase):
         self.assertTrue(result.seconds >= 60.0, "a run's seconds have the wait in them; its record says how much")
 
     def test_the_load_after_the_wait_is_recorded_beside_the_load_before_it_and_refuses_nothing(self):
-        """T-047 G-03: the recorded gate can be half an hour old when the run starts."""
+        """The recorded gate can be half an hour old when the run starts."""
         host = F.SimHost(timer_p99_by_cpu={"7": [25.0, 6.0]})
 
         def rise(h):
@@ -1196,7 +1196,7 @@ class TimerReprobeTest(RunCase):
 
 
 class OriginDuringTheRunTest(RunCase):
-    """docs/HG1C_DESIGN.md departure 34 (D-063): an origin that exits during the run makes the run unsound; Nginx would answer 502, which
+    """docs/HG1C_DESIGN.md departure 34: an origin that exits during the run makes the run unsound; Nginx would answer 502, which
     would read as harm."""
 
     def test_an_origin_that_exits_during_the_run_makes_it_unsound_and_says_when(self):
@@ -1234,7 +1234,7 @@ class OriginDuringTheRunTest(RunCase):
 
 
 class NginxAtTheRunsEndTest(RunCase):
-    """docs/HG1C_DESIGN.md departure 35 (D-065, R-018): Nginx that is not running when the run is over makes the run unsound, in P4's
+    """docs/HG1C_DESIGN.md departure 35: Nginx that is not running when the run is over makes the run unsound, in P4's
     words; once it is gone every request fails, which would read as harm. A quit to a dead master exiting non-zero is the fake host's
     model: [CLAIMED], not run."""
 
@@ -1730,7 +1730,7 @@ class DaemonValidityTest(RunCase):
 
 
 class FeedTest(RunCase):
-    """The daemon's feed, the host's Nginx logs (T-028 F-04, F-06): a run with a daemon moves what they held into itself instead of
+    """The daemon's feed, the host's Nginx logs: a run with a daemon moves what they held into itself instead of
     erasing it, says so in its provenance, and is unsound if the feed was replaced (logrotate) or truncated during the run."""
 
     HOST_FEED = ((X.FEED_ACCESS_LOG, 1234), (X.FEED_ERROR_LOG, 56))
@@ -2085,7 +2085,7 @@ class ProcessTableTest(RunCase):
         self.assertTrue(os.path.exists(os.path.join(plan.out, "run.json")))
 
 
-# the two tailers as fix/daemon-robustness has them, the error tailer with fix/rudy-client-ip's newline='\n' (T-028 F-07)
+# the two tailers as fix/daemon-robustness has them, the error tailer with fix/rudy-client-ip's newline='\n'
 TAILERS = ("def tail_nginx_logs(file_path):\n"
            "    while True:\n"
            "        with open(file_path, 'r', encoding='utf-8', errors='replace') as f:\n"
@@ -3146,7 +3146,7 @@ class RealHostTest(unittest.TestCase):
         proc.interrupt()                     # already gone: not an error
 
     def test_a_child_inherits_an_ignored_sigint_so_the_executors_own_process_must_not_ignore_it(self):
-        """The dependency the test above rests on, kept visible (T-116): RealHost.popen passes the executor process's SIGINT on to the
+        """The dependency the test above rests on, kept visible: RealHost.popen passes the executor process's SIGINT on to the
         child. With SIGINT ignored there (a step started as `cmd &` by a non-interactive bash, before K15's restore at each main's entry),
         the child ignores it too, and interrupt() does not end it: stop_daemon's SIGINT, the daemon's clean stop (its finally detaches
         XDP), would end in KILL after DAEMON_STOP_GRACE_S."""
@@ -3534,7 +3534,7 @@ class CommandLineTest(RunCase):
         self.assertEqual({argv[2] for argv in probes}, {"5"})
 
     def test_a_run_on_the_daemons_pins_records_the_executors_timer_beside_the_legit_one_and_is_not_judged_on_it(self):
-        """T-039 V-33: under PIN_PLAN_DAEMON the executor's CPU (6) carries the exit stamps the run's clock is made of. Every run of
+        """Under PIN_PLAN_DAEMON the executor's CPU (6) carries the exit stamps the run's clock is made of. Every run of
         that plan, protected or not, probes its timer after the gate and records it; a late one refuses nothing. A plan without an
         executor CPU of its own probes and records the legit CPU only, as before."""
         daemon = X.pins_for(["M_xdp"])

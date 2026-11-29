@@ -361,7 +361,7 @@ class LadderTest(unittest.TestCase):
 
 
 class LevelWindowTest(unittest.TestCase):
-    """D-053: the harm contrasts read the level window, admission and the whole-window Q the attack window."""
+    """The harm contrasts read the level window, admission and the whole-window Q the attack window."""
 
     @classmethod
     def setUpClass(cls):
@@ -423,7 +423,7 @@ class LevelWindowTest(unittest.TestCase):
 
 
 class LadderAttemptsTest(unittest.TestCase):
-    """T050-13: one invalid run does not sink its level for good; a re-run needs a reason; --ladder's file is what a campaign takes."""
+    """One invalid run does not sink its level for good; a re-run needs a reason; --ladder's file is what a campaign takes."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -448,7 +448,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertEqual(A.ladder_knees(self.root, self.cal)["C2"]["level"], 1.0)
 
     def test_a_repeat_with_no_sound_attempt_is_named_where_it_counts_as_no_harm(self):
-        """T063-01: the registered rule stays (no sound attempt is no harm), and the file and the summary name the repeats it applied to."""
+        """The registered rule stays (no sound attempt is no harm), and the file and the summary name the repeats it applied to."""
         self.pair("C2", 1.0, 1, quiet_from=60.0)
         self.pair("C2", 1.0, 2, seed=9002)
         out, said = os.path.join(self.tmp, "knees.json"), io.StringIO()
@@ -467,7 +467,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertIn("counted as no harm (ml/p1_prereg_3.json ladder): none", said.getvalue())
 
     def test_every_level_has_its_status_and_a_class_without_a_knee_its_line(self):
-        """D-074: run, not reachable, not run; 'no harm reached up to X on this testbed'; 'not reachable' never reads as no harm."""
+        """Run, not reachable, not run; 'no harm reached up to X on this testbed'; 'not reachable' never reads as no harm."""
         for rep in (1, 2):
             self.pair("C2", 1.0, rep)
             self.pair("C3a", 2.0, rep, share=0.0)
@@ -498,7 +498,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertIn("C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (", said.getvalue())
 
     def test_a_knee_over_an_unrun_lower_level_and_a_level_outside_its_condition_are_incomplete(self):
-        """D-079 (T078-01, T078-02): neither is a knee nor a no-knee result. The index here is hand-made: the runner refuses the second."""
+        """Neither is a knee nor a no-knee result. The index here is hand-made: the runner refuses the second."""
         for rep in (1, 2):
             self.pair("C2", 2.0, rep)                                   # 1 never ran
             with mock.patch.object(R, "check_conditional", lambda _block: None, create=True):
@@ -520,7 +520,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertTrue(got["levels"]["C2"]["16"]["condition_holds"])
 
     def test_every_repeat_s_harm_is_in_the_file_and_printed(self):
-        """T078-03: the registration asks for both repeats' harm beside every level's status (ml/p1_prereg_5.json no_knee.result)."""
+        """The registration asks for both repeats' harm beside every level's status (ml/p1_prereg_5.json no_knee.result)."""
         self.pair("C2", 1.0, 1)
         self.pair("C2", 1.0, 2, quiet_from=60.0)
         gate = self.cal["gate"]
@@ -554,7 +554,7 @@ class LadderAttemptsTest(unittest.TestCase):
             self.assertEqual(A.knees_file(self.root, self.cal)["levels"]["C2"]["1"]["premise"], "crosses")
 
     def test_a_crossing_level_reads_its_raw_harms_and_is_never_x(self):
-        """T078-04: dropped before the knee, a crossing level read passed: false although it harmed 2 of 2, and it could become X."""
+        """Dropped before the knee, a crossing level read passed: false although it harmed 2 of 2, and it could become X."""
         for rep in (1, 2):
             self.pair("C2", 1.0, rep)
             self.pair("C3a", 2.0, rep, share=0.0)
@@ -596,7 +596,7 @@ class LadderAttemptsTest(unittest.TestCase):
         for cls, level, share in (("C2", 1.0, 0.30), ("C3a", 2.0, 0.0), ("C3b", 50, 0.30)):
             self.pair(cls, level, 1, share=share)
             self.pair(cls, level, 2, seed=9002, share=share)
-        for lv, seed in ((4.0, 9003), (6.0, 9005), (8.0, 9007)):          # D-079: a no_knee class has run out of levels
+        for lv, seed in ((4.0, 9003), (6.0, 9005), (8.0, 9007)):          # a no_knee class has run out of levels
             R.record_unreachable(self.root, "C3a", lv, 1, seed, f"C3a at level {lv:g}: not reachable")
         got = A.knees_file(self.root, self.cal)
         self.assertEqual((got["C3a"], got["no_knee"], got["statuses"]["C3a"]), (None, ["C3a"], "no_knee"))
@@ -612,7 +612,7 @@ class LadderAttemptsTest(unittest.TestCase):
 
 
 class NoKneeCampaignTest(unittest.TestCase):
-    """D-074: the campaign runs the classes with a knee, C2 alone if it is the only one, and the analysis judges what ran."""
+    """The campaign runs the classes with a knee, C2 alone if it is the only one, and the analysis judges what ran."""
 
     @classmethod
     def setUpClass(cls):
@@ -650,7 +650,7 @@ class NoKneeCampaignTest(unittest.TestCase):
         self.assertEqual((block["no_knee"], block["levels"]), (["C2"], {"C3b": 50}))
 
     def test_a_class_at_any_other_status_is_refused_by_name(self):
-        """D-079 (T078-01): only knee and no_knee are taken; an unfinished ladder is not a no-knee result."""
+        """Only knee and no_knee are taken; an unfinished ladder is not a no-knee result."""
         rec = calibration_fixtures.frozen()
         bound = {"status": "frozen", "record_sha256": rec["sha256"]}
         for knees, says in (({**bound, "C2": 4.0, "C3a": None, "C3b": 50, "statuses": {"C2": "knee", "C3a": "not_tested", "C3b": "knee"}},
@@ -705,7 +705,7 @@ def one_invalid(run, seed):
 
 
 class ReRunTest(unittest.TestCase):
-    """D-058, T050-06: a re-run for one invalid run costs no class, the runner holds its limits, and an arm's bans count over all attempts."""
+    """A re-run for one invalid run costs no class, the runner holds its limits, and an arm's bans count over all attempts."""
 
     @classmethod
     def setUpClass(cls):
@@ -789,7 +789,7 @@ class ReRunLimitTest(unittest.TestCase):
 
 
 class TooFewJudgedBlocksTest(unittest.TestCase):
-    """D-058, T050-05: the reviewer's S1, on a whole fake campaign: one invalid M run, and the GRU's gain over U of 30 pp must not read V-D."""
+    """The reviewer's S1, on a whole fake campaign: one invalid M run, and the GRU's gain over U of 30 pp must not read V-D."""
 
     @classmethod
     def setUpClass(cls):
@@ -823,7 +823,7 @@ class TooFewJudgedBlocksTest(unittest.TestCase):
 
 
 class CampaignSettingsTest(unittest.TestCase):
-    """T050-12: the analysis refuses blocks at two settings, and a record or selection other than the campaign's."""
+    """The analysis refuses blocks at two settings, and a record or selection other than the campaign's."""
 
     @classmethod
     def setUpClass(cls):
@@ -860,7 +860,7 @@ class CampaignSettingsTest(unittest.TestCase):
         return code, err.getvalue()
 
     def test_a_full_campaign_read_with_cut_is_refused(self):
-        """T057-02: it would drop default_rules from V-A's baselines, in the GRU's favour. Blocks of the runner's own writing."""
+        """It would drop default_rules from V-A's baselines, in the GRU's favour. Blocks of the runner's own writing."""
         root = os.path.join(self.tmp.name, "full")
         block = R.plan_block("campaign", SEEDS[0], root, frozen=self.frozen, benign_specs=F.thin_benign(LEAN), max_sources=2)
         R.run_block(F.P1FakeHost(), block)
@@ -924,7 +924,7 @@ class AdmittedOnTest(unittest.TestCase):
 
 
 class AgeReadingTest(unittest.TestCase):
-    """The age-only reading on the U replays (D-049): beside every view-level contrast, and read by nothing that judges."""
+    """The age-only reading on the U replays: beside every view-level contrast, and read by nothing that judges."""
 
     def test_the_auc_s_sign_and_reading(self):
         young = [{"age": a, "y": 1, "family": "C2"} for a in (1.0, 2.0)] + [{"age": a, "y": 0, "family": None} for a in (10.0, 20.0, 30.0)]
@@ -956,7 +956,7 @@ class AgeReadingTest(unittest.TestCase):
 
 
 class PointCheckTest(unittest.TestCase):
-    """The frozen points on the pilot's benign traffic (D-052), through the replay's real accounting; only the arms' decisions are stubs."""
+    """The frozen points on the pilot's benign traffic, through the replay's real accounting; only the arms' decisions are stubs."""
 
     LADDER = tuple((level, repeat) for level in (1.0, 2.0, 4.0, 8.0) for repeat in (1, 2))       # one (level, repeat) per seed from 9002 on
 
@@ -972,7 +972,7 @@ class PointCheckTest(unittest.TestCase):
 
     @classmethod
     def ladder_inputs(cls, root):
-        """The fixture's factor bound to ROOT's health step (D-080), as --health would write it."""
+        """The fixture's factor bound to ROOT's health step, as --health would write it."""
         return F.bound_health(cls.frozen, root)
 
     @classmethod
@@ -1052,7 +1052,7 @@ class PointCheckTest(unittest.TestCase):
 
 
 class FactorBindingTest(unittest.TestCase):
-    """D-080, P1's side (T078-08): the factor file records its root and its health steps' digest, and a ladder in another root refuses it."""
+    """P1's side: the factor file records its root and its health steps' digest, and a ladder in another root refuses it."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1093,7 +1093,7 @@ class FactorBindingTest(unittest.TestCase):
 
 class HealthTest(unittest.TestCase):
     """The halving rule on fake runs: a control's real figures through eval/harm_gate.control_health, into the health file that the
-    ladder and the campaign take (ml/p1_prereg.json, D-049)."""
+    ladder and the campaign take (ml/p1_prereg.json)."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1119,7 +1119,7 @@ class HealthTest(unittest.TestCase):
         return lambda _run, block_dir, _t: 0.05 if int(re.search(r"_h(\d)", block_dir).group(1)) < h else 0.0
 
     def test_a_client_side_failure_stops_the_rule_and_the_ladder_says_so(self):
-        """D-058, T050-09: unhealthy on the client, with nginx's own Q at 100 %."""
+        """Unhealthy on the client, with nginx's own Q at 100 %."""
         self.step(0, fail_share=self.sick_until(1), client_side=True)
         got = A.health_result(self.root, self.cal)
         self.assertEqual(got["decision"], "stopped")
@@ -1143,7 +1143,7 @@ class HealthTest(unittest.TestCase):
                 A.parse_health_decision(text)
 
     def test_the_class_floor_reads_from_20_judged_requests(self):
-        """D-058, T050-10: one slow export of five decides nothing; harm_gate.control_health itself is unchanged."""
+        """One slow export of five decides nothing; harm_gate.control_health itself is unchanged."""
         cal = self.cal
         def m(n, ok):
             return {"Q": 99.5, "by_class": {"C5": {"n": n, "ok": ok, "Q": 100.0 * ok / n, "p95_s": 0.1}}}
@@ -1155,7 +1155,7 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(LH.CONTROL_CLASS_MIN_N, PT.prereg_4()["control_health"]["class_floor_from_n"])
 
     def test_the_file_records_each_control_s_server_q_cpu_and_slip(self):
-        """T050-09's recording: a client-side firing can be told from a server-side one; the rule itself does not read them."""
+        """The recording: a client-side firing can be told from a server-side one; the rule itself does not read them."""
         self.step(0)
         got = A.health_result(self.root, self.cal)["steps"][0]["controls"]["C"]
         self.assertEqual(got["server_q"], 100.0)

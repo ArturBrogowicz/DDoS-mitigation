@@ -1,4 +1,4 @@
-"""The P1 record of D-049 (ml/p1_prereg.json): every value that judges is pinned, so a change shows up as a failing test and must
+"""The first P1 record (ml/p1_prereg.json): every value that judges is pinned, so a change shows up as a failing test and must
 become a new file. Offline and pure."""
 import hashlib
 import json
@@ -8,7 +8,7 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(REPO, "ml", "p1_prereg.json")
 PATH_5 = os.path.join(REPO, "ml", "p1_prereg_5.json")
-PREREG_5_SHA256 = "fce9ade32e4313ac09522a1e06f7354671223db8fdd8890849e372afd8db9aa9"     # 2026-11-08: D-079's dated note added (T-079), the rest unchanged
+PREREG_5_SHA256 = "fce9ade32e4313ac09522a1e06f7354671223db8fdd8890849e372afd8db9aa9"     # 2026-11-08: the dated note added, the rest unchanged
 PATH_4 = os.path.join(REPO, "ml", "p1_prereg_4.json")
 PREREG_4_SHA256 = "e3a39613818313d69c32062a35d52499e36f46bf98bcac7517bdd059c84c3862"
 PATH_3 = os.path.join(REPO, "ml", "p1_prereg_3.json")
@@ -60,7 +60,7 @@ class FrozenFileTest(unittest.TestCase):
 
 
 class SecondRecordTest(unittest.TestCase):
-    """ml/p1_prereg_2.json: D-052, D-053 and D-054, which add to the record above."""
+    """ml/p1_prereg_2.json: the second record, which adds to the record above."""
 
     @staticmethod
     def load():
@@ -105,7 +105,7 @@ class SecondRecordTest(unittest.TestCase):
 
 
 class ThirdRecordTest(unittest.TestCase):
-    """ml/p1_prereg_3.json: T-051's fix round on T-050, which adds to the records above and judges no arm."""
+    """ml/p1_prereg_3.json: the fix round after the offline review, which adds to the records above and judges no arm."""
 
     @staticmethod
     def load():
@@ -139,7 +139,7 @@ class ThirdRecordTest(unittest.TestCase):
 
 
 class FourthRecordTest(unittest.TestCase):
-    """ml/p1_prereg_4.json: the user's D-058."""
+    """ml/p1_prereg_4.json: the user's fourth record."""
 
     @staticmethod
     def load():
@@ -164,7 +164,7 @@ class FourthRecordTest(unittest.TestCase):
 
 
 class Prereg5Test(unittest.TestCase):
-    """ml/p1_prereg_5.json: the user's D-073, D-074 and D-075, before any ladder run."""
+    """ml/p1_prereg_5.json: the user's fifth record, before any ladder run."""
 
     @staticmethod
     def load():

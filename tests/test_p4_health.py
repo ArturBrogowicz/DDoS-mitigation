@@ -1,6 +1,6 @@
-"""D-073 (3), R-021 (2026-11-07T08:33Z): the halving rule of §4.2 reads C and C' of a health phase on pilot seed 9101 before the ladder, P1's
-D-049 rule with D-058's guard; the ladder, the validation and the campaign run at its frozen factor; an unhealthy C inside the ladder makes
-that attempt unsound and never fires the rule (T-074). Nothing touches the machine."""
+"""The re-registration of 2026-11-07T08:33Z: the halving rule of §4.2 reads C and C' of a health phase on pilot seed 9101 before the ladder, P1's
+rule with its guard; the ladder, the validation and the campaign run at its frozen factor; an unhealthy C inside the ladder makes
+that attempt unsound and never fires the rule. Nothing touches the machine."""
 import contextlib
 import io
 import json
@@ -139,7 +139,7 @@ class HealthPhaseTest(unittest.TestCase):
     def test_a_dated_decision_fires_the_rule_and_the_next_step_runs_halved(self):
         real = H.control_reading
 
-        def server_fine(run_dir, cal):                                  # D-058: the clients failed and the server answered in time
+        def server_fine(run_dir, cal):                                  # the clients failed and the server answered in time
             out = real(run_dir, cal)
             return {**out, "server_q": 99.5} if out.get("reasons") else out
         self.health(harm=lambda _t: True)
@@ -155,7 +155,7 @@ class HealthPhaseTest(unittest.TestCase):
         self.assertEqual((block["halvings"], P.browser_devices(block["halvings"])), (1, 20))
 
     def test_the_factor_file_is_bound_to_its_root_and_health_index_D080(self):
-        # D-080 (T078-08): a factor file is refused for another root, or when the health index it read has changed.
+        # a factor file is refused for another root, or when the health index it read has changed.
         self.health()
         self.read()                                                     # writes self.out, frozen in self.root
         with tempfile.TemporaryDirectory() as other,                 self.assertRaisesRegex(R.PlanError, r"was produced under the root .* not .*D-080"):
@@ -167,7 +167,7 @@ class HealthPhaseTest(unittest.TestCase):
             R.plan_block("ladder", 9101, self.root, sources={"loris": 100}, family="loris", label="l100r1", families=LORIS, health=self.out)
 
     def test_an_off_rule_health_step_is_refused_before_it_runs(self):
-        # D-080 (T078-07): the first step runs at 0 halvings; a step at 1 is refused before it runs.
+        # the first step runs at 0 halvings; a step at 1 is refused before it runs.
         with self.assertRaisesRegex(R.PlanError, r"health: the rule's next step runs at 0 halvings, not 1"):
             R.run_block(F.FakeHost(), R.plan_block("health", 9101, self.root, halvings=1, families=LORIS))
         self.assertFalse(os.path.exists(os.path.join(self.root, "health")), "nothing was started")
@@ -208,14 +208,14 @@ class LadderControlTest(unittest.TestCase):
         self.run_level(100, 1, attempt=2)                                  # the unhealthy C is its reason (check_attempt)
         rec = L.knees(self.root, R.PLACEHOLDER)
         self.assertEqual(rec["levels"], {"loris": 100})
-        # D-080 (T078-05): the superseded attempt 1, whose C was unhealthy, is listed too, with its reasons
+        # the superseded attempt 1, whose C was unhealthy, is listed too, with its reasons
         listed = [(c["label"], c["attempt"], bool(c["reasons"]), c["judged"]) for c in rec["controls"]]
         self.assertEqual(listed, [("l100r1", 2, False, True), ("l100r1", 1, True, False), ("l100r2", 1, False, True)])
         with self.assertRaisesRegex(R.PlanError, "allows no re-run"):
             self.run_level(100, 2, attempt=2)
 
     def test_a_ladder_c_is_re_run_for_an_unhealthy_c_at_most_max_reruns_times(self):
-        # D-080 (T078-05): at most the record's gate.max_reruns (2) re-runs for an unhealthy C, then the repeat has no sound attempt.
+        # at most the record's gate.max_reruns (2) re-runs for an unhealthy C, then the repeat has no sound attempt.
         import l7_backend
         cap = l7_backend.load_record(R.PLACEHOLDER)[0]["gate"]["max_reruns"]
         self.assertEqual(cap, 2)

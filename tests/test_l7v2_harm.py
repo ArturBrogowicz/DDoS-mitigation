@@ -123,7 +123,7 @@ class NeverSentTest(unittest.TestCase):
         self.assertEqual(never(out), [(2, "C0", 1020.02), (2, "C3", 1020.02)])
 
     def test_a_stall_in_mid_life_shows_as_a_view_slip(self):
-        """T050-11: a generator's sleep of 31 s loses views, with no reason in run.json; its slip names it."""
+        """A generator's sleep of 31 s loses views, with no reason in run.json; its slip names it."""
         rows = [row(0, 1000.0, "C1"), row(0, 1000.0, "C0"), row(1, 1010.01), row(2, 1051.5, "C3"), row(2, 1051.6, "C0")]
         slips = []
         H.with_never_sent(rows, PLANNED, 1000.0, (1015.0, 1025.0), after_s=10.0, slips=slips)
@@ -151,7 +151,7 @@ PACED = {"api_bulk": {"entity_id": "x:1:1", "kind_or_family": "api_bulk", "clien
 
 
 def closed_loop(planned, load_s, stall_view=None, stall_s=11.0, stop_after=None):
-    """The reviewer's probes (T-030 P7, probe_paced): a closed-loop device whose every view or request takes load_s (one
+    """The reviewer's probes (probe_paced): a closed-loop device whose every view or request takes load_s (one
     view stall_s), each next one starting at the previous completion plus its pause; it sends nothing after view
     stop_after."""
     rows, lag = [], 0.0
@@ -291,7 +291,7 @@ class BlockTest(unittest.TestCase):
 
 
 class CoverageTest(unittest.TestCase):
-    """T-030 L7V2-05 and L7V2-10: a run that holds a P5 kind is assessed, the kind is named as unrecorded, and the
+    """A run that holds a P5 kind is assessed, the kind is named as unrecorded, and the
     server-side cross-check judges only the entities the client side judged."""
 
     def test_a_p5_kind_is_named_not_fatal_and_left_out_on_both_sides(self):

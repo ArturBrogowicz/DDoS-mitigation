@@ -6,9 +6,9 @@
     requests served, server CPU, the legit and attack CPUs' load, the addresses the server saw against the plan's, the bans and
     denies, and the benign users wrongly acted on;
   * acted_on(): the primary outcome "benign users wrongly acted on, at level 1 or level 2, per run, attributed from the
-    manifest", in the budget's units. An XDP ban, of any engine (D-037: the arm's L7V2_ENGINE counts, though it sits
+    manifest", in the budget's units. An XDP ban, of any engine (the arm's L7V2_ENGINE counts, though it sits
     outside ban_events.ENGINES), costs everyone behind the address: the entity's units. A deny costs per the run's arm: a
-    view-level key one user (D-031), an (IP, UA) key every benign user behind it (D-043, E-4). An entity's cost is at most
+    view-level key one user, an (IP, UA) key every benign user behind it. An entity's cost is at most
     its units;
   * recording(): a U run's engine input for the replay. The file sink is lossless where the daemon's socket is not (design
     15), and a U run has no daemon, so its "recording" is the sink, with poll ticks at whole seconds of the log clock, the

@@ -11,37 +11,37 @@ its live arms (13 runs; `--cut` is section 14's minimum cut, 9 runs). Every atte
 ROOT/index.jsonl with its reasons (section 13 row 6); an attempt is a directory ROOT/<phase>/b<seed>_a<attempt>[_<label>]/
 <run>/ beside block.json, the run contract of eval/l7v2_harm.py.
 
-The halving rule (ml/p1_prereg.json, D-049), before the ladder: phase `health` runs C and C' on the rule's pilot seed at
+The halving rule (ml/p1_prereg.json), before the ladder: phase `health` runs C and C' on the rule's pilot seed at
 `--halvings`; eval/p1_analysis.py --health reads them into the next step, the frozen factor or a refusal, in a file bound to the
 record. A ladder and a campaign refuse without a frozen factor in that file (--health), say why, and run every block at it.
 
-The check of the frozen operating points (ml/p1_prereg_2.json point_check, D-052), after the ladder: eval/p1_analysis.py --points
+The check of the frozen operating points (ml/p1_prereg_2.json point_check), after the ladder: eval/p1_analysis.py --points
 replays one control per pilot seed through each arm. A campaign refuses without its file (--points), bound to the record, the two
 selections and the factor; with an arm over the budget it stays refused until a dated decision is named (--points-decision), which goes
 with every block. It changes no point.
 
 What each arm runs is one table, ARM_TABLE, and nothing else decides it:
   * C, C' and U: no daemon, l7_conf.unprotected(nginx_unprotected.conf), with the file sink;
-  * every M arm: l7_conf.protected(nginx.conf, key_map=True) and a deny directory with both maps (T-025e's report F8: one
+  * every M arm: l7_conf.protected(nginx.conf, key_map=True) and a deny directory with both maps (one
     conf for every M arm, or R* alone pays the second map's lookup; an empty map answers its default);
   * default_rules (C3b, the status quo): the daemon's default profile and nginx.conf's limits as deployed, no L7 engine;
   * hgb, view_gru, R*: the tolerant profile (P5c.2, the heuristics that realistic benign traffic does not trip) and its nginx
-    limits, and the enforcing arm (L7_ENFORCE=1, L7_SHADOW=1, the arm from its frozen selection, T-025e's env per arm).
-The second map and R*'s live path are T-025e's (feat/l7v2-rstar, a parallel branch): until it is merged here (m_arms_pending),
+    limits, and the enforcing arm (L7_ENFORCE=1, L7_SHADOW=1, the arm from its frozen selection env per arm).
+The second map and R*'s live path are on a parallel branch (feat/l7v2-rstar): until it is merged here (m_arms_pending),
 an M arm's conf is planned without the map and a real run of it is refused.
-Every conf is the run's own copy, the tracked files are only read (D-028): l7_conf for the arm, capture_l7.render_limits
+Every conf is the run's own copy, the tracked files are only read: l7_conf for the arm, capture_l7.render_limits
 for the profile's limits, file_sink for the l7json file sink, capture_l7.render_l7_sink for the daemon's socket,
 executor.render_nginx_conf for the run's log paths. The deny run directory comes from l7_denymap.prepare_run_dir.
 
 The stack (design 4.3): gunicorn 2 x 8, bound to loopback, with the costed backend and the record in use, on the server
 CPUs; pins are the harm benchmark's daemon plan in every run (bench/population.PIN_PLAN_DAEMON), so an arm differs from U
 only by what the table says. A campaign checks the frozen items before its first run: the record is frozen, the knees
-are bound to it (L7V2-08) and the block runs at them, and both selections are the recorded ones and valid for claims
+are bound to it and the block runs at them, and both selections are the recorded ones and valid for claims
 (train_l7v2.load_selection, l7v2_replay.load_rules); their sha256s go into block.json and every run's provenance.
 
-Checks of a run (design 5.4): the stack answered and stayed up (D-063: gunicorn alive to the run's end, eval/p4_runner.py gunicorn_gone's reason); every planned client started and ended cleanly; in an M run the daemon was
+Checks of a run (design 5.4): the stack answered and stayed up (gunicorn alive to the run's end, eval/p4_runner.py gunicorn_gone's reason); every planned client started and ended cleanly; in an M run the daemon was
 ready before the traffic, alive to the end, with XDP attached, its start event says what the table says and the arm armed;
-its l7_enforce_arm event names the arm, the selection's sha256 and R*'s rule; its shadow evicted nothing and did not restart in the attack window (D-054); an enforcing arm parsed its feed against the file sink, its reloads took effect and its step did not fail in the attack window; an attack reached the server (ml/p1_prereg_3.json run_validity); the kill file stayed absent; the file sink has no silence longer than LOG_GAP_MAX_S [ASSUMPTION] over the run. A run that
+its l7_enforce_arm event names the arm, the selection's sha256 and R*'s rule; its shadow evicted nothing and did not restart in the attack window; an enforcing arm parsed its feed against the file sink, its reloads took effect and its step did not fail in the attack window; an attack reached the server (ml/p1_prereg_3.json run_validity); the kill file stayed absent; the file sink has no silence longer than LOG_GAP_MAX_S [ASSUMPTION] over the run. A run that
 fails one is invalid, with its reasons. CPU per core is sampled every second (cpu.jsonl).
 
     sudo ./venv/bin/python eval/p1_runner.py --phase campaign --seed 3001 --calibration REC --knees KNEES \\
@@ -100,19 +100,19 @@ LOG_GAP_MAX_S = 10.0                       # [ASSUMPTION] design 5.4's "the file
 SHADOW_THREAD = "thread:l7_shadow"          # control_plane.supervise's `where` of the shadow thread
 ARM_STEP = "l7_enforce"                     # control_plane's `where` of a failed step of the enforcing arm
 TIMER_WAIT_MIN = 30.0                       # bench/executor.py timer_gate's default wait: every run may use it in full
-SETUP_S = 45                               # [ESTIMATE] design 14: a run's set-up and teardown
+SETUP_S = 45                               # estimate, design 14: a run's set-up and teardown
 GUNICORN = {"backend": "costed", "gunicorn_workers": 2, "gunicorn_threads": 8}     # design 4.3
 PROVENANCE_FILES = ("nginx.conf", "nginx_unprotected.conf", "control_plane.py", "l7_enforce.py", "l7_arms.py", "l7_conf.py",
                     "l7_denymap.py", "l7_engine.py", "l7_backend.py", "l7_webapp.py", "ml/l7_gen.py", "ml/l7_bots.py",
                     "ml/l7_benign.py", "ml/l7_pools.py", "ml/p1_traffic.py", "ml/l7v2_prereg.json",
                     "ml/l7v2_verdict_prereg_v4.json", "eval/p1_runner.py", "l7_rule_engine.py", "l7_ingest.py", "l7_features.py",
                     "l7_scorer.py", "ml/l7v2_rules.py", "ml/p1_prereg.json", "ml/p1_prereg_2.json", "ml/p1_prereg_3.json", "ml/p1_prereg_4.json")
-BAN_ENGINES = (*ban_events.ENGINES, ban_events.L7V2_ENGINE)     # D-037: the arm's engine sits outside ENGINES
+BAN_ENGINES = (*ban_events.ENGINES, ban_events.L7V2_ENGINE)     # the arm's engine sits outside ENGINES
 
-# The one table: what each arm runs (T-025e's report, "Env per arm for the P1 runner", feat/l7v2-rstar c6028ce). Everything an
+# The one table: what each arm runs ("Env per arm for the P1 runner", feat/l7v2-rstar c6028ce). Everything an
 # arm's conf or daemon needs changes here only. L7_ALLOWLIST is empty: the runner's only monitoring is the readiness probe from
 # the server's own 10.0.0.1, which the arm's built-in list holds. "budget" says what a flag on a benign key costs in the live
-# reading (D-043, D-044; an XDP ban costs everyone behind the address in every arm).
+# reading (an XDP ban costs everyone behind the address in every arm).
 _M_CONF = {"conf": "protected", "conf_kw": {"key_map": True}, "deny_kw": {"key_level": True}}
 _ENFORCING = {"HEURISTIC_PROFILE": "tolerant", "L7_SHADOW": "1", "L7_ENFORCE": "1", "L7_KILL_FILE": KILL_FILE,
               "L7_SOCKET_PATH": SOCKET_PATH, "L7_ALLOWLIST": ""}
@@ -135,14 +135,14 @@ class PlanError(ValueError):
 
 class Unreachable(PlanError):
     """A level this testbed cannot carry as planned (ml/p1_traffic.Unreachable): the source bounds or P1's address limit. For a ladder it is
-    recorded (record_unreachable) and reported as 'not reachable', never as no harm (D-074)."""
+    recorded (record_unreachable) and reported as 'not reachable', never as no harm."""
 
 
 UNREACHABLE_LOG = "ladder_unreachable.jsonl"
 
 
 def record_unreachable(root, cls, level, repeat, seed, reason):
-    """A registered ladder block the plan refused as not reachable, one JSON line in ROOT/ladder_unreachable.jsonl (D-074): the knees file
+    """A registered ladder block the plan refused as not reachable, one JSON line in ROOT/ladder_unreachable.jsonl: the knees file
     names the level so, and never as no harm."""
     os.makedirs(root, exist_ok=True)
     with open(os.path.join(root, UNREACHABLE_LOG), "a", encoding="utf-8") as fh:
@@ -198,14 +198,14 @@ def live_runs(cut=False, pre=None):
 
 
 def block_order(phase, seed, names, label=""):
-    """The block's runs in a seeded random order (design 5.3); a re-run keeps it, and a campaign's does not read a free label (T050-17)."""
+    """The block's runs in a seeded random order (design 5.3); a re-run keeps it, and a campaign's does not read a free label."""
     order = list(names)
     random.Random(f"p1-order|{phase}|{seed}|{'' if phase == 'campaign' else label}").shuffle(order)
     return order
 
 
 def m_arms_pending():
-    """Why this checkout cannot run the M arms as the table says, or None: the second deny map comes with T-025e."""
+    """Why this checkout cannot run the M arms as the table says, or None: the second deny map comes with the R* live path."""
     if "key_map" in inspect.signature(l7_conf.protected).parameters \
             and "key_level" in inspect.signature(l7_denymap.prepare_run_dir).parameters:
         return None
@@ -227,8 +227,8 @@ def file_sink(text, path):
 
 
 def render_conf(spec, out, deny_dir):
-    """The run's own nginx conf, from the tracked files, which are only read (D-028). `spec` is the arm's row of ARM_TABLE, its daemon
-    the row's environment: the plan's daemon dict holds it one level down (T050-01), so execute_run passes the row."""
+    """The run's own nginx conf, from the tracked files, which are only read. `spec` is the arm's row of ARM_TABLE, its daemon
+    the row's environment: the plan's daemon dict holds it one level down, so execute_run passes the row."""
     if spec["conf"] == "unprotected":
         text = l7_conf.unprotected(l7_conf.read(l7_conf.UNPROTECTED_CONF))
     else:
@@ -269,18 +269,18 @@ def load_knees(path):
 
 
 def health_rows_sha256(rows):
-    """sha256 of a run index's health lines, as read_index gives them: what a factor file is bound to (D-080)."""
+    """sha256 of a run index's health lines, as read_index gives them: what a factor file is bound to."""
     return hashlib.sha256(json.dumps([x for x in rows if x["phase"] == "health"], sort_keys=True).encode()).hexdigest()
 
 
 def health_index_sha256(root):
-    """The digest of ROOT's health steps (D-080, T078-08): eval/p1_analysis.py --health records it, and load_factor checks it."""
+    """The digest of ROOT's health steps: eval/p1_analysis.py --health records it, and load_factor checks it."""
     return health_rows_sha256(read_index(root))
 
 
 def load_factor(frozen, root):
     """The frozen factor of the halving rule, from the health file (eval/p1_analysis.py --health), bound to the record in use and to ROOT's
-    health steps (D-080: its root and the digest of ROOT's health index lines); a file without a factor is refused, and the refusal says why
+    health steps (its root and the digest of ROOT's health index lines); a file without a factor is refused, and the refusal says why
     (ml/p1_prereg.json halving.at_the_floor)."""
     import l7_backend
     path = frozen.get("health")
@@ -324,7 +324,7 @@ def plan_halvings(phase, frozen, knees, halvings, root):
 
 
 def check_points(frozen, factor, sums):
-    """The pilot's check of the frozen operating points (D-052) that a campaign needs, bound to its record, its selections and its
+    """The pilot's check of the frozen operating points that a campaign needs, bound to its record, its selections and its
     factor: what the block records of it, or a refusal. An arm over the budget stops the campaign until a dated decision."""
     path = frozen.get("points")
     if not path:
@@ -419,7 +419,7 @@ def daemon_env(spec, out, deny_dir, conf_path, frozen):
 
 
 def run_age_check(report):
-    """What a run records of arrivals.age_check: the plan's report for its class, or none without an attack (D-049: recorded per run,
+    """What a run records of arrivals.age_check: the plan's report for its class, or none without an attack (recorded per run,
     not applied, so it refuses nothing and invalidates nothing)."""
     return {"applied": False, "rule": "ml/p1_prereg.json age_check", "report": report}
 
@@ -457,7 +457,7 @@ def plan_run(pop, phase, arm, cls, out, frozen, *, python=PYTHON, age=None):
 
 def check_ladder(levels, label, seed):
     """A ladder block is one class at one pre-registered level, under the label the analysis reads its class, level and repeat from
-    (T057-05, ml/p1_prereg_5.json ladder; P4's ladder refuses the same way), on the seed the seed map gives that repeat (D-073). A level 3
+    (ml/p1_prereg_5.json ladder; P4's ladder refuses the same way), on the seed the seed map gives that repeat. A level 3
     could otherwise become a knee; a third repeat, a free label or another spelling of a label would re-roll a repeat that fell short; and
     two repeats on one seed would replay one population twice."""
     if len(levels) != 1:
@@ -480,7 +480,7 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
                benign_specs=None, max_sources=None, halvings=None, address_limit=None):
     """One block's runs, in their seeded order, as data. A campaign's levels are the knees, and its runs the live set; a health
     step is the rule's two controls on its seed (ml/p1_prereg.json halving). `address_limit` lets a smoke read a level above the
-    verified address limit (ml/p3_prereg.json pool.address_limit, E-2); nothing else moves that limit."""
+    verified address limit (ml/p3_prereg.json pool.address_limit); nothing else moves that limit."""
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
     if address_limit is not None and phase != "smoke":
@@ -506,7 +506,7 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
             raise PlanError(f"no class of this campaign has a knee ({', '.join(no_knee)}): there is no campaign (D-074, ml/p1_prereg_5.json "
                             "no_knee)")
         left_out = {c: (knees.get("results") or {}).get(c) or f"{c}: no knee (its knees file gives no line)" for c in no_knee}
-        pairs = [(a, c) for a, c in pairs if c not in no_knee]     # D-074: the classes with a knee, C2 alone if it is the only one
+        pairs = [(a, c) for a, c in pairs if c not in no_knee]     # the classes with a knee, C2 alone if it is the only one
         levels = {c: knees[c] for c in live if c not in no_knee}
     elif phase == "health":
         rule = PT.prereg()["halving"]
@@ -563,12 +563,12 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
 
 
 def vm_minutes(n_runs, setup_s=SETUP_S):
-    """The VM time of `n_runs` runs [ESTIMATE of the set-up, design 14]."""
+    """The VM time of `n_runs` runs [an estimate of the set-up, design 14]."""
     return n_runs * (PT.run_seconds() + setup_s) / 60.0
 
 
 def timer_gate(host, plan, ctx):
-    """The harm benchmark's gate before a run (T050-11, ml/p1_prereg_3.json run_validity): the legit CPU's timer, at the record's limit, with its
+    """The harm benchmark's gate before a run (ml/p1_prereg_3.json run_validity): the legit CPU's timer, at the record's limit, with its
     wait. HG2's record was measured under it. Its probes go into run.json. Returns the refusal's text, or None."""
     gate = types.SimpleNamespace(pins={"legit": PINS["legit"]}, timer_limit_ms=plan["timer_limit_ms"], overrides={})
     try:
@@ -606,7 +606,7 @@ def describe(block):
 # --- executing -----------------------------------------------------------------------------------
 
 def _mem_available_kb(text):
-    """MemAvailable of /proc/meminfo in kB, or None: what the smoke's read judges (D-075, ml/p1_prereg_5.json address_limit.read)."""
+    """MemAvailable of /proc/meminfo in kB, or None: what the smoke's read judges (ml/p1_prereg_5.json address_limit.read)."""
     m = re.search(r"^MemAvailable:\s+(\d+)\s+kB", text, re.MULTILINE)
     return int(m.group(1)) if m else None
 
@@ -628,7 +628,7 @@ def provenance(plan, frozen_sums):
 
 
 def start_problems(plan, events, frozen_sums=None):
-    """What the daemon's start and arm events say against what the table asks (design 5.4; T-025e's "run validity")."""
+    """What the daemon's start and arm events say against what the table asks (design 5.4, "run validity")."""
     env = plan["daemon"]["env"]
     start = next((e for e in events if e.get("kind") == "start"), None)
     if start is None:
@@ -653,8 +653,8 @@ def start_problems(plan, events, frozen_sums=None):
 
 def sink_reading(path, plan, t0):
     """One pass over a run's file sink (ml/p1_prereg_3.json run_validity): its lines; the longest silence of the benign addresses from the
-    attack's start to the run's end, from its $msec (an attack's lines must not hide a stalled benign CPU, T050-11); the attack's addresses
-    seen by the attack's end (T050-08)."""
+    attack's start to the run's end, from its $msec (an attack's lines must not hide a stalled benign CPU); the attack's addresses
+    seen by the attack's end."""
     t = plan["timeline"]
     lo = t0 + t["baseline_s"]
     hi, end = lo + t["attack_s"], lo + t["attack_s"] + t["recovery_s"]
@@ -694,7 +694,7 @@ def gen_stderr_path(out, entity_id):
 
 
 def launch_generator(host, x, out):
-    """A generator, with its stderr in a file of the run (T057-07): "exited with code 1" alone slows a smoke's diagnosis. The child holds
+    """A generator, with its stderr in a file of the run: "exited with code 1" alone slows a smoke's diagnosis. The child holds
     its own copy of the handle, so none per generator stays open here."""
     with open(gen_stderr_path(out, x["entity_id"]), "w", encoding="utf-8") as err:
         return host.popen(x["argv"], ns=x["ns"], cwd=REPO, stderr=err)
@@ -714,7 +714,7 @@ def execute_run(host, plan, frozen_sums):
     reasons, procs, launched, logs, cpu, lags = [], [], [], {}, [], [0.0]
     os.makedirs(os.path.join(out, "records"), exist_ok=True)
     os.makedirs(os.path.join(out, "gen_stderr"), exist_ok=True)
-    os.makedirs(os.path.join(out, "attack_stats"), exist_ok=True)       # P4.gen_argv's --stats (T050-02): a generator writes there at its exit
+    os.makedirs(os.path.join(out, "attack_stats"), exist_ok=True)       # P4.gen_argv's --stats: a generator writes there at its exit
     started = host.time()
     P4.write_json(os.path.join(out, "plan.json"), plan)
     ctx = {"started": started, "t0": None, "procs": procs, "logs": logs, "launched": launched, "cpu": cpu, "lags": lags, "sums": frozen_sums}
@@ -746,7 +746,7 @@ def execute_run(host, plan, frozen_sums):
         gunicorn = host.popen(plan["gunicorn"]["argv"], ns=SERVER_NS, stdout=logs["gunicorn"], stderr=logs["gunicorn"], cwd=REPO)
         procs.append(("gunicorn", gunicorn))
         refused = P4.start_nginx(host, plan)
-        ctx["host_logs"] = {path: host.stat(path) for path in HOST_LOGS}     # T063-06: in logrotate's glob (daily, create), as P4's are
+        ctx["host_logs"] = {path: host.stat(path) for path in HOST_LOGS}     # in logrotate's glob (daily, create), as P4's are
         if refused:
             reasons.append(refused)
         ready = P4._wait(host, lambda: gunicorn.poll() is not None
@@ -789,7 +789,7 @@ def execute_run(host, plan, frozen_sums):
             if daemon is not None and daemon.poll() is not None:
                 reasons.append(f"the daemon exited at {now:.0f} s (code {daemon.poll()})")
                 daemon = None
-            if gunicorn is not None and gunicorn.poll() is not None:     # D-063: a dead backend must not read as harm
+            if gunicorn is not None and gunicorn.poll() is not None:     # a dead backend must not read as harm
                 reasons.append(P4.gunicorn_gone(host, plan, gunicorn, f"at {now:.0f} s"))
                 gunicorn = None
             if now >= total:
@@ -799,8 +799,8 @@ def execute_run(host, plan, frozen_sums):
     except Exception as exc:  # noqa: BLE001 - whatever failed, the run is recorded and the teardown runs
         reasons.append(f"the runner failed: {type(exc).__name__}: {exc}")
         return finish(host, plan, reasons, ctx)
-    except KeyboardInterrupt as exc:      # Ctrl-C, and TERM and HUP as executor._install_signal_handlers turns them into it (T057-07)
-        with host.shielded():             # a second one must not cut the stop and the teardown short (T063-02), as in HG's run
+    except KeyboardInterrupt as exc:      # Ctrl-C, and TERM and HUP as executor._install_signal_handlers turns them into it
+        with host.shielded():             # a second one must not cut the stop and the teardown short, as in HG's run
             finish(host, plan, [*reasons, f"interrupted ({str(exc) or 'Ctrl-C'}): the testbed was taken down"], ctx, interrupted=True)
         raise
 
@@ -830,7 +830,7 @@ def finish(host, plan, reasons, ctx, interrupted=False):
                 P4._stop(host, proc, interrupt=True)       # SIGINT runs its finally, which detaches XDP and empties the map
         if any(name == "gunicorn" for name, _p in procs):
             quit_code = host.run(plan["nginx"]["stop"], ns=SERVER_NS).code
-            if quit_code != 0 and t0 is not None:          # D-063; its exit code is [CLAIMED], NOT RUN (P4.nginx_gone)
+            if quit_code != 0 and t0 is not None:          # its exit code is claimed, not run (P4.nginx_gone)
                 reasons.append(P4.nginx_gone(quit_code))
             if t0 is not None and ctx.get("host_logs"):    # after their writer has stopped: a rotation loses default_rules its feed
                 reasons += P4.replaced_logs(host, ctx["host_logs"])
@@ -893,9 +893,9 @@ def checks(host, plan, t0, launched, frozen_sums=None, sink=None):
 
 
 def shadow_report(events, plan, t0, sink=None):
-    """What an M run's event log says of its shadow (D-054, ml/p1_prereg_2.json run_validity): the largest evicted and late counts of its
+    """What an M run's event log says of its shadow (ml/p1_prereg_2.json run_validity): the largest evicted and late counts of its
     l7_shadow reports (a restarted engine counts from 0; `evicted` is R*'s path's alone, a view store reports late_dropped), every
-    daemon_error, and how many of those are the shadow thread's in the attack window. And (T050-07, ml/p1_prereg_3.json) what the arm
+    daemon_error, and how many of those are the shadow thread's in the attack window. And (ml/p1_prereg_3.json) what the arm
     received and parsed against the file sink's lines, its reloads and denies, and the arm's own step errors in the attack window."""
     reports = [e for e in events if e.get("kind") == "l7_shadow"]
     errors = [e for e in events if e.get("kind") == "daemon_error"]
@@ -916,8 +916,8 @@ def shadow_report(events, plan, t0, sink=None):
 
 
 def runner_report(ctx):
-    """The runner's own lateness in a run, judging nothing (T050-11): its largest launch lag and the largest gap of its loop, from cpu.jsonl's clock;
-    and the least MemAvailable it saw, which the smoke's read judges (D-075)."""
+    """The runner's own lateness in a run, judging nothing: its largest launch lag and the largest gap of its loop, from cpu.jsonl's clock;
+    and the least MemAvailable it saw, which the smoke's read judges."""
     times = [c["t"] for c in ctx["cpu"]]
     mem = [c["mem_available_kb"] for c in ctx["cpu"] if c.get("mem_available_kb") is not None]
     return {"largest_launch_lag_s": round(max(ctx["lags"]), 3),
@@ -926,7 +926,7 @@ def runner_report(ctx):
 
 
 def shadow_problems(report):
-    """What makes an M run invalid in its shadow report (D-054): the parity claim's condition, and a shadow that lost its windows."""
+    """What makes an M run invalid in its shadow report: the parity claim's condition, and a shadow that lost its windows."""
     out = []
     if report["evicted"] > 0:
         out.append(f"the rule path evicted {report['evicted']} addresses: R*'s parity with the replay holds only at 0")
@@ -936,7 +936,7 @@ def shadow_problems(report):
 
 
 def arm_problems(report, events, plan, t0):
-    """What says an enforcing arm could act (T050-07, ml/p1_prereg_3.json run_validity.enforcing). A daemon that binds its socket and receives
+    """What says an enforcing arm could act (ml/p1_prereg_3.json run_validity.enforcing). A daemon that binds its socket and receives
     nothing is armed, decides nothing and writes no error; a deny whose reload fails never takes effect, and the budget still charges it."""
     rule = PT.prereg_3()["run_validity"]["enforcing"]
     out = []
@@ -972,7 +972,7 @@ def manifest(plan, t0):
 
 
 def run_bans(events):
-    """The bans of a run's event log by engine (D-037: the arm's engine counts, though it sits outside ENGINES); an engine
+    """The bans of a run's event log by engine (the arm's engine counts, though it sits outside ENGINES); an engine
     this runner does not know is kept under its own name, never dropped."""
     out = {}
     for e in events:
@@ -994,7 +994,7 @@ def _append(fh, line):
 
 
 def read_index(root):
-    """Every run of ROOT/index.jsonl, one dict each, in the order they began (T050-17, as P4's): a run with no "ended" line is an invalid
+    """Every run of ROOT/index.jsonl, one dict each, in the order they began (as P4's): a run with no "ended" line is an invalid
     run whose runner died. A last line cut in the middle is what such a death leaves; any other line that cannot be read is refused."""
     path = os.path.join(root, "index.jsonl")
     if not os.path.isfile(path):
@@ -1019,7 +1019,7 @@ def read_index(root):
 
 
 def block_settings(block):
-    """What every block of a campaign must share (T050-12, ml/p1_prereg_3.json one_setting): the frozen items, the factor, the levels and the
+    """What every block of a campaign must share (ml/p1_prereg_3.json one_setting): the frozen items, the factor, the levels and the
     code. A path may differ, a hash may not."""
     f = block["frozen"]
     code = {name: sha256_file(os.path.join(REPO, name)) for name in PROVENANCE_FILES}
@@ -1033,10 +1033,10 @@ def block_settings(block):
 
 
 def check_attempt(block):
-    """A re-run needs a reason (T050-13, D-058, as eval/p4_runner.py check_attempt): a ladder's or a campaign's attempt is the next one the index
+    """A re-run needs a reason (as eval/p4_runner.py check_attempt): a ladder's or a campaign's attempt is the next one the index
     shows, and the one before had an invalid run; a campaign's also a run missing, a class invalid or an unhealthy C (the block-level valid_all
     of eval/l7v2_harm.py). A campaign holds one re-run per block and two in all (ml/p1_prereg_4.json reruns). A ladder's repeat stays on its
-    seed: on another one it would be attempt 1, with no reason asked, and the analysis keys by class, level and repeat (T057-05)."""
+    seed: on another one it would be attempt 1, with no reason asked, and the analysis keys by class, level and repeat."""
     phase = block["phase"]
     if phase not in ("ladder", "campaign"):
         return
@@ -1094,7 +1094,7 @@ def check_settings(block):
 
 
 def check_conditional(block):
-    """D-079 (T078-02, ml/p1_prereg_5.json ladder.conditional): a conditional level runs only when its condition holds, read from ROOT's index
+    """(ml/p1_prereg_5.json ladder.conditional) A conditional level runs only when its condition holds, read from ROOT's index
     and ladder_unreachable.jsonl before the block runs, as eval/p4_runner.py check_ladder_order: C2 16 once 8 ran with every repeat sound and
     did not pass in 2 of 2, C3a 6 and C3b 150 once 8 and 200 are recorded not reachable. Unlike the ascending stop, a fallback below a
     registered level could otherwise move the knee down."""
@@ -1209,7 +1209,7 @@ def main(argv=None, host=None):
     if host is None:
         host = X.RealHost()
         X._install_signal_handlers()
-    host.pin(PINS["executor"])              # the runner's popen, curl and /proc reads keep off the legit CPU and the server's (T050-17)
+    host.pin(PINS["executor"])              # the runner's popen, curl and /proc reads keep off the legit CPU and the server's
     try:
         results = run_block(host, block)
     except PlanError as exc:              # a re-run without a reason, an attempt that exists: the reason, and not the exit code of an invalid run

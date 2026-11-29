@@ -149,7 +149,7 @@ class InputTest(ValidationSetCase):
                 V.check_runs(runs)
 
     def test_a_run_needs_a_socket_of_each_benign_role(self):
-        """Review T-047 P-09: no slow uploader in a run, and "no slow uploader was closed" holds by construction."""
+        """No slow uploader in a run, and "no slow uploader was closed" holds by construction."""
         self.assertEqual(V.roles_without_a_socket(self.runs[0]["polls"], ROLES), [])
         silent = {**ROLES, "10.0.8.8": "crawler_polite"}
         self.assertEqual(V.roles_without_a_socket(self.runs[0]["polls"], silent), ["crawler_polite"])
@@ -195,7 +195,7 @@ class InputTest(ValidationSetCase):
 
 
 class WhichRunsTest(unittest.TestCase):
-    """Review T-047 P-09: the scorer judges valid runs only, and the index, not the command line, says which attempt."""
+    """The scorer judges valid runs only, and the index, not the command line, says which attempt."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -232,7 +232,7 @@ class WhichRunsTest(unittest.TestCase):
         self.assertTrue(all(f"{os.sep}a2{os.sep}" in m for m in manifests[:3]))
 
     def test_the_record_needs_one_setting_of_its_blocks(self):
-        """Review T-047 P-08: the campaign compares them, so a record must not hide two."""
+        """The campaign compares them, so a record must not hide two."""
         rows = self.attempt(P.VALIDATION_SEEDS[0], 1)
         self.write_index(rows)
         manifests = [os.path.join(self.root, where, "slow_pc_manifest.json") for _s, _a, _r, where, _v in rows]
@@ -259,7 +259,7 @@ class WhichRunsTest(unittest.TestCase):
 
 
 class ValidationDaemonTest(unittest.TestCase):
-    """D-035 (V-04): M_pc's daemon mode without enforcement, recorded and checked; no foreign ban."""
+    """M_pc's daemon mode without enforcement, recorded and checked; no foreign ban."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

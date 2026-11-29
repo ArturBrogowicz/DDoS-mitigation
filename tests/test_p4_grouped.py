@@ -1,5 +1,5 @@
-"""D-075 (2026-11-07T08:33Z; memory, R-023): P4's Slowloris sources run grouped, one generator process per client namespace and a thread per
-source, each source's seeded schedule, address and statistics unchanged; every other generator, P1's included, runs as before (T-074).
+"""The re-registration of 2026-11-07T08:33Z (memory): P4's Slowloris sources run grouped, one generator process per client namespace and a thread per
+source, each source's seeded schedule, address and statistics unchanged; every other generator, P1's included, runs as before.
 Offline: the generator runs against fake sockets, or against addresses this machine does not have; the runner on the fake host."""
 import contextlib
 import errno
@@ -28,7 +28,7 @@ ADDRS = ("10.0.16.5", "10.0.16.9", "10.0.17.2")
 
 
 class FailBindSocket:
-    """A socket whose bind raises EADDRNOTAVAIL, as an alias this machine lacks does; it never connects (T078-14)."""
+    """A socket whose bind raises EADDRNOTAVAIL, as an alias this machine lacks does; it never connects."""
 
     def __init__(self, *_a):
         pass
@@ -126,7 +126,7 @@ class GeneratorTest(unittest.TestCase):
                 self.assertEqual(json.load(fh), json.load(fh1))
 
     def test_a_group_of_addresses_this_machine_lacks_states_it_per_source(self):
-        # As tests/test_p4_families.py's generator of its own: every open fails for a local reason, and each source's file says so. T078-14:
+        # As tests/test_p4_families.py's generator of its own: every open fails for a local reason, and each source's file says so:
         # bind raises EADDRNOTAVAIL explicitly, so no connect to 10.0.0.1:80 can slip through if an alias were bindable here.
         with mock.patch.object(l7_gen.socket, "socket", FailBindSocket), inert():
             self.assertEqual(l7_gen.main(self.group()), 0)
@@ -231,7 +231,7 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(starts, sorted(starts))
 
     def test_group_argv_requires_one_start_s_D080(self):
-        # T078-12: a group is one namespace's sources with one start; group_argv refuses members that differ.
+        # a group is one namespace's sources with one start; group_argv refuses members that differ.
         def member(start):
             return {"entity_id": f"p4:9101:{int(start)}", "kind_or_family": "slowloris", "namespace": "p4n0_perfect",
                     "address": "10.0.16.5", "port": 80, "client_seed": 1, "params": dict(P.FAMILIES["loris"]["params"]),
