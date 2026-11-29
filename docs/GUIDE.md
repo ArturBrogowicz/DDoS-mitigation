@@ -171,10 +171,12 @@ from `mpstat`, `pidstat`, chrony and the journal, a host-invalid run kept as `<r
 [`bench/vm/hs1_series.sh`](../bench/vm/hs1_series.sh), [`hs1_probe.py`](../bench/vm/hs1_probe.py) and
 [`hs1_eval.py`](../bench/vm/hs1_eval.py) (a 3-h stability check of an idle host, [`HS1_PREREG.md`](HS1_PREREG.md)), and
 the paired check [`bench/vm/paired_check.py`](../bench/vm/paired_check.py) (P-1: the speed probe as the user and as root
-agree within 5 %). HS1's script writes only under a directory of the experiment workspace, hard-coded as the
-constant `HOST_BASE` (`hs1_series.sh` line 23), and runs its probes through that workspace's sandbox runner (the
-environment variable `HS1_SBX`, empty to run without it): on another machine the constant must be edited, which is a
-change of the pre-registered script.
+agree within 5 %). HS1's script writes only under a base directory, read from `HS1_HOST_BASE` (default `$HOME/hs1_host`; the run
+directory given to the script must lie under it), and runs its probes through the sandbox runner named by `HS1_SBX`
+(no default: empty runs them without a sandbox). HS1 itself ran with a base directory and a sandbox runner written into
+the script of that time; the variables replaced them on 2026-11-29 and no HS1 run was made after the change
+([`bench/vm/README.md`](../bench/vm/README.md), "HS1 run directory and the paired check"). `paired_check.py` is pinned
+and still requires its output directory under the `WORKSPACE` directory named in its source.
 
 ## 3. Setup
 
