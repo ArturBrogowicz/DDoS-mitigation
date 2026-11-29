@@ -899,7 +899,7 @@ in IPs, because enforcement is per IP.
 
 | Step | Work | Where / ≈ time | Gate |
 |---|---|---|---|
-| P5b.0 | **Generator:** new kinds and the UA table (`ml/l7_gen.py`, `ml/l7_traffic.py`). **Web app:** page→asset lists and `/robots.txt` (`l7_webapp.py`). **Benign admissibility in `calibrate()`:** simulates the rule's actual formula including the error-ratio branch (this closes R10), `limit_req`, `limit_conn` and SlowConn. **`--plan`:** prints each kind's expected peak and sustained rate, and the overlap check. **Baselines:** B0–B4 in `ml/eval_l7.py`. **Verdict:** `ml/p5b_report.py` with fixture tests | Offline | Tests + ruff; you review the `--plan` output |
+| P5b.0 | **Generator:** new kinds and the UA table (`ml/l7_gen.py`, `ml/l7_traffic.py`). **Web app:** page→asset lists and `/robots.txt` (`l7_webapp.py`). **Benign admissibility in `calibrate()`:** simulates the rule's actual formula including the error-ratio branch (this closes R10), `limit_req`, `limit_conn` and SlowConn. **`--plan`:** prints each kind's expected peak and sustained rate, and the overlap check. **Baselines:** B0–B4 in `ml/eval_l7.py`. **Verdict:** `ml/p5b_report.py` with fixture tests | Offline | Tests + ruff; the user reviews the `--plan` output |
 | P5b.1 | Capture, ~10 min, no daemon and no XDP (as at P3) | VM, ~15 min including setup | **Conformance:** measured per-kind rates within the expected ranges. **V1 on the capture:** offline replay of the rules. **Capacity guard:** benign upstream p95 and 5xx no worse than at P3 |
 | P5b.2 | Retrain with `ml/train_l7.py` unchanged; the held-out benign kind is reported | Offline, CPU | Probe gate PASS; model card |
 | P5b.3 | Evaluation runs A′1–A′5 (seeds 1–5, ~6 min each) + soak C′ (~12 min); shadow mode, `XDP_GRU=0` | VM, ~55 min | Verdict computed by `ml/p5b_report.py` |
@@ -1105,7 +1105,7 @@ FP) is a **hypothesis**, not a goal to engineer toward. The following make it a 
 4. **Security cost is reported, not hidden.** Relaxing SlowConn / `limit_conn` / the rate
    rule measurably weakens the deterministic defense against genuine Slowloris and
    mid-rate floods. That cost is the *point* of the dilemma and is quantified (§7.3.4), not
-   buried: the honest framing is "behavioral detection lets you relax volume thresholds for
+   buried: the honest framing is "behavioral detection lets the operator relax volume thresholds for
    benign without losing fast-flood coverage," conditional on the result.
 5. **Every run reported, pre-registered verdict, and the result may be negative** (relaxed
    threshold matches the GRU, or the GRU false-positives on bursts) — reported as such.
@@ -1130,7 +1130,7 @@ grounded in measurement, not only the P5b.0 simulation.
 * **Expected (from the P5b.0 simulation, to be confirmed live):** `l4_slowconn` bans the
   CGNAT IPs; `l7_rate` bans the 60-asset browser IPs. Published as
   `results/2026-10-1x_l7-p5c-baseline/` with the `ban_events.jsonl` and the measured benign
-  profile. **Gate:** you review the documented bans + benign profile before P5c.2.
+  profile. **Gate:** the user reviews the documented bans + benign profile before P5c.2.
 * **Runner:** a `--benign-only` / `--no-attacks` mode of `ml/eval_l7.py --mix overlap` (no new
   attack code; offline-testable plan path first).
 
@@ -1294,7 +1294,7 @@ outcomes:
 | Step | Work | Where / ≈ time | Gate (approval) |
 |---|---|---|---|
 | **P5c.1** ✓ | Baseline confirmation: default heuristics vs realistic benign; document bans + benign profile | VM, ~5 min | **Done 2026-10-16** (`results/2026-10-16_l7-p5c-baseline/`): 3 benign bans as predicted; R17 found; two decisions needed (§7.3.2.1) |
-| **P5c.2** ✓ (gate PASSED) | Re-calibrate thresholds (`control_plane.py`, relaxed nginx conf, `THRESHOLDS`); update pinned tests; re-run admissibility gate | Offline | Tests + ruff; gate shows realistic benign admissible; you review the frozen profile |
+| **P5c.2** ✓ (gate PASSED) | Re-calibrate thresholds (`control_plane.py`, relaxed nginx conf, `THRESHOLDS`); update pinned tests; re-run admissibility gate | Offline | Tests + ruff; gate shows realistic benign admissible; the user reviews the frozen profile |
 | **P5c.3** ✓ | Capture full realistic mix under relaxed profile; retrain GRU + HGB | VM capture ~10 min; retrain offline | Dataset complete; probe gate PASS; benign-burst FP reported |
 | **P5c.4** ✓ | Shadow eval (5 seeds + soak), relaxed daemon; baselines B0–B4; pre-registered verdict | VM ~55 min | Verdict by `ml/p5b_report.py`; published campaign |
 | **P6** | Promotion + (if favoured) making the relaxed profile the deployed default | — | Explicit approval; only on "marginal value shown" |
@@ -1313,7 +1313,7 @@ outcomes:
 
 ## 8. Step-by-step roadmap with verification gates
 
-Each phase ends at a **gate**: an artifact you review and approve before the next phase.
+Each phase ends at a **gate**: an artifact the user reviews and approves before the next phase.
 Build steps (P1–P2, P4, P6) touch code only, on a feature branch; capture/eval steps
 (P3, P5) are VM workloads requiring explicit approval with duration and side effects, per
 the working protocol.

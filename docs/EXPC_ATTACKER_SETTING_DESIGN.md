@@ -24,7 +24,7 @@ campaigns regenerates byte for byte); `publish_campaign.py` copies `server_reque
 written down in `docs/EXPC_PROTOCOL.md` (`095684d`). **The EXP-C campaign ran on 2026-10-23** (120 runs, all exit 0, no
 leftover) and is published as `results/2026-10-23_expc-open-vs-closed-loop/` (`2709781`): against an open-loop attacker limits-only
 and the daemon both serve 100 % in every block at 125, 250 and 500 requests/s per bot (unprotected 100, 42.1 and 11.4 %), and the
-closed-loop `wrk` cell gives the daemon +22.5 pp and limits-only -34.3 pp. Tags: **** read from the code or a published file; **(proposal)** for you to
+closed-loop `wrk` cell gives the daemon +22.5 pp and limits-only -34.3 pp. Tags: **** read from the code or a published file; **(proposal)** for the user to
 confirm; **[RISK]** a hazard with its mitigation. The experiment itself is `docs/BENCHMARK_HARM_DESIGN.md`
 8.5 on `design/benchmark-harm`: EXP-A's design with only the attacker's load model changed, in the same
 campaign: the closed-loop `wrk -c400` reference arm and open-loop arms at 0.5, 1 and 2 x R50 split over the
@@ -131,7 +131,7 @@ compatibility; `--dry-run`; the access-log aggregation on a synthetic log.
 ## 5. Plan
 
 Commits on this branch, each gated on the full suite and ruff: (1) suite settings, tests and the table in
-`docs/EVALUATION.md`; (2) runner `--loads`, tests; (3) the server-side CSV, if you agree. Then a `--dry-run`
+`docs/EVALUATION.md`; (2) runner `--loads`, tests; (3) the server-side CSV, if the user agrees. Then a `--dry-run`
 of the EXP-C campaign (no VM) and, separately approved, the R50 probe session. No VM workload before that.
 
 ## 6. Reading R50: amendment A (post hoc, 2026-10-23)

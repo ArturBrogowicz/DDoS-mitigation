@@ -291,7 +291,7 @@ The "slow attack behavior" the model learned is nginx's timeout behavior.
   * Age out dead entries, so that the feed tracks active flows rather than the table's
     history.
 
-### Phase B: VM workloads (each needs your go-ahead)
+### Phase B: VM workloads (each needs the user's go-ahead)
 
 | ID | Workload | Duration | Answers |
 |---|---|---|---|
@@ -324,7 +324,7 @@ The "slow attack behavior" the model learned is nginx's timeout behavior.
 * Work stays on the feature branch, and no detection thresholds change.
 * Results go to `/var/tmp`; only published campaigns enter `results/`.
 * Captured datasets get manifests and SHA-256 hashes.
-* The deployed model changes only through A7, with your approval.
+* The deployed model changes only through A7, with the user's approval.
 * Every VM workload above runs only after explicit approval.
 
 ## 6. Lessons carried into the L7 redesign

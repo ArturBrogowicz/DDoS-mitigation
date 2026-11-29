@@ -34,7 +34,7 @@ citation forms are those of `docs/L7V2_DESIGN.md` (header): `path:line` refers t
 
 | # | Decision | Recommendation | Why, and what the alternative costs |
 |---|---|---|---|
-| D-D1 | Raw data are stored under `/home/artur/datasets/l7/<version>/`, outside git and outside `/var/tmp`, with a `SHA256SUMS`. `results/` keeps only the manifests and samples (section 4.5) | accept | The purge (F-D4). It uses ~3 GB of your home directory, which needs your consent |
+| D-D1 | Raw data are stored under `/home/artur/datasets/l7/<version>/`, outside git and outside `/var/tmp`, with a `SHA256SUMS`. `results/` keeps only the manifests and samples (section 4.5) | accept | The purge (F-D4). It uses ~3 GB of the user's home directory, which needs the user's consent |
 | D-D2 | Disjoint seed lists for every role in the three notes (section 5) | accept | seed 1 was used for both training and evaluation |
 | D-D3 | Volume per capture: 900 s; ≥ 200 benign users; ≥ 50 entities per core attack family; families in staggered phases at drawn intensities (section 5) | accept | The earlier analysis's minimum, fitted to the ~300-address limit |
 | D-D4 | Two server configurations, alternating by seed: A, the P1 stack; B, gunicorn 4 × 4 (section 5) | accept | Server timing leaks load (R17). A second configuration stops one stack's queueing from becoming a label |

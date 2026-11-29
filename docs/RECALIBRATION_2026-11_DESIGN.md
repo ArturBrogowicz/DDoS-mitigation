@@ -1,11 +1,11 @@
 # Re-calibrating the harm benchmark on the present host (2026-11): design and pre-registration draft
 
-**Status (2026-11-13): a draft for your approval. Nothing in it has run, and it changes no code and no frozen file.** Written on
+**Status (2026-11-13): a draft for the user's approval. Nothing in it has run, and it changes no code and no frozen file.** Written on
 `design/recalibration-2026-11` at GitHub main `efa8f54`. The record of 2026-11-04 (`bench/calibration/ddos-mitigation-2026-11-04.json`,
 record hash `cff6e515...`) stays frozen and published; nothing is re-run to give it a better outcome, and its five failed drift
 attempts stay failures by the rule they were judged under. This note plans a **new** record measured on the host as it is now
 (kernel 7.0.0-42, 8 GiB), a reference and a drift check that a noisy host can be judged by, a validity check of the host beside
-every run, and the packets that fit the 3-4 hour windows you can arrange in the next 1-3 weeks. "design N" is a section of
+every run, and the packets that fit the 3-4 hour windows the user can arrange in the next 1-3 weeks. "design N" is a section of
 `docs/BENCHMARK_HARM_DESIGN.md`; "HG1c N" and "departure N" are sections and departures of `docs/HG1C_DESIGN.md`; "the drift README" is
 `results/2026-11-11_harm-drift-check/README.md`; "the prereg of 2026-11-08" is that directory's `preregistration/ap5_prereg.md`
 (sha256 `ded45fe9...`) with its two dated addenda; C-, R-, D-, T- and AP- ids are those of the experiment's decision log. Tags: **** read
@@ -13,13 +13,13 @@ from a file, a log or the code (`path:line` at `efa8f54`), or computed from them
 **(estimate)**; **(inference)**; **(claimed)** from the ledger, not re-checked here; **(proposal)** a value or rule fixed here, to be
 frozen before the data it judges; **[RISK]**.
 
-## 1. What I ask you to decide
+## 1. Decisions asked of the user
 
 | # | Decision | Recommendation | What the alternative costs |
 |---|---|---|---|
 | D1 | The reference and the check (section 4): **n = 5 reference rounds and m = 3 confirmation rounds, both on the drift check's own seeds**; per family, the mean Q within `T_Q = min(10, max(5, 3 s sqrt(1/5 + 1/3)))` pp and the mean log2 p95 within `T_L = min(1.0, max(0.5, ...))` of the reference means, `s` the SD of the 5 reference runs; the legit probe's means within 2 pp and 25 %; read per family | approve as written | n = 8, m = 4 lowers a false fail at a spread of 4 pp from 2.3 % to 1.2 % a family for about 40 min more VM time; today's single-run rule would fail about one attempt in five even at the calibration days' spreads (finding 1) |
-| D2 | The host is held fixed for the whole programme: guest RAM 8 GiB (MemTotal 7,422 MiB), kernel 7.0.0-42 kept (no upgrade; unattended upgrades and the daily apt timers off for it), and on the PC sleep and hibernation off and no heavy work during a window. These are changes you make (root, host) | yes | Without it the new record can be measured on a host that changes under it, which is how the old one was lost; K5 (section 7) refuses every step after a change, so a change costs the record |
-| D3 | The session-quiet protocol (5.3): you start every packet from a plain terminal and **close the remote development client** while it runs | yes | Client open but idle: one context compaction in it spoiled an attempt of the packet of 2026-11-11; the non-testbed CPU rule would then void runs, at the cost of VM time |
+| D2 | The host is held fixed for the whole programme: guest RAM 8 GiB (MemTotal 7,422 MiB), kernel 7.0.0-42 kept (no upgrade; unattended upgrades and the daily apt timers off for it), and on the PC sleep and hibernation off and no heavy work during a window. These are changes the user makes (root, host) | yes | Without it the new record can be measured on a host that changes under it, which is how the old one was lost; K5 (section 7) refuses every step after a change, so a change costs the record |
+| D3 | The session-quiet protocol (5.3): the user starts every packet from a plain terminal and **closes the remote development client** while it runs | yes | Client open but idle: one context compaction in it spoiled an attempt of the packet of 2026-11-11; the non-testbed CPU rule would then void runs, at the cost of VM time |
 | D4 | The confirmation runs in a **later window, after a reboot**, not right after the freeze | yes | Right after the freeze saves one 30-min uptime hold, but tests only that the host repeats itself within one session; the old record failed across days |
 | D5 | In P2's campaigns, a run that fails the host check (5.1) is made again in place as a run cut by a reset is: no re-run used, the failed run kept and published | yes; the check reads nothing of the outcome | It counts as the block's invalid attempt and uses one of the gate's two re-runs; a host with slow stretches then ends the MVP INVALID, and the record would be applied to runs made outside the conditions it was measured under |
 | D6 | A family whose 5 reference runs have an SD of Q above 5 pp (half the floor, the line of rule 4 of the prereg of 2026-11-08): frozen with the spread on record and labelled in every verdict at its knee | freeze and label | Leave that family without a reference: no campaign of it may run at all |
@@ -30,7 +30,7 @@ frozen before the data it judges; **[RISK]**.
 1. At each knee the three runs of 2026-11-03/04 (two ladder repeats and the reference run, on other seeds) have an SD of Q of 3.17 pp (cheap), 2.37 (export) and 4.14 (search), ranges 6.30, 4.54 and 7.77 pp, and an SD of log2 p95 of 0.114, 0.080 and 0.447; the five complete drift attempts since 2026-11-08 give SDs of Q of 36.7, 13.0 and 8.0 pp (8.4, 14.5 and 4.8 without the disturbed attempt, an exclusion the old rule does not allow; descriptive only). (inference: normal errors, those SDs taken as true) One run against one run differs with 1.4 times the spread, so even at the calibration days' spreads the single-run rule fails about one attempt in five (search alone: 9 % on Q, 11 % on p95), and at the drift days' most attempts.
 2. With the guest idle, the speed series of 2026-11-11 puts the mean deviation of the CPU-bound routes C3 and C5 (both CPUs) at -2.0 to +10.8 % of the 2026-11-04 costs at the 8 sample times where both probes passed, and at +18.0 to +38.2 % at the 9 where both were refused. (inference) So the present kernel's normal state is a few per cent slower than the record, and a slow stretch a further 15-30 %; a band of 10 % around costs measured in the normal state separates the two on this evidence (5.1).
 3. Nothing compares the record's kernel and memory with the running host (`bench/calibration.py:44` checks the shape of `host` only; finding 8 of the offline review of the packets (claimed)); the origin's 25 % start-up check (`bench/origin.py:54`, `347-358`) is the only guard and runs before the run, not beside it.
-4. Rule 2 of the prereg of 2026-11-08 ("Otherwise the record does not stand. Re-calibrating on -42 is then the next proposal, as its own packet") follows a rule 1 that never gave a reading: each of the two packets of 2026-11-10 ended under rule 5, and the second addendum's point 7 requires a new decision by you. This re-calibration is labelled accordingly (8.1): the consequence rule 2 names, taken by your decision of 2026-11-12, not a reading of rule 1.
+4. Rule 2 of the prereg of 2026-11-08 ("Otherwise the record does not stand. Re-calibrating on -42 is then the next proposal, as its own packet") follows a rule 1 that never gave a reading: each of the two packets of 2026-11-10 ended under rule 5, and the second addendum's point 7 requires a new decision by the user. This re-calibration is labelled accordingly (8.1): the consequence rule 2 names, taken by the user's decision of 2026-11-12, not a reading of rule 1.
 5. (arithmetic) The re-calibration alone takes 4.0-5.4 h of packets, against SCHEDULE 4's "3-4 VM h", because the reference grows from 6 runs to 20 and every run gains a speed bracket; with its confirmation (12 runs, not 4) and P2's smoke and MVP the path is 6.7-8.9 h, about four windows of 3-4 h (6.3).
 
 ## 1a. The user's decisions of 2026-11-13 (recorded verbatim in the decision log, APPROVALS.md)
@@ -169,7 +169,7 @@ The executor's own soundness stays as it is (an unsound run is made once more; a
 with its reasons, never used, and made again with the same seed after a **speed hold** (probe pairs every 5 min until two in a row are
 within H1's 10 %, at most 30 min). A run host-invalid three times in a row, or the fourth host-invalid run of a packet, **pauses the
 packet** ("host unfit"); the step resumes in a later packet from its finished runs. A host-invalid run uses none of a campaign's re-runs
-if you approve D5.
+if the user approves D5.
 
 **Recorded beside every run, not judged:** the in-run speed index (the origin's CPU seconds from `server.csv` over the frozen cost of the
 requests it served, `server_requests.csv`), the probes' raw costs, the timer probes, the executor's CPU's timer probe, `sar`'s 10-min
@@ -187,13 +187,13 @@ two in a row agree within 5 % and lie between -5 % and +12 % of them (the normal
 
 1. **Before the window.** The PC's sleep and hibernation are off and nothing heavy runs on it (the VM's 8 vCPUs share the host's 8 cores;
    R-032). Every interactive session and background task is stopped; no unit suite, no offline job.
-2. **Start.** [Amended 2026-11-13, D3's alternative] You open a plain terminal (the VM's console, or SSH from a terminal program) and run the packet script
+2. **Start.** [Amended 2026-11-13, D3's alternative] The user opens a plain terminal (the VM's console, or SSH from a terminal program) and runs the packet script
    (K7), which runs the pre-checks, starts the monitors and the step detached (`setsid nohup`), and prints where its output goes.
-3. **During.** [Amended 2026-11-13] The remote development client may stay open but idle: no message is typed into any session, no compaction command, no session is opened or resumed, and the launching session ends its turn right after it has handed over the command. Nobody else logs into the VM; nothing else runs on the PC. (Originally: the app closed. The user chose the alternative; the cost is that runs the app's load reaches are voided by H6 and made again.) If you must stop: `kill -TERM` the step's
+3. **During.** [Amended 2026-11-13] The remote development client may stay open but idle: no message is typed into any session, no compaction command, no session is opened or resumed, and the launching session ends its turn right after it has handed over the command. Nobody else logs into the VM; nothing else runs on the PC. (Originally: the app closed. The user chose the alternative; the cost is that runs the app's load reaches are voided by H6 and made again.) To stop: `kill -TERM` the step's
    process (printed at its start); the testbed is taken down and the same command resumes. [Amended 2026-11-14, K15: this said
    `kill -INT`. The script starts the step as `cmd &` in a non-interactive bash, which starts it with SIGINT ignored, and Python kept
    that, so INT did nothing (offline review, finding F3). TERM always worked, and since K15 each Python main restores the default SIGINT handler.]
-4. **After.** The script ends with a one-line summary (runs made, host-invalid, paused or done). You may open the client again; an interactive session
+4. **After.** The script ends with a one-line summary (runs made, host-invalid, paused or done). The client may be opened again; an interactive session
    reads the outputs offline and the next packet is yours to start.
 5. **What protects the data if a rule is broken:** H6 voids the runs the load reaches, by its numbers; nothing is excluded by hand.
 
@@ -252,7 +252,7 @@ knee is the lowest level that passes, and only the full ladder shows it.
 | W4 | uptime hold; P2-2 to its end | 1.2-1.8 |
 
 Four windows if the host holds; five with one reset or long holds. Before W1: the code of section 7, built and reviewed offline (two to
-three days of working time), and your approval of section 8. **With the earliest W1 on 2026-11-16 or 17, P2's verdict could exist around
+three days of working time), and the user's approval of section 8. **With the earliest W1 on 2026-11-16 or 17, P2's verdict could exist around
 2026-11-24 to 26** (estimate); hence D8's reading of the three dates. The SCHEDULE's order stands after P2: P4, then P1 (SCHEDULE 3).
 
 ## 7. Code changes for a later T2 branch (not written here) (proposal)
@@ -274,12 +274,12 @@ Each is one commit with its tests, gated on the full unit suite and ruff, each n
 6.1). (inference) K1, K2, K4 and K6 are the minimum: without K4 a host-invalid run is found a packet late; without K6 a reset can leave
 an empty `DONE` that ends a resume with a traceback (finding 2 of the offline review (claimed)).
 
-## 8. Pre-registration (draft; binding once you approve it and it is committed with its sha256 before R1)
+## 8. Pre-registration (draft; binding once the user approves it and it is committed with its sha256 before R1)
 
 ### 8.1 Label and provenance
 
 **Post hoc.** This re-calibration is the dated consequence of **rule 2 of the prereg of 2026-11-08** ("Re-calibrating on -42 is then
-the next proposal, as its own packet"), taken up by your decision of 2026-11-12 after the drift check gave no reading three times (rule 5;
+the next proposal, as its own packet"), taken up by the user's decision of 2026-11-12 after the drift check gave no reading three times (rule 5;
 second addendum, point 7) and after every complete attempt had failed the single-run rule. It is not a reading of that prereg's rule 1,
 which never gave one. It was written after all the data of the packets of 2026-11-08 to 2026-11-11 were seen; its numbers come from the calibration days' and the drift
 days' spreads (sections 1, 4), not from any run of the new calibration, none of which exists.
@@ -301,7 +301,7 @@ labelled post hoc, and what rests on it says so.
   * **NOT FROZEN** when a step stops by its own rule: the origin's sessions disagree twice (10 %); the capacity probe's first level is
     below 99 % or no level reaches 50 % (design 7.5); a ladder session is invalid twice (its first invalid session is made once more in a new
     directory, both published; K1).
-  * **NO READING** when R1-R3 are not complete after **5 windows or by your hard date (D8)**, whichever comes first.
+  * **NO READING** when R1-R3 are not complete after **5 windows or by the user's hard date (D8)**, whichever comes first.
 * **The confirmation (R4), per family f:** **CONFIRMED** for f when the legit probe and f pass section 4's check over the first 3 valid
   rounds; **NOT CONFIRMED** for f otherwise; **NO READING** when 3 valid rounds are not made within 2 windows after the freeze.
 * **Later drift checks** (before a campaign of family f that does not start in R4's window): the same rule, the same reading; a
@@ -349,7 +349,7 @@ index; the timer waits; the windows, boots and resets; anything done outside thi
 | The calibration runs on `PIN_PLAN`, HG4 on `PIN_PLAN_DAEMON` (section 5 of the offline review) | "twice the knee" and the reference lean on the calibration's layout | unchanged from today; stated with every P2 result |
 | The ladders keep 2 repeats a level | the knee can land a level off by noise | R3's 5 runs at the knee give the variance statement rule 4 of the prereg of 2026-11-08 asked for; the neighbouring levels have none |
 | (claimed) the open questions on P2 of the offline review (the 0.99 ratio against the seconds before the first bans makes NOT MET a live outcome with a working daemon; repair rules R-1 to R-5) | carry over unchanged | yours to decide before P2-1, as section 8 of that review lists them |
-| (inference) The per-source rate at twice the new knee may fall below the L7 rule's 50 req/s (the rate is `level x S / cost`) | the protected arm would ban nothing | F prints it from the plan; if it is below 50, you decide before P2-1, with no outcome seen |
+| (inference) The per-source rate at twice the new knee may fall below the L7 rule's 50 req/s (the rate is `level x S / cost`) | the protected arm would ban nothing | F prints it from the plan; if it is below 50, the user decides before P2-1, with no outcome seen |
 
 ## 10. Sources and how the numbers here were made
 

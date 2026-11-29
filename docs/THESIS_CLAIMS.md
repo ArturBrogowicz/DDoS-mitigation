@@ -699,7 +699,7 @@ done
 
 ## What was run on 2026-10-20 and what remains
 
-Run with your approval (root; Nginx, XDP, namespaces and traffic; `docs/EVALUATION.md`, "Side
+Run with the user's approval (root; Nginx, XDP, namespaces and traffic; `docs/EVALUATION.md`, "Side
 effects of a suite run"), one after another, from the audit worktree at commit 618b2fc:
 
 | Run | Command (from the repository root) | Time | Result |
@@ -708,7 +708,7 @@ effects of a suite run"), one after another, from the audit worktree at commit 6
 | EXP-B, tolerant profile | `sudo env HEURISTIC_PROFILE=tolerant python3 eval/run_campaign.py --modes xdp --runs 3 --seed-base 200 --out /var/tmp/ddos_campaigns/20261020_tolerant-suite` | 33 min | `2026-10-20_expb-tolerant-profile-suite`: prediction held (M7, L4) |
 | EXP-A, knee with 10 paired blocks | `sudo python3 eval/run_campaign.py --operating-point knee --scenarios 4 --runs 10 --attack-duration 30 --seed-base 100` | 62 min | `2026-10-20_expa-knee-10-blocks`: three contrasts supported (M2, M3, M4) |
 
-Still open [NOT RUN], each needing a VM workload and your approval, or offline work:
+Still open [NOT RUN], each needing a VM workload and the user's approval, or offline work:
 * A distribution of the time to mitigate over at least 10 default-profile runs (M6).
 * Slow attacks around and below the SlowConn threshold (M7).
 * A live `hping3 --rand-source` flood with the daemon polling, and the remaining G-17 checks
@@ -717,7 +717,7 @@ Still open [NOT RUN], each needing a VM workload and your approval, or offline w
 Done offline on 2026-10-21, no VM workload: the prototype campaigns of 2026-10-12 are published
 (M1, M2, Q1) and compared with the addendum (`results/2026-10-21_prototype-claims-check/`).
 
-Run on 2026-10-22 and 23 with your approval: the open-loop probe and its refinement
+Run on 2026-10-22 and 23 with the user's approval: the open-loop probe and its refinement
 (`2026-10-22_expc-r50-probe`, `2026-10-23_expc-r50-refinement`) and EXP-C, 120 runs in 3.85 h:
 `sudo timeout -s INT 28800 python3 eval/run_campaign.py --operating-point knee --scenarios 4 --attack-duration 30
 --modes unprotected,nginxlimits,xdp --runs 10 --seed-base 100 --loads wrk,loadgen:125,loadgen:250,loadgen:500`,

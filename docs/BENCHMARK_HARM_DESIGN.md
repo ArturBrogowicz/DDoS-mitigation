@@ -7,7 +7,7 @@ are dated in `docs/HG1C_DESIGN.md` section 14. One of them changes a rule stated
 
 **Status (2026-10-22): the design is approved; HG1a is written; its first run (a pilot) found faults in
 the harness, the harness was corrected, and the corrected run was approved and made the same day:
-k6 and the in-repo engine pass V1-V6, vegeta fails V3 and V5; on your decision the manifest now marks
+k6 and the in-repo engine pass V1-V6, vegeta fails V3 and V5; on the user's decision the manifest now marks
 k6 and the engine `verified` and leaves vegeta `smoke-tested` (Appendix F.7); a V3 repeat session
 (3 repeats per tool, with a warm-up) then showed that only the engine meets V3 at p99 on this VM
 (Appendix F.8).**
@@ -19,10 +19,10 @@ verification harness and the engine, `bench/loadtools.py`, `bench/loadtool_valid
 pilot whose verdicts are not used. Nothing else described here exists yet. The usual
 protocol applies: feature branch, static analysis first, approval of the
 design before code, approval of every VM workload with its duration and side effects, one concern
-per commit gated on `unittest` + ruff, you merge and push.
+per commit gated on `unittest` + ruff, the user merges and pushes.
 
 **Tags.** **** read from a file or a published result (path given). **(inference)** reasoned,
-not measured. **(proposal)** a value or choice for you to confirm or change (decisions D1-D12,
+not measured. **(proposal)** a value or choice for the user to confirm or change (decisions D1-D12,
 section 15). **[RISK]** a hazard with its mitigation. **(claimed)** stated elsewhere without data.
 Citations are from memory and carry **[verify before citing]**.
 
@@ -52,7 +52,7 @@ detector, and it does not change any detector, threshold or model.
    then EXP-C: it needs no new origin, answers G-13 on its own, and a verified external driver is
    enough, so it does not wait for the in-repo engine, which everything else needs (section 12).
 5. **Cost.** 14-19 working days of code (9-11 for the minimum version) and about 18 VM hours in
-   sessions you approve one by one (7 h for the smallest useful cut).
+   sessions the user approves one by one (7 h for the smallest useful cut).
 6. **Limits, stated up front.** The cost model is a design choice, so conclusions are conditional
    on it and tested against it (x0.5 / x2); L3/L4 harm may be unproducible on veth;
    slow-connection harm needs a regime far above today's socket counts (6.4); nothing here is
@@ -153,7 +153,7 @@ scenario spec ──► population generator ──► load generators (open-loo
 ```
 
 Only the suite, `eval/run_campaign.py` and the daemon exist today; they are reused and gain
-settings only after your approval. The origin, generators, populations, calibration runner and gate
+settings only after the user's approval. The origin, generators, populations, calibration runner and gate
 analysis are new code (section 12). Every new runner writes the provenance record of the suite's
 `_write_provenance` (commit, dirty state, settings, hashes) and refuses a dirty tracked tree, as
 `eval/run_campaign.py` does.
@@ -322,7 +322,7 @@ An attack harms by saturating a *resource*; calibration is per resource, not per
 | Packet processing | L3/L4 floods | pinned CPUs for softirq, RPS masks, generator CPUs |
 | Bandwidth | large responses | veth link rate |
 
-### 7.2 Procedure (offline plan; each VM step needs your approval)
+### 7.2 Procedure (offline plan; each VM step needs the user's approval)
 
 0. **Environment gate.** Clean tree, `uptime` above 30 minutes (the full-suite run of 2026-10-20
    started three minutes after a restart and its HTTP-flood time to mitigate was 1.08 s against
@@ -661,8 +661,8 @@ the others live:
 
 | Phase | Work | Files (working names) | Effort | VM time | Gate to proceed |
 |---|---|---|---|---|---|
-| **HG0** | this review | `docs/BENCHMARK_HARM_DESIGN.md` | - | none | your decisions D1-D12 |
-| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `/home/artur/loadtools/` (outside the repo), manifest | S, no repo code | done: about 3 min | your go on the exact commands (given) |
+| **HG0** | this review | `docs/BENCHMARK_HARM_DESIGN.md` | - | none | the user's decisions D1-D12 |
+| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `/home/artur/loadtools/` (outside the repo), manifest | S, no repo code | done: about 3 min | the user's go on the exact commands (given) |
 | **HG1a** generators | wrapper with scope lock and provenance; verification harness (two loopback origins, V2-V7, analysis); in-repo asyncio engine (schedules, intended-time latency, validity flags, records); a per-bot rate and tool setting for the HTTP flood (default unchanged) | `bench/loadtools.py`, `bench/loadtool_validate.py`, `bench/loadgen.py`, a setting in `test_distributed_suite.py` and `eval/run_campaign.py`, tests | 6-8 days | V2-V7 for vegeta, k6 and `wrk`, then for the in-repo engine: about 0.65 h | tests and ruff green; every generator verified or documented as unfit |
 | **EXP-C** | section 8.5, driven by a verified generator | a campaign | S | about 3.5 h | HYP-5 and HYP-6 reported |
 | **HG1b** offline build | cost-calibrated origin; populations and seed namespaces; scenario specification and `--plan`; harm-gate analysis (time-resolved metrics, placebo, HRR); calibration runner and freeze file | `bench/origin.py`, `bench/population.py`, `bench/calibrate.py`, `eval/harm_gate.py`, tests | 8-11 days | none | tests and ruff green; golden `--plan` files |
@@ -755,14 +755,14 @@ fail): label-detection only*, or *not producible on this topology*. Claim by cla
 The P5d plan on the branch `design/l7-sequence-benchmark` is independent of this one and would
 need Gate A as a prerequisite (REPORT 11.8).
 
-## 15. Decisions needed from you
+## 15. Decisions needed from the user
 
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | Harm definition: SLO table (6.1); floor 10 pp or p95 x 2; 10 blocks; 95 % interval excluding 0 and 80 % same-sign share (10) | Accept. 10 pp is what 10 blocks detect at the EXP-A spread; a 5 pp floor would need 34 blocks per gate (about three times the HG3 time). The pilot SD re-derives the floor before any confirmation data |
 | D2 | Nominal legit load at 50 % of the SLO capacity (6.1) | Accept; vary to 40 / 60 % only if a verdict is borderline |
 | D3 | Server profiles: `bench-testbed` only, or also `bench-stock` (60-s timeouts) and a SYN arm (cookies off, small backlog) as sensitivity | `bench-testbed` first; add the other two in HG3 if time allows (about 1.5 h each) |
-| D4 | Open-loop generator: in-repo asyncio, or install `wrk2` / `vegeta` / `k6` (needs network, a compiler for `wrk2`, and your approval); a one-off cross-check install? | **Decided 2026-10-22: both.** In-repo asyncio is primary; external tools are installed, pinned and verified (8.4, Appendix E). Stage 1 done: vegeta and k6 installed and smoke-tested; wrk2 unavailable on this OS (E.3), no retry |
+| D4 | Open-loop generator: in-repo asyncio, or install `wrk2` / `vegeta` / `k6` (needs network, a compiler for `wrk2`, and the user's approval); a one-off cross-check install? | **Decided 2026-10-22: both.** In-repo asyncio is primary; external tools are installed, pinned and verified (8.4, Appendix E). Stage 1 done: vegeta and k6 installed and smoke-tested; wrk2 unavailable on this OS (E.3), no retry |
 | D5 | Population size: 200+ benign, 8+ attacker instantiations per family; reduced to 120 / 40 if the VM cannot hold it | Accept, with the reduction rule |
 | D6 | First wave: cheap-route L7 flood, costly-route family (C3/C4), L3/L4 transferability probe + one packet flood. Second wave: slow connections, credential stuffing, pulsing and low-rate variants | Accept |
 | D7 | Where code lives: new modules in `bench/` (it holds two component micro-benchmarks today, run as scripts) and `eval/harm_gate.py`, or a new package `harm/` | `bench/` + `eval/`; `ml/` stays for the L7 model track |
@@ -868,7 +868,7 @@ the arrival-rate executors.
 
 ## Appendix E: installing and verifying the external load tools (D4)
 
-Two stages. Stage 1 needed your go on the exact commands below and wrote no repository code; it was
+Two stages. Stage 1 needed the user's go on the exact commands below and wrote no repository code; it was
 run on 2026-10-22 (outcome in E.3). Stage 2 is part of HG1a and needs the design approved, because
 it is code.
 
@@ -1176,7 +1176,7 @@ the tool idle between sends, so a late wake-up becomes a burst, which the one-se
 tolerate when it is short and charge when it is long; (c) time-to-mitigate figures taken on this VM
 carry the same jitter. Since 59e873e the run records the probe for every CPU set it uses, before and
 after, and its README is to be read with them. Mitigations **not taken**, because each changes what
-is measured and is your call: a lowest-priority busy loop on every vCPU (keeps them out of halt,
+is measured and is the user's call: a lowest-priority busy loop on every vCPU (keeps them out of halt,
 raises the load average, shares SMT and caches with the tool), the engine's `--spin-ms`, or moving
 the tool to vCPU 6.
 
@@ -1222,7 +1222,7 @@ timeout -s INT 3600 ./venv/bin/python bench/loadtool_validate.py run --yes \
   to 10,000/s for the engine (at about 90 % of a core, above the 70 % validity limit), and to
   2,000-5,000/s for vegeta and k6, with k6's cost including the start of its VUs. If V3 fails for
   every tool that does not spin, that is a finding about the VM, and whether to rebase V3's tolerance
-  on the measured noise would be a third, separate, post hoc decision for you.
+  on the measured noise would be a third, separate, post hoc decision for the user.
 * **After the run.** Publish C2 as `results/2026-10-22_loadtool-validation-run2` with a `NOTES.md`
   (the pilot stays); then, and only then, edit the manifest statuses by hand.
 
@@ -1327,6 +1327,6 @@ claims". Nothing enforces notes, and an overload experiment driven by vegeta wou
 load (V5), so my recommendation is: k6 stays `verified` with the restriction in its notes; vegeta stays
 `smoke-tested` with the repeat recorded in its notes, since k6 and the engine already drive open-loop load.
 
-* **O1b** The statuses of k6 and vegeta after the repeat (above). Notes only, if you agree; no status changes.
+* **O1b** The statuses of k6 and vegeta after the repeat (above). Notes only, if the user agrees; no status changes.
 * **O2b** V3's tolerance: leave it, so that only the engine can make millisecond-level latency claims on this
   VM, or let it follow the noise measured in the same session, which would be a third post hoc change.
