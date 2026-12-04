@@ -943,7 +943,8 @@ the namespaces, each namespace and each link, and the check for leftovers.
 **Smoke tests.** `--rho`, `--timeline` and `--timer-limit-ms` (`executor.py plan|run`, `gate_campaign.py`) shorten or lighten a run, or
 loosen the timer gate for it. They are recorded as `overrides` in `plan.json`, `run.json` and `block.json`, and `environment.json` says
 the timer limit used (`timer_limit_ms`) and whether a smoke test set it (`timer_limit_is_override`); the timer itself is measured and
-recorded as it was. The limit is otherwise the calibration's `validity.timer_p99_ms`, and `gate_campaign.py` needs `--dry-run` with
+recorded as it was. Since 2026-12-04 the P1 and P4 runners use a limit of 100 ms for every run, not as a smoke override of one: `--timer-limit-ms 100`, with `timer_limit_ms` and `timer_limit_is_override: true` in each `run.json`
+([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md), post hoc, before any P1, P3 or P4 data). The harm benchmark (`bench/gate_campaign.py`, `eval/harm_gate.py`) and the calibration tool keep the limit of 10 ms and the rule of this paragraph. The limit is otherwise the calibration's `validity.timer_p99_ms`, and `gate_campaign.py` needs `--dry-run` with
 `--timer-limit-ms`. `eval/harm_gate.py` gives no verdict on a campaign whose runs or blocks carry any override: INVALID, with the reason,
 whatever the figures, and the report has a SMOKE TEST banner. Its blocks are assessed all the same, so the reason starts no re-run.
 `--allow-overrides` lifts it for a simulated campaign (`gate_campaign.py` passes it itself for a host that says it is simulated) and for

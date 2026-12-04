@@ -56,6 +56,7 @@ import hashlib
 import inspect
 import itertools
 import json
+import math
 import os
 import random
 import re
@@ -477,10 +478,11 @@ def check_ladder(levels, label, seed):
 
 
 def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", runs=None, cut=False, python=PYTHON,
-               benign_specs=None, max_sources=None, halvings=None, address_limit=None):
+               benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None):
     """One block's runs, in their seeded order, as data. A campaign's levels are the knees, and its runs the live set; a health
     step is the rule's two controls on its seed (ml/p1_prereg.json halving). `address_limit` lets a smoke read a level above the
-    verified address limit (ml/p3_prereg.json pool.address_limit); nothing else moves that limit."""
+    verified address limit (ml/p3_prereg.json pool.address_limit); nothing else moves that limit. `timer_limit_ms`: the timer gate's
+    limit, the record's validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
     if address_limit is not None and phase != "smoke":
@@ -539,6 +541,7 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
         sums["points"] = check_points(frozen, factor, sums)
     import l7_backend
     record = l7_backend.load_record(frozen["calibration"])[0]
+    limit = timer_limit(record, timer_limit_ms)
     names = {run_name(a, c): (a, c) for a, c in pairs}
     order = block_order(phase, seed, names, label)
     name = f"b{seed}_a{attempt}" + (f"_{label}" if label else "")
@@ -548,14 +551,16 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
         planned = [plan_run(pop, phase, *names[n], os.path.join(bdir, n), frozen, python=python, age=ages.get(names[n][1]))
                    for n in order]
         for run in planned:
-            run["timer_limit_ms"] = record["validity"]["timer_p99_ms"]
+            run["timer_limit_ms"] = limit
+            run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
     except PT.Unreachable as exc:
         raise Unreachable(str(exc)) from exc
     except PT.PlanError as exc:
         raise PlanError(str(exc)) from exc
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root, "order": order,
             "levels": levels, "halvings": factor, "sources": pop["sources"], "cut": bool(cut), "frozen": sums,
-            "calibration": frozen["calibration"], "live_classes": sorted({c for _a, c in pairs} - {None}), "no_knee": no_knee,
+            "calibration": frozen["calibration"], "timer_limit_ms": limit, "timer_limit_record_ms": record["validity"]["timer_p99_ms"],
+            "live_classes": sorted({c for _a, c in pairs} - {None}), "no_knee": no_knee,
             "left_out": left_out,
             "intensity": pop["intensity"], "flash": pop["flash"], "dropped": pop["dropped"],
             "age_check": ages, "address_limit": pop["pool"]["address_limit"], "benign_load": PT.benign_load(pop, record),
@@ -567,10 +572,22 @@ def vm_minutes(n_runs, setup_s=SETUP_S):
     return n_runs * (PT.run_seconds() + setup_s) / 60.0
 
 
+def timer_limit(record, wanted):
+    """The timer gate's limit in ms: the record's validity.timer_p99_ms, or `wanted` (--timer-limit-ms), which must be a positive
+    number (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
+    if wanted is None:
+        return record["validity"]["timer_p99_ms"]
+    if not 0 < wanted < math.inf:
+        raise PlanError(f"--timer-limit-ms {wanted}: the timer gate's limit must be a positive number of milliseconds")
+    return float(wanted)
+
+
 def timer_gate(host, plan, ctx):
     """The harm benchmark's gate before a run (ml/p1_prereg_3.json run_validity): the legit CPU's timer, at the record's limit, with its
-    wait. HG2's record was measured under it. Its probes go into run.json. Returns the refusal's text, or None."""
-    gate = types.SimpleNamespace(pins={"legit": PINS["legit"]}, timer_limit_ms=plan["timer_limit_ms"], overrides={})
+    wait, unless the plan carries another limit (--timer-limit-ms), which the gate is given as its override and records as one.
+    HG2's record was measured under it. Its probes go into run.json. Returns the refusal's text, or None."""
+    gate = types.SimpleNamespace(pins={"legit": PINS["legit"]}, timer_limit_ms=plan["timer_limit_ms"],
+                                 overrides={"timer_limit_ms": plan["timer_limit_ms"]} if plan.get("timer_limit_is_override") else {})
     try:
         ctx["timer"] = X.timer_gate(host, gate, TIMER_WAIT_MIN)[1]
     except X.EnvironmentRefused as exc:
@@ -585,6 +602,8 @@ def describe(block):
     lines = [f"P1 {block['phase']} block {block['seed']} attempt {block['attempt']}: {block['dir']}",
              f"order {block['order']}; levels {block['levels']}; sources {block['sources']}",
              f"benign halvings {block['halvings']}; record {block['intensity']['label']}",
+             (f"timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
+              f"timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)"),
              (f"benign nominal {load['req_s']} req/s, {load['cpu_s_s']} CPU-s/s over the attack window, {load['level_req_s']} req/s over "
               f"the level window, peak {load['peak_20s_req_s']} req/s over 20 s, without {len(load['without_a_plan'])} kinds; the record's "
               f"rho {load['rho_req_s']:g} req/s, {load['rho_cpu_s_s']} CPU-s/s; C_slo {load['c_slo_req_s']:g} req/s, "
@@ -1019,8 +1038,8 @@ def read_index(root):
 
 
 def block_settings(block):
-    """What every block of a campaign must share (ml/p1_prereg_3.json one_setting): the frozen items, the factor, the levels and the
-    code. A path may differ, a hash may not."""
+    """What every block of a campaign must share (ml/p1_prereg_3.json one_setting): the frozen items, the factor, the levels, the timer
+    gate's limit and the code. A path may differ, a hash may not."""
     f = block["frozen"]
     code = {name: sha256_file(os.path.join(REPO, name)) for name in PROVENANCE_FILES}
     points = f.get("points") or {}
@@ -1028,6 +1047,7 @@ def block_settings(block):
             "health_sha256": (f.get("health") or {}).get("sha256"), "points_sha256": points.get("sha256"),
             "points_decision": points.get("decision"), "selection_sha256": (f.get("selection") or {}).get("sha256"),
             "rules_sha256": (f.get("rules") or {}).get("sha256"), "halvings": block["halvings"], "levels": block["levels"],
+            "timer_limit_ms": block["timer_limit_ms"],
             "sources": block["sources"], "cut": block["cut"], "live_classes": block["live_classes"], "left_out": block["left_out"],
             "code_sha256": hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()}
 
@@ -1170,6 +1190,8 @@ def main(argv=None, host=None):
     ap.add_argument("--halvings", type=int, help="smoke, health: how often the halving rule has fired (ml/p1_prereg.json)")
     ap.add_argument("--health", help="ladder, campaign: the rule's frozen factor (eval/p1_analysis.py --health)")
     ap.add_argument("--address-limit", type=int, help="smoke: read a level above the verified address limit (E-2)")
+    ap.add_argument("--timer-limit-ms", type=float, help="the timer gate's limit in ms (default: the record's validity.timer_p99_ms); "
+                    "recorded in every run and in the block's settings (docs/TIMER_GATE_DEPARTURE_2026-12.md)")
     ap.add_argument("--points", help="campaign: the pilot's check of the frozen points (eval/p1_analysis.py --points)")
     ap.add_argument("--points-decision", help="campaign: the dated decision that lets it run with an arm over the budget there")
     ap.add_argument("--selection")
@@ -1192,7 +1214,8 @@ def main(argv=None, host=None):
         label = label or f"{args.cls}_L{lv:g}_r{args.repeat}"
     try:
         block = plan_block(args.phase, args.seed, args.root, frozen=frozen, levels=levels, attempt=args.attempt, label=label,
-                           runs=runs, cut=args.cut, python=args.python, halvings=args.halvings, address_limit=args.address_limit)
+                           runs=runs, cut=args.cut, python=args.python, halvings=args.halvings, address_limit=args.address_limit,
+                           timer_limit_ms=args.timer_limit_ms)
     except PlanError as exc:
         if isinstance(exc, Unreachable) and args.phase == "ladder" and not args.plan:
             try:

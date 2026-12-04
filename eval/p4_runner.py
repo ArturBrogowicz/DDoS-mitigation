@@ -462,12 +462,13 @@ def load_factor(health, calibration, root):
 
 def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thresholds=None, family=None,
                arms=None, label="", calibration=PLACEHOLDER, python=PYTHON, selection=None, knees=None, families=OUT.FAMILIES,
-               health=None):
+               health=None, timer_limit_ms=None):
     """One block's runs, in their seeded order, as data. `selection`: the campaign's record of the validation, which run_block
     checks (check_selection); `knees`: the validation's and the campaign's record of the ladder (check_knees); a plan can be printed
     without them. `families`: what the block runs; a fenced family's sources must be 0. `health`: the halving rule's frozen
     factor (eval/p4_health.py --out), whose factor a ladder, a validation and a campaign run at; a typed `halvings` must be
-    it, and a host that measures refuses them without it (check_health)."""
+    it, and a host that measures refuses them without it (check_health). `timer_limit_ms`: the timer gate's limit, the record's
+    validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
     sources = {"loris": 0, "post": 0, **(sources or {})}
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
@@ -497,6 +498,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
             raise PlanError("health: the runs are the halving rule's two controls (ml/p4_prereg.json)")
         label = f"h{halvings}"
     record, status = read_record(calibration)
+    limit = timer_limit(record, timer_limit_ms)
     if label and phase in ("campaign", "validation"):
         raise PlanError(f"{phase}: no --label: it would give another arm order in another directory (review T-047 P-13)")
     role = check_phase(phase, seed, sources, thresholds, family, families) if phase != "smoke" else "pilot"
@@ -517,10 +519,12 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     runs = [plan_run(pop, phase, arm, os.path.join(bdir, arm), thresholds=thresholds, calibration=calibration,
                      python=python, families=families) for arm in order]
     for run in runs:
-        run["timer_limit_ms"] = record["validity"]["timer_p99_ms"]
+        run["timer_limit_ms"] = limit
+        run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root,
             "order": order, "sources": sources, "halvings": halvings, "thresholds": thresholds, "families": families, "health": health,
-            "calibration": calibration, "calibration_status": status, "selection": selection, "knees": knees, "runs": runs}
+            "calibration": calibration, "calibration_status": status, "timer_limit_ms": limit,
+            "timer_limit_record_ms": record["validity"]["timer_p99_ms"], "selection": selection, "knees": knees, "runs": runs}
 
 
 def describe(block):
@@ -528,6 +532,8 @@ def describe(block):
     lines = [f"P4 {block['phase']} block {block['seed']} attempt {block['attempt']}: {block['dir']}",
              (f"families {list(block['families'])}; order {block['order']}; sources {block['sources']}; halvings {block['halvings']}; "
               f"thresholds {block['thresholds']}; calibration {block['calibration']} ({block['calibration_status']})"
+              + (f"; timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
+                 f"; timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)")
               + (f"; selection {block['selection']}" if block["phase"] == "campaign" else "")
               + (f"; knees {block['knees']}" if block["phase"] in ("validation", "campaign") else ""))]
     if block["calibration_status"] != "frozen" and block["phase"] in ("validation", "campaign"):
@@ -758,11 +764,23 @@ def execute_run(host, plan):
         return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start)
 
 
+def timer_limit(record, wanted):
+    """The timer gate's limit in ms: the record's validity.timer_p99_ms, or `wanted` (--timer-limit-ms), which must be a positive
+    number (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
+    if wanted is None:
+        return record["validity"]["timer_p99_ms"]
+    if not 0 < wanted < math.inf:
+        raise PlanError(f"--timer-limit-ms {wanted}: the timer gate's limit must be a positive number of milliseconds")
+    return float(wanted)
+
+
 def timer_gate(host, plan):
     """The harm benchmark's gate before a run, as eval/p1_runner.py takes it: the timer of the CPU the record's limit was
-    measured on, at that limit, with its wait. Returns (the record of its probes, for run.json; the refusal's text, or None)."""
+    measured on, at that limit, with its wait, unless the plan carries another limit (--timer-limit-ms), which the gate is given as its
+    override and records as one. Returns (the record of its probes, for run.json; the refusal's text, or None)."""
     import executor
-    gate = types.SimpleNamespace(pins={"legit": PINS["timer"]}, timer_limit_ms=plan["timer_limit_ms"], overrides={})
+    gate = types.SimpleNamespace(pins={"legit": PINS["timer"]}, timer_limit_ms=plan["timer_limit_ms"],
+                                 overrides={"timer_limit_ms": plan["timer_limit_ms"]} if plan.get("timer_limit_is_override") else {})
     try:
         return executor.timer_gate(host, gate, TIMER_WAIT_MIN)[1], None
     except executor.EnvironmentRefused as exc:
@@ -1095,13 +1113,13 @@ def read_index(root):
 
 def block_settings(block):
     """What every block of a campaign, and every attempt of a block, must share: the scale, the halvings,
-    the thresholds, the calibration record, the validation's record and the code."""
+    the thresholds, the calibration record, the timer gate's limit, the validation's record and the code."""
     prov = block["runs"][0]["provenance"]
     code = hashlib.sha256(json.dumps([prov["files_sha256"], prov["code_sha256"]], sort_keys=True).encode()).hexdigest()
     return {"sources": block["sources"], "halvings": block["halvings"], "families": list(block["families"]),
             "thresholds": list(block["thresholds"]) if block["thresholds"] else None,
             "calibration_sha256": sha256_file(block["calibration"]), "calibration_status": block["calibration_status"],
-            "code_sha256": code,
+            "timer_limit_ms": block["timer_limit_ms"], "code_sha256": code,
             "selection_sha256": sha256_file(block["selection"]) if block.get("selection") else None,
             "health_sha256": sha256_file(block["health"]) if block.get("health") else None,
             "knees_sha256": sha256_file(block["knees"]) if block.get("knees") else None}
@@ -1462,6 +1480,8 @@ def main(argv=None, host=None):
     ap.add_argument("--selection", help="campaign: the validation's record (eval/p4_validation.py --json)")
     ap.add_argument("--knees", help="validation, campaign: the ladder's record (eval/p4_ladder.py --out)")
     ap.add_argument("--calibration", default=PLACEHOLDER)
+    ap.add_argument("--timer-limit-ms", type=float, help="the timer gate's limit in ms (default: the record's validity.timer_p99_ms); "
+                    "recorded in every run and in the block's settings (docs/TIMER_GATE_DEPARTURE_2026-12.md)")
     ap.add_argument("--root", default="/var/tmp/p4_runs")
     ap.add_argument("--python", default=PYTHON)
     ap.add_argument("--plan", action="store_true", help="print the plan and exit (offline)")
@@ -1487,7 +1507,8 @@ def main(argv=None, host=None):
                            thresholds=args.thresholds, family=args.family,
                            arms=args.arms.split(",") if args.arms else None, label=args.label,
                            calibration=args.calibration, python=args.python, selection=args.selection, knees=args.knees,
-                           families=tuple(args.families.split(",")), health=args.health)
+                           families=tuple(args.families.split(",")), health=args.health,
+                           timer_limit_ms=args.timer_limit_ms)
     except (PlanError, PT.PlanError) as exc:
         print(f"[-] {exc}", file=sys.stderr)
         return 2

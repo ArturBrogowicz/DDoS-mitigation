@@ -666,6 +666,116 @@ class ViewSlipTest(unittest.TestCase):
         self.assertEqual(sorted(R.view_slips([self.row(0, 100.0, 100.1)], self.planned, 100.0, 104.0)), [(0, 0)])
 
 
+class TimerLimitFlagTest(unittest.TestCase):
+    """--timer-limit-ms (docs/TIMER_GATE_DEPARTURE_2026-12.md): the gate's limit, the record's unless the flag names another, which is
+    passed to the gate as an override and recorded."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def block(self, phase, seed, root=None, **kw):
+        kw.setdefault("sources", KNEE)
+        if phase == "campaign":
+            kw.setdefault("selection", selection_file(self.root, kw.get("thresholds"), kw["sources"], kw.get("halvings", 0),
+                                                      kw.get("calibration")))
+        return R.plan_block(phase, seed, root or self.root, **kw)
+
+    def run_with(self, name, p99, **kw):
+        run = self.block("campaign", 3106, os.path.join(self.root, name), thresholds=POINT, arms=["C"], **kw)["runs"][0]
+        res = R.execute_run(F.FakeHost(timer_p99=p99), run)
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            return res, json.load(fh), run
+
+    def test_a_probe_under_the_flag_s_limit_passes_where_the_record_s_would_refuse(self):
+        res, meta, run = self.run_with("pass", 50.0, timer_limit_ms=100.0)
+        self.assertEqual(res["reasons"], [])
+        self.assertEqual(run["timer_limit_ms"], 100.0)
+        self.assertEqual(meta["timer"]["timer_refused_probes"], 0)
+
+    def test_a_probe_over_the_flag_s_limit_is_refused_and_the_refusal_names_it(self):
+        host = F.FakeHost(timer_p99=120.0)
+        run = self.block("campaign", 3106, os.path.join(self.root, "over"), thresholds=POINT, arms=["C"], timer_limit_ms=100.0)["runs"][0]
+        res = R.execute_run(host, run)
+        self.assertRegex(res["reasons"][0], r"^the timer gate refused the run: .*p99 120\.0 ms, needs below 100 ms.*: nothing was started$")
+        self.assertEqual(host.procs, [])
+
+    def test_the_run_records_the_limit_and_that_it_was_set(self):
+        _res, meta, _run = self.run_with("set", 50.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+        _res, meta, _run = self.run_with("refused", 120.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_without_the_flag_the_record_s_limit_stands_and_nothing_is_set(self):
+        with open(R.PLACEHOLDER, encoding="utf-8") as fh:
+            record_limit = json.load(fh)["validity"]["timer_p99_ms"]
+        for name, kw in (("none", {}), ("explicit_none", {"timer_limit_ms": None}), ("same", {"timer_limit_ms": record_limit})):
+            res, meta, run = self.run_with(name, 2.0, **kw)
+            self.assertEqual(res["reasons"], [], name)
+            self.assertEqual(run["timer_limit_ms"], record_limit)
+            self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (record_limit, False), name)
+        res, _meta, _run = self.run_with("refused_at_record", 50.0)
+        self.assertRegex(res["reasons"][0], r"p99 50\.0 ms, needs below 10 ms")
+
+    def test_the_gate_gets_the_override_only_when_the_limit_differs(self):
+        seen = []
+        real = F.X.timer_gate
+
+        def spy(host, gate, wait):
+            seen.append((gate.timer_limit_ms, dict(gate.overrides)))
+            return real(host, gate, wait)
+        with mock.patch.object(F.X, "timer_gate", spy):
+            self.run_with("a", 2.0)
+            self.run_with("b", 2.0, timer_limit_ms=100.0)
+        self.assertEqual(seen, [(10.0, {}), (100.0, {"timer_limit_ms": 100.0})])
+
+    def test_the_flag_must_be_positive(self):
+        for bad in (0, -1, -100.0, float("nan"), float("inf")):
+            with self.assertRaisesRegex(R.PlanError, "timer.limit.ms"):
+                R.plan_block("smoke", 9101, "/r", arms=["C"], timer_limit_ms=bad)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--timer-limit-ms", "0", "--plan", "--root", "/nonexistent/p4"])
+        self.assertEqual(code, 2)
+        self.assertIn("timer-limit-ms", err.getvalue())
+
+    def test_the_plan_shows_the_limit(self):
+        base = ["--phase", "campaign", "--seed", "3101", "--loris", "100", "--post", "5", "--families", "loris,post", "--thresholds", "5,256,2",
+                "--root", "/nonexistent/p4", "--plan"]
+        for extra, want in (([], "timer limit 10 ms"), (["--timer-limit-ms", "100"], "timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(R.main([*base, *extra]), 0)
+            self.assertIn(want, out.getvalue())
+        self.assertFalse(os.path.exists("/nonexistent/p4"))
+
+    def test_the_command_line_flag_reaches_the_gate(self):
+        host = F.FakeHost(timer_p99=50.0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--timer-limit-ms", "100", "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.root, "smoke", "b9101_a1", "C", "run.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_the_settings_carry_the_limit(self):
+        block = self.block("campaign", 3101, thresholds=POINT, arms=["C"], timer_limit_ms=100.0)
+        R.run_block(F.FakeHost(modelled_attackers=1), block)
+        with open(os.path.join(block["dir"], "block.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["settings"]["timer_limit_ms"], 100.0)
+        self.assertEqual(R.block_settings(self.block("campaign", 3102, thresholds=POINT, arms=["C"]))["timer_limit_ms"], 10.0)
+
+    def test_a_campaign_block_at_another_limit_is_refused(self):
+        host = F.FakeHost(modelled_attackers=1)
+        R.run_block(host, self.block("campaign", 3101, thresholds=POINT, arms=["C"], timer_limit_ms=100.0))
+        for kw in ({}, {"timer_limit_ms": 50.0}):
+            with self.assertRaisesRegex(R.PlanError, "timer_limit_ms"):
+                R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], **kw))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.root, "campaign"))), ["b3101_a1"])
+        R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], timer_limit_ms=100.0))
+
+
 class ExecuteTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

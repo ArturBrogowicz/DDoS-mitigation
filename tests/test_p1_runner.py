@@ -921,8 +921,9 @@ class BackendExitTest(Base):
 class TimerGateTest(Base):
     """The harm benchmark's gate before a run, at the record's limit, with its probes in run.json."""
 
-    def run_with(self, p99):
-        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{len(os.listdir(self.root))}", benign_specs=F.thin_benign())
+    def run_with(self, p99, **kw):
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{len(os.listdir(self.root))}", benign_specs=F.thin_benign(),
+                             **kw)
         host = F.P1FakeHost(timer_p99=p99)
         res = dict(R.run_block(host, block))["C"]
         return res, read_json(os.path.join(block["dir"], "C", "run.json")), host
@@ -953,6 +954,133 @@ class TimerGateTest(Base):
         res, meta, _h = self.run_with([None, 2.0])
         self.assertTrue(res["ok"], res["reasons"])
         self.assertEqual(meta["timer"]["timer_refused_probes"], 1)
+
+
+class TimerLimitFlagTest(Base):
+    """--timer-limit-ms (docs/TIMER_GATE_DEPARTURE_2026-12.md): the gate's limit, the record's unless the flag names another, which is
+    passed to the gate as an override and recorded."""
+
+    def run_with(self, p99, **kw):
+        self.n = getattr(self, "n", 0) + 1
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{self.n}", benign_specs=F.thin_benign(), **kw)
+        host = F.P1FakeHost(timer_p99=p99)
+        res = dict(R.run_block(host, block))["C"]
+        return res, read_json(os.path.join(block["dir"], "C", "run.json")), host, block
+
+    def test_a_probe_under_the_flag_s_limit_passes_where_the_record_s_would_refuse(self):
+        res, meta, _h, block = self.run_with(50.0, timer_limit_ms=100.0)
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual(block["runs"][0]["timer_limit_ms"], 100.0)
+        self.assertEqual(meta["timer"]["timer_refused_probes"], 0)
+
+    def test_a_probe_over_the_flag_s_limit_is_refused_and_the_refusal_names_it(self):
+        res, meta, host, _b = self.run_with(120.0, timer_limit_ms=100.0)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("the timer gate refused the run" in r and "needs below 100 ms" in r and "nothing was started" in r
+                            for r in res["reasons"]), res["reasons"])
+        self.assertEqual([c for c in host.commands if c[2] == "popen"], [], "no process was started")
+        self.assertGreater(meta["timer"]["timer_refused_probes"], 10)
+
+    def test_the_run_records_the_limit_and_that_it_was_set(self):
+        _res, meta, _h, block = self.run_with(50.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "plan.json"))["timer_limit_ms"], 100.0)
+
+    def test_a_refused_run_records_the_limit_too(self):
+        _res, meta, _h, _b = self.run_with(120.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_without_the_flag_the_record_s_limit_stands_and_nothing_is_set(self):
+        for kw in ({}, {"timer_limit_ms": None}):
+            res, meta, _h, block = self.run_with(2.0, **kw)
+            self.assertTrue(res["ok"], res["reasons"])
+            self.assertEqual(block["timer_limit_ms"], 10.0)
+            self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (10.0, False))
+        res, meta, _h, _b = self.run_with(50.0)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("needs below 10 ms" in r for r in res["reasons"]), res["reasons"])
+
+    def test_the_flag_at_the_record_s_own_limit_is_no_override(self):
+        _res, meta, _h, _b = self.run_with(2.0, timer_limit_ms=10.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (10.0, False))
+
+    def test_the_gate_gets_the_override_only_when_the_limit_differs(self):
+        seen = []
+        real = X.timer_gate
+
+        def spy(host, gate, wait):
+            seen.append((gate.timer_limit_ms, dict(gate.overrides)))
+            return real(host, gate, wait)
+        with mock.patch.object(X, "timer_gate", spy):
+            self.run_with(2.0)
+            self.run_with(2.0, timer_limit_ms=100.0)
+        self.assertEqual(seen, [(10.0, {}), (100.0, {"timer_limit_ms": 100.0})])
+
+    def test_the_flag_must_be_positive(self):
+        for bad in (0, -1, -100.0, float("nan"), float("inf")):
+            with self.assertRaisesRegex(R.PlanError, "timer.limit.ms"):
+                R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="bad", benign_specs=F.thin_benign(), timer_limit_ms=bad)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--timer-limit-ms", "0", "--plan",
+                           "--calibration", self.frozen["calibration"], "--root", self.root])
+        self.assertEqual(code, 2)
+        self.assertIn("timer-limit-ms", err.getvalue())
+
+    def test_the_plan_shows_the_limit(self):
+        for argv, want in (([], "timer limit 10 ms"), (["--timer-limit-ms", "100"], "timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", *argv, "--plan",
+                               "--calibration", self.frozen["calibration"], "--root", self.root])
+            self.assertEqual(code, 0)
+            self.assertIn(want, out.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(self.root, "smoke")))
+
+    def test_the_command_line_flag_reaches_the_gate(self):
+        host = F.P1FakeHost(timer_p99=50.0)
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--timer-limit-ms", "100",
+                           "--calibration", self.frozen["calibration"], "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        meta = read_json(os.path.join(self.root, "smoke", "b9001_a1", "C", "run.json"))
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_the_settings_carry_the_limit(self):
+        block = thin(self.frozen, self.root, cut=True, timer_limit_ms=100.0)
+        R.run_block(F.P1FakeHost(), block)
+        self.assertEqual(read_json(os.path.join(block["dir"], "block.json"))["settings"]["timer_limit_ms"], 100.0)
+        self.assertEqual(R.block_settings(thin(self.frozen, self.root, seed=3002, cut=True))["timer_limit_ms"], 10.0)
+
+    def test_a_campaign_block_at_another_limit_is_refused(self):
+        R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, cut=True, timer_limit_ms=100.0))
+        for kw in ({}, {"timer_limit_ms": 50.0}):
+            with self.assertRaisesRegex(R.PlanError, "timer_limit_ms.*differ from b3001_a1"):
+                R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, seed=3002, cut=True, **kw))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "campaign", "b3002_a1")), "nothing was started")
+        R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, seed=3002, cut=True, timer_limit_ms=100.0))
+
+    def test_a_smoke_attempt_two_runs_after_an_attempt_made_before_the_flag(self):
+        """b9001_a1 of the first smoke has no limit in its settings and every run of it was refused at the record's 10 ms."""
+        kw = dict(frozen=self.frozen, runs=["C"], benign_specs=F.thin_benign())
+        first = R.plan_block("smoke", 9001, self.root, attempt=1, **kw)
+        res = dict(R.run_block(F.P1FakeHost(timer_p99=50.0), first))["C"]
+        self.assertFalse(res["ok"])
+        path = os.path.join(first["dir"], "block.json")
+        old = read_json(path)
+        del old["settings"]["timer_limit_ms"]                       # the block as the runner before the flag wrote it
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(old, fh)
+        second = R.plan_block("smoke", 9001, self.root, attempt=2, timer_limit_ms=100.0, **kw)
+        self.assertTrue(second["dir"].endswith("b9001_a2"))
+        res = dict(R.run_block(F.P1FakeHost(timer_p99=50.0), second))["C"]
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual([(x["attempt"], x["valid"]) for x in index(self.root)], [(1, False), (2, True)])
+        self.assertTrue(os.path.isfile(os.path.join(first["dir"], "C", "run.json")), "attempt 1 is kept")
 
 
 class RunnerReportTest(Base):

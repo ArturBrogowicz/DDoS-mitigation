@@ -153,7 +153,10 @@ from the project's operation notes, not from a published file.
    by the session's own activity and is kept as recorded ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB1).
 6. **Wait 30 minutes after a boot** (`UPTIME_MIN_S` 1800, the environment gate's uptime) and start a step only with the
    load low: the executor's environment gate waits for uptime 30 min and load below 0.3, the timer gate for a timer
-   probe with p99 under the record's `validity.timer_p99_ms` (10 ms).
+   probe with p99 under the record's `validity.timer_p99_ms` (10 ms). Since 2026-12-04 the P1 and P4 runners use a limit of 100 ms
+   (`--timer-limit-ms 100`, recorded in every `run.json`) because the guest timer of the measuring host wakes late
+   ([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md), post hoc, before any P1, P3 or P4 data); the harm
+   benchmark and the calibration tool keep 10 ms and their smoke-override rule (`docs/EVALUATION.md`, smoke tests).
 7. **The host's speed must be the record's.** The VM's speed can change from the host side with an idle guest: on
    2026-11-11 the origin refused its own start because the routes cost 26-68 % more than the frozen record
    ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)). A packet

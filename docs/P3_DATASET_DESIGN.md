@@ -352,3 +352,7 @@ signal is rate-separable".
   them (`learning_curve.age_only_ip_ua` in `ml/p3_prereg.json`). Unless it reads near chance on validation (AUC
   0.5 ± 0.15), every request-level result is labelled **age-assisted**: expect the label, since the replayed plans read
   0.724 (`docs/L7V2_DESIGN.md` section 18). The view level keys by (IP, UA, sid) and has its own baseline.
+
+## 13. As built: the host's timer (2026-12-04)
+
+- 2026-12-04: the captures run on a host whose guest timer wakes late; no P3 rule changes; the condition is recorded beside each capture (`docs/TIMER_GATE_DEPARTURE_2026-12.md`). The capture tool has no timer gate, and none is added.
