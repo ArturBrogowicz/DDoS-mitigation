@@ -356,3 +356,4 @@ signal is rate-separable".
 ## 13. As built: the host's timer (2026-12-04)
 
 - 2026-12-04: the captures run on a host whose guest timer wakes late; no P3 rule changes; the condition is recorded beside each capture (`docs/TIMER_GATE_DEPARTURE_2026-12.md`). The capture tool has no timer gate, and none is added.
+- 2026-12-05: P3's capture levels come from P1's knees, which are measured at a benign mix of at least 1 halving and at an address limit of 174 (`docs/P1_MEMORY_DEPARTURE_2026-12.md`); no P3 rule changes.

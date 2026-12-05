@@ -157,6 +157,9 @@ from the project's operation notes, not from a published file.
    (`--timer-limit-ms 100`, recorded in every `run.json`) because the guest timer of the measuring host wakes late
    ([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md), post hoc, before any P1, P3 or P4 data); the harm
    benchmark and the calibration tool keep 10 ms and their smoke-override rule (`docs/EVALUATION.md`, smoke tests).
+   P1 runs at a minimum of 1 benign halving (`--min-halvings 1` on the health step and its analysis) and at an address limit of 174,
+   because the guest's memory does not carry the full mix with an attack
+   ([`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md), post hoc, before any P1 outcome figure).
 7. **The host's speed must be the record's.** The VM's speed can change from the host side with an idle guest: on
    2026-11-11 the origin refused its own start because the routes cost 26-68 % more than the frozen record
    ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)). A packet

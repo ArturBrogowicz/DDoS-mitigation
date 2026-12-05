@@ -1256,6 +1256,7 @@ against its bound of 50-100: only level 2 is reachable, where the placeholder re
 - **Frozen.** The factor is in a health file bound to the record's digest. A ladder and a campaign take it from there (`--health`), a campaign's
   knees must name the same factor, and each block, run and manifest records it. A ladder at two factors is refused.
 - **At the floor.** Still unhealthy at 2 halvings: no factor, and the ladder and the campaign refuse and say why. Going on is a new decision.
+- **The first step.** 2026-12-05 (POST HOC, before any P1 outcome figure): the first step runs at 1 halving instead of 0, fixed for memory, and no P1 step runs at 0 halvings; the floor, the health test and the re-run limits stay (`docs/P1_MEMORY_DEPARTURE_2026-12.md`).
 
 **The benign rate against C_slo and rho.** (Arithmetic on plans at nominal times, without the seven kinds that have no plan (about 10 req/s by their parameters, an inference); HG2's measured capacity and route costs of
 2026-11-03 and 2026-10-30 in a frozen fixture; NOT RUN.) C_slo 84.5 req/s, first unhealthy 109.9, C_sat 241.3; rho 42.25; seeds 3001-3005 at 30 + 210 + 30 s:
@@ -1388,6 +1389,7 @@ that reads them. Where this section and the ones above differ, this one holds.
   - The read accepts on MemAvailable >= 1024 MB at every sample (assumption: fixed before the read), no OOM kill, every alias added,
     and the run's own checks.
   - The runner samples MemAvailable into `cpu.jsonl`, and `run.json`'s runner report gives its least value.
+  - 2026-12-05 (POST HOC): the read was made at 154, 174 and 204 addresses (1 halving); it passed at 154 and 174 and failed at 204, so the limit is 174. M_default_rules_C3b stood in for M_gru_C3b, which is read once, before the campaign, at each count that a campaign block uses (`docs/P1_MEMORY_DEPARTURE_2026-12.md`).
 - **Statuses and the no-knee rule.**
   - A level is run, with its repeats that had no sound attempt, not reachable or not run.
   - A registered ladder block that the plan refuses as not reachable (the source bounds, the address limit) goes into
@@ -1408,7 +1410,7 @@ that reads them. Where this section and the ones above differ, this one holds.
 
 - **P3:** see `docs/P3_DATASET_DESIGN.md`, section on the capture's timeline.
 - **Not measured:** the design's memory figures (20 MB private per generator at import, 7.6 GB available, no swap) are what the smoke's read
-  checks. No ladder level, address count or memory reading has been run.
+  checks. No ladder level has been run. The memory of the smoke runs of 2026-12-05 (about 25-29 MB per address, not 20 MB) and the limit read from it are in `docs/P1_MEMORY_DEPARTURE_2026-12.md`.
 
 ### Dated note, 2026-11-08: two decisions, on the offline review (branch `feat/p1-review-fixes-4`), before any P1 data
 

@@ -731,4 +731,6 @@ re-calibration R1-R3 and its freeze, the confirmation R4 (HB2), then P2's smoke 
 host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3). P2 and R4's verdict are
 published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. None of the
 registered experiments P1, P3
-and P4 has run (the thesis, `tab:zarejestrowane`).
+and P4 has run (the thesis, `tab:zarejestrowane`). The P1 smoke blocks of 2026-12-05 and their memory read are not
+results; P1 runs under [`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md) (minimum 1 benign halving, address
+limit 174) once it runs.
