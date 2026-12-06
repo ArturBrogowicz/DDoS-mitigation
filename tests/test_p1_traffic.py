@@ -36,7 +36,8 @@ _BLOCKS = {}
 
 def block(seed=3001):
     if seed not in _BLOCKS:
-        _BLOCKS[seed] = P.build_block(seed, "eval", LEVELS, record_path=RECORD, knees=KNEES)
+        with mock.patch.object(P, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE):      # the verified 300: these blocks are at 0 halvings, whatever the read decided
+            _BLOCKS[seed] = P.build_block(seed, "eval", LEVELS, record_path=RECORD, knees=KNEES)
     return _BLOCKS[seed]
 
 

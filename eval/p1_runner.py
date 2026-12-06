@@ -280,9 +280,15 @@ def health_index_sha256(root):
 
 
 def load_factor(frozen, root):
-    """The frozen factor of the halving rule, from the health file (eval/p1_analysis.py --health), bound to the record in use and to ROOT's
-    health steps (its root and the digest of ROOT's health index lines); a file without a factor is refused, and the refusal says why
-    (ml/p1_prereg.json halving.at_the_floor)."""
+    """The frozen factor of the halving rule: load_health's first item."""
+    return load_health(frozen, root)[0]
+
+
+def load_health(frozen, root):
+    """The frozen factor of the halving rule and the minimum it was read at, (factor, min_halvings), from the health file
+    (eval/p1_analysis.py --health), bound to the record in use and to ROOT's health steps (its root and the digest of ROOT's health index
+    lines); a file without a factor is refused, and the refusal says why (ml/p1_prereg.json halving.at_the_floor). A file without
+    min_halvings is read as 0; a factor below the file's minimum is refused (docs/P1_MEMORY_DEPARTURE_2026-12.md)."""
     import l7_backend
     path = frozen.get("health")
     if not path:
@@ -308,20 +314,36 @@ def load_factor(frozen, root):
     if health.get("health_index_sha256") != health_index_sha256(root):
         raise PlanError(f"the health file's steps are not {here}'s: its health index sha256 {str(health.get('health_index_sha256'))[:12]}... is "
                         f"not that of the root's health lines ({health_index_sha256(root)[:12]}...); a factor is bound to its own steps (D-080)")
-    return PT.check_halvings(health["benign_halvings"])
+    factor = PT.check_halvings(health["benign_halvings"])
+    minimum = PT.check_min_halvings(health.get("min_halvings", 0))
+    if factor < minimum:
+        raise PlanError(f"the health file gives benign_halvings {factor} below its min_halvings {minimum}: no step runs below the minimum "
+                        "(docs/P1_MEMORY_DEPARTURE_2026-12.md)")
+    return factor, minimum
 
 
-def plan_halvings(phase, frozen, knees, halvings, root):
-    """A block's halvings: a smoke's or a health step's own; a ladder's and a campaign's the frozen factor, which a campaign's knees
-    must name too, since they were measured at it."""
+def plan_halvings(phase, frozen, knees, halvings, root, min_halvings=None):
+    """A block's halvings and the minimum they were planned under, (halvings, min_halvings): a smoke's or a health step's own, a health
+    step's at least `min_halvings` (--min-halvings, which no other phase takes) and at it when none is named; a ladder's and a campaign's
+    the frozen factor and the minimum of the health file, the factor being the one a campaign's knees must name too, since they were
+    measured at it."""
     if phase in ("smoke", "health"):
-        return halvings or 0
+        minimum = 0 if min_halvings is None else PT.check_min_halvings(min_halvings)
+        if phase == "smoke" and minimum:
+            raise PlanError("--min-halvings applies to a health step, not to a smoke, which plans at any halvings up to the floor")
+        h = minimum if halvings is None else halvings
+        if minimum and h < minimum:
+            raise PlanError(f"--halvings {h} is below --min-halvings {minimum}: a step runs at least at the minimum "
+                            "(docs/P1_MEMORY_DEPARTURE_2026-12.md)")
+        return h, minimum
+    if min_halvings is not None:
+        raise PlanError(f"--min-halvings applies to a health step; a {phase} takes the minimum from the health file")
     if halvings is not None:
         raise PlanError(f"a {phase} runs at the frozen factor (--health), not at --halvings")
-    factor = load_factor(frozen, root)
+    factor, minimum = load_health(frozen, root)
     if phase == "campaign" and knees.get("benign_halvings") != factor:
         raise PlanError(f"the knees were measured at {knees.get('benign_halvings')} halvings, the frozen factor is {factor}")
-    return factor
+    return factor, minimum
 
 
 def check_points(frozen, factor, sums):
@@ -478,11 +500,13 @@ def check_ladder(levels, label, seed):
 
 
 def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", runs=None, cut=False, python=PYTHON,
-               benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None):
+               benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None, min_halvings=None):
     """One block's runs, in their seeded order, as data. A campaign's levels are the knees, and its runs the live set; a health
     step is the rule's two controls on its seed (ml/p1_prereg.json halving). `address_limit` lets a smoke read a level above the
     verified address limit (ml/p3_prereg.json pool.address_limit); nothing else moves that limit. `timer_limit_ms`: the timer gate's
-    limit, the record's validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
+    limit, the record's validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md). `min_halvings`: a health step's
+    fewest halvings, and where its first step runs (docs/P1_MEMORY_DEPARTURE_2026-12.md); a ladder and a campaign take the minimum from
+    the health file, and a block records it beside its halvings."""
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
     if address_limit is not None and phase != "smoke":
@@ -517,14 +541,14 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
         if seed != rule["seed"]:
             raise PlanError(f"a health step runs on the rule's pilot seed {rule['seed']}, not on {seed} (ml/p1_prereg.json)")
         pairs, levels = [parse_run(n) for n in rule["controls"]], {}
-        label = label or f"h{halvings or 0}"
+        label = label or f"h{(min_halvings or 0) if halvings is None else halvings}"
     else:
         if runs is None:
             raise PlanError(f"{phase}: name the runs")
         pairs = [parse_run(n) for n in runs]
         levels = dict(levels or {})
     try:
-        factor = plan_halvings(phase, frozen, knees, halvings, root)
+        factor, minimum = plan_halvings(phase, frozen, knees, halvings, root, min_halvings)
         pop = PT.build_block(seed, role, levels, record_path=frozen["calibration"], knees=knees if phase == "campaign" else None,
                              benign_specs=benign_specs, max_sources=max_sources, halvings=factor)
     except PT.Unreachable as exc:
@@ -553,12 +577,13 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
         for run in planned:
             run["timer_limit_ms"] = limit
             run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
+            run["min_halvings"] = minimum
     except PT.Unreachable as exc:
         raise Unreachable(str(exc)) from exc
     except PT.PlanError as exc:
         raise PlanError(str(exc)) from exc
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root, "order": order,
-            "levels": levels, "halvings": factor, "sources": pop["sources"], "cut": bool(cut), "frozen": sums,
+            "levels": levels, "halvings": factor, "min_halvings": minimum, "sources": pop["sources"], "cut": bool(cut), "frozen": sums,
             "calibration": frozen["calibration"], "timer_limit_ms": limit, "timer_limit_record_ms": record["validity"]["timer_p99_ms"],
             "live_classes": sorted({c for _a, c in pairs} - {None}), "no_knee": no_knee,
             "left_out": left_out,
@@ -599,9 +624,11 @@ def timer_gate(host, plan, ctx):
 def describe(block):
     """The text of --plan."""
     load = block["benign_load"]
+    where = "set by --min-halvings" if block["phase"] == "health" else "from the health file"
+    minimum_note = f" (minimum {block['min_halvings']}, {where}; docs/P1_MEMORY_DEPARTURE_2026-12.md)" if block["min_halvings"] else ""
     lines = [f"P1 {block['phase']} block {block['seed']} attempt {block['attempt']}: {block['dir']}",
              f"order {block['order']}; levels {block['levels']}; sources {block['sources']}",
-             f"benign halvings {block['halvings']}; record {block['intensity']['label']}",
+             f"benign halvings {block['halvings']}{minimum_note}; record {block['intensity']['label']}",
              (f"timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
               f"timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)"),
              (f"benign nominal {load['req_s']} req/s, {load['cpu_s_s']} CPU-s/s over the attack window, {load['level_req_s']} req/s over "
@@ -876,7 +903,8 @@ def finish(host, plan, reasons, ctx, interrupted=False):
     ok = not reasons
     events = P4._events(plan["daemon"]["env"]["BAN_EVENTS"]) if plan["daemon"] else []
     meta = {"format": FORMAT, "role": plan["role"], "class": plan["class"], "arm": plan["arm"], "phase": plan["phase"],
-            "seed": plan["seed"], "levels": plan["levels"], "halvings": plan["halvings"], "age_check": plan["age_check"],
+            "seed": plan["seed"], "levels": plan["levels"], "halvings": plan["halvings"], "min_halvings": plan["min_halvings"],
+            "age_check": plan["age_check"],
             "budget": plan["budget"],
             "checks": {"ok": ok, "reasons": reasons},
             "started_utc": P4._utc(ctx["started"]), "ended_utc": P4._utc(ended),
@@ -1038,15 +1066,16 @@ def read_index(root):
 
 
 def block_settings(block):
-    """What every block of a campaign must share (ml/p1_prereg_3.json one_setting): the frozen items, the factor, the levels, the timer
-    gate's limit and the code. A path may differ, a hash may not."""
+    """What every block of a campaign must share (ml/p1_prereg_3.json one_setting): the frozen items, the factor and its minimum, the levels,
+    the timer gate's limit and the code. A path may differ, a hash may not."""
     f = block["frozen"]
     code = {name: sha256_file(os.path.join(REPO, name)) for name in PROVENANCE_FILES}
     points = f.get("points") or {}
     return {"record_digest": f["calibration"]["digest"], "knees_sha256": (f.get("knees") or {}).get("sha256"),
             "health_sha256": (f.get("health") or {}).get("sha256"), "points_sha256": points.get("sha256"),
             "points_decision": points.get("decision"), "selection_sha256": (f.get("selection") or {}).get("sha256"),
-            "rules_sha256": (f.get("rules") or {}).get("sha256"), "halvings": block["halvings"], "levels": block["levels"],
+            "rules_sha256": (f.get("rules") or {}).get("sha256"), "halvings": block["halvings"], "min_halvings": block["min_halvings"],
+            "levels": block["levels"],
             "timer_limit_ms": block["timer_limit_ms"],
             "sources": block["sources"], "cut": block["cut"], "live_classes": block["live_classes"], "left_out": block["left_out"],
             "code_sha256": hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()}
@@ -1146,7 +1175,7 @@ def run_block(host, block):
     P4.write_json(os.path.join(block["dir"], "block.json"),
                   {"block": block["seed"], "attempt": block["attempt"], "seed": block["seed"], "phase": block["phase"],
                    "calibration_sha256": block["frozen"]["calibration"]["digest"], "timeline": dict(PT.TIMELINE),
-                   "order": block["order"], "levels": block["levels"], "halvings": block["halvings"],
+                   "order": block["order"], "levels": block["levels"], "halvings": block["halvings"], "min_halvings": block["min_halvings"],
                    "sources": block["sources"], "cut": block["cut"], "live_classes": block["live_classes"], "no_knee": block["no_knee"],
                    "left_out": block["left_out"],
                    "frozen": block["frozen"], "intensity": block["intensity"], "flash": block["flash"],
@@ -1188,6 +1217,8 @@ def main(argv=None, host=None):
     ap.add_argument("--calibration", default=P4.PLACEHOLDER)
     ap.add_argument("--knees", help="campaign: the frozen knees, what eval/p1_analysis.py --ladder writes")
     ap.add_argument("--halvings", type=int, help="smoke, health: how often the halving rule has fired (ml/p1_prereg.json)")
+    ap.add_argument("--min-halvings", type=int, help="health: the fewest halvings a step runs at, and where the first runs when --halvings is "
+                    "not given (default 0); recorded with every block and run (docs/P1_MEMORY_DEPARTURE_2026-12.md)")
     ap.add_argument("--health", help="ladder, campaign: the rule's frozen factor (eval/p1_analysis.py --health)")
     ap.add_argument("--address-limit", type=int, help="smoke: read a level above the verified address limit (E-2)")
     ap.add_argument("--timer-limit-ms", type=float, help="the timer gate's limit in ms (default: the record's validity.timer_p99_ms); "
@@ -1215,7 +1246,7 @@ def main(argv=None, host=None):
     try:
         block = plan_block(args.phase, args.seed, args.root, frozen=frozen, levels=levels, attempt=args.attempt, label=label,
                            runs=runs, cut=args.cut, python=args.python, halvings=args.halvings, address_limit=args.address_limit,
-                           timer_limit_ms=args.timer_limit_ms)
+                           timer_limit_ms=args.timer_limit_ms, min_halvings=args.min_halvings)
     except PlanError as exc:
         if isinstance(exc, Unreachable) and args.phase == "ladder" and not args.plan:
             try:

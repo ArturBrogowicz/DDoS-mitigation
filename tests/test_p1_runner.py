@@ -196,7 +196,7 @@ class PlanTest(Base):
 
     def test_the_plan_mode_starts_nothing(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE):      # 0 halvings: 218 addresses
             code = R.main(["--phase", "ladder", "--seed", "9001", "--class", "C3b", "--level", "50", "--plan",
                            "--calibration", self.frozen["calibration"], "--health", self.frozen["health"], "--root", self.root])
         self.assertEqual(code, 0)

@@ -114,6 +114,15 @@ def check_halvings(halvings):
     return halvings
 
 
+def check_min_halvings(minimum):
+    """`minimum` (--min-halvings, the halvings below which no step runs) if it is an int from 0 up to the rule's floor, or a refusal
+    (docs/P1_MEMORY_DEPARTURE_2026-12.md)."""
+    floor = prereg()["halving"]["floor"]["max_halvings"]
+    if not (isinstance(minimum, int) and not isinstance(minimum, bool) and 0 <= minimum <= floor):
+        raise PlanError(f"min_halvings (--min-halvings) must be an int in 0..{floor}, the rule's floor (ml/p1_prereg.json), got {minimum!r}")
+    return minimum
+
+
 def kept_entities(count, halvings):
     """How many of a benign spec's `count` entities a plan keeps: count >> halvings, at least 1; a single entity is never removed."""
     return count if count <= 1 else max(1, count >> halvings)
@@ -137,12 +146,13 @@ def halve(control_reasons):
     return any(bool(r) for r in control_reasons)
 
 
-def next_step(steps, decisions=None):
+def next_step(steps, decisions=None, minimum=0):
     """The rule of ml/p1_prereg.json over its steps in the order they ran, each {"dir", "halvings", "sound", "reasons": [C's, C''s], "server_q":
     [C's, C''s]}: {"decision", "benign_halvings", "next_halvings", "why"}, the decision one of "run" (the next step's halvings), "frozen" (the
     factor), "refused" (there is no factor, and the ladder and the campaign refuse) and "stopped" (ml/p1_prereg_4.json halving): a control
     unhealthy with a server-side Q of at least server_q_min does not fire the rule, whose limit is the client's or a timer's. It waits for a dated
-    decision, `decisions` {step's dir: {"action": "fire" | "repeat", "text"}}: to fire the rule at that step, or to take it as no reading."""
+    decision, `decisions` {step's dir: {"action": "fire" | "repeat", "text"}}: to fire the rule at that step, or to take it as no reading.
+    `minimum` is the halvings of its first step, 0 as registered (1 for memory, docs/P1_MEMORY_DEPARTURE_2026-12.md): no step runs below it."""
     rule = prereg()["halving"]
     floor, max_reruns = rule["floor"]["max_halvings"], rule["max_reruns"]
     server_q_min = prereg_4()["halving"]["server_q_min"]
@@ -151,7 +161,7 @@ def next_step(steps, decisions=None):
     def refused(why):
         return {"decision": "refused", "benign_halvings": None, "next_halvings": None, "why": why}
 
-    h, reruns = 0, 0
+    h, reruns = check_min_halvings(minimum), 0
     for i, step in enumerate(steps):
         if step["halvings"] != h:
             return refused(f"step {i + 1} ran at {step['halvings']} halvings while the rule stood at {h}")

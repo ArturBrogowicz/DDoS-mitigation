@@ -176,12 +176,13 @@ step, ladder run, point check or campaign block of P1 has run. P3's two smoke ca
 **Decided by:** the user, on 2026-12-05: to halve for memory (about 14:27 UTC); after the read, the limit of 174 at 1 halving and the
 seven points of this note (the option `--min-halvings`; no P1 step at 0 halvings; no further memory read; the confirmation read of
 M_gru and its failure rule; the results path added at publication; the limit set by the read of 2026-12-05; the 49 ban events as a
-count of events), at about 20:18 UTC.
+count of events), at about 20:18 UTC; text approved on 2026-12-05 20:46 UTC.
 
 **Effect on claims.** Every P1 reading (ladder statuses and knees, the point check, the campaign verdicts) and every P3 result that
 uses P1's knees rests on a benign mix of at least 1 halving. The thesis labels them post hoc as to this departure and states the scope
 "benign mix halved at least once, for memory: 74 of 138 benign addresses, 32 % of users behind pools; address limit 174, read on
 M_default_rules_C3b in place of M_gru_C3b until the confirmation read is made".
 
-**Commit:** the commit that adds this file, with `--min-halvings` in `eval/p1_runner.py` and `eval/p1_analysis.py`, the field in
-`ml/p1_traffic.py` `next_step`, `ml/p1_address_limit.json` and their tests.
+**Commit:** this file and its pointer rows in the design notes were committed on 2026-12-05 at 20:45 UTC; `--min-halvings` in
+`eval/p1_runner.py` and `eval/p1_analysis.py`, the field in `ml/p1_traffic.py` `next_step`, `ml/p1_address_limit.json` and their tests
+follow in a separate commit of 2026-12-06, before any P1 step uses them.

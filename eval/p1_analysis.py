@@ -647,8 +647,10 @@ def parse_health_decision(text):
     return {step: {"action": action, "text": words.strip()}}
 
 
-def health_result(root, cal, decisions=None):
-    """The rule over its steps in the order they ran (ROOT/index.jsonl): the health file."""
+def health_result(root, cal, decisions=None, minimum=0):
+    """The rule over its steps in the order they ran (ROOT/index.jsonl): the health file. `minimum` (--min-halvings) is the halvings of
+    its first step, 0 as registered; the file records it, and the ladder and the campaign take it from there
+    (docs/P1_MEMORY_DEPARTURE_2026-12.md)."""
     dirs = []
     for x in REC.index_lines(root):
         if x["phase"] == "health" and x["block_dir"] not in dirs:
@@ -656,7 +658,8 @@ def health_result(root, cal, decisions=None):
     steps = [health_step(root, d, cal) for d in dirs]
     return {"format": RUN.HEALTH_FORMAT, "record_sha256": cal.get("sha256"), "record_status": cal.get("status"),
             "root": os.path.realpath(root), "health_index_sha256": RUN.health_index_sha256(root),     # bound to these steps
-            "rule": "ml/p1_prereg.json halving", **PT.next_step(steps, decisions), "decisions": decisions or {}, "steps": steps}
+            "rule": "ml/p1_prereg.json halving", "min_halvings": minimum, **PT.next_step(steps, decisions, minimum),
+            "decisions": decisions or {}, "steps": steps}
 
 
 # --- the frozen operating points on the pilot's benign traffic -----------------------------------------
@@ -713,8 +716,16 @@ def main(argv=None):
     ap.add_argument("--points", action="store_true", help="the frozen operating points on the pilot's benign traffic")
     ap.add_argument("--health-decision", action="append", default=[], metavar="DIR=ACTION:TEXT",
                     help="a step the rule stopped at: fire or repeat it, by a dated decision (D-058)")
+    ap.add_argument("--min-halvings", type=int, default=0, help="--health, --points: the halvings of the rule's first step, so that no step "
+                    "runs below it (default 0; docs/P1_MEMORY_DEPARTURE_2026-12.md); recorded in the health file")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.min_halvings and not (args.health or args.points):
+        ap.error("--min-halvings applies to --health and --points")
+    try:
+        PT.check_min_halvings(args.min_halvings)
+    except PT.PlanError as exc:
+        ap.error(str(exc))
     import l7_backend
     cal, _status, _tag = l7_backend.load_record(args.calibration)
     failed = False
@@ -722,11 +733,11 @@ def main(argv=None):
     for text in args.health_decision:
         decisions.update(parse_health_decision(text))
     if args.health:
-        res = health_result(args.root, cal, decisions)
+        res = health_result(args.root, cal, decisions, args.min_halvings)
         failed = res["decision"] in ("refused", "stopped")
         print(f"the halving rule: {res['decision']}: {res['why']}")
     elif args.points:
-        health = health_result(args.root, cal, decisions)
+        health = health_result(args.root, cal, decisions, args.min_halvings)
         if health["decision"] != "frozen":
             print(f"no point check without a frozen factor: {health['decision']}: {health['why']}", file=sys.stderr)
             return 1
