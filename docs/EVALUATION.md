@@ -301,7 +301,8 @@ Part 2, the generators' scale and the runner, came after the L7 v2 pipeline.
 
 **Status (2026-12-07): closed as not completed.** The smoke runs (2026-12-05), the health step and the ladder of
 profile R ran on the VM (host: kernel 7.0.0-42-generic, 7,422 MiB, the frozen record of 2026-11-16), without the
-keep-awake loops on 2026-12-05 and with them on 2026-12-07, same seeds 9101-9106; both under the timer gate at 100 ms
+keep-awake loops on 2026-12-05 and with them on 2026-12-07 (the health step and the ladder on the same seeds 9101-9106,
+the smoke on seed 9101 only); both under the timer gate at 100 ms
 (`docs/TIMER_GATE_DEPARTURE_2026-12.md`, `docs/KEEPAWAKE_DEPARTURE_2026-12.md`, post hoc, dated before the data).
 All 4 smoke runs and all 14 runs of 2026-12-07 are valid. The health step is healthy at 0 halvings on both days. In the
 ladder of 2026-12-07 one repeat of six (level 100, seed 9101) has a sound attempt; the ladder reader refuses (exit code 2: no
