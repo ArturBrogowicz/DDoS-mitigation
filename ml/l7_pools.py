@@ -553,18 +553,37 @@ def knee_status(knees, cls):
     return "knee" if _positive(knees.get(cls)) else "unknown"
 
 
+LADDER_PREREG = os.path.join(HERE, "p1_prereg_5.json")
+RUNG_STATUSES = ("incomplete", "not_tested", "no_sound_level")      # the statuses at which a family takes its ladder's middle rung
+KNEE, NO_KNEE, REGISTERED_RUNG = "knee", "no_knee", "registered_rung"     # where a family's level came from
+
+
+def registered_rung(cls):
+    """The middle rung of a class's registered ladder (ml/p1_prereg_5.json ladder.levels; the lower middle of an even list), read from
+    the record: C2 4, C3a 4, C3b 150 (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+    with open(LADDER_PREREG, encoding="utf-8") as fh:
+        levels = json.load(fh)["ladder"]["levels"][cls]
+    level = levels[(len(levels) - 1) // 2]
+    return int(level) if cls == "C3b" else float(level)
+
+
 def family_knee(knees, cls):
-    """(ml/p3_sizing_prereg.json knees and its dated note): a core family's knee at status knee, or its top tested level,
-    marked, at status no_knee: (level, no_knee). Every other status, or a value missing, is a refusal naming the family and its status."""
+    """(ml/p3_sizing_prereg.json knees and its dated note; docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): a core family's level and where it
+    came from, (level, source): its knee at status knee, its top tested level at no_knee, and at status incomplete, not_tested or
+    no_sound_level the middle rung of its registered ladder (registered_rung). Any other status, or a value missing, is a refusal naming
+    the family and its status."""
     status, value = knee_status(knees, cls), knees.get(cls)
     if status == "knee" and _positive(value):
-        return value, False
+        return value, KNEE
     top = (knees.get("top_tested") or {}).get(cls)
     if status == "no_knee" and _positive(top):
-        return top, True
+        return top, NO_KNEE
+    if status in RUNG_STATUSES:
+        return registered_rung(cls), REGISTERED_RUNG
     what = f"have {cls} = {value!r}" if cls in knees else f"have no {cls}"
-    raise PlanError(f"the knees {what} at status {status!r}, top tested {top!r}: a plan takes a family's knee only at status knee and its top "
-                    f"tested level only at no_knee (D-079, ml/p3_sizing_prereg.json knees); they name {sorted(knees)}")
+    raise PlanError(f"the knees {what} at status {status!r}, top tested {top!r}: a plan takes a family's knee only at status knee, its top "
+                    f"tested level only at no_knee and its ladder's middle rung only at status {', '.join(RUNG_STATUSES)} "
+                    f"(ml/p3_sizing_prereg.json knees); they name {sorted(knees)}")
 
 
 def phase_sizing(knees, phases, specs, scale, rates):
@@ -585,9 +604,12 @@ def phase_sizing(knees, phases, specs, scale, rates):
             if placeholder:
                 knee, marked = (knees.get("C2"), False) if cls == "C2" else (None, False)
             else:
-                knee, marked = family_knee(knees, cls)
+                knee, source = family_knee(knees, cls)
+                marked = source == NO_KNEE
             rec = {"family": fam, "m": m, "knee": knee, "no_knee": marked, "unit": unit, "entities": n, "pace_factor": None,
                    "rule": "placeholder" if placeholder else "D-076"}
+            if not placeholder and source == REGISTERED_RUNG:     # sized at a registered rung, not at a knee
+                rec.update(level_source=REGISTERED_RUNG, knees_status=knee_status(knees, cls))
             target = None if knee is None else m * knee
             if cls == "C2":
                 realized = target

@@ -878,6 +878,18 @@ class BackendExitTest(Base):
         self.assertIn("U_C2: gunicorn exited at 60 s (code 1)", got["classes"]["C2"]["reasons"])
         self.assertFalse(got["valid_all"])
 
+    def test_the_block_s_validity_follows_the_server_side_control_health(self):
+        """A control that is unhealthy on the client alone leaves the block valid (the figures are reported); one that is unhealthy on
+        nginx's own figures does not (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+        cal = l7_backend.load_record(self.frozen["calibration"])[0]
+        for client_side, valid in ((True, True), (False, False)):
+            block = self.block("C", "Cp", "U_C2")
+            R.run_block(F.P1FakeHost(fail_share=lambda run, _b, _t: 0.05 if run == "C" else 0.0, client_side=client_side), block)
+            got = LH.assess_block(block["dir"], cal)
+            with self.subTest(client_side=client_side):
+                self.assertEqual(got["valid_all"], valid, got["shared_reasons"])
+                self.assertLess(got["client_side_reported"]["C"]["Q"], 99.0)
+
     def test_gunicorn_dying_after_the_loop_s_last_look_is_seen_once(self):
         res, _meta = self.run_one("C", gunicorn_dies=(270.2, 1, ""))
         self.assertEqual(len([r for r in res["reasons"] if r.startswith("gunicorn exited at 27")]), 1, res["reasons"])

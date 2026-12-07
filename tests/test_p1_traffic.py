@@ -435,6 +435,14 @@ class HalvingTest(unittest.TestCase):
         self.assertEqual((repeat["decision"], repeat["next_halvings"]), ("run", 0))
         self.assertEqual(P.next_step([sick, self.step(0)], {"health/h0": {"action": "repeat", "text": "x"}})["benign_halvings"], 0)
 
+    def test_a_server_healthy_step_freezes_and_next_step_is_unchanged_by_the_server_side_judge(self):
+        """P1's control health is judged on the server side (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): a step whose controls give no
+        reasons freezes whatever the client saw; the rule's own function is the registered one."""
+        ok = {"dir": "health/h1", "halvings": 1, "sound": True, "reasons": [[], []], "server_q": [100.0, 100.0]}
+        got = P.next_step([ok], minimum=1)
+        self.assertEqual((got["decision"], got["benign_halvings"]), ("frozen", 1))
+        self.assertEqual(P.prereg_4()["halving"]["server_q_min"], 99.0)
+
     def test_a_server_side_limit_fires_the_rule_as_before(self):
         sick = {"dir": "d", "halvings": 0, "sound": True, "reasons": [["Q(C) is 90.00 %"], []], "server_q": [90.0, 100.0]}
         self.assertEqual(P.next_step([sick])["next_halvings"], 1)

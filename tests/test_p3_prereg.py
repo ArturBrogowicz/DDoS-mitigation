@@ -135,6 +135,16 @@ class SizingRecordTest(unittest.TestCase):
         self.assertEqual((rec["dated_notes"][0]["date"], "D-079" in rec["dated_notes"][0]["decision"]), ("2026-11-08", True))
         self.assertIn("only at status knee", rec["dated_notes"][0]["note"])
 
+    def test_the_middle_rungs_are_read_from_the_registered_ladders_and_pinned(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: C2 4 (of 1, 2, 4, 8, 16), C3a 4 (of 2, 4, 6, 8, the lower middle), C3b 150
+        (of 50, 100, 150, 200, 300); the sizing record itself is not edited."""
+        import l7_pools
+        with open(os.path.join(REPO, "ml", "p1_prereg_5.json"), encoding="utf-8") as fh:
+            levels = json.load(fh)["ladder"]["levels"]
+        self.assertEqual(levels, {"C2": [1, 2, 4, 8, 16], "C3a": [2, 4, 6, 8], "C3b": [50, 100, 150, 200, 300]})
+        self.assertEqual({c: l7_pools.registered_rung(c) for c in levels}, {"C2": 4, "C3a": 4, "C3b": 150})
+        self.assertEqual(l7_pools.RUNG_STATUSES, ("incomplete", "not_tested", "no_sound_level"))
+
 
 if __name__ == "__main__":
     unittest.main()

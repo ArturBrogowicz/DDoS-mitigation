@@ -176,11 +176,51 @@ class TrainingPlanTest(unittest.TestCase):
         for bad, says in (({**FROZEN_KNEES, "C3a": None}, r"have C3a = None at status 'unknown'"),
                             ({k: v for k, v in FROZEN_KNEES.items() if k != "C3b"}, r"have no C3b at status 'unknown'"),
                             ({**FROZEN_KNEES, "C3b": None, "no_knee": ["C3b"]}, r"have C3b = None at status 'unknown'"),
-                            ({**knees, "statuses": {**statuses, "C3b": "incomplete"}}, r"have C3b = None at status 'incomplete'"),
+                            ({**knees, "statuses": {**statuses, "C3b": "unknown"}}, r"have C3b = None at status 'unknown'"),
                             ({**knees, "top_tested": {"C3a": 2}}, r"have C3b = None at status 'no_knee', top tested None"),
-                            ({**knees, "statuses": {**statuses, "C3a": "no_sound_level"}}, r"have C3a = None at status 'no_sound_level'")):
+                            ({**knees, "statuses": {**statuses, "C3a": "a status of the future"}}, r"have C3a = None at status 'a status of the future'")):
             with self.subTest(knees=bad), self.assertRaisesRegex(LP.PlanError, says):
                 plan(1001, "train", knees=bad)
+
+    def test_a_family_without_a_sound_knee_takes_the_middle_rung_of_its_registered_ladder_and_is_marked(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: incomplete, not_tested and no_sound_level take the middle rung, the lower middle
+        of an even list; the knee and no_knee routes are unchanged."""
+        for status in LP.RUNG_STATUSES:
+            statuses = {"C2": status, "C3a": status, "C3b": status}
+            knees = {**FROZEN_KNEES, "C2": None, "C3a": None, "C3b": None, "statuses": statuses}
+            p = plan(1001, "train", knees=knees)
+            got = p["intensity"]["phases"]
+            with self.subTest(status=status):
+                self.assertEqual({f: (r["knee"], r["no_knee"], r["level_source"], r["knees_status"]) for f, r in got.items()},
+                                 {"C2": (4.0, False, "registered_rung", status), "C3a": (4.0, False, "registered_rung", status),
+                                  "C3b@M2": (150, False, "registered_rung", status)})
+                m = {ph["name"]: ph["intensity"] for ph in p["timeline"]["phases"]}
+                self.assertEqual((got["C2"]["target"], got["C3b@M2"]["target"]), (m["C2"] * 4.0, m["C3b"] * 150))
+                sized = {f: r for ph in p["timeline"]["phases"] for f, r in (ph.get("sizing") or {}).items()}
+                self.assertEqual(sized, got, "the timeline, which the capture's manifest keeps, carries the marking")
+        self.assertEqual([LP.registered_rung(c) for c in ("C2", "C3a", "C3b")], [4.0, 4.0, 150])
+        self.assertIsInstance(LP.registered_rung("C3b"), int)
+
+    def test_a_family_with_a_status_missing_from_the_file_is_not_tested_and_takes_the_rung(self):
+        knees = {**FROZEN_KNEES, "C3b": None, "statuses": {"C2": "knee", "C3a": "knee"}}
+        got = plan(1001, "train", knees=knees)["intensity"]["phases"]
+        self.assertEqual((got["C3b@M2"]["knee"], got["C3b@M2"]["knees_status"]), (150, "not_tested"))
+
+    def test_the_knee_and_no_knee_routes_carry_no_rung_marking(self):
+        knees = {**FROZEN_KNEES, "C3a": None, "no_knee": ["C3a"], "top_tested": {"C3a": 2}, "statuses": {"C2": "knee", "C3a": "no_knee", "C3b": "knee"}}
+        for fam, r in plan(1001, "train", knees=knees)["intensity"]["phases"].items():
+            with self.subTest(fam=fam):
+                self.assertNotIn("level_source", r)
+        self.assertEqual(LP.family_knee(knees, "C2"), (4.0, "knee"))
+        self.assertEqual(LP.family_knee(knees, "C3a"), (2, "no_knee"))
+
+    def test_a_plan_still_needs_a_frozen_knees_file_for_the_rung(self):
+        for knees in (None, {"status": "placeholder", "C2": 1.0}):
+            with self.subTest(knees=knees), self.assertRaises(LP.PlanError):
+                plan(1001, "train", knees=knees)
+        unbound = {"status": "frozen", "statuses": {"C2": "incomplete", "C3a": "incomplete", "C3b": "incomplete"}}
+        with self.assertRaisesRegex(LP.PlanError, "must name the calibration record"):
+            plan(1001, "train", knees=unbound)
 
     def test_c3a_s_pace_stops_at_twice_p1_s_and_the_rest_is_a_shortfall(self):
         got = plan(1001, "train", knees={**FROZEN_KNEES, "C3a": 8.0})["intensity"]["phases"]["C3a"]

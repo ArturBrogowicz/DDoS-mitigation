@@ -71,6 +71,13 @@ class HarmError(ValueError):
 
 
 CONTROL_CLASS_MIN_N = 20        # the class floor of a control applies from this many judged requests (ml/p1_prereg_4.json)
+CONTROL_CLASS_Q_MIN = 95.0      # the class floor, in per cent (ml/p1_prereg.json halving.health.class_q_min)
+
+
+def server_q_min():
+    """The server-side Q that a P1 control must reach, in per cent: ml/p1_prereg_4.json halving.server_q_min."""
+    import p1_traffic
+    return p1_traffic.prereg_4()["halving"]["server_q_min"]
 
 
 def _rule():
@@ -242,14 +249,15 @@ def metrics(rows, cal, window_abs, t0, total_s):
 
 
 def server_q(access_log, manifest, cal, window_rel, entities=None):
-    """Q from nginx's $request_time for the benign entities on judged links, labelled by the manifest in time; with
-    `entities`, only those (the client side's recorded entities, so both sides judge the same requests)."""
+    """Q from nginx's $request_time for the benign entities on judged links, labelled by the manifest in time, and per route
+    class {class: {n, ok, Q}}; with `entities`, only those (the client side's recorded entities, so both sides judge the same requests)."""
     t0 = l7_dataset.time_origin(manifest)
     label = l7_dataset.labeler(manifest)
     netem = {e["entity_id"]: e["netem"] for e in manifest["entities"]}
     slo = {k: v / 1000.0 for k, v in cal["slo_ms"].items()}
     judged = set(cal["judged_profiles"])
     n = ok = 0
+    per_class = {}
     with l7_dataset.open_log(access_log) as fh:
         for line in fh:
             obj = l7_ingest.parse_l7_line(line)
@@ -266,9 +274,14 @@ def server_q(access_log, manifest, cal, window_rel, entities=None):
             if entities is not None and entity not in entities:
                 continue
             status = int(l7_ingest._num(obj.get("status")))
+            good = 200 <= status < 300 and rt <= slo[klass]
             n += 1
-            ok += 200 <= status < 300 and rt <= slo[klass]
-    return {"requests": n, "ok": ok, "Q": 100.0 * ok / n if n else None}
+            ok += good
+            counts = per_class.setdefault(klass, [0, 0])
+            counts[0] += 1
+            counts[1] += good
+    return {"requests": n, "ok": ok, "Q": 100.0 * ok / n if n else None,
+            "by_class": {k: {"n": c[0], "ok": c[1], "Q": 100.0 * c[1] / c[0]} for k, c in sorted(per_class.items())}}
 
 
 # --- runs, blocks and admission --------------------------------------------------------------------------------------
@@ -307,14 +320,49 @@ def window_figures(run_dir, cal, timeline, window_rel):
     return metrics(rows, cal, (t0 + window_rel[0], t0 + window_rel[1]), t0, total)
 
 
-def control_health(metrics, cal):
-    """P1's control health (ml/p1_prereg_4.json control_health): (reasons, small classes). eval/harm_gate.control_health,
-    unchanged, on Q(C) and on the route classes with at least CONTROL_CLASS_MIN_N judged requests; a smaller class, where one slow export would
-    decide the block (C5 holds 1-8 judged requests in a control), is reported, not judged."""
+def client_control_health(metrics, cal):
+    """The client-side reading of a control, reported and not judged in P1: (reasons, small classes). eval/harm_gate.control_health,
+    unchanged, on Q(C) and on the route classes with at least CONTROL_CLASS_MIN_N judged requests; a smaller class, where one slow export
+    would decide the block (C5 holds 1-8 judged requests in a control), is reported, not judged."""
     classes = metrics["by_class"]
     judged = {k: c for k, c in classes.items() if c["n"] >= CONTROL_CLASS_MIN_N}
     small = {k: {f: c[f] for f in ("n", "ok", "Q")} for k, c in classes.items() if c["n"] < CONTROL_CLASS_MIN_N}
     return HG.control_health({**metrics, "by_class": judged}, cal), small
+
+
+def has_server_figure(server):
+    """Whether a run has a server-side figure to judge: an access log was read and held at least one judged request."""
+    return bool(server) and server.get("Q") is not None
+
+
+def control_health(server, cal):
+    """P1's control health, judged on the server side (ml/p1_prereg_4.json halving.server_q_min and control_health, ml/p1_prereg.json
+    halving.health.class_q_min; docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): (reasons, small classes), the reasons empty when the control
+    is healthy. `server` is the run's server_q figure: its Q must reach server_q_min, and every route class with at least
+    CONTROL_CLASS_MIN_N server-side requests must reach CONTROL_CLASS_Q_MIN; a smaller class is reported, not judged. A control with
+    no server-side figure is not healthy. The client-side reading is client_control_health, which judges nothing here."""
+    if not has_server_figure(server):
+        return ["no server-side figure (no access log, or no judged request in it): the control is not judged healthy"], {}
+    reasons = []
+    q_min = server_q_min()
+    if server["Q"] < q_min:
+        reasons.append(f"server-side Q(C) is {server['Q']:.2f} %, below {q_min:g} %")
+    classes = server.get("by_class") or {}
+    for k in sorted(classes):
+        c = classes[k]
+        if c["n"] >= CONTROL_CLASS_MIN_N and c["Q"] < CONTROL_CLASS_Q_MIN:
+            reasons.append(f"server-side class {k}: {c['Q']:.2f} % of {c['n']} requests within the SLO, below {CONTROL_CLASS_Q_MIN:g} %")
+    small = {k: dict(c) for k, c in classes.items() if c["n"] < CONTROL_CLASS_MIN_N}
+    return reasons, small
+
+
+def client_side_reported(run, cal):
+    """What a control's client side reads, kept in the records beside the judgement and judging nothing: Q, the route classes, the
+    client-side reasons (client_control_health) and the classes too small to judge."""
+    m = run["metrics"]
+    reasons, small = client_control_health(m, cal)
+    return {"reported_only": True, "Q": m["Q"], "by_class": {k: {f: c[f] for f in ("n", "ok", "Q")} for k, c in m["by_class"].items()},
+            "reasons": reasons, "small_classes": small}
 
 
 def assess_block(block_dir, cal):
@@ -327,7 +375,7 @@ def assess_block(block_dir, cal):
             if os.path.isfile(os.path.join(block_dir, n, "run.json"))}
     shared = [f"run {n} is missing" for n in (CONTROL, PLACEBO) if n not in runs]
     if CONTROL in runs:
-        shared += [f"control: {r}" for r in control_health(runs[CONTROL]["metrics"], cal)[0]]
+        shared += [f"control: {r}" for r in control_health(runs[CONTROL]["server"], cal)[0]]
     for n in (CONTROL, PLACEBO):
         if n in runs and not runs[n]["checks"].get("ok"):
             shared += [f"{n}: {r}" for r in runs[n]["checks"].get("reasons", [])] or [f"{n}: not sound"]
@@ -357,7 +405,8 @@ def assess_block(block_dir, cal):
     valid_all = not shared and not missing and all(r["checks"].get("ok") for r in runs.values()) and all(c["valid"] for c in classes.values())
     return {"dir": os.path.basename(block_dir), "block": meta["block"], "attempt": meta["attempt"],
             "seed": meta["seed"], "calibration_sha256": meta["calibration_sha256"], "runs": runs, "classes": classes,
-            "valid_all": valid_all, "shared_reasons": shared}
+            "valid_all": valid_all, "shared_reasons": shared,
+            "client_side_reported": {n: client_side_reported(runs[n], cal) for n in (CONTROL, PLACEBO) if n in runs}}
 
 
 def admission(blocks, cal, klass, dry_run=False):

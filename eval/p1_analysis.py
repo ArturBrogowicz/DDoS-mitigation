@@ -611,8 +611,10 @@ def ladder_factor(root):
 # --- the halving rule --------------------------------------------------------------------------------
 
 def health_step(root, block_dir, cal):
-    """One step of the rule: its two controls' figures, whether both gave a reading and their control_health reasons. A control that
-    never ran, or whose run checks failed, gives no reading and fires nothing (ml/p1_prereg.json halving.unsound)."""
+    """One step of the rule: its two controls' figures, whether both gave a reading and their control_health reasons, judged on the
+    server side (eval/l7v2_harm.control_health, docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md); the client-side figures stand beside them
+    under client_side_reported and judge nothing. A control that never ran, or whose run checks failed, or that has no server-side
+    figure (no access log) gives no reading and fires nothing (ml/p1_prereg.json halving.unsound)."""
     path = os.path.join(root, block_dir)
     step = {"dir": block_dir, "halvings": REC.read_json(os.path.join(path, "block.json"))["halvings"], "sound": True,
             "controls": {}, "reasons": [], "server_q": []}
@@ -626,16 +628,22 @@ def health_step(root, block_dir, cal):
             step["sound"] = False
             step["controls"][name] = {"sound": False, "checks": run and run["checks"].get("reasons")}
             continue
-        reasons, small = LH.control_health(run["metrics"], cal)
+        if not LH.has_server_figure(run["server"]):
+            step["sound"] = False
+            step["controls"][name] = {"sound": False, "checks": ["no server-side figure (no access log, or no judged request in it)"],
+                                      "client_side_reported": LH.client_side_reported(run, cal)}
+            continue
+        reasons, small = LH.control_health(run["server"], cal)
         timeline = REC.read_json(os.path.join(path, "block.json"))["timeline"]
         lo = float(timeline["baseline_s"])
-        step["controls"][name] = {"sound": True, "Q": run["metrics"]["Q"], "reasons": reasons,
-                                  "server_q": (run["server"] or {}).get("Q"),
+        step["controls"][name] = {"sound": True, "reasons": reasons, "server_q": run["server"]["Q"],
+                                  "server_by_class": run["server"]["by_class"], "small_classes": small,
+                                  "client_side_reported": LH.client_side_reported(run, cal),
                                   "cpu": REC.cpu_load(os.path.join(path, name), (lo, lo + float(timeline["attack_s"]))),
                                   **REC.cpu_condition(os.path.join(path, name)),
-                                  "view_slip": run["metrics"].get("view_slip"), "small_classes": small}
+                                  "view_slip": run["metrics"].get("view_slip")}
         step["reasons"].append(reasons)
-        step["server_q"].append((run["server"] or {}).get("Q"))
+        step["server_q"].append(run["server"]["Q"])
     return step
 
 

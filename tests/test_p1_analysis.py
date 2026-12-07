@@ -1092,8 +1092,8 @@ class FactorBindingTest(unittest.TestCase):
 
 
 class HealthTest(unittest.TestCase):
-    """The halving rule on fake runs: a control's real figures through eval/harm_gate.control_health, into the health file that the
-    ladder and the campaign take (ml/p1_prereg.json)."""
+    """The halving rule on fake runs: a control's real figures through eval/l7v2_harm.control_health (judged on the server side), into the
+    health file that the ladder and the campaign take (ml/p1_prereg.json)."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1125,24 +1125,45 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h0"), None), 0.05)
         self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h1"), None), 0.0)
 
-    def test_a_client_side_failure_stops_the_rule_and_the_ladder_says_so(self):
-        """Unhealthy on the client, with nginx's own Q at 100 %."""
+    def test_a_client_side_failure_alone_does_not_fire_or_stop_the_rule(self):
+        """Unhealthy on the client, with nginx's own Q at 100 %: healthy under the server-side judge
+        (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md), the client's figures reported beside it."""
         self.step(0, fail_share=self.sick_until(1), client_side=True)
         got = A.health_result(self.root, self.cal)
-        self.assertEqual(got["decision"], "stopped")
-        self.assertEqual(got["steps"][0]["server_q"], [100.0, 100.0])
-        self.assertEqual(got["stopped_step"], got["steps"][0]["dir"])
-        health = self.result_file(code=1)
-        with self.assertRaisesRegex(R.PlanError, "stopped.*waits for a dated decision"):
-            R.plan_block("ladder", 9001, self.root, frozen={**self.frozen, "health": health}, levels={"C2": 1.0}, runs=["C", "U_C2"],
-                         benign_specs=F.thin_benign(LEAN), max_sources=2)
-        out = os.path.join(self.tmp, "h2.json")
-        step = got["stopped_step"]
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(A.main([self.root, "--calibration", self.frozen["calibration"], "--health", "--out", out,
-                                     "--health-decision", f"{step}=fire:decision of 2026-11-05: the client's limit, halve anyway"]), 0)
-        self.assertEqual((REC.read_json(out)["decision"], REC.read_json(out)["next_halvings"]), ("run", 1))
-        self.assertIn(step, REC.read_json(out)["decisions"])
+        self.assertEqual((got["decision"], got["benign_halvings"]), ("frozen", 0))
+        step = got["steps"][0]
+        self.assertEqual((step["server_q"], step["reasons"]), ([100.0, 100.0], [[], []]))
+        for name in ("C", "Cp"):
+            control = step["controls"][name]
+            self.assertEqual((control["reasons"], control["server_q"]), ([], 100.0))
+            reported = control["client_side_reported"]
+            self.assertTrue(reported["reported_only"])
+            self.assertLess(reported["Q"], 99.0)
+            self.assertTrue(reported["reasons"], "the client-side reasons are kept, not judged")
+            self.assertNotIn("Q", control, "no unlabelled client-side Q beside the judged figures")
+        health = self.result_file(code=0)
+        self.assertEqual(REC.read_json(health)["benign_halvings"], 0)
+
+    def test_a_server_side_failure_fires_the_rule(self):
+        self.step(0, fail_share=self.sick_until(1))
+        got = A.health_result(self.root, self.cal)
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 1))
+        control = got["steps"][0]["controls"]["C"]
+        self.assertLess(control["server_q"], 99.0)
+        self.assertIn("server-side Q(C)", control["reasons"][0])
+
+    def test_a_control_without_an_access_log_gives_no_reading_and_fires_nothing(self):
+        self.step(0)
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(self.root, "health", "b9001_a1_h0", "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        got = A.health_result(self.root, self.cal)
+        step = got["steps"][0]
+        self.assertFalse(step["sound"])
+        self.assertFalse(step["controls"]["C"]["sound"])
+        self.assertIn("no server-side figure", step["controls"]["C"]["checks"][0])
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 0), "the step is repeated at the same halvings")
 
     def test_an_undated_decision_is_refused(self):
         for text in ("d=fire:the user said so", "d=later:D-1, 2026-11-05", "d:2026-11-05"):
@@ -1150,13 +1171,13 @@ class HealthTest(unittest.TestCase):
                 A.parse_health_decision(text)
 
     def test_the_class_floor_reads_from_20_judged_requests(self):
-        """One slow export of five decides nothing; harm_gate.control_health itself is unchanged."""
+        """One slow export of five decides nothing; harm_gate.control_health itself is unchanged. The client-side reading is reported only."""
         cal = self.cal
         def m(n, ok):
             return {"Q": 99.5, "by_class": {"C5": {"n": n, "ok": ok, "Q": 100.0 * ok / n, "p95_s": 0.1}}}
-        reasons, small = LH.control_health(m(5, 4), cal)
+        reasons, small = LH.client_control_health(m(5, 4), cal)
         self.assertEqual((reasons, small), ([], {"C5": {"n": 5, "ok": 4, "Q": 80.0}}))
-        reasons, small = LH.control_health(m(20, 18), cal)
+        reasons, small = LH.client_control_health(m(20, 18), cal)
         self.assertEqual((len(reasons), small), (1, {}))
         self.assertTrue(HG.control_health(m(5, 4), cal), "the harm benchmark's own stays as it was")
         self.assertEqual(LH.CONTROL_CLASS_MIN_N, PT.prereg_4()["control_health"]["class_floor_from_n"])
