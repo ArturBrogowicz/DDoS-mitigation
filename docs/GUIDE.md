@@ -160,6 +160,9 @@ from the project's operation notes, not from a published file.
    P1 runs at a minimum of 1 benign halving (`--min-halvings 1` on the health step and its analysis) and at an address limit of 174,
    because the guest's memory does not carry the full mix with an attack
    ([`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md), post hoc, before any P1 outcome figure).
+   For P1, P3 and P4 runs made since 2026-12-06 the loops that keep each of the VM's 8 CPUs from halting (`--keep-awake` of the runners and
+   of `ml/capture_l7.py`; `bench/keepawake.py`) are part of the condition, not other load: item 5 and check H6 do not apply to them, and the H1 probe of
+   item 7 runs under them ([`KEEPAWAKE_DEPARTURE_2026-12.md`](KEEPAWAKE_DEPARTURE_2026-12.md), post hoc, before any outcome figure).
 7. **The host's speed must be the record's.** The VM's speed can change from the host side with an idle guest: on
    2026-11-11 the origin refused its own start because the routes cost 26-68 % more than the frozen record
    ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)). A packet
