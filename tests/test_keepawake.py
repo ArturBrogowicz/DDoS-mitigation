@@ -379,6 +379,7 @@ class CaptureLoopsStopTest(TempCase):
             st.enter_context(mock.patch.object(CAP, "P3Capture", return_value=capture or mock.Mock()))
             st.enter_context(mock.patch.object(CAP.KA, "start", return_value=loops))
             st.enter_context(mock.patch.dict(sys.modules, {"test_distributed_suite": suite}))
+            st.enter_context(mock.patch.object(CAP, "S", None, create=True))     # run_p3 sets the module's S: it does not outlive the test
             st.enter_context(contextlib.redirect_stdout(io.StringIO()))
             try:
                 CAP.run_p3(args, plan)
