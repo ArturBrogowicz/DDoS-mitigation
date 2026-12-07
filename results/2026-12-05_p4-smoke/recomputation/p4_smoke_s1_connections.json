@@ -1,0 +1,107 @@
+{
+ "api_bulk": {
+  "answered_above_64_B": 3,
+  "connections": 3,
+  "ended_by": {
+   "answered": 3,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 98.40269589424133,
+   "median": 91.57888531684875,
+   "p90": 98.40269589424133
+  }
+ },
+ "cgnat": {
+  "answered_above_64_B": 259,
+  "connections": 259,
+  "ended_by": {
+   "answered": 81,
+   "held to the end": 178,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 265.20893144607544,
+   "median": 221.1349754333496,
+   "p90": 253.74743390083313
+  }
+ },
+ "crawler_polite": {
+  "answered_above_64_B": 1,
+  "connections": 1,
+  "ended_by": {
+   "answered": 1,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.2666714191437,
+   "median": 268.2666714191437,
+   "p90": 268.2666714191437
+  }
+ },
+ "search_user": {
+  "answered_above_64_B": 75,
+  "connections": 75,
+  "ended_by": {
+   "answered": 69,
+   "held to the end": 6,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 266.18879771232605,
+   "median": 262.0787169933319,
+   "p90": 264.16507601737976
+  }
+ },
+ "slow_uploader": {
+  "answered_above_64_B": 0,
+  "connections": 8,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 8
+  },
+  "lifetime_s": {
+   "max": 30.6817569732666,
+   "median": 29.621623754501343,
+   "p90": 30.6817569732666
+  }
+ },
+ "tpcw_browsing": {
+  "answered_above_64_B": 321,
+  "connections": 321,
+  "ended_by": {
+   "answered": 320,
+   "held to the end": 1,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.2666714191437,
+   "median": 250.47840309143066,
+   "p90": 266.1520359516144
+  }
+ },
+ "uploader": {
+  "answered_above_64_B": 0,
+  "connections": 31,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 31
+  },
+  "lifetime_s": {
+   "max": 27.534085512161255,
+   "median": 0.0,
+   "p90": 22.230294942855835
+  }
+ }
+}

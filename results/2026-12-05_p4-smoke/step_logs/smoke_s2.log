@@ -1,0 +1,4 @@
+P4 smoke block 9101 attempt 1: /var/tmp/p4_runs/smoke/b9101_a1_s2
+families ['loris']; order ['U_loris']; sources {'loris': 500, 'post': 0}; halvings 0; thresholds None; calibration bench/calibration/ddos-mitigation-2026-11-16.json (frozen); timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)
+  run U_loris: nginx nginx_profile_r.conf, daemon shadow BAN_EVENTS=/var/tmp/p4_runs/smoke/b9101_a1_s2/U_loris/ban_events.jsonl GRU_ONLY=0 HEURISTIC_PROFILE=tolerant L7_MODEL= L7_RECORD= L7_SHADOW=0 MITIGATION_BACKEND=xdp SLOW_PC=1 SLOW_PC_ENFORCE=0 SLOW_PC_KILL_FILE=/run/l7v2/kill SLOW_PC_RECORD=/var/tmp/p4_runs/smoke/b9101_a1_s2/U_loris/slow_pc.jsonl.gz XDP_GRU=0; 10 namespaces, 560 addresses, 68 generators (8 attacking from 30 s, for 500 sources)
+  U_loris: valid

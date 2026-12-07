@@ -1,0 +1,107 @@
+{
+ "api_bulk": {
+  "answered_above_64_B": 3,
+  "connections": 3,
+  "ended_by": {
+   "answered": 3,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 97.3181586265564,
+   "median": 92.58502268791199,
+   "p90": 97.3181586265564
+  }
+ },
+ "cgnat": {
+  "answered_above_64_B": 256,
+  "connections": 256,
+  "ended_by": {
+   "answered": 255,
+   "held to the end": 1,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.2114369869232,
+   "median": 221.90502977371216,
+   "p90": 252.61292362213135
+  }
+ },
+ "crawler_polite": {
+  "answered_above_64_B": 1,
+  "connections": 1,
+  "ended_by": {
+   "answered": 1,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.1786644458771,
+   "median": 268.1786644458771,
+   "p90": 268.1786644458771
+  }
+ },
+ "search_user": {
+  "answered_above_64_B": 76,
+  "connections": 76,
+  "ended_by": {
+   "answered": 76,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 266.0975558757782,
+   "median": 261.98616313934326,
+   "p90": 264.0872173309326
+  }
+ },
+ "slow_uploader": {
+  "answered_above_64_B": 0,
+  "connections": 8,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 8
+  },
+  "lifetime_s": {
+   "max": 29.61505675315857,
+   "median": 29.603026628494263,
+   "p90": 29.61505675315857
+  }
+ },
+ "tpcw_browsing": {
+  "answered_above_64_B": 320,
+  "connections": 320,
+  "ended_by": {
+   "answered": 314,
+   "held to the end": 6,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.1786644458771,
+   "median": 258.8658263683319,
+   "p90": 266.0975558757782
+  }
+ },
+ "uploader": {
+  "answered_above_64_B": 0,
+  "connections": 30,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 30
+  },
+  "lifetime_s": {
+   "max": 27.524383068084717,
+   "median": 0.0,
+   "p90": 25.230623483657837
+  }
+ }
+}

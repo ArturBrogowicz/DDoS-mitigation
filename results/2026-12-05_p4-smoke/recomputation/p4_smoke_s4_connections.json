@@ -1,0 +1,122 @@
+{
+ "api_bulk": {
+  "answered_above_64_B": 3,
+  "connections": 3,
+  "ended_by": {
+   "answered": 3,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 91.02363801002502,
+   "median": 89.37200212478638,
+   "p90": 91.02363801002502
+  }
+ },
+ "cgnat": {
+  "answered_above_64_B": 731,
+  "connections": 731,
+  "ended_by": {
+   "answered": 579,
+   "held to the end": 152,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 264.9456431865692,
+   "median": 24.120800018310547,
+   "p90": 124.36474299430847
+  }
+ },
+ "crawler_polite": {
+  "answered_above_64_B": 1,
+  "connections": 1,
+  "ended_by": {
+   "answered": 1,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 269.0285189151764,
+   "median": 269.0285189151764,
+   "p90": 269.0285189151764
+  }
+ },
+ "search_user": {
+  "answered_above_64_B": 219,
+  "connections": 219,
+  "ended_by": {
+   "answered": 207,
+   "held to the end": 12,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 266.9558963775635,
+   "median": 21.965524435043335,
+   "p90": 170.56463861465454
+  }
+ },
+ "slow_uploader": {
+  "answered_above_64_B": 0,
+  "connections": 9,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 9
+  },
+  "lifetime_s": {
+   "max": 30.303210496902466,
+   "median": 29.30701184272766,
+   "p90": 30.303210496902466
+  }
+ },
+ "slowloris": {
+  "answered_above_64_B": 0,
+  "connections": 1562,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 0,
+   "rule": 0,
+   "unanswered": 1562
+  },
+  "lifetime_s": {
+   "max": 59.69433307647705,
+   "median": 58.606961488723755,
+   "p90": 59.569162368774414
+  }
+ },
+ "tpcw_browsing": {
+  "answered_above_64_B": 897,
+  "connections": 897,
+  "ended_by": {
+   "answered": 896,
+   "held to the end": 1,
+   "rule": 0,
+   "unanswered": 0
+  },
+  "lifetime_s": {
+   "max": 268.0075213909149,
+   "median": 23.869575023651123,
+   "p90": 155.7425549030304
+  }
+ },
+ "uploader": {
+  "answered_above_64_B": 0,
+  "connections": 29,
+  "ended_by": {
+   "answered": 0,
+   "held to the end": 1,
+   "rule": 0,
+   "unanswered": 28
+  },
+  "lifetime_s": {
+   "max": 29.257442712783813,
+   "median": 1.0757808685302734,
+   "p90": 25.733521938323975
+  }
+ }
+}
