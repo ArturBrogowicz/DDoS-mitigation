@@ -155,11 +155,17 @@ Polish.
   the pre-registered P2 outcome is **NOT MET**. That result follows a post hoc fix of the attack's
   launch (the first campaign, P2-2, was INVALID) and covers one family, one level, one host and that
   one protected arm. Claims HB1-HB3 of `docs/THESIS_CLAIMS.md` give the wording.
-- **The registered experiments P1, P3 and P4** have not run: P1, the arms of the L7 v2 module
+- **The registered experiments P1 and P3** have not run: P1, the arms of the L7 v2 module
   (`docs/L7V2_DESIGN.md`); P3, learning curves on entity-disjoint L7 datasets
-  (`docs/P3_DATASET_DESIGN.md`); P4, the per-connection slow rule (`docs/P4_SLOW_DESIGN.md`). Their
-  code, pre-registrations and verdict rules are in the repository and tested offline; the thesis
-  lists them with empty result slots (table `tab:zarejestrowane`).
+  (`docs/P3_DATASET_DESIGN.md`). Their code, pre-registrations and verdict rules are in the repository
+  and tested offline; the thesis lists them with empty result slots (table `tab:zarejestrowane`).
+- **P4, the per-connection slow rule on profile R** (`docs/P4_SLOW_DESIGN.md`), was started and **closed as not
+  completed** by its control-health rule. Four smoke runs (2026-12-05, not a result), the health step and the
+  six-block ladder (levels 100, 175, 250) of 2026-12-05 and the same under keep-awake loops on 2026-12-07 are published
+  in `results/2026-12-05_p4-smoke/`, `results/2026-12-05_p4-health-ladder/` and
+  `results/2026-12-07_p4-health-ladder-keepawake/`. In the ladder of 2026-12-07 the ladder reader refused (5 of 6
+  repeats have no sound attempt), so no knee was read, levels 300-500 did not run, and no harm figure and no P4 outcome
+  (`eval/p4_outcome.py`) exist. On 2026-12-07 the author decided not to make the registered re-runs.
 - **Not run either:** any harm-benchmark campaign beyond P2 (other families and levels, the
   limits-only and GRU arms), and any suite campaign since 2026-10-23. `docs/PROJECT_HISTORY.md` ends
   with the full list and the reasons.

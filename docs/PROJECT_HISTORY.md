@@ -317,6 +317,7 @@ them into **PR #5** (9 commits), merged on 2026-11-17 (`4f31066`).
 | Published results | 36 entries, 35 with `SHA256SUMS` (all pass at `4f31066`), one superseded | [`results/README.md`](../results/README.md) |
 | Claims | M1-M7, L1-L4, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
 | Thesis | `thesis/main.tex` (Polish), a slide deck | `thesis/`, `presentation/` |
+| P4 entries (2026-12-05 and 2026-12-07) | smoke runs (not a result); the health step and the six-block ladder without the keep-awake loops; the same with them, where the ladder reader refused and P4 was closed as not completed (no knee, no harm figure, no outcome); a post hoc diagnosis of the controls | [`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/), [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/), [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/) |
 
 The verdicts, as [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) gives them at `4f31066`: M1 supported with scope; M2 partly
 supported; M3 supported with scope; M4 supported with scope (closed-loop attacker only); M5 contradicted as a general
@@ -330,7 +331,7 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 |---|---|---|
 | P1, the L7 v2 arms ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)) | built, pre-registered, tested offline; no run on the VM | its status line: "no P1 run exists"; the VM time from 2026-11-08 went to the drift check, the move to the laptop, the re-calibration and P2 (phases 8 and 9) [inference from the dates] |
 | P3, entity-disjoint datasets and learning curves ([`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md)) | built offline; "no capture has run on the VM" | as P1 |
-| P4, the per-connection slow rule ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | built offline; "no P4 run exists" | as P1; its own VM budget is about 12.9 h ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
+| P4, levels 300-500, the validation and the campaign ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | not run; P4 closed as not completed on 2026-12-07 (smoke, health step and ladder ran: see "What exists") | the ladder reader refused (5 of 6 repeats without a sound attempt), and the author decided not to make the registered re-runs ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
 | P2 beyond `M_xdp` on the cheap flood at level 8 | not run | other families and levels, `M_limits` and the GRU arms are outside P2-2b; after NOT MET no further P2 campaign runs (R-5); a later campaign needs a drift check first ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB3) |
 | HG3, the gate at the knee without protected arms | not run | the 2026-11-04 record was never confirmed; on the laptop only P2 (HG4) ran |
 | EXP-3, the XDP-GRU experiment | on hold since 2026-10-14, never run | the focus moved to the L7 track ([`ML_INVESTIGATION.md`](ML_INVESTIGATION.md)) |

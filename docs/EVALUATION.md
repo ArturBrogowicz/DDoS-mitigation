@@ -296,8 +296,24 @@ without an error-log line (`src/http/ngx_http_request_body.c:276-282`), and none
 ## P4: the per-connection slow rule and profile R (2026-10-30)
 
 Part 1 of P4 (`docs/P4_SLOW_DESIGN.md`, approved 2026-10-30 as recommended) is built offline on
-`feat/p4-slow-detector`; nothing of it has run on the testbed. Part 2, the generators' scale and the
-runner, comes after the L7 v2 pipeline.
+`feat/p4-slow-detector`; nothing of it had run on the testbed when this section was written.
+Part 2, the generators' scale and the runner, came after the L7 v2 pipeline.
+
+**Status (2026-12-07): closed as not completed.** The smoke runs (2026-12-05), the health step and the ladder of
+profile R ran on the VM (host: kernel 7.0.0-42-generic, 7,422 MiB, the frozen record of 2026-11-16), without the
+keep-awake loops on 2026-12-05 and with them on 2026-12-07, same seeds 9101-9106; both under the timer gate at 100 ms
+(`docs/TIMER_GATE_DEPARTURE_2026-12.md`, `docs/KEEPAWAKE_DEPARTURE_2026-12.md`, post hoc, dated before the data).
+All 4 smoke runs and all 14 runs of 2026-12-07 are valid. The health step is healthy at 0 halvings on both days. In the
+ladder of 2026-12-07 one repeat of six (level 100, seed 9101) has a sound attempt; the ladder reader refuses (exit code 2: no
+sound attempt for 5 repeats), so no knee is read and "no knee" is not read either; levels 300, 400 and 500 did not run,
+and the validation and the campaign were not made. No harm figure of the ladder is a result and no P4 outcome
+(`eval/p4_outcome.py`) was produced. On 2026-12-07 the author decided to close P4 without the registered re-runs;
+this is not an outcome of a registered rule. The diagnosis of the controls (post hoc, descriptive; with all 5 workers
+held 94.0 % of the judged requests miss their SLO, 3,064 of 3,260, both days pooled) is in
+`results/2026-12-07_p4-health-ladder-keepawake/README.md` and its `recomputation/p4_control_diagnosis.out`. Entries:
+[`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/),
+[`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/),
+[`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/).
 
 **Profile R**, a named configuration of the system under test (D-S1, D-S2). Every P4 arm runs on it, and in
 P4 "unprotected" means R, not the hardened configurations above; results on R do not transfer to them, nor

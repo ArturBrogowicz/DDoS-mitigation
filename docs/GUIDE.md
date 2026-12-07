@@ -721,8 +721,9 @@ All of this is off by default and none of it is part of a current claim of benef
   CPU), `ml/eval_l7.py --model PKG ...` (root, VM, shadow mode; `--plan` offline), `ml/replay_l7.py RECORDING`
   (offline). The published commands are in each `results/2026-10-1*_l7-*` README. Verdict: no advantage (P5c.4).
 * **L7 v2, P1, P3, P4** ([`L7V2_DESIGN.md`](L7V2_DESIGN.md), [`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md),
-  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`), never run on
-  the VM. `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
+  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). No outcome
+  of P1 or P3 exists. P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07
+  (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
 

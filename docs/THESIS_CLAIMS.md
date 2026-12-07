@@ -8,7 +8,19 @@ published as `results/2026-11-16_harm-p2-hg4/`. No verdict of M1-M7, L2-L4 or Q2
 harm benchmark's drift check of 2026-11-08 to 11 (HB1) confirmed nothing; the VM then moved to the laptop,
 where the re-calibration froze a new record and confirmed it (HB2), and P2 gives the first harm-benchmark
 claim (HB3): gate PASS, P2 outcome of M_xdp **NOT MET**, obtained after the post hoc fix of the attack's
-launch. Nothing is claimed for the experiments registered but not run (P1, P3, P4).
+launch. Nothing is claimed for the experiments registered but not run (P1, P3).
+
+**P4 (2026-12-07).** P4, the per-connection slow rule on profile R, has no claim: it was **closed as not completed** by
+its control-health rule, a decision of the author, not an outcome of a registered rule. On the profile R test bed of one VM
+(the frozen record of 2026-11-16, timer gate at 100 ms), the health step was healthy at 0 halvings, but in the ladder of
+2026-12-07 (keep-awake loops) 5 of 6 repeats have an unhealthy control and so no sound attempt; the ladder reader refused,
+no knee is read and "no knee" is not read either, levels 300-500 did not run, and no harm figure and no P4 outcome
+(`eval/p4_outcome.py`) were produced. The same seeds gave the same unhealthy controls on 2026-12-05, without the loops. The
+post hoc, descriptive diagnosis of the controls (the share of requests that miss their SLO rises with the number of
+gunicorn workers held; the shortfall of seed 9102 is not explained) is no registered analysis and supports no claim about
+the rule. Evidence: `results/2026-12-05_p4-smoke/` (not a result),
+`results/2026-12-05_p4-health-ladder/`, `results/2026-12-07_p4-health-ladder-keepawake/`; closure row in
+`docs/P4_SLOW_DESIGN.md`.
 
 **Status (2026-11-12), superseded by the above.** The corrections reconciled on 2026-10-30 are applied
 (M1-M5, M7, L1, L2, L4, Q1, the labels and one scope note); L1, L3 and Q1 are narrowed to what the thesis
@@ -730,7 +742,8 @@ Run on 2026-11-14 to 16 on the laptop, each step with its own approval: the host
 re-calibration R1-R3 and its freeze, the confirmation R4 (HB2), then P2's smoke runs P2-1 (not
 host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3). P2 and R4's verdict are
 published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. None of the
-registered experiments P1, P3
-and P4 has run (the thesis, `tab:zarejestrowane`). The P1 smoke blocks of 2026-12-05 and their memory read are not
+registered experiments P1 and P3
+has run (the thesis, `tab:zarejestrowane`); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
+(see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and their memory read are not
 results; P1 runs under [`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md) (minimum 1 benign halving, address
 limit 174) once it runs.
