@@ -1,0 +1,97 @@
+step	check	status	detail
+health h0	uptime	OK	77823 s (needs >= 1800 s after a boot)
+health h0	load	OK	1-min load 0.16 (limit 1.0)
+health h0	chrony	OK	leap Normal, system time 0.000054765 s
+health h0	package jobs	OK	none running
+health h0	timers	OK	none due within 35 min
+health h0	testbed leftovers	OK	none
+health h0	quiet (advisory)	OK	no other process above 5 % of a CPU
+health h0	disk /var/tmp	OK	9.1 GiB free (needs >= 5)
+health h0	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+health h0	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+health h0	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+health h0	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l100r1	uptime	OK	88106 s (needs >= 1800 s after a boot)
+ladder l100r1	load	OK	1-min load 0.19 (limit 1.0)
+ladder l100r1	chrony	OK	leap Normal, system time 0.000548051 s
+ladder l100r1	package jobs	OK	none running
+ladder l100r1	timers	OK	none due within 31 min
+ladder l100r1	testbed leftovers	OK	none
+ladder l100r1	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l100r1	disk /var/tmp	OK	9.0 GiB free (needs >= 5)
+ladder l100r1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l100r1	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l100r1	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l100r1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l100r2	uptime	OK	89050 s (needs >= 1800 s after a boot)
+ladder l100r2	load	OK	1-min load 0.35 (limit 1.0)
+ladder l100r2	chrony	OK	leap Normal, system time 0.000566201 s
+ladder l100r2	package jobs	OK	none running
+ladder l100r2	timers	OK	none due within 31 min
+ladder l100r2	testbed leftovers	OK	none
+ladder l100r2	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l100r2	disk /var/tmp	OK	8.9 GiB free (needs >= 5)
+ladder l100r2	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l100r2	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l100r2	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l100r2	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l175r1	uptime	OK	89979 s (needs >= 1800 s after a boot)
+ladder l175r1	load	OK	1-min load 0.40 (limit 1.0)
+ladder l175r1	chrony	OK	leap Normal, system time 0.000001424 s
+ladder l175r1	package jobs	OK	none running
+ladder l175r1	timers	OK	none due within 31 min
+ladder l175r1	testbed leftovers	OK	none
+ladder l175r1	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l175r1	disk /var/tmp	OK	8.8 GiB free (needs >= 5)
+ladder l175r1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l175r1	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l175r1	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l175r1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l175r2	uptime	OK	91132 s (needs >= 1800 s after a boot)
+ladder l175r2	load	OK	1-min load 0.02 (limit 1.0)
+ladder l175r2	chrony	OK	leap Normal, system time 0.002337060 s
+ladder l175r2	package jobs	OK	none running
+ladder l175r2	timers	OK	none due within 31 min
+ladder l175r2	testbed leftovers	OK	none
+ladder l175r2	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l175r2	disk /var/tmp	OK	8.8 GiB free (needs >= 5)
+ladder l175r2	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l175r2	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l175r2	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l175r2	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l250r1	uptime	OK	92167 s (needs >= 1800 s after a boot)
+ladder l250r1	load	OK	1-min load 0.03 (limit 1.0)
+ladder l250r1	chrony	OK	leap Normal, system time 0.000038049 s
+ladder l250r1	package jobs	OK	none running
+ladder l250r1	timers	OK	none due within 31 min
+ladder l250r1	testbed leftovers	OK	none
+ladder l250r1	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l250r1	disk /var/tmp	OK	8.7 GiB free (needs >= 5)
+ladder l250r1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l250r1	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l250r1	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l250r1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l250r2	uptime	OK	93159 s (needs >= 1800 s after a boot)
+ladder l250r2	load	OK	1-min load 0.18 (limit 1.0)
+ladder l250r2	chrony	OK	leap Normal, system time 0.000103392 s
+ladder l250r2	package jobs	OK	none running
+ladder l250r2	timers	OK	none due within 31 min
+ladder l250r2	testbed leftovers	OK	none
+ladder l250r2	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l250r2	disk /var/tmp	OK	8.6 GiB free (needs >= 5)
+ladder l250r2	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l250r2	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l250r2	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l250r2	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+ladder l300r1 (refused by the order check)	uptime	OK	94057 s (needs >= 1800 s after a boot)
+ladder l300r1 (refused by the order check)	load	OK	1-min load 0.74 (limit 1.0)
+ladder l300r1 (refused by the order check)	chrony	OK	leap Normal, system time 0.000259898 s
+ladder l300r1 (refused by the order check)	package jobs	OK	none running
+ladder l300r1 (refused by the order check)	timers	OK	none due within 31 min
+ladder l300r1 (refused by the order check)	testbed leftovers	OK	none
+ladder l300r1 (refused by the order check)	quiet (advisory)	OK	no other process above 5 % of a CPU
+ladder l300r1 (refused by the order check)	disk /var/tmp	OK	8.6 GiB free (needs >= 5)
+ladder l300r1 (refused by the order check)	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+ladder l300r1 (refused by the order check)	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+ladder l300r1 (refused by the order check)	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+ladder l300r1 (refused by the order check)	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use

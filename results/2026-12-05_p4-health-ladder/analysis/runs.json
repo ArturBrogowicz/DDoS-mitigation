@@ -1,0 +1,419 @@
+{
+ "runs": [
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/health/b9101_a1_h0/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9101,
+   "started_utc": "2026-12-05T11:57:29Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/health/b9101_a1_h0/Cp",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "placebo",
+   "scenario": null,
+   "seed": 9101,
+   "started_utc": "2026-12-05T11:52:34Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9101_a1_l100r1/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9101,
+   "started_utc": "2026-12-05T14:44:23Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9101_a1_l100r1/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9101,
+   "started_utc": "2026-12-05T14:49:15Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9102_a1_l100r2/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9102,
+   "started_utc": "2026-12-05T14:59:39Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9102_a1_l100r2/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9102,
+   "started_utc": "2026-12-05T15:04:44Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9103_a1_l175r1/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9103,
+   "started_utc": "2026-12-05T15:15:04Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9103_a1_l175r1/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9103,
+   "started_utc": "2026-12-05T15:20:03Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9104_a1_l175r2/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9104,
+   "started_utc": "2026-12-05T15:34:17Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9104_a1_l175r2/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9104,
+   "started_utc": "2026-12-05T15:39:15Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9105_a1_l250r1/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9105,
+   "started_utc": "2026-12-05T15:51:37Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9105_a1_l250r1/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9105,
+   "started_utc": "2026-12-05T15:57:06Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9106_a1_l250r2/C",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "control",
+   "scenario": null,
+   "seed": 9106,
+   "started_utc": "2026-12-05T16:08:03Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  },
+  {
+   "calibration_sha256": [],
+   "checked_utc": null,
+   "commit": null,
+   "dir": "p4_runs/ladder/b9106_a1_l250r2/U_loris",
+   "dirty": null,
+   "dirty_files": null,
+   "executor_ok": null,
+   "executor_reasons": null,
+   "failed": null,
+   "files_missing_or_unreadable": {
+    "DONE": "absent",
+    "environment.json": "absent"
+   },
+   "host": {},
+   "kind": null,
+   "level": null,
+   "role": "attack",
+   "scenario": null,
+   "seed": 9106,
+   "started_utc": "2026-12-05T16:13:17Z",
+   "state": "ended without DONE",
+   "timeline": {
+    "attack_s": 210,
+    "baseline_s": 30,
+    "recovery_s": 30
+   }
+  }
+ ],
+ "sources": {
+  "p4_runs": {
+   "calibration_sha256": [],
+   "checked_utc": [
+    null,
+    null
+   ],
+   "commits": [],
+   "dirty": [],
+   "host": {
+    "cpus": [],
+    "gunicorn": [],
+    "mem_mib": [],
+    "nginx": [],
+    "python": [],
+    "uname": []
+   },
+   "runs": 14,
+   "states": {
+    "ended without DONE": 14
+   }
+  }
+ }
+}
