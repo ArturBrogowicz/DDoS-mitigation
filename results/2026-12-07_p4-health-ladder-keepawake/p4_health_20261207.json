@@ -1,0 +1,56 @@
+{
+ "benign_halvings": 0,
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "calibration_status": "frozen",
+ "decision": "frozen",
+ "decisions": {},
+ "format": "p4-health/1",
+ "index_digest": "1aa0f9a0928e433fe45bb463a7db0e2682ec5d06d6641b0c85d420d73031aeec",
+ "next_halvings": null,
+ "root": "/var/tmp/p4_runs_ka",
+ "rule": "ml/p4_prereg.json halving",
+ "steps": [
+  {
+   "controls": {
+    "C": {
+     "Q": 99.58191390523382,
+     "reasons": [],
+     "server_q": 99.86059479553903,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 2,
+       "ok": 2
+      }
+     },
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.81603556645715,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 2,
+       "ok": 2
+      }
+     },
+     "sound": true
+    }
+   },
+   "dir": "health/b9101_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "server_q": [
+    99.86059479553903,
+    100.0
+   ],
+   "sound": true
+  }
+ ],
+ "why": "both controls healthy at 0 halvings"
+}

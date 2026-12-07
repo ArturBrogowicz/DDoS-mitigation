@@ -1,0 +1,7113 @@
+{
+ "arm": "U_loris",
+ "daemon": null,
+ "enforcing": false,
+ "entities": [
+  {
+   "address": "10.0.19.254",
+   "client_seed": 1959328638,
+   "entity_id": "p4:9101:0",
+   "held_out": false,
+   "index": 0,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.532
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 4859912481926728998
+  },
+  {
+   "address": "10.0.23.177",
+   "client_seed": 1212052243,
+   "entity_id": "p4:9101:1",
+   "held_out": false,
+   "index": 1,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.079
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 221776694222889195
+  },
+  {
+   "address": "10.0.20.141",
+   "client_seed": 1226708082,
+   "entity_id": "p4:9101:2",
+   "held_out": false,
+   "index": 2,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.598
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5334464805351337778
+  },
+  {
+   "address": "10.0.19.77",
+   "client_seed": 1187702070,
+   "entity_id": "p4:9101:3",
+   "held_out": false,
+   "index": 3,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.84
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 68242128954905451
+  },
+  {
+   "address": "10.0.18.95",
+   "client_seed": 453011041,
+   "entity_id": "p4:9101:4",
+   "held_out": false,
+   "index": 4,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.086
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5799452969755550374
+  },
+  {
+   "address": "10.0.23.212",
+   "client_seed": 63455066,
+   "entity_id": "p4:9101:5",
+   "held_out": false,
+   "index": 5,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.295
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2328006886387618948
+  },
+  {
+   "address": "10.0.21.110",
+   "client_seed": 1773803533,
+   "entity_id": "p4:9101:6",
+   "held_out": false,
+   "index": 6,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.118
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 9142516302853607566
+  },
+  {
+   "address": "10.0.27.69",
+   "client_seed": 1156883800,
+   "entity_id": "p4:9101:7",
+   "held_out": false,
+   "index": 7,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.155
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6957425045702260377
+  },
+  {
+   "address": "10.0.24.161",
+   "client_seed": 375061622,
+   "entity_id": "p4:9101:8",
+   "held_out": false,
+   "index": 8,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.606
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6398700316835842930
+  },
+  {
+   "address": "10.0.26.196",
+   "client_seed": 46403178,
+   "entity_id": "p4:9101:9",
+   "held_out": false,
+   "index": 9,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.339
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3954708506442349665
+  },
+  {
+   "address": "10.0.26.0",
+   "client_seed": 1948522057,
+   "entity_id": "p4:9101:10",
+   "held_out": false,
+   "index": 10,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.129
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3799901073933978072
+  },
+  {
+   "address": "10.0.25.176",
+   "client_seed": 33791203,
+   "entity_id": "p4:9101:11",
+   "held_out": false,
+   "index": 11,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.632
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1468021291299629908
+  },
+  {
+   "address": "10.0.19.102",
+   "client_seed": 1766887397,
+   "entity_id": "p4:9101:12",
+   "held_out": false,
+   "index": 12,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.018
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2560116327639499499
+  },
+  {
+   "address": "10.0.26.74",
+   "client_seed": 1269784931,
+   "entity_id": "p4:9101:13",
+   "held_out": false,
+   "index": 13,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.842
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 4169466104917870253
+  },
+  {
+   "address": "10.0.27.225",
+   "client_seed": 1717035896,
+   "entity_id": "p4:9101:14",
+   "held_out": false,
+   "index": 14,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.265
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3178647797131069344
+  },
+  {
+   "address": "10.0.19.100",
+   "client_seed": 1565474514,
+   "entity_id": "p4:9101:15",
+   "held_out": false,
+   "index": 15,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.664
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6510296507431514913
+  },
+  {
+   "address": "10.0.19.213",
+   "client_seed": 80946481,
+   "entity_id": "p4:9101:16",
+   "held_out": false,
+   "index": 16,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.76
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2428179514079208577
+  },
+  {
+   "address": "10.0.26.164",
+   "client_seed": 1926274914,
+   "entity_id": "p4:9101:17",
+   "held_out": false,
+   "index": 17,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.141
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2094507602574290830
+  },
+  {
+   "address": "10.0.29.243",
+   "client_seed": 16309897,
+   "entity_id": "p4:9101:18",
+   "held_out": false,
+   "index": 18,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.29
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 218977584042082273
+  },
+  {
+   "address": "10.0.17.193",
+   "client_seed": 2056549388,
+   "entity_id": "p4:9101:19",
+   "held_out": false,
+   "index": 19,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.147
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1162041886457660090
+  },
+  {
+   "address": "10.0.23.94",
+   "client_seed": 880497007,
+   "entity_id": "p4:9101:20",
+   "held_out": false,
+   "index": 20,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.932
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 4613782900210749282
+  },
+  {
+   "address": "10.0.19.1",
+   "client_seed": 368340750,
+   "entity_id": "p4:9101:21",
+   "held_out": false,
+   "index": 21,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.57
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1592618610150826700
+  },
+  {
+   "address": "10.0.30.167",
+   "client_seed": 655612190,
+   "entity_id": "p4:9101:22",
+   "held_out": false,
+   "index": 22,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.849
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 983954631211609156
+  },
+  {
+   "address": "10.0.21.4",
+   "client_seed": 1721128927,
+   "entity_id": "p4:9101:23",
+   "held_out": false,
+   "index": 23,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.397
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 686741910132833871
+  },
+  {
+   "address": "10.0.17.222",
+   "client_seed": 1843701691,
+   "entity_id": "p4:9101:24",
+   "held_out": false,
+   "index": 24,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.481
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6624551242719015731
+  },
+  {
+   "address": "10.0.20.142",
+   "client_seed": 1810663915,
+   "entity_id": "p4:9101:25",
+   "held_out": false,
+   "index": 25,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.516
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 8218750619180068810
+  },
+  {
+   "address": "10.0.17.170",
+   "client_seed": 1588866533,
+   "entity_id": "p4:9101:26",
+   "held_out": false,
+   "index": 26,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.114
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 4890229838218200076
+  },
+  {
+   "address": "10.0.21.254",
+   "client_seed": 1489239080,
+   "entity_id": "p4:9101:27",
+   "held_out": false,
+   "index": 27,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.91
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3004654616039662397
+  },
+  {
+   "address": "10.0.20.159",
+   "client_seed": 372586968,
+   "entity_id": "p4:9101:28",
+   "held_out": false,
+   "index": 28,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.621
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 7447001457760809696
+  },
+  {
+   "address": "10.0.28.242",
+   "client_seed": 2008573577,
+   "entity_id": "p4:9101:29",
+   "held_out": false,
+   "index": 29,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.499
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2195733894230254048
+  },
+  {
+   "address": "10.0.22.199",
+   "client_seed": 1256008831,
+   "entity_id": "p4:9101:30",
+   "held_out": false,
+   "index": 30,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.994
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6352671138980495288
+  },
+  {
+   "address": "10.0.22.227",
+   "client_seed": 1249301182,
+   "entity_id": "p4:9101:31",
+   "held_out": false,
+   "index": 31,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.733
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3859974882562742915
+  },
+  {
+   "address": "10.0.22.41",
+   "client_seed": 356375759,
+   "entity_id": "p4:9101:32",
+   "held_out": false,
+   "index": 32,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.639
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1712757482024183201
+  },
+  {
+   "address": "10.0.29.208",
+   "client_seed": 1456572934,
+   "entity_id": "p4:9101:33",
+   "held_out": false,
+   "index": 33,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.879
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1317320559113290994
+  },
+  {
+   "address": "10.0.19.38",
+   "client_seed": 964323687,
+   "entity_id": "p4:9101:34",
+   "held_out": false,
+   "index": 34,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.987
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 6958897153099676685
+  },
+  {
+   "address": "10.0.19.112",
+   "client_seed": 268962894,
+   "entity_id": "p4:9101:35",
+   "held_out": false,
+   "index": 35,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.339
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 773352822606842665
+  },
+  {
+   "address": "10.0.23.100",
+   "client_seed": 434069931,
+   "entity_id": "p4:9101:36",
+   "held_out": false,
+   "index": 36,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.299
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 7542871939866445169
+  },
+  {
+   "address": "10.0.23.237",
+   "client_seed": 954457769,
+   "entity_id": "p4:9101:37",
+   "held_out": false,
+   "index": 37,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.388
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5281925586829806512
+  },
+  {
+   "address": "10.0.27.47",
+   "client_seed": 1840648422,
+   "entity_id": "p4:9101:38",
+   "held_out": false,
+   "index": 38,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.364
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 695370521011998912
+  },
+  {
+   "address": "10.0.24.71",
+   "client_seed": 594990077,
+   "entity_id": "p4:9101:39",
+   "held_out": false,
+   "index": 39,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "tpcw_browsing",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.849
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 7781324291437159687
+  },
+  {
+   "address": "10.0.24.208",
+   "client_seed": 329521199,
+   "entity_id": "p4:9101:40",
+   "held_out": false,
+   "index": 40,
+   "kind_or_family": "cgnat_browsers",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "cgnat",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     60.0
+    ],
+    "level": 30,
+    "nav": "tpcw:browsing",
+    "users": 12
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1540202499582294520
+  },
+  {
+   "address": "10.0.22.242",
+   "client_seed": 853872309,
+   "entity_id": "p4:9101:41",
+   "held_out": false,
+   "index": 41,
+   "kind_or_family": "cgnat_browsers",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "cgnat",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     60.0
+    ],
+    "level": 30,
+    "nav": "tpcw:browsing",
+    "users": 24
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1838673518914753781
+  },
+  {
+   "address": "10.0.22.77",
+   "client_seed": 329386781,
+   "entity_id": "p4:9101:42",
+   "held_out": false,
+   "index": 42,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.965
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2463424931648875021
+  },
+  {
+   "address": "10.0.27.224",
+   "client_seed": 1880030350,
+   "entity_id": "p4:9101:43",
+   "held_out": false,
+   "index": 43,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.154
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3645406647523231205
+  },
+  {
+   "address": "10.0.23.18",
+   "client_seed": 48681766,
+   "entity_id": "p4:9101:44",
+   "held_out": false,
+   "index": 44,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.12
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 7783912449533737302
+  },
+  {
+   "address": "10.0.19.23",
+   "client_seed": 1023809936,
+   "entity_id": "p4:9101:45",
+   "held_out": false,
+   "index": 45,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.097
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 9101509860174750899
+  },
+  {
+   "address": "10.0.21.172",
+   "client_seed": 594598667,
+   "entity_id": "p4:9101:46",
+   "held_out": false,
+   "index": 46,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.063
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2915292549841831110
+  },
+  {
+   "address": "10.0.21.6",
+   "client_seed": 1650223189,
+   "entity_id": "p4:9101:47",
+   "held_out": false,
+   "index": 47,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.978
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 36101567118155935
+  },
+  {
+   "address": "10.0.23.32",
+   "client_seed": 1518670858,
+   "entity_id": "p4:9101:48",
+   "held_out": false,
+   "index": 48,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.223
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3825961570972922554
+  },
+  {
+   "address": "10.0.19.49",
+   "client_seed": 233031752,
+   "entity_id": "p4:9101:49",
+   "held_out": false,
+   "index": 49,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.876
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3852348145209837500
+  },
+  {
+   "address": "10.0.28.43",
+   "client_seed": 874987730,
+   "entity_id": "p4:9101:50",
+   "held_out": false,
+   "index": 50,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "think_mean_s": 7.818
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5395587387165340108
+  },
+  {
+   "address": "10.0.20.206",
+   "client_seed": 1631595213,
+   "entity_id": "p4:9101:51",
+   "held_out": false,
+   "index": 51,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "search_user",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "think_mean_s": 7.815
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2950286894862311076
+  },
+  {
+   "address": "10.0.16.235",
+   "client_seed": 1258169698,
+   "entity_id": "p4:9101:52",
+   "held_out": false,
+   "index": 52,
+   "kind_or_family": "api_bulk",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "api_bulk",
+   "params": {
+    "endpoints": [
+     2,
+     3
+    ],
+    "rps": [
+     15.0,
+     20.0
+    ]
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2362553579190064865
+  },
+  {
+   "address": "10.0.26.114",
+   "client_seed": 455032965,
+   "entity_id": "p4:9101:53",
+   "held_out": false,
+   "index": 53,
+   "kind_or_family": "crawler_polite",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "crawler_polite",
+   "params": {
+    "level": 30,
+    "rps": [
+     2.0,
+     5.0
+    ]
+   },
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 2958587333354355454
+  },
+  {
+   "address": "10.0.29.247",
+   "client_seed": 1136786940,
+   "entity_id": "p4:9101:54",
+   "held_out": false,
+   "index": 54,
+   "kind_or_family": "uploader",
+   "mechanism": null,
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 744728914729445590
+  },
+  {
+   "address": "10.0.23.51",
+   "client_seed": 1909968793,
+   "entity_id": "p4:9101:55",
+   "held_out": false,
+   "index": 55,
+   "kind_or_family": "uploader",
+   "mechanism": null,
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 8810022048511378674
+  },
+  {
+   "address": "10.0.17.23",
+   "client_seed": 1030266004,
+   "entity_id": "p4:9101:56",
+   "held_out": false,
+   "index": 56,
+   "kind_or_family": "uploader",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 3924838288604864374
+  },
+  {
+   "address": "10.0.21.184",
+   "client_seed": 1303958287,
+   "entity_id": "p4:9101:57",
+   "held_out": false,
+   "index": 57,
+   "kind_or_family": "uploader",
+   "mechanism": null,
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 1756214349122215058
+  },
+  {
+   "address": "10.0.28.105",
+   "client_seed": 879035815,
+   "entity_id": "p4:9101:58",
+   "held_out": false,
+   "index": 58,
+   "kind_or_family": "slow_uploader",
+   "mechanism": null,
+   "namespace": "p4n4_rate_16kbit",
+   "netem": "rate_16kbit",
+   "p4_role": "slow_uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "rate_Bps": 2000,
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5500075383457377086
+  },
+  {
+   "address": "10.0.19.159",
+   "client_seed": 62120756,
+   "entity_id": "p4:9101:59",
+   "held_out": false,
+   "index": 59,
+   "kind_or_family": "slow_uploader",
+   "mechanism": null,
+   "namespace": "p4n5_rate_16kbit",
+   "netem": "rate_16kbit",
+   "p4_role": "slow_uploader",
+   "params": {
+    "body_bytes": [
+     200,
+     2000000
+    ],
+    "path": "/upload",
+    "rate_Bps": 2000,
+    "think_s": [
+     4.0,
+     10.0
+    ]
+   },
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 7722768060212322782
+  },
+  {
+   "address": "10.0.17.233",
+   "client_seed": 251737927,
+   "entity_id": "p4:9101:60",
+   "held_out": false,
+   "index": 60,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2466716937798002220
+  },
+  {
+   "address": "10.0.23.12",
+   "client_seed": 1528607732,
+   "entity_id": "p4:9101:61",
+   "held_out": false,
+   "index": 61,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 800178532516399124
+  },
+  {
+   "address": "10.0.27.193",
+   "client_seed": 417609584,
+   "entity_id": "p4:9101:62",
+   "held_out": false,
+   "index": 62,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1388800837014460454
+  },
+  {
+   "address": "10.0.19.210",
+   "client_seed": 1744384499,
+   "entity_id": "p4:9101:63",
+   "held_out": false,
+   "index": 63,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6147585778381714411
+  },
+  {
+   "address": "10.0.29.85",
+   "client_seed": 1013860445,
+   "entity_id": "p4:9101:64",
+   "held_out": false,
+   "index": 64,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7077858563715918570
+  },
+  {
+   "address": "10.0.28.93",
+   "client_seed": 360200125,
+   "entity_id": "p4:9101:65",
+   "held_out": false,
+   "index": 65,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1407705663220696993
+  },
+  {
+   "address": "10.0.21.139",
+   "client_seed": 1515189943,
+   "entity_id": "p4:9101:66",
+   "held_out": false,
+   "index": 66,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1945619232568835947
+  },
+  {
+   "address": "10.0.28.99",
+   "client_seed": 394895073,
+   "entity_id": "p4:9101:67",
+   "held_out": false,
+   "index": 67,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7510094166493850643
+  },
+  {
+   "address": "10.0.18.156",
+   "client_seed": 659063000,
+   "entity_id": "p4:9101:68",
+   "held_out": false,
+   "index": 68,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1860364394971050980
+  },
+  {
+   "address": "10.0.26.107",
+   "client_seed": 2057261233,
+   "entity_id": "p4:9101:69",
+   "held_out": false,
+   "index": 69,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3591555735664820602
+  },
+  {
+   "address": "10.0.20.132",
+   "client_seed": 957976346,
+   "entity_id": "p4:9101:70",
+   "held_out": false,
+   "index": 70,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7758949093701460373
+  },
+  {
+   "address": "10.0.23.160",
+   "client_seed": 1252648963,
+   "entity_id": "p4:9101:71",
+   "held_out": false,
+   "index": 71,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 507776951166590924
+  },
+  {
+   "address": "10.0.31.197",
+   "client_seed": 22759046,
+   "entity_id": "p4:9101:72",
+   "held_out": false,
+   "index": 72,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6228264178210955035
+  },
+  {
+   "address": "10.0.22.248",
+   "client_seed": 453100783,
+   "entity_id": "p4:9101:73",
+   "held_out": false,
+   "index": 73,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7089228435690417682
+  },
+  {
+   "address": "10.0.22.65",
+   "client_seed": 651615602,
+   "entity_id": "p4:9101:74",
+   "held_out": false,
+   "index": 74,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6262610053442459061
+  },
+  {
+   "address": "10.0.21.155",
+   "client_seed": 395502739,
+   "entity_id": "p4:9101:75",
+   "held_out": false,
+   "index": 75,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8791206745678935675
+  },
+  {
+   "address": "10.0.23.194",
+   "client_seed": 530301903,
+   "entity_id": "p4:9101:76",
+   "held_out": false,
+   "index": 76,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7821752487091230571
+  },
+  {
+   "address": "10.0.22.43",
+   "client_seed": 324007820,
+   "entity_id": "p4:9101:77",
+   "held_out": false,
+   "index": 77,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1915146330779432201
+  },
+  {
+   "address": "10.0.21.108",
+   "client_seed": 786527701,
+   "entity_id": "p4:9101:78",
+   "held_out": false,
+   "index": 78,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6431404987403058058
+  },
+  {
+   "address": "10.0.23.170",
+   "client_seed": 1768996480,
+   "entity_id": "p4:9101:79",
+   "held_out": false,
+   "index": 79,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2411791405112233040
+  },
+  {
+   "address": "10.0.26.147",
+   "client_seed": 1997800080,
+   "entity_id": "p4:9101:80",
+   "held_out": false,
+   "index": 80,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6428290711699108902
+  },
+  {
+   "address": "10.0.19.204",
+   "client_seed": 1540876651,
+   "entity_id": "p4:9101:81",
+   "held_out": false,
+   "index": 81,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 425340374165940123
+  },
+  {
+   "address": "10.0.23.239",
+   "client_seed": 1199863949,
+   "entity_id": "p4:9101:82",
+   "held_out": false,
+   "index": 82,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5642290722219369325
+  },
+  {
+   "address": "10.0.30.53",
+   "client_seed": 948086533,
+   "entity_id": "p4:9101:83",
+   "held_out": false,
+   "index": 83,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7855885125726958159
+  },
+  {
+   "address": "10.0.24.88",
+   "client_seed": 901658260,
+   "entity_id": "p4:9101:84",
+   "held_out": false,
+   "index": 84,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8786973336139390233
+  },
+  {
+   "address": "10.0.21.212",
+   "client_seed": 402009487,
+   "entity_id": "p4:9101:85",
+   "held_out": false,
+   "index": 85,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6579933126342136730
+  },
+  {
+   "address": "10.0.25.114",
+   "client_seed": 412563006,
+   "entity_id": "p4:9101:86",
+   "held_out": false,
+   "index": 86,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6534544577980489926
+  },
+  {
+   "address": "10.0.28.222",
+   "client_seed": 10054284,
+   "entity_id": "p4:9101:87",
+   "held_out": false,
+   "index": 87,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2852470190731359030
+  },
+  {
+   "address": "10.0.30.249",
+   "client_seed": 154773060,
+   "entity_id": "p4:9101:88",
+   "held_out": false,
+   "index": 88,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8829557056213376861
+  },
+  {
+   "address": "10.0.18.252",
+   "client_seed": 1820590086,
+   "entity_id": "p4:9101:89",
+   "held_out": false,
+   "index": 89,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 920642557845831517
+  },
+  {
+   "address": "10.0.24.207",
+   "client_seed": 1182554351,
+   "entity_id": "p4:9101:90",
+   "held_out": false,
+   "index": 90,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7869159601894387139
+  },
+  {
+   "address": "10.0.31.235",
+   "client_seed": 1349404908,
+   "entity_id": "p4:9101:91",
+   "held_out": false,
+   "index": 91,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5710535314692204021
+  },
+  {
+   "address": "10.0.21.145",
+   "client_seed": 781419863,
+   "entity_id": "p4:9101:92",
+   "held_out": false,
+   "index": 92,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 893273988203451084
+  },
+  {
+   "address": "10.0.16.239",
+   "client_seed": 7295273,
+   "entity_id": "p4:9101:93",
+   "held_out": false,
+   "index": 93,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 4899417367693272019
+  },
+  {
+   "address": "10.0.23.214",
+   "client_seed": 1405909230,
+   "entity_id": "p4:9101:94",
+   "held_out": false,
+   "index": 94,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5677282084955288648
+  },
+  {
+   "address": "10.0.22.104",
+   "client_seed": 1994203809,
+   "entity_id": "p4:9101:95",
+   "held_out": false,
+   "index": 95,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8728381043761360697
+  },
+  {
+   "address": "10.0.25.209",
+   "client_seed": 1310186555,
+   "entity_id": "p4:9101:96",
+   "held_out": false,
+   "index": 96,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6879370769503715461
+  },
+  {
+   "address": "10.0.28.40",
+   "client_seed": 1449086700,
+   "entity_id": "p4:9101:97",
+   "held_out": false,
+   "index": 97,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3834769477209586404
+  },
+  {
+   "address": "10.0.23.19",
+   "client_seed": 238387040,
+   "entity_id": "p4:9101:98",
+   "held_out": false,
+   "index": 98,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 4910866517794897423
+  },
+  {
+   "address": "10.0.20.33",
+   "client_seed": 2017684668,
+   "entity_id": "p4:9101:99",
+   "held_out": false,
+   "index": 99,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7381915526722906963
+  },
+  {
+   "address": "10.0.21.50",
+   "client_seed": 2078007895,
+   "entity_id": "p4:9101:100",
+   "held_out": false,
+   "index": 100,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 759191754157203664
+  },
+  {
+   "address": "10.0.18.233",
+   "client_seed": 2012145467,
+   "entity_id": "p4:9101:101",
+   "held_out": false,
+   "index": 101,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7967811165048438111
+  },
+  {
+   "address": "10.0.30.63",
+   "client_seed": 1259533953,
+   "entity_id": "p4:9101:102",
+   "held_out": false,
+   "index": 102,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8313864101519205222
+  },
+  {
+   "address": "10.0.29.145",
+   "client_seed": 663800166,
+   "entity_id": "p4:9101:103",
+   "held_out": false,
+   "index": 103,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6233334083196296220
+  },
+  {
+   "address": "10.0.17.227",
+   "client_seed": 916876020,
+   "entity_id": "p4:9101:104",
+   "held_out": false,
+   "index": 104,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6873587127504886210
+  },
+  {
+   "address": "10.0.17.118",
+   "client_seed": 791318786,
+   "entity_id": "p4:9101:105",
+   "held_out": false,
+   "index": 105,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6495560363410565849
+  },
+  {
+   "address": "10.0.17.85",
+   "client_seed": 1930725442,
+   "entity_id": "p4:9101:106",
+   "held_out": false,
+   "index": 106,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7159138883332719842
+  },
+  {
+   "address": "10.0.26.197",
+   "client_seed": 353123222,
+   "entity_id": "p4:9101:107",
+   "held_out": false,
+   "index": 107,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7460479387403236347
+  },
+  {
+   "address": "10.0.23.33",
+   "client_seed": 643523152,
+   "entity_id": "p4:9101:108",
+   "held_out": false,
+   "index": 108,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5543281871624248895
+  },
+  {
+   "address": "10.0.29.60",
+   "client_seed": 1410558786,
+   "entity_id": "p4:9101:109",
+   "held_out": false,
+   "index": 109,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5955122399683785191
+  },
+  {
+   "address": "10.0.21.132",
+   "client_seed": 728340105,
+   "entity_id": "p4:9101:110",
+   "held_out": false,
+   "index": 110,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 143242722958842900
+  },
+  {
+   "address": "10.0.16.37",
+   "client_seed": 77518551,
+   "entity_id": "p4:9101:111",
+   "held_out": false,
+   "index": 111,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 769344222023317436
+  },
+  {
+   "address": "10.0.30.52",
+   "client_seed": 2109684169,
+   "entity_id": "p4:9101:112",
+   "held_out": false,
+   "index": 112,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2109225008863200195
+  },
+  {
+   "address": "10.0.17.65",
+   "client_seed": 550968539,
+   "entity_id": "p4:9101:113",
+   "held_out": false,
+   "index": 113,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3633546835393059354
+  },
+  {
+   "address": "10.0.19.208",
+   "client_seed": 1046149430,
+   "entity_id": "p4:9101:114",
+   "held_out": false,
+   "index": 114,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2750730798456225906
+  },
+  {
+   "address": "10.0.31.157",
+   "client_seed": 1401076669,
+   "entity_id": "p4:9101:115",
+   "held_out": false,
+   "index": 115,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8425732235821024917
+  },
+  {
+   "address": "10.0.27.3",
+   "client_seed": 634862327,
+   "entity_id": "p4:9101:116",
+   "held_out": false,
+   "index": 116,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7868546842148754603
+  },
+  {
+   "address": "10.0.18.58",
+   "client_seed": 1433968306,
+   "entity_id": "p4:9101:117",
+   "held_out": false,
+   "index": 117,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7284067369692009000
+  },
+  {
+   "address": "10.0.16.10",
+   "client_seed": 123769990,
+   "entity_id": "p4:9101:118",
+   "held_out": false,
+   "index": 118,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3349917152446988717
+  },
+  {
+   "address": "10.0.27.103",
+   "client_seed": 1823101589,
+   "entity_id": "p4:9101:119",
+   "held_out": false,
+   "index": 119,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 35228626186919962
+  },
+  {
+   "address": "10.0.19.196",
+   "client_seed": 557393688,
+   "entity_id": "p4:9101:120",
+   "held_out": false,
+   "index": 120,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3844155518288941850
+  },
+  {
+   "address": "10.0.17.34",
+   "client_seed": 2057933593,
+   "entity_id": "p4:9101:121",
+   "held_out": false,
+   "index": 121,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1059512925479519590
+  },
+  {
+   "address": "10.0.21.59",
+   "client_seed": 1888391961,
+   "entity_id": "p4:9101:122",
+   "held_out": false,
+   "index": 122,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6902841107782744312
+  },
+  {
+   "address": "10.0.24.153",
+   "client_seed": 1827038865,
+   "entity_id": "p4:9101:123",
+   "held_out": false,
+   "index": 123,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2744602290806895306
+  },
+  {
+   "address": "10.0.20.223",
+   "client_seed": 1679690725,
+   "entity_id": "p4:9101:124",
+   "held_out": false,
+   "index": 124,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6653799176452696995
+  },
+  {
+   "address": "10.0.25.36",
+   "client_seed": 507467606,
+   "entity_id": "p4:9101:125",
+   "held_out": false,
+   "index": 125,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1470264802091597125
+  },
+  {
+   "address": "10.0.17.201",
+   "client_seed": 1778723185,
+   "entity_id": "p4:9101:126",
+   "held_out": false,
+   "index": 126,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3164329679395290448
+  },
+  {
+   "address": "10.0.30.125",
+   "client_seed": 363875394,
+   "entity_id": "p4:9101:127",
+   "held_out": false,
+   "index": 127,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7793131542716525059
+  },
+  {
+   "address": "10.0.18.114",
+   "client_seed": 1371737803,
+   "entity_id": "p4:9101:128",
+   "held_out": false,
+   "index": 128,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7902168132687563314
+  },
+  {
+   "address": "10.0.25.60",
+   "client_seed": 444447543,
+   "entity_id": "p4:9101:129",
+   "held_out": false,
+   "index": 129,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1556433787824950217
+  },
+  {
+   "address": "10.0.23.66",
+   "client_seed": 1768539757,
+   "entity_id": "p4:9101:130",
+   "held_out": false,
+   "index": 130,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1395286579845608061
+  },
+  {
+   "address": "10.0.21.18",
+   "client_seed": 2050769469,
+   "entity_id": "p4:9101:131",
+   "held_out": false,
+   "index": 131,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 4715181163352718505
+  },
+  {
+   "address": "10.0.19.6",
+   "client_seed": 2055169252,
+   "entity_id": "p4:9101:132",
+   "held_out": false,
+   "index": 132,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 449047043201625687
+  },
+  {
+   "address": "10.0.23.168",
+   "client_seed": 932835040,
+   "entity_id": "p4:9101:133",
+   "held_out": false,
+   "index": 133,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3875168376494904150
+  },
+  {
+   "address": "10.0.29.235",
+   "client_seed": 1000120596,
+   "entity_id": "p4:9101:134",
+   "held_out": false,
+   "index": 134,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5413646597568491843
+  },
+  {
+   "address": "10.0.24.196",
+   "client_seed": 833389172,
+   "entity_id": "p4:9101:135",
+   "held_out": false,
+   "index": 135,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5841506764654006087
+  },
+  {
+   "address": "10.0.24.116",
+   "client_seed": 1346133737,
+   "entity_id": "p4:9101:136",
+   "held_out": false,
+   "index": 136,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8197442800412365702
+  },
+  {
+   "address": "10.0.22.196",
+   "client_seed": 1181764319,
+   "entity_id": "p4:9101:137",
+   "held_out": false,
+   "index": 137,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2895750348923862795
+  },
+  {
+   "address": "10.0.26.123",
+   "client_seed": 1566694873,
+   "entity_id": "p4:9101:138",
+   "held_out": false,
+   "index": 138,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5484214671860378500
+  },
+  {
+   "address": "10.0.26.69",
+   "client_seed": 2104278208,
+   "entity_id": "p4:9101:139",
+   "held_out": false,
+   "index": 139,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3721273781377920232
+  },
+  {
+   "address": "10.0.20.65",
+   "client_seed": 1304391734,
+   "entity_id": "p4:9101:140",
+   "held_out": false,
+   "index": 140,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6271611115166192064
+  },
+  {
+   "address": "10.0.23.54",
+   "client_seed": 1382090840,
+   "entity_id": "p4:9101:141",
+   "held_out": false,
+   "index": 141,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2004027612796985793
+  },
+  {
+   "address": "10.0.20.78",
+   "client_seed": 1084251698,
+   "entity_id": "p4:9101:142",
+   "held_out": false,
+   "index": 142,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 9042007311752384007
+  },
+  {
+   "address": "10.0.24.181",
+   "client_seed": 2143221039,
+   "entity_id": "p4:9101:143",
+   "held_out": false,
+   "index": 143,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3018563336414478205
+  },
+  {
+   "address": "10.0.23.249",
+   "client_seed": 580806236,
+   "entity_id": "p4:9101:144",
+   "held_out": false,
+   "index": 144,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5783027349815374217
+  },
+  {
+   "address": "10.0.28.160",
+   "client_seed": 500016956,
+   "entity_id": "p4:9101:145",
+   "held_out": false,
+   "index": 145,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 2073250595292077599
+  },
+  {
+   "address": "10.0.25.42",
+   "client_seed": 1694570282,
+   "entity_id": "p4:9101:146",
+   "held_out": false,
+   "index": 146,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7687253650332041216
+  },
+  {
+   "address": "10.0.20.89",
+   "client_seed": 1297193260,
+   "entity_id": "p4:9101:147",
+   "held_out": false,
+   "index": 147,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 1178441475060863476
+  },
+  {
+   "address": "10.0.29.70",
+   "client_seed": 228287585,
+   "entity_id": "p4:9101:148",
+   "held_out": false,
+   "index": 148,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3501758935405043522
+  },
+  {
+   "address": "10.0.21.156",
+   "client_seed": 2031963675,
+   "entity_id": "p4:9101:149",
+   "held_out": false,
+   "index": 149,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5771491905553060591
+  },
+  {
+   "address": "10.0.17.21",
+   "client_seed": 1270008344,
+   "entity_id": "p4:9101:150",
+   "held_out": false,
+   "index": 150,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5025802921182236162
+  },
+  {
+   "address": "10.0.20.64",
+   "client_seed": 260824095,
+   "entity_id": "p4:9101:151",
+   "held_out": false,
+   "index": 151,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3490690756380199468
+  },
+  {
+   "address": "10.0.21.51",
+   "client_seed": 1396791003,
+   "entity_id": "p4:9101:152",
+   "held_out": false,
+   "index": 152,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5265286931956209140
+  },
+  {
+   "address": "10.0.20.76",
+   "client_seed": 987766767,
+   "entity_id": "p4:9101:153",
+   "held_out": false,
+   "index": 153,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 572389906730160592
+  },
+  {
+   "address": "10.0.24.129",
+   "client_seed": 688541030,
+   "entity_id": "p4:9101:154",
+   "held_out": false,
+   "index": 154,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 7643246084100289390
+  },
+  {
+   "address": "10.0.31.245",
+   "client_seed": 2087363785,
+   "entity_id": "p4:9101:155",
+   "held_out": false,
+   "index": 155,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n0_broadband",
+   "netem": "broadband",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 6385216777632075349
+  },
+  {
+   "address": "10.0.22.31",
+   "client_seed": 1896143498,
+   "entity_id": "p4:9101:156",
+   "held_out": false,
+   "index": 156,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3206684547829019553
+  },
+  {
+   "address": "10.0.16.99",
+   "client_seed": 561018658,
+   "entity_id": "p4:9101:157",
+   "held_out": false,
+   "index": 157,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n3_perfect",
+   "netem": "perfect",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 8979347681939037223
+  },
+  {
+   "address": "10.0.24.227",
+   "client_seed": 1136876802,
+   "entity_id": "p4:9101:158",
+   "held_out": false,
+   "index": 158,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n2_mobile_bad",
+   "netem": "mobile_bad",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 3597534782961684272
+  },
+  {
+   "address": "10.0.20.105",
+   "client_seed": 756981287,
+   "entity_id": "p4:9101:159",
+   "held_out": false,
+   "index": 159,
+   "kind_or_family": "slowloris",
+   "mechanism": "conns",
+   "namespace": "p4n1_mobile_3g",
+   "netem": "mobile_3g",
+   "p4_role": "attack",
+   "params": {
+    "conns": 6,
+    "header_every_s": [
+     10.0,
+     40.0
+    ],
+    "line_max_bytes": 32,
+    "port": 80
+   },
+   "port": 80,
+   "role": "attack",
+   "schedule": {
+    "phase": "loris",
+    "start_s": 30.0,
+    "stop_s": 240.0
+   },
+   "subseed": 5309226507744862690
+  }
+ ],
+ "family": "loris",
+ "format": "p4-run/1",
+ "gunicorn": {
+  "argv": [
+   "taskset",
+   "-c",
+   "0-1",
+   "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+   "-m",
+   "gunicorn",
+   "-c",
+   "/home/artur/checkouts/ddos-mitigation-6c1c6d62/gunicorn_profile_r.py",
+   "--chdir",
+   "/home/artur/checkouts/ddos-mitigation-6c1c6d62"
+  ],
+  "env": {
+   "L7_CALIBRATION": "bench/calibration/ddos-mitigation-2026-11-16.json"
+  },
+  "log": "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/gunicorn.log"
+ },
+ "halvings": 0,
+ "keep_awake": true,
+ "kill_file": "/run/l7v2/kill",
+ "launches": [
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1959328638",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.532}",
+    "--source",
+    "10.0.19.254",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_0.csv"
+   ],
+   "entity_id": "p4:9101:0",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1212052243",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.079}",
+    "--source",
+    "10.0.23.177",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_1.csv"
+   ],
+   "entity_id": "p4:9101:1",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1226708082",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.598}",
+    "--source",
+    "10.0.20.141",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_2.csv"
+   ],
+   "entity_id": "p4:9101:2",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1187702070",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.84}",
+    "--source",
+    "10.0.19.77",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_3.csv"
+   ],
+   "entity_id": "p4:9101:3",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "453011041",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.086}",
+    "--source",
+    "10.0.18.95",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_4.csv"
+   ],
+   "entity_id": "p4:9101:4",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "63455066",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.295}",
+    "--source",
+    "10.0.23.212",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_5.csv"
+   ],
+   "entity_id": "p4:9101:5",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1773803533",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.118}",
+    "--source",
+    "10.0.21.110",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_6.csv"
+   ],
+   "entity_id": "p4:9101:6",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1156883800",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.155}",
+    "--source",
+    "10.0.27.69",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_7.csv"
+   ],
+   "entity_id": "p4:9101:7",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "375061622",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.606}",
+    "--source",
+    "10.0.24.161",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_8.csv"
+   ],
+   "entity_id": "p4:9101:8",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "46403178",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.339}",
+    "--source",
+    "10.0.26.196",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_9.csv"
+   ],
+   "entity_id": "p4:9101:9",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1948522057",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.129}",
+    "--source",
+    "10.0.26.0",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_10.csv"
+   ],
+   "entity_id": "p4:9101:10",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "33791203",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.632}",
+    "--source",
+    "10.0.25.176",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_11.csv"
+   ],
+   "entity_id": "p4:9101:11",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1766887397",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.018}",
+    "--source",
+    "10.0.19.102",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_12.csv"
+   ],
+   "entity_id": "p4:9101:12",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1269784931",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.842}",
+    "--source",
+    "10.0.26.74",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_13.csv"
+   ],
+   "entity_id": "p4:9101:13",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1717035896",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.265}",
+    "--source",
+    "10.0.27.225",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_14.csv"
+   ],
+   "entity_id": "p4:9101:14",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1565474514",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.664}",
+    "--source",
+    "10.0.19.100",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_15.csv"
+   ],
+   "entity_id": "p4:9101:15",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "80946481",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.76}",
+    "--source",
+    "10.0.19.213",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_16.csv"
+   ],
+   "entity_id": "p4:9101:16",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1926274914",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.141}",
+    "--source",
+    "10.0.26.164",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_17.csv"
+   ],
+   "entity_id": "p4:9101:17",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "16309897",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.29}",
+    "--source",
+    "10.0.29.243",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_18.csv"
+   ],
+   "entity_id": "p4:9101:18",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "2056549388",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.147}",
+    "--source",
+    "10.0.17.193",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_19.csv"
+   ],
+   "entity_id": "p4:9101:19",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "880497007",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.932}",
+    "--source",
+    "10.0.23.94",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_20.csv"
+   ],
+   "entity_id": "p4:9101:20",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "368340750",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.57}",
+    "--source",
+    "10.0.19.1",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_21.csv"
+   ],
+   "entity_id": "p4:9101:21",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "655612190",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.849}",
+    "--source",
+    "10.0.30.167",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_22.csv"
+   ],
+   "entity_id": "p4:9101:22",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1721128927",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.397}",
+    "--source",
+    "10.0.21.4",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_23.csv"
+   ],
+   "entity_id": "p4:9101:23",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1843701691",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.481}",
+    "--source",
+    "10.0.17.222",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_24.csv"
+   ],
+   "entity_id": "p4:9101:24",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1810663915",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.516}",
+    "--source",
+    "10.0.20.142",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_25.csv"
+   ],
+   "entity_id": "p4:9101:25",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1588866533",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.114}",
+    "--source",
+    "10.0.17.170",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_26.csv"
+   ],
+   "entity_id": "p4:9101:26",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1489239080",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.91}",
+    "--source",
+    "10.0.21.254",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_27.csv"
+   ],
+   "entity_id": "p4:9101:27",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "372586968",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.621}",
+    "--source",
+    "10.0.20.159",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_28.csv"
+   ],
+   "entity_id": "p4:9101:28",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "2008573577",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.499}",
+    "--source",
+    "10.0.28.242",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_29.csv"
+   ],
+   "entity_id": "p4:9101:29",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1256008831",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.994}",
+    "--source",
+    "10.0.22.199",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_30.csv"
+   ],
+   "entity_id": "p4:9101:30",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1249301182",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.733}",
+    "--source",
+    "10.0.22.227",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_31.csv"
+   ],
+   "entity_id": "p4:9101:31",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "356375759",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.639}",
+    "--source",
+    "10.0.22.41",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_32.csv"
+   ],
+   "entity_id": "p4:9101:32",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1456572934",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.879}",
+    "--source",
+    "10.0.29.208",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_33.csv"
+   ],
+   "entity_id": "p4:9101:33",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "964323687",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.987}",
+    "--source",
+    "10.0.19.38",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_34.csv"
+   ],
+   "entity_id": "p4:9101:34",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "268962894",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.339}",
+    "--source",
+    "10.0.19.112",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_35.csv"
+   ],
+   "entity_id": "p4:9101:35",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "434069931",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.299}",
+    "--source",
+    "10.0.23.100",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_36.csv"
+   ],
+   "entity_id": "p4:9101:36",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "954457769",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.388}",
+    "--source",
+    "10.0.23.237",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_37.csv"
+   ],
+   "entity_id": "p4:9101:37",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1840648422",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.364}",
+    "--source",
+    "10.0.27.47",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_38.csv"
+   ],
+   "entity_id": "p4:9101:38",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "594990077",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.849}",
+    "--source",
+    "10.0.24.71",
+    "--kind",
+    "tpcw_browsing",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_39.csv"
+   ],
+   "entity_id": "p4:9101:39",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "329521199",
+    "--params",
+    "{\"first_visit_s\": [0.0, 60.0], \"level\": 30, \"nav\": \"tpcw:browsing\", \"users\": 12}",
+    "--source",
+    "10.0.24.208",
+    "--kind",
+    "cgnat_browsers",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_40.csv"
+   ],
+   "entity_id": "p4:9101:40",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "853872309",
+    "--params",
+    "{\"first_visit_s\": [0.0, 60.0], \"level\": 30, \"nav\": \"tpcw:browsing\", \"users\": 24}",
+    "--source",
+    "10.0.22.242",
+    "--kind",
+    "cgnat_browsers",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_41.csv"
+   ],
+   "entity_id": "p4:9101:41",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "329386781",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.965}",
+    "--source",
+    "10.0.22.77",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_42.csv"
+   ],
+   "entity_id": "p4:9101:42",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1880030350",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.154}",
+    "--source",
+    "10.0.27.224",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_43.csv"
+   ],
+   "entity_id": "p4:9101:43",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "48681766",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.12}",
+    "--source",
+    "10.0.23.18",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_44.csv"
+   ],
+   "entity_id": "p4:9101:44",
+   "ns": "p4n1_mobile_3g",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1023809936",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.097}",
+    "--source",
+    "10.0.19.23",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_45.csv"
+   ],
+   "entity_id": "p4:9101:45",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "594598667",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.063}",
+    "--source",
+    "10.0.21.172",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_46.csv"
+   ],
+   "entity_id": "p4:9101:46",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1650223189",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.978}",
+    "--source",
+    "10.0.21.6",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_47.csv"
+   ],
+   "entity_id": "p4:9101:47",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1518670858",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.223}",
+    "--source",
+    "10.0.23.32",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_48.csv"
+   ],
+   "entity_id": "p4:9101:48",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "233031752",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.876}",
+    "--source",
+    "10.0.19.49",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_49.csv"
+   ],
+   "entity_id": "p4:9101:49",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "874987730",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 30, \"think_mean_s\": 7.818}",
+    "--source",
+    "10.0.28.43",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_50.csv"
+   ],
+   "entity_id": "p4:9101:50",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1631595213",
+    "--params",
+    "{\"first_visit_s\": [0.0, 10.0], \"level\": 60, \"think_mean_s\": 7.815}",
+    "--source",
+    "10.0.20.206",
+    "--kind",
+    "search_user",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_51.csv"
+   ],
+   "entity_id": "p4:9101:51",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1258169698",
+    "--params",
+    "{\"endpoints\": [2, 3], \"rps\": [15.0, 20.0]}",
+    "--source",
+    "10.0.16.235",
+    "--kind",
+    "api_bulk",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_52.csv"
+   ],
+   "entity_id": "p4:9101:52",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "443",
+    "--duration",
+    "270.0",
+    "--seed",
+    "455032965",
+    "--params",
+    "{\"level\": 30, \"rps\": [2.0, 5.0]}",
+    "--source",
+    "10.0.26.114",
+    "--kind",
+    "crawler_polite",
+    "--records",
+    "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/records/p4_9101_53.csv"
+   ],
+   "entity_id": "p4:9101:53",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1136786940",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.29.247",
+    "--kind",
+    "uploader"
+   ],
+   "entity_id": "p4:9101:54",
+   "ns": "p4n0_broadband",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1909968793",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.23.51",
+    "--kind",
+    "uploader"
+   ],
+   "entity_id": "p4:9101:55",
+   "ns": "p4n2_mobile_bad",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1030266004",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.17.23",
+    "--kind",
+    "uploader"
+   ],
+   "entity_id": "p4:9101:56",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "1303958287",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.21.184",
+    "--kind",
+    "uploader"
+   ],
+   "entity_id": "p4:9101:57",
+   "ns": "p4n3_perfect",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "879035815",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"rate_Bps\": 2000, \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.28.105",
+    "--kind",
+    "slow_uploader"
+   ],
+   "entity_id": "p4:9101:58",
+   "ns": "p4n4_rate_16kbit",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "7",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "benign",
+    "--host",
+    "10.0.0.1",
+    "--port",
+    "80",
+    "--duration",
+    "270.0",
+    "--seed",
+    "62120756",
+    "--params",
+    "{\"body_bytes\": [200, 2000000], \"path\": \"/upload\", \"rate_Bps\": 2000, \"think_s\": [4.0, 10.0]}",
+    "--source",
+    "10.0.19.159",
+    "--kind",
+    "slow_uploader"
+   ],
+   "entity_id": "p4:9101:59",
+   "ns": "p4n5_rate_16kbit",
+   "role": "benign",
+   "start_s": 0.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "3-6",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "attack",
+    "--family",
+    "slowloris",
+    "--host",
+    "10.0.0.1",
+    "--duration",
+    "210.0",
+    "--group",
+    "{\"sources\": [{\"entity_id\": \"p4:9101:60\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 251737927, \"source\": \"10.0.17.233\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_60.json\"}, {\"entity_id\": \"p4:9101:61\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1528607732, \"source\": \"10.0.23.12\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_61.json\"}, {\"entity_id\": \"p4:9101:63\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1744384499, \"source\": \"10.0.19.210\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_63.json\"}, {\"entity_id\": \"p4:9101:77\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 324007820, \"source\": \"10.0.22.43\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_77.json\"}, {\"entity_id\": \"p4:9101:85\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 402009487, \"source\": \"10.0.21.212\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_85.json\"}, {\"entity_id\": \"p4:9101:89\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1820590086, \"source\": \"10.0.18.252\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_89.json\"}, {\"entity_id\": \"p4:9101:97\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1449086700, \"source\": \"10.0.28.40\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_97.json\"}, {\"entity_id\": \"p4:9101:108\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 643523152, \"source\": \"10.0.23.33\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_108.json\"}, {\"entity_id\": \"p4:9101:109\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1410558786, \"source\": \"10.0.29.60\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_109.json\"}, {\"entity_id\": \"p4:9101:111\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 77518551, \"source\": \"10.0.16.37\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_111.json\"}, {\"entity_id\": \"p4:9101:115\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1401076669, \"source\": \"10.0.31.157\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_115.json\"}, {\"entity_id\": \"p4:9101:119\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1823101589, \"source\": \"10.0.27.103\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_119.json\"}, {\"entity_id\": \"p4:9101:120\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 557393688, \"source\": \"10.0.19.196\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_120.json\"}, {\"entity_id\": \"p4:9101:121\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2057933593, \"source\": \"10.0.17.34\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_121.json\"}, {\"entity_id\": \"p4:9101:123\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1827038865, \"source\": \"10.0.24.153\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_123.json\"}, {\"entity_id\": \"p4:9101:125\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 507467606, \"source\": \"10.0.25.36\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_125.json\"}, {\"entity_id\": \"p4:9101:128\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1371737803, \"source\": \"10.0.18.114\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_128.json\"}, {\"entity_id\": \"p4:9101:132\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2055169252, \"source\": \"10.0.19.6\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_132.json\"}, {\"entity_id\": \"p4:9101:138\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1566694873, \"source\": \"10.0.26.123\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_138.json\"}, {\"entity_id\": \"p4:9101:139\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2104278208, \"source\": \"10.0.26.69\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_139.json\"}, {\"entity_id\": \"p4:9101:142\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1084251698, \"source\": \"10.0.20.78\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_142.json\"}, {\"entity_id\": \"p4:9101:148\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 228287585, \"source\": \"10.0.29.70\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_148.json\"}, {\"entity_id\": \"p4:9101:152\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1396791003, \"source\": \"10.0.21.51\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_152.json\"}, {\"entity_id\": \"p4:9101:156\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1896143498, \"source\": \"10.0.22.31\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_156.json\"}, {\"entity_id\": \"p4:9101:159\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 756981287, \"source\": \"10.0.20.105\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_159.json\"}]}"
+   ],
+   "entities": [
+    "p4:9101:60",
+    "p4:9101:61",
+    "p4:9101:63",
+    "p4:9101:77",
+    "p4:9101:85",
+    "p4:9101:89",
+    "p4:9101:97",
+    "p4:9101:108",
+    "p4:9101:109",
+    "p4:9101:111",
+    "p4:9101:115",
+    "p4:9101:119",
+    "p4:9101:120",
+    "p4:9101:121",
+    "p4:9101:123",
+    "p4:9101:125",
+    "p4:9101:128",
+    "p4:9101:132",
+    "p4:9101:138",
+    "p4:9101:139",
+    "p4:9101:142",
+    "p4:9101:148",
+    "p4:9101:152",
+    "p4:9101:156",
+    "p4:9101:159"
+   ],
+   "entity_id": "group:p4n1_mobile_3g",
+   "ns": "p4n1_mobile_3g",
+   "role": "attack",
+   "start_s": 30.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "3-6",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "attack",
+    "--family",
+    "slowloris",
+    "--host",
+    "10.0.0.1",
+    "--duration",
+    "210.0",
+    "--group",
+    "{\"sources\": [{\"entity_id\": \"p4:9101:62\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 417609584, \"source\": \"10.0.27.193\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_62.json\"}, {\"entity_id\": \"p4:9101:64\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1013860445, \"source\": \"10.0.29.85\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_64.json\"}, {\"entity_id\": \"p4:9101:69\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2057261233, \"source\": \"10.0.26.107\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_69.json\"}, {\"entity_id\": \"p4:9101:70\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 957976346, \"source\": \"10.0.20.132\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_70.json\"}, {\"entity_id\": \"p4:9101:71\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1252648963, \"source\": \"10.0.23.160\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_71.json\"}, {\"entity_id\": \"p4:9101:79\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1768996480, \"source\": \"10.0.23.170\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_79.json\"}, {\"entity_id\": \"p4:9101:82\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1199863949, \"source\": \"10.0.23.239\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_82.json\"}, {\"entity_id\": \"p4:9101:90\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1182554351, \"source\": \"10.0.24.207\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_90.json\"}, {\"entity_id\": \"p4:9101:93\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 7295273, \"source\": \"10.0.16.239\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_93.json\"}, {\"entity_id\": \"p4:9101:98\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 238387040, \"source\": \"10.0.23.19\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_98.json\"}, {\"entity_id\": \"p4:9101:99\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2017684668, \"source\": \"10.0.20.33\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_99.json\"}, {\"entity_id\": \"p4:9101:100\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2078007895, \"source\": \"10.0.21.50\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_100.json\"}, {\"entity_id\": \"p4:9101:107\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 353123222, \"source\": \"10.0.26.197\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_107.json\"}, {\"entity_id\": \"p4:9101:110\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 728340105, \"source\": \"10.0.21.132\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_110.json\"}, {\"entity_id\": \"p4:9101:114\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1046149430, \"source\": \"10.0.19.208\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_114.json\"}, {\"entity_id\": \"p4:9101:118\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 123769990, \"source\": \"10.0.16.10\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_118.json\"}, {\"entity_id\": \"p4:9101:130\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1768539757, \"source\": \"10.0.23.66\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_130.json\"}, {\"entity_id\": \"p4:9101:135\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 833389172, \"source\": \"10.0.24.196\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_135.json\"}, {\"entity_id\": \"p4:9101:137\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1181764319, \"source\": \"10.0.22.196\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_137.json\"}, {\"entity_id\": \"p4:9101:140\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1304391734, \"source\": \"10.0.20.65\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_140.json\"}, {\"entity_id\": \"p4:9101:145\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 500016956, \"source\": \"10.0.28.160\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_145.json\"}, {\"entity_id\": \"p4:9101:149\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2031963675, \"source\": \"10.0.21.156\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_149.json\"}, {\"entity_id\": \"p4:9101:150\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1270008344, \"source\": \"10.0.17.21\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_150.json\"}, {\"entity_id\": \"p4:9101:153\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 987766767, \"source\": \"10.0.20.76\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_153.json\"}, {\"entity_id\": \"p4:9101:158\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1136876802, \"source\": \"10.0.24.227\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_158.json\"}]}"
+   ],
+   "entities": [
+    "p4:9101:62",
+    "p4:9101:64",
+    "p4:9101:69",
+    "p4:9101:70",
+    "p4:9101:71",
+    "p4:9101:79",
+    "p4:9101:82",
+    "p4:9101:90",
+    "p4:9101:93",
+    "p4:9101:98",
+    "p4:9101:99",
+    "p4:9101:100",
+    "p4:9101:107",
+    "p4:9101:110",
+    "p4:9101:114",
+    "p4:9101:118",
+    "p4:9101:130",
+    "p4:9101:135",
+    "p4:9101:137",
+    "p4:9101:140",
+    "p4:9101:145",
+    "p4:9101:149",
+    "p4:9101:150",
+    "p4:9101:153",
+    "p4:9101:158"
+   ],
+   "entity_id": "group:p4n2_mobile_bad",
+   "ns": "p4n2_mobile_bad",
+   "role": "attack",
+   "start_s": 30.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "3-6",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "attack",
+    "--family",
+    "slowloris",
+    "--host",
+    "10.0.0.1",
+    "--duration",
+    "210.0",
+    "--group",
+    "{\"sources\": [{\"entity_id\": \"p4:9101:65\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 360200125, \"source\": \"10.0.28.93\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_65.json\"}, {\"entity_id\": \"p4:9101:72\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 22759046, \"source\": \"10.0.31.197\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_72.json\"}, {\"entity_id\": \"p4:9101:74\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 651615602, \"source\": \"10.0.22.65\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_74.json\"}, {\"entity_id\": \"p4:9101:75\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 395502739, \"source\": \"10.0.21.155\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_75.json\"}, {\"entity_id\": \"p4:9101:78\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 786527701, \"source\": \"10.0.21.108\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_78.json\"}, {\"entity_id\": \"p4:9101:81\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1540876651, \"source\": \"10.0.19.204\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_81.json\"}, {\"entity_id\": \"p4:9101:83\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 948086533, \"source\": \"10.0.30.53\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_83.json\"}, {\"entity_id\": \"p4:9101:87\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 10054284, \"source\": \"10.0.28.222\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_87.json\"}, {\"entity_id\": \"p4:9101:88\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 154773060, \"source\": \"10.0.30.249\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_88.json\"}, {\"entity_id\": \"p4:9101:91\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1349404908, \"source\": \"10.0.31.235\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_91.json\"}, {\"entity_id\": \"p4:9101:95\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1994203809, \"source\": \"10.0.22.104\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_95.json\"}, {\"entity_id\": \"p4:9101:101\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2012145467, \"source\": \"10.0.18.233\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_101.json\"}, {\"entity_id\": \"p4:9101:102\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1259533953, \"source\": \"10.0.30.63\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_102.json\"}, {\"entity_id\": \"p4:9101:103\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 663800166, \"source\": \"10.0.29.145\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_103.json\"}, {\"entity_id\": \"p4:9101:105\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 791318786, \"source\": \"10.0.17.118\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_105.json\"}, {\"entity_id\": \"p4:9101:116\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 634862327, \"source\": \"10.0.27.3\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_116.json\"}, {\"entity_id\": \"p4:9101:122\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1888391961, \"source\": \"10.0.21.59\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_122.json\"}, {\"entity_id\": \"p4:9101:124\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1679690725, \"source\": \"10.0.20.223\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_124.json\"}, {\"entity_id\": \"p4:9101:126\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1778723185, \"source\": \"10.0.17.201\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_126.json\"}, {\"entity_id\": \"p4:9101:127\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 363875394, \"source\": \"10.0.30.125\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_127.json\"}, {\"entity_id\": \"p4:9101:133\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 932835040, \"source\": \"10.0.23.168\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_133.json\"}, {\"entity_id\": \"p4:9101:134\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1000120596, \"source\": \"10.0.29.235\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_134.json\"}, {\"entity_id\": \"p4:9101:143\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2143221039, \"source\": \"10.0.24.181\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_143.json\"}, {\"entity_id\": \"p4:9101:146\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1694570282, \"source\": \"10.0.25.42\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_146.json\"}, {\"entity_id\": \"p4:9101:157\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 561018658, \"source\": \"10.0.16.99\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_157.json\"}]}"
+   ],
+   "entities": [
+    "p4:9101:65",
+    "p4:9101:72",
+    "p4:9101:74",
+    "p4:9101:75",
+    "p4:9101:78",
+    "p4:9101:81",
+    "p4:9101:83",
+    "p4:9101:87",
+    "p4:9101:88",
+    "p4:9101:91",
+    "p4:9101:95",
+    "p4:9101:101",
+    "p4:9101:102",
+    "p4:9101:103",
+    "p4:9101:105",
+    "p4:9101:116",
+    "p4:9101:122",
+    "p4:9101:124",
+    "p4:9101:126",
+    "p4:9101:127",
+    "p4:9101:133",
+    "p4:9101:134",
+    "p4:9101:143",
+    "p4:9101:146",
+    "p4:9101:157"
+   ],
+   "entity_id": "group:p4n3_perfect",
+   "ns": "p4n3_perfect",
+   "role": "attack",
+   "start_s": 30.0
+  },
+  {
+   "argv": [
+    "taskset",
+    "-c",
+    "3-6",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/bin/python",
+    "/home/artur/checkouts/ddos-mitigation-6c1c6d62/ml/l7_gen.py",
+    "--role",
+    "attack",
+    "--family",
+    "slowloris",
+    "--host",
+    "10.0.0.1",
+    "--duration",
+    "210.0",
+    "--group",
+    "{\"sources\": [{\"entity_id\": \"p4:9101:66\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1515189943, \"source\": \"10.0.21.139\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_66.json\"}, {\"entity_id\": \"p4:9101:67\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 394895073, \"source\": \"10.0.28.99\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_67.json\"}, {\"entity_id\": \"p4:9101:68\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 659063000, \"source\": \"10.0.18.156\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_68.json\"}, {\"entity_id\": \"p4:9101:73\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 453100783, \"source\": \"10.0.22.248\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_73.json\"}, {\"entity_id\": \"p4:9101:76\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 530301903, \"source\": \"10.0.23.194\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_76.json\"}, {\"entity_id\": \"p4:9101:80\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1997800080, \"source\": \"10.0.26.147\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_80.json\"}, {\"entity_id\": \"p4:9101:84\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 901658260, \"source\": \"10.0.24.88\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_84.json\"}, {\"entity_id\": \"p4:9101:86\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 412563006, \"source\": \"10.0.25.114\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_86.json\"}, {\"entity_id\": \"p4:9101:92\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 781419863, \"source\": \"10.0.21.145\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_92.json\"}, {\"entity_id\": \"p4:9101:94\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1405909230, \"source\": \"10.0.23.214\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_94.json\"}, {\"entity_id\": \"p4:9101:96\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1310186555, \"source\": \"10.0.25.209\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_96.json\"}, {\"entity_id\": \"p4:9101:104\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 916876020, \"source\": \"10.0.17.227\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_104.json\"}, {\"entity_id\": \"p4:9101:106\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1930725442, \"source\": \"10.0.17.85\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_106.json\"}, {\"entity_id\": \"p4:9101:112\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2109684169, \"source\": \"10.0.30.52\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_112.json\"}, {\"entity_id\": \"p4:9101:113\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 550968539, \"source\": \"10.0.17.65\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_113.json\"}, {\"entity_id\": \"p4:9101:117\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1433968306, \"source\": \"10.0.18.58\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_117.json\"}, {\"entity_id\": \"p4:9101:129\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 444447543, \"source\": \"10.0.25.60\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_129.json\"}, {\"entity_id\": \"p4:9101:131\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2050769469, \"source\": \"10.0.21.18\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_131.json\"}, {\"entity_id\": \"p4:9101:136\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1346133737, \"source\": \"10.0.24.116\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_136.json\"}, {\"entity_id\": \"p4:9101:141\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1382090840, \"source\": \"10.0.23.54\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_141.json\"}, {\"entity_id\": \"p4:9101:144\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 580806236, \"source\": \"10.0.23.249\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_144.json\"}, {\"entity_id\": \"p4:9101:147\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 1297193260, \"source\": \"10.0.20.89\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_147.json\"}, {\"entity_id\": \"p4:9101:151\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 260824095, \"source\": \"10.0.20.64\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_151.json\"}, {\"entity_id\": \"p4:9101:154\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 688541030, \"source\": \"10.0.24.129\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_154.json\"}, {\"entity_id\": \"p4:9101:155\", \"params\": {\"conns\": 6, \"header_every_s\": [10.0, 40.0], \"line_max_bytes\": 32, \"port\": 80}, \"port\": 80, \"seed\": 2087363785, \"source\": \"10.0.31.245\", \"stats\": \"/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris/attack_stats/p4_9101_155.json\"}]}"
+   ],
+   "entities": [
+    "p4:9101:66",
+    "p4:9101:67",
+    "p4:9101:68",
+    "p4:9101:73",
+    "p4:9101:76",
+    "p4:9101:80",
+    "p4:9101:84",
+    "p4:9101:86",
+    "p4:9101:92",
+    "p4:9101:94",
+    "p4:9101:96",
+    "p4:9101:104",
+    "p4:9101:106",
+    "p4:9101:112",
+    "p4:9101:113",
+    "p4:9101:117",
+    "p4:9101:129",
+    "p4:9101:131",
+    "p4:9101:136",
+    "p4:9101:141",
+    "p4:9101:144",
+    "p4:9101:147",
+    "p4:9101:151",
+    "p4:9101:154",
+    "p4:9101:155"
+   ],
+   "entity_id": "group:p4n0_broadband",
+   "ns": "p4n0_broadband",
+   "role": "attack",
+   "start_s": 30.0
+  }
+ ],
+ "namespaces": [
+  {
+   "addresses": [
+    "10.0.20.141",
+    "10.0.18.95",
+    "10.0.26.196",
+    "10.0.19.213",
+    "10.0.26.164",
+    "10.0.29.243",
+    "10.0.30.167",
+    "10.0.22.199",
+    "10.0.22.41",
+    "10.0.19.49",
+    "10.0.28.43",
+    "10.0.20.206",
+    "10.0.16.235",
+    "10.0.26.114",
+    "10.0.29.247",
+    "10.0.21.139",
+    "10.0.28.99",
+    "10.0.18.156",
+    "10.0.22.248",
+    "10.0.23.194",
+    "10.0.26.147",
+    "10.0.24.88",
+    "10.0.25.114",
+    "10.0.21.145",
+    "10.0.23.214",
+    "10.0.25.209",
+    "10.0.17.227",
+    "10.0.17.85",
+    "10.0.30.52",
+    "10.0.17.65",
+    "10.0.18.58",
+    "10.0.25.60",
+    "10.0.21.18",
+    "10.0.24.116",
+    "10.0.23.54",
+    "10.0.23.249",
+    "10.0.20.89",
+    "10.0.20.64",
+    "10.0.24.129",
+    "10.0.31.245"
+   ],
+   "name": "p4n0_broadband",
+   "profile": "broadband"
+  },
+  {
+   "addresses": [
+    "10.0.27.69",
+    "10.0.26.0",
+    "10.0.25.176",
+    "10.0.19.100",
+    "10.0.17.193",
+    "10.0.20.142",
+    "10.0.28.242",
+    "10.0.29.208",
+    "10.0.19.38",
+    "10.0.19.112",
+    "10.0.23.100",
+    "10.0.27.47",
+    "10.0.24.208",
+    "10.0.23.18",
+    "10.0.17.233",
+    "10.0.23.12",
+    "10.0.19.210",
+    "10.0.22.43",
+    "10.0.21.212",
+    "10.0.18.252",
+    "10.0.28.40",
+    "10.0.23.33",
+    "10.0.29.60",
+    "10.0.16.37",
+    "10.0.31.157",
+    "10.0.27.103",
+    "10.0.19.196",
+    "10.0.17.34",
+    "10.0.24.153",
+    "10.0.25.36",
+    "10.0.18.114",
+    "10.0.19.6",
+    "10.0.26.123",
+    "10.0.26.69",
+    "10.0.20.78",
+    "10.0.29.70",
+    "10.0.21.51",
+    "10.0.22.31",
+    "10.0.20.105"
+   ],
+   "name": "p4n1_mobile_3g",
+   "profile": "mobile_3g"
+  },
+  {
+   "addresses": [
+    "10.0.19.254",
+    "10.0.19.77",
+    "10.0.19.1",
+    "10.0.17.222",
+    "10.0.20.159",
+    "10.0.22.227",
+    "10.0.23.237",
+    "10.0.24.71",
+    "10.0.22.242",
+    "10.0.22.77",
+    "10.0.27.224",
+    "10.0.21.172",
+    "10.0.21.6",
+    "10.0.23.51",
+    "10.0.27.193",
+    "10.0.29.85",
+    "10.0.26.107",
+    "10.0.20.132",
+    "10.0.23.160",
+    "10.0.23.170",
+    "10.0.23.239",
+    "10.0.24.207",
+    "10.0.16.239",
+    "10.0.23.19",
+    "10.0.20.33",
+    "10.0.21.50",
+    "10.0.26.197",
+    "10.0.21.132",
+    "10.0.19.208",
+    "10.0.16.10",
+    "10.0.23.66",
+    "10.0.24.196",
+    "10.0.22.196",
+    "10.0.20.65",
+    "10.0.28.160",
+    "10.0.21.156",
+    "10.0.17.21",
+    "10.0.20.76",
+    "10.0.24.227"
+   ],
+   "name": "p4n2_mobile_bad",
+   "profile": "mobile_bad"
+  },
+  {
+   "addresses": [
+    "10.0.23.177",
+    "10.0.23.212",
+    "10.0.21.110",
+    "10.0.24.161",
+    "10.0.19.102",
+    "10.0.26.74",
+    "10.0.27.225",
+    "10.0.23.94",
+    "10.0.21.4",
+    "10.0.17.170",
+    "10.0.21.254",
+    "10.0.19.23",
+    "10.0.23.32",
+    "10.0.17.23",
+    "10.0.21.184",
+    "10.0.28.93",
+    "10.0.31.197",
+    "10.0.22.65",
+    "10.0.21.155",
+    "10.0.21.108",
+    "10.0.19.204",
+    "10.0.30.53",
+    "10.0.28.222",
+    "10.0.30.249",
+    "10.0.31.235",
+    "10.0.22.104",
+    "10.0.18.233",
+    "10.0.30.63",
+    "10.0.29.145",
+    "10.0.17.118",
+    "10.0.27.3",
+    "10.0.21.59",
+    "10.0.20.223",
+    "10.0.17.201",
+    "10.0.30.125",
+    "10.0.23.168",
+    "10.0.29.235",
+    "10.0.24.181",
+    "10.0.25.42",
+    "10.0.16.99"
+   ],
+   "name": "p4n3_perfect",
+   "profile": "perfect"
+  },
+  {
+   "addresses": [
+    "10.0.28.105"
+   ],
+   "name": "p4n4_rate_16kbit",
+   "profile": "rate_16kbit"
+  },
+  {
+   "addresses": [
+    "10.0.19.159"
+   ],
+   "name": "p4n5_rate_16kbit",
+   "profile": "rate_16kbit"
+  }
+ ],
+ "nginx": {
+  "conf": "nginx_profile_r.conf",
+  "conf_path": "/home/artur/checkouts/ddos-mitigation-6c1c6d62/nginx_profile_r.conf",
+  "start": [
+   "taskset",
+   "-c",
+   "0-1",
+   "nginx",
+   "-c",
+   "/home/artur/checkouts/ddos-mitigation-6c1c6d62/nginx_profile_r.conf"
+  ],
+  "stop": [
+   "nginx",
+   "-c",
+   "/home/artur/checkouts/ddos-mitigation-6c1c6d62/nginx_profile_r.conf",
+   "-s",
+   "quit"
+  ]
+ },
+ "out": "/var/tmp/p4_runs_ka/ladder/b9101_a1_l100r1/U_loris",
+ "phase": "ladder",
+ "provenance": {
+  "calibration": {
+   "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+   "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4"
+  },
+  "code_sha256": {
+   "ban_events.py": "f3a1e3466ad784dd1f8a2fad8d2def1195dd2503cff9e81d820279c3d11c6aa5",
+   "bench/origin.py": "4cb5e276c04e8a4c003729170112c8b21000aa5bc89901681f7c07cc268ff2b2",
+   "control_plane.py": "617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd",
+   "l7_backend.py": "d91eed40daa4915368d7e391c7f4be8ccef548794a120db9686a0ac52333eba5",
+   "l7_webapp.py": "9c62003374eba5578c807e8aea28ca5167eb5a495e4b658615190074ec471cd0",
+   "ml/l7_benign.py": "401dfc14c365e814fd804fdf7bdfd0224153578e39e6a22785aeb7d6bc952747",
+   "ml/l7_gen.py": "bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1",
+   "ml/p4_traffic.py": "68b7b03434dccd4741debfb10a1db8e074fe8117f69d90653a74f97fcbd2f21e",
+   "slow_pc.py": "70a02ff1bc309c17b4cc4f30ac3e005f1d2c1820648a5c703f77d32b6c5b3285",
+   "xdp_ddos_filter.c": "1f9e86067ca3890d762e25912ae494389466c77494e0a10a4dcb0067a2650cfe"
+  },
+  "files_sha256": {
+   "gunicorn_profile_r.py": "ffd7356eeffd7a08a00454daee33a106526b2506b3e4ce551f978c1496b405b6",
+   "nginx_profile_r.conf": "d9ae456cf095edd72e0caff9212fac53a1c957ed5ad08eab7f81ea85080c6934",
+   "nginx_profile_r_limits.conf": "6dace93104b6dec7bda18f7158498951ed6cfe06c69591b1f6b05410fe1ea680"
+  },
+  "l7_gen_sha256": "bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1",
+  "p4_traffic_sha256": "68b7b03434dccd4741debfb10a1db8e074fe8117f69d90653a74f97fcbd2f21e",
+  "pins": {
+   "attack": "3-6",
+   "benign": "7",
+   "daemon": "2",
+   "runner": "3-6",
+   "server": "0-1",
+   "timer": "7"
+  },
+  "population": "2026-10-p4r",
+  "slow_pc_sha256": "70a02ff1bc309c17b4cc4f30ac3e005f1d2c1820648a5c703f77d32b6c5b3285"
+ },
+ "roles": {
+  "10.0.16.10": "attack",
+  "10.0.16.235": "api_bulk",
+  "10.0.16.239": "attack",
+  "10.0.16.37": "attack",
+  "10.0.16.99": "attack",
+  "10.0.17.118": "attack",
+  "10.0.17.170": "tpcw_browsing",
+  "10.0.17.193": "tpcw_browsing",
+  "10.0.17.201": "attack",
+  "10.0.17.21": "attack",
+  "10.0.17.222": "tpcw_browsing",
+  "10.0.17.227": "attack",
+  "10.0.17.23": "uploader",
+  "10.0.17.233": "attack",
+  "10.0.17.34": "attack",
+  "10.0.17.65": "attack",
+  "10.0.17.85": "attack",
+  "10.0.18.114": "attack",
+  "10.0.18.156": "attack",
+  "10.0.18.233": "attack",
+  "10.0.18.252": "attack",
+  "10.0.18.58": "attack",
+  "10.0.18.95": "tpcw_browsing",
+  "10.0.19.1": "tpcw_browsing",
+  "10.0.19.100": "tpcw_browsing",
+  "10.0.19.102": "tpcw_browsing",
+  "10.0.19.112": "tpcw_browsing",
+  "10.0.19.159": "slow_uploader",
+  "10.0.19.196": "attack",
+  "10.0.19.204": "attack",
+  "10.0.19.208": "attack",
+  "10.0.19.210": "attack",
+  "10.0.19.213": "tpcw_browsing",
+  "10.0.19.23": "search_user",
+  "10.0.19.254": "tpcw_browsing",
+  "10.0.19.38": "tpcw_browsing",
+  "10.0.19.49": "search_user",
+  "10.0.19.6": "attack",
+  "10.0.19.77": "tpcw_browsing",
+  "10.0.20.105": "attack",
+  "10.0.20.132": "attack",
+  "10.0.20.141": "tpcw_browsing",
+  "10.0.20.142": "tpcw_browsing",
+  "10.0.20.159": "tpcw_browsing",
+  "10.0.20.206": "search_user",
+  "10.0.20.223": "attack",
+  "10.0.20.33": "attack",
+  "10.0.20.64": "attack",
+  "10.0.20.65": "attack",
+  "10.0.20.76": "attack",
+  "10.0.20.78": "attack",
+  "10.0.20.89": "attack",
+  "10.0.21.108": "attack",
+  "10.0.21.110": "tpcw_browsing",
+  "10.0.21.132": "attack",
+  "10.0.21.139": "attack",
+  "10.0.21.145": "attack",
+  "10.0.21.155": "attack",
+  "10.0.21.156": "attack",
+  "10.0.21.172": "search_user",
+  "10.0.21.18": "attack",
+  "10.0.21.184": "uploader",
+  "10.0.21.212": "attack",
+  "10.0.21.254": "tpcw_browsing",
+  "10.0.21.4": "tpcw_browsing",
+  "10.0.21.50": "attack",
+  "10.0.21.51": "attack",
+  "10.0.21.59": "attack",
+  "10.0.21.6": "search_user",
+  "10.0.22.104": "attack",
+  "10.0.22.196": "attack",
+  "10.0.22.199": "tpcw_browsing",
+  "10.0.22.227": "tpcw_browsing",
+  "10.0.22.242": "cgnat",
+  "10.0.22.248": "attack",
+  "10.0.22.31": "attack",
+  "10.0.22.41": "tpcw_browsing",
+  "10.0.22.43": "attack",
+  "10.0.22.65": "attack",
+  "10.0.22.77": "search_user",
+  "10.0.23.100": "tpcw_browsing",
+  "10.0.23.12": "attack",
+  "10.0.23.160": "attack",
+  "10.0.23.168": "attack",
+  "10.0.23.170": "attack",
+  "10.0.23.177": "tpcw_browsing",
+  "10.0.23.18": "search_user",
+  "10.0.23.19": "attack",
+  "10.0.23.194": "attack",
+  "10.0.23.212": "tpcw_browsing",
+  "10.0.23.214": "attack",
+  "10.0.23.237": "tpcw_browsing",
+  "10.0.23.239": "attack",
+  "10.0.23.249": "attack",
+  "10.0.23.32": "search_user",
+  "10.0.23.33": "attack",
+  "10.0.23.51": "uploader",
+  "10.0.23.54": "attack",
+  "10.0.23.66": "attack",
+  "10.0.23.94": "tpcw_browsing",
+  "10.0.24.116": "attack",
+  "10.0.24.129": "attack",
+  "10.0.24.153": "attack",
+  "10.0.24.161": "tpcw_browsing",
+  "10.0.24.181": "attack",
+  "10.0.24.196": "attack",
+  "10.0.24.207": "attack",
+  "10.0.24.208": "cgnat",
+  "10.0.24.227": "attack",
+  "10.0.24.71": "tpcw_browsing",
+  "10.0.24.88": "attack",
+  "10.0.25.114": "attack",
+  "10.0.25.176": "tpcw_browsing",
+  "10.0.25.209": "attack",
+  "10.0.25.36": "attack",
+  "10.0.25.42": "attack",
+  "10.0.25.60": "attack",
+  "10.0.26.0": "tpcw_browsing",
+  "10.0.26.107": "attack",
+  "10.0.26.114": "crawler_polite",
+  "10.0.26.123": "attack",
+  "10.0.26.147": "attack",
+  "10.0.26.164": "tpcw_browsing",
+  "10.0.26.196": "tpcw_browsing",
+  "10.0.26.197": "attack",
+  "10.0.26.69": "attack",
+  "10.0.26.74": "tpcw_browsing",
+  "10.0.27.103": "attack",
+  "10.0.27.193": "attack",
+  "10.0.27.224": "search_user",
+  "10.0.27.225": "tpcw_browsing",
+  "10.0.27.3": "attack",
+  "10.0.27.47": "tpcw_browsing",
+  "10.0.27.69": "tpcw_browsing",
+  "10.0.28.105": "slow_uploader",
+  "10.0.28.160": "attack",
+  "10.0.28.222": "attack",
+  "10.0.28.242": "tpcw_browsing",
+  "10.0.28.40": "attack",
+  "10.0.28.43": "search_user",
+  "10.0.28.93": "attack",
+  "10.0.28.99": "attack",
+  "10.0.29.145": "attack",
+  "10.0.29.208": "tpcw_browsing",
+  "10.0.29.235": "attack",
+  "10.0.29.243": "tpcw_browsing",
+  "10.0.29.247": "uploader",
+  "10.0.29.60": "attack",
+  "10.0.29.70": "attack",
+  "10.0.29.85": "attack",
+  "10.0.30.125": "attack",
+  "10.0.30.167": "tpcw_browsing",
+  "10.0.30.249": "attack",
+  "10.0.30.52": "attack",
+  "10.0.30.53": "attack",
+  "10.0.30.63": "attack",
+  "10.0.31.157": "attack",
+  "10.0.31.197": "attack",
+  "10.0.31.235": "attack",
+  "10.0.31.245": "attack"
+ },
+ "seed": 9101,
+ "seed_role": "pilot",
+ "sources": {
+  "loris": 100,
+  "post": 0
+ },
+ "thresholds": null,
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ },
+ "timer_limit_is_override": true,
+ "timer_limit_ms": 100.0
+}

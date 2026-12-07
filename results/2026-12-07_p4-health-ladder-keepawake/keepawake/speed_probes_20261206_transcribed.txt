@@ -1,0 +1,20 @@
+Speed probes of 2026-12-06, 20:31-20:34 UTC: figures as read from the terminal on 2026-12-06 20:31-20:34Z; no raw output was kept.
+This file is a transcription of those figures (from the notes taken at the time), not a machine-written record, and it holds
+no figure that is not in them.
+
+Probe: the calibrator's origin session (21 repeats) on CPUs 0 and 1, route costs C3 and C5 in ms, in brackets the deviation from the
+record bench/calibration/ddos-mitigation-2026-11-16.json (route_costs_ms: C3 42.71, C5 231.96). CPU 0 / CPU 1.
+
+8 busy loops in Python, one per CPU (20:31Z)
+  C3 46.54 / 46.12 ms (+8.0 / +9.0 %)    C5 255.89 / 255.46 ms (+10.3 / +10.1 %)    outside the band of the H1 probe (+-10 %)
+No loops, one minute later (20:31Z)
+  C3 41.64 / 41.91 ms (-2.5 / -1.9 %)    C5 230.87 / 232.21 ms (-0.5 / +0.1 %)
+
+Light variants (20:32-20:34Z)
+  1-ms sleep loop on every CPU (nice 19):
+    C3 49.20 / 50.72 ms (+15 / +19 %)    C5 267.18 / 270.16 ms (+15 / +16 %)
+  PAUSE-instruction loop on every CPU (SCHED_IDLE):
+    C3 45.00 / 45.84 ms (+5.4 / +7.3 %)  C5 250.27 / 250.99 ms (+7.9 / +8.2 %)
+  PAUSE-instruction loop on CPUs 2-7 only (probe CPUs 0 and 1 free):
+    C3 +4.8 / +6.5 %                     C5 +6.9 / +7.7 %
+  No loops, just before and after: C3 -2.8 to +1.8 %, C5 -0.5 to +0.9 %
