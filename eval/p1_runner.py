@@ -72,6 +72,7 @@ for _p in (REPO, os.path.join(REPO, "ml"), HERE, os.path.join(REPO, "bench")):
         sys.path.insert(0, _p)
 import capture_l7 as CAP
 import executor as X
+import keepawake as KA
 import l7_pools as LP
 import l7v2_verdict_prereg as VP
 import p1_traffic as PT
@@ -500,13 +501,15 @@ def check_ladder(levels, label, seed):
 
 
 def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", runs=None, cut=False, python=PYTHON,
-               benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None, min_halvings=None):
+               benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None, min_halvings=None,
+               keep_awake=False):
     """One block's runs, in their seeded order, as data. A campaign's levels are the knees, and its runs the live set; a health
     step is the rule's two controls on its seed (ml/p1_prereg.json halving). `address_limit` lets a smoke read a level above the
     verified address limit (ml/p3_prereg.json pool.address_limit); nothing else moves that limit. `timer_limit_ms`: the timer gate's
     limit, the record's validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md). `min_halvings`: a health step's
     fewest halvings, and where its first step runs (docs/P1_MEMORY_DEPARTURE_2026-12.md); a ladder and a campaign take the minimum from
-    the health file, and a block records it beside its halvings."""
+    the health file, and a block records it beside its halvings. `keep_awake`: every run of the block runs under the keep-awake loops of
+    bench/keepawake.py, which a root holds for all its blocks of one kind (run_block)."""
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
     if address_limit is not None and phase != "smoke":
@@ -578,6 +581,8 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
             run["timer_limit_ms"] = limit
             run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
             run["min_halvings"] = minimum
+            if keep_awake:
+                run["keep_awake"] = True
     except PT.Unreachable as exc:
         raise Unreachable(str(exc)) from exc
     except PT.PlanError as exc:
@@ -585,7 +590,7 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root, "order": order,
             "levels": levels, "halvings": factor, "min_halvings": minimum, "sources": pop["sources"], "cut": bool(cut), "frozen": sums,
             "calibration": frozen["calibration"], "timer_limit_ms": limit, "timer_limit_record_ms": record["validity"]["timer_p99_ms"],
-            "live_classes": sorted({c for _a, c in pairs} - {None}), "no_knee": no_knee,
+            "keep_awake": bool(keep_awake), "live_classes": sorted({c for _a, c in pairs} - {None}), "no_knee": no_knee,
             "left_out": left_out,
             "intensity": pop["intensity"], "flash": pop["flash"], "dropped": pop["dropped"],
             "age_check": ages, "address_limit": pop["pool"]["address_limit"], "benign_load": PT.benign_load(pop, record),
@@ -631,6 +636,7 @@ def describe(block):
              f"benign halvings {block['halvings']}{minimum_note}; record {block['intensity']['label']}",
              (f"timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
               f"timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)"),
+             *(["keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)"] if block["keep_awake"] else []),
              (f"benign nominal {load['req_s']} req/s, {load['cpu_s_s']} CPU-s/s over the attack window, {load['level_req_s']} req/s over "
               f"the level window, peak {load['peak_20s_req_s']} req/s over 20 s, without {len(load['without_a_plan'])} kinds; the record's "
               f"rho {load['rho_req_s']:g} req/s, {load['rho_cpu_s_s']} CPU-s/s; C_slo {load['c_slo_req_s']:g} req/s, "
@@ -755,7 +761,16 @@ def drop_empty_stderr(out):
 
 
 def execute_run(host, plan, frozen_sums):
-    """Run one planned run on `host` and write its directory. Returns {"ok", "reasons", "started", "ended"}."""
+    """Run one planned run on `host` and write its directory. Returns {"ok", "reasons", "started", "ended"}. A plan with keep_awake
+    (--keep-awake) has its loops up from before the timer gate to after the run's last process; whatever ends the run, they are stopped."""
+    loops = KA.RunLoops(host, plan.get("keep_awake"))
+    try:
+        return _execute_run(host, plan, frozen_sums, loops)
+    finally:
+        loops.stop()
+
+
+def _execute_run(host, plan, frozen_sums, loops):
     out = plan["out"]
     reasons, procs, launched, logs, cpu, lags = [], [], [], {}, [], [0.0]
     os.makedirs(os.path.join(out, "records"), exist_ok=True)
@@ -763,7 +778,7 @@ def execute_run(host, plan, frozen_sums):
     os.makedirs(os.path.join(out, "attack_stats"), exist_ok=True)       # P4.gen_argv's --stats: a generator writes there at its exit
     started = host.time()
     P4.write_json(os.path.join(out, "plan.json"), plan)
-    ctx = {"started": started, "t0": None, "procs": procs, "logs": logs, "launched": launched, "cpu": cpu, "lags": lags, "sums": frozen_sums}
+    ctx = {"started": started, "t0": None, "procs": procs, "logs": logs, "launched": launched, "cpu": cpu, "lags": lags, "sums": frozen_sums, "keep": loops}
     if not host.is_root():
         return finish(host, plan, ["not root: nothing was started"], ctx)
     if plan.get("pending") and not host.simulated:
@@ -773,6 +788,9 @@ def execute_run(host, plan, frozen_sums):
         return finish(host, plan, [f"leftover namespaces {left}: nothing was started"], ctx)
     if plan["enforcing"] and host.exists(plan["kill_file"]):
         return finish(host, plan, [f"the kill file {plan['kill_file']} exists: nothing was started"], ctx)
+    refused = loops.start()
+    if refused:
+        return finish(host, plan, [f"{refused}: nothing was started"], ctx)
     refused = timer_gate(host, plan, ctx)
     if refused:
         return finish(host, plan, [f"{refused}: nothing was started"], ctx)
@@ -853,7 +871,8 @@ def execute_run(host, plan, frozen_sums):
 
 def finish(host, plan, reasons, ctx, interrupted=False):
     """Stop everything, tear the testbed down, check and write the run's records. `interrupted`: the generators are stopped now rather
-    than waited for until their end, and their exit codes say nothing."""
+    than waited for until their end, and their exit codes say nothing. The run's keep-awake loops (ctx["keep"], KA.RunLoops) are stopped
+    after the teardown and recorded in run.json; a loop that was not running then makes the run invalid."""
     out, procs, launched, t0 = plan["out"], ctx["procs"], ctx["launched"], ctx["t0"]
     reasons = list(reasons)
     try:
@@ -888,6 +907,8 @@ def finish(host, plan, reasons, ctx, interrupted=False):
             fh.close()
         if procs:
             P4.teardown(host, plan)
+    keep_awake = ctx["keep"].stop() if ctx.get("keep") else None
+    reasons += KA.problems(keep_awake)
     ended = host.time()
     drop_empty_stderr(out)
     log = os.path.join(out, l7_dataset.ACCESS_LOG)
@@ -913,6 +934,8 @@ def finish(host, plan, reasons, ctx, interrupted=False):
             "shadow": shadow_report(events, plan, t0, sink) if plan["daemon"] and t0 is not None else None,
             "bans_by_engine": {engine: len(rows) for engine, rows in sorted(run_bans(events).items())},
             "provenance": provenance(plan, ctx["sums"])}
+    if keep_awake:
+        meta["keep_awake"] = keep_awake
     P4.write_json(os.path.join(out, "run.json"), meta)
     P4.write_json(os.path.join(out, l7_dataset.MANIFEST_FILE), manifest(plan, t0))
     return {"ok": ok, "reasons": reasons, "started": ctx["started"], "ended": ended}
@@ -1076,7 +1099,7 @@ def block_settings(block):
             "points_decision": points.get("decision"), "selection_sha256": (f.get("selection") or {}).get("sha256"),
             "rules_sha256": (f.get("rules") or {}).get("sha256"), "halvings": block["halvings"], "min_halvings": block["min_halvings"],
             "levels": block["levels"],
-            "timer_limit_ms": block["timer_limit_ms"],
+            "timer_limit_ms": block["timer_limit_ms"], **({"keep_awake": True} if block["keep_awake"] else {}),
             "sources": block["sources"], "cut": block["cut"], "live_classes": block["live_classes"], "left_out": block["left_out"],
             "code_sha256": hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()}
 
@@ -1142,6 +1165,16 @@ def check_settings(block):
                 raise PlanError(f"campaign block {block['seed']}: {', '.join(differ)} differ from {name}'s (ml/p1_prereg_3.json one_setting)")
 
 
+def check_keep_awake(block):
+    """A root holds one keep-awake setting for its health steps, ladder and campaign blocks, refused both ways; a smoke is free.
+    Blocks made before the option have no loops."""
+    if block["phase"] == "smoke":
+        return
+    why = KA.mixed_with(block["root"], block["keep_awake"])
+    if why:
+        raise PlanError(f"{block['phase']} block {block['seed']}: {why}")
+
+
 def check_conditional(block):
     """(ml/p1_prereg_5.json ladder.conditional) A conditional level runs only when its condition holds, read from ROOT's index
     and ladder_unreachable.jsonl before the block runs, as eval/p4_runner.py check_ladder_order: C2 16 once 8 ran with every repeat sound and
@@ -1166,6 +1199,7 @@ def check_conditional(block):
 
 def run_block(host, block):
     """Every run of a block in its order; each in ROOT/index.jsonl before it begins and when it ends, valid or not."""
+    check_keep_awake(block)
     check_conditional(block)
     check_attempt(block)
     check_settings(block)
@@ -1223,6 +1257,9 @@ def main(argv=None, host=None):
     ap.add_argument("--address-limit", type=int, help="smoke: read a level above the verified address limit (E-2)")
     ap.add_argument("--timer-limit-ms", type=float, help="the timer gate's limit in ms (default: the record's validity.timer_p99_ms); "
                     "recorded in every run and in the block's settings (docs/TIMER_GATE_DEPARTURE_2026-12.md)")
+    ap.add_argument("--keep-awake", action="store_true", help="run one keep-awake loop on every CPU from before each run's timer gate to "
+                    "after its last process (bench/keepawake.py); recorded in every run and in the block's settings, and one root holds "
+                    "one setting for its health steps, ladder and campaign")
     ap.add_argument("--points", help="campaign: the pilot's check of the frozen points (eval/p1_analysis.py --points)")
     ap.add_argument("--points-decision", help="campaign: the dated decision that lets it run with an arm over the budget there")
     ap.add_argument("--selection")
@@ -1246,7 +1283,7 @@ def main(argv=None, host=None):
     try:
         block = plan_block(args.phase, args.seed, args.root, frozen=frozen, levels=levels, attempt=args.attempt, label=label,
                            runs=runs, cut=args.cut, python=args.python, halvings=args.halvings, address_limit=args.address_limit,
-                           timer_limit_ms=args.timer_limit_ms, min_halvings=args.min_halvings)
+                           timer_limit_ms=args.timer_limit_ms, min_halvings=args.min_halvings, keep_awake=args.keep_awake)
     except PlanError as exc:
         if isinstance(exc, Unreachable) and args.phase == "ladder" and not args.plan:
             try:

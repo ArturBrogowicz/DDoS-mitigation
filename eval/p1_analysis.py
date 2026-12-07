@@ -632,6 +632,7 @@ def health_step(root, block_dir, cal):
         step["controls"][name] = {"sound": True, "Q": run["metrics"]["Q"], "reasons": reasons,
                                   "server_q": (run["server"] or {}).get("Q"),
                                   "cpu": REC.cpu_load(os.path.join(path, name), (lo, lo + float(timeline["attack_s"]))),
+                                  **REC.cpu_condition(os.path.join(path, name)),
                                   "view_slip": run["metrics"].get("view_slip"), "small_classes": small}
         step["reasons"].append(reasons)
         step["server_q"].append((run["server"] or {}).get("Q"))

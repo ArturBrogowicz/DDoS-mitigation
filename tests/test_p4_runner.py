@@ -17,6 +17,7 @@ REPO = os.path.dirname(HERE)
 for _p in (HERE, REPO, os.path.join(REPO, "eval"), os.path.join(REPO, "ml")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+import keepawake_fake as KF
 import p4_fake_host as F
 import p4_outcome as OUT
 import p4_runner as R
@@ -774,6 +775,177 @@ class TimerLimitFlagTest(unittest.TestCase):
                 R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], **kw))
         self.assertEqual(sorted(os.listdir(os.path.join(self.root, "campaign"))), ["b3101_a1"])
         R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], timer_limit_ms=100.0))
+
+
+class KeepAwakeFlagTest(unittest.TestCase):
+    """--keep-awake (bench/keepawake.py): the loops of a run, up before its timer gate and down after its last process, recorded in
+    plan, block, block settings and run.json, and one setting for the blocks of a root. Without the option nothing changes."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def block(self, phase="campaign", seed=3106, root=None, **kw):
+        kw.setdefault("sources", KNEE)
+        if phase == "campaign":
+            kw.setdefault("thresholds", POINT)
+            kw.setdefault("arms", ["C"])
+            kw.setdefault("selection", selection_file(self.root, kw["thresholds"], kw["sources"], kw.get("halvings", 0), kw.get("calibration")))
+        return R.plan_block(phase, seed, root or self.root, **kw)
+
+    def host(self, ops=None, **kw):
+        host = F.FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def run_one(self, name, ops=None, keep_awake=True, **host_kw):
+        run = self.block(root=os.path.join(self.root, name), keep_awake=keep_awake)["runs"][0]
+        host = self.host(ops, **host_kw)
+        res = R.execute_run(host, run)
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            return res, json.load(fh), run, host
+
+    def test_the_loops_are_up_before_the_timer_gate_and_down_after_the_last_process(self):
+        ops = KF.FakeOps()
+        real_gate, real_teardown = R.timer_gate, R.teardown
+
+        def gate(host, plan):
+            ops.events.append("gate")
+            return real_gate(host, plan)
+
+        def teardown(host, plan):
+            real_teardown(host, plan)
+            ops.events.append("teardown")
+        with mock.patch.object(R, "timer_gate", gate), mock.patch.object(R, "teardown", teardown):
+            res, _meta, _run, _host = self.run_one("order", ops)
+        self.assertEqual(res["reasons"], [])
+        ev = ops.events
+        self.assertEqual(ev[0], "build")
+        self.assertLess(max(i for i, e in enumerate(ev) if e.startswith("spawn")), ev.index("gate"))
+        self.assertLess(ev.index("teardown"), min(i for i, e in enumerate(ev) if e.startswith("stop")))
+        self.assertEqual(len(ops.stopped), 8)
+
+    def test_the_run_records_its_loops(self):
+        res, meta, run, _host = self.run_one("rec")
+        self.assertTrue(res["ok"])
+        self.assertTrue(run["keep_awake"])
+        rec = meta["keep_awake"]
+        self.assertEqual((rec["cpus"], len(rec["pids"]), rec["all_alive_at_stop"]), (list(range(8)), 8, True))
+        self.assertRegex(rec["program_sha256"], r"^[0-9a-f]{64}$")
+        with open(os.path.join(run["out"], "plan.json"), encoding="utf-8") as fh:
+            self.assertTrue(json.load(fh)["keep_awake"])
+
+    def test_a_loop_that_was_not_running_at_the_end_makes_the_run_invalid_by_an_ordinary_reason(self):
+        res, meta, _run, _host = self.run_one("dead", KF.FakeOps(dies_after_spawn=(5,)))
+        self.assertFalse(res["ok"])
+        self.assertEqual(len(res["reasons"]), 1)
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops: 1 of 8 were not running at the run's end")
+        self.assertEqual(meta["checks"]["reasons"], res["reasons"])
+        self.assertFalse(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_loops_that_do_not_start_refuse_the_run_before_anything_starts(self):
+        res, meta, _run, host = self.run_one("nostart", KF.FakeOps(build_fails=True))
+        self.assertFalse(res["ok"])
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops did not start: .*: nothing was started$")
+        self.assertEqual(host.procs, [])
+        self.assertNotIn("timer", [k for k, v in meta.items() if v], "the gate was not reached")
+        self.assertNotIn("keep_awake", meta)
+
+    def test_a_run_that_stops_before_its_gate_starts_no_loop(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "noroot"), keep_awake=True)["runs"][0]
+        host = self.host(ops, root=False)
+        res = R.execute_run(host, run)
+        self.assertEqual(res["reasons"], ["not root: nothing was started"])
+        self.assertEqual(ops.events, [])
+
+    def test_a_refused_timer_gate_still_stops_the_loops_and_records_them(self):
+        res, meta, _run, host = self.run_one("gate", timer_p99=500.0)
+        self.assertRegex(res["reasons"][0], "the timer gate refused the run")
+        self.assertEqual(host.procs, [])
+        self.assertTrue(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_an_exception_before_the_run_s_own_handler_stops_the_loops(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "boom"), keep_awake=True)["runs"][0]
+        with mock.patch.object(R, "timer_gate", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            R.execute_run(self.host(ops), run)
+        self.assertEqual(len(ops.stopped), 8)
+        self.assertEqual(ops.running, set())
+
+    def test_ctrl_c_stops_the_loops_and_the_run_keeps_their_record(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "ctrlc"), keep_awake=True)["runs"][0]
+        host = self.host(ops, interrupt_at=100.0, modelled_attackers=1)
+        with self.assertRaises(KeyboardInterrupt):
+            R.execute_run(host, run)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            self.assertEqual(len(json.load(fh)["keep_awake"]["pids"]), 8)
+
+    def test_without_the_option_nothing_is_started_and_nothing_new_is_recorded(self):
+        ops = KF.FakeOps()
+        res, meta, run, _host = self.run_one("off", ops, keep_awake=False)
+        self.assertEqual(res["reasons"], [])
+        self.assertEqual(ops.events, [])
+        self.assertNotIn("keep_awake", run)
+        self.assertNotIn("keep_awake", meta)
+        block = self.block(root=os.path.join(self.root, "off2"))
+        self.assertIs(block["keep_awake"], False)
+        self.assertNotIn("keep_awake", R.block_settings(block))
+        self.assertTrue(R.block_settings(self.block(root=os.path.join(self.root, "on2"), keep_awake=True))["keep_awake"])
+
+    def test_a_simulated_host_with_no_operations_of_its_own_gets_no_real_loops(self):
+        run = self.block(root=os.path.join(self.root, "real"), keep_awake=True)["runs"][0]
+        res = R.execute_run(F.FakeHost(), run)
+        self.assertRegex(res["reasons"][0], r"keep-awake loops did not start: a simulated host")
+
+    def test_the_plan_text_and_the_command_line(self):
+        base = ["--phase", "campaign", "--seed", "3101", "--loris", "100", "--post", "5", "--families", "loris,post", "--thresholds", "5,256,2",
+                "--root", "/nonexistent/p4", "--plan"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(R.main(base), 0)
+        self.assertNotIn("keep-awake", out.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(R.main([*base, "--keep-awake"]), 0)
+        self.assertIn("keep-awake loops on every CPU", out.getvalue())
+        host = self.host()
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--keep-awake", "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.root, "smoke", "b9101_a1", "C", "run.json"), encoding="utf-8") as fh:
+            self.assertEqual(len(json.load(fh)["keep_awake"]["pids"]), 8)
+
+    def test_the_block_s_settings_carry_it_and_a_root_refuses_the_other_setting_both_ways(self):
+        host = self.host(modelled_attackers=1)
+        R.run_block(host, self.block("health", 9101, sources={}, halvings=0, keep_awake=True))
+        with open(os.path.join(self.root, "health", "b9101_a1_h0", "block.json"), encoding="utf-8") as fh:
+            self.assertIs(json.load(fh)["settings"]["keep_awake"], True)
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is off, but health/b9101_a1_h0 ran with the loops"):
+            R.run_block(host, self.block("health", 9101, sources={}, halvings=0, attempt=2))
+        R.check_keep_awake(self.block("health", 9101, sources={}, halvings=0, attempt=2, keep_awake=True))      # the same setting is allowed
+        other = os.path.join(self.root, "other")
+        R.run_block(host, self.block("health", 9101, sources={}, root=other, halvings=0))
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is on, but health/b9101_a1_h0 ran without the loops"):
+            R.run_block(host, self.block("health", 9101, sources={}, root=other, halvings=0, attempt=2, keep_awake=True))
+
+    def test_a_smoke_does_not_count_in_a_root(self):
+        host = self.host()
+        R.run_block(host, self.block("smoke", 9101, arms=["C"], keep_awake=True))
+        R.run_block(host, self.block("smoke", 9102, arms=["C"]))
+
+    def test_a_campaign_is_refused_both_ways(self):
+        host = self.host(modelled_attackers=1)
+        R.run_block(host, self.block(seed=3101, keep_awake=True))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(host, self.block(seed=3102))
+        other = os.path.join(self.root, "c2")
+        R.run_block(host, self.block(seed=3101, root=other))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(host, self.block(seed=3102, root=other, keep_awake=True))
 
 
 class ExecuteTest(unittest.TestCase):

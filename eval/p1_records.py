@@ -161,6 +161,18 @@ def cpu_load(run_dir, window_rel):
             "attack": share(_cpus(RUN.PINS["attack"]))}
 
 
+def cpu_condition(run_dir):
+    """Beside a run's CPU share: {"cpu_comparable": False} when the run recorded keep-awake loops (run.json keep_awake), whose time counts
+    as busy in /proc/stat, so that the share cannot be compared with a run without them; {} otherwise. The share's value is not changed,
+    and no rule judges it."""
+    try:
+        with open(os.path.join(run_dir, "run.json"), encoding="utf-8") as fh:
+            kept = json.load(fh).get("keep_awake")
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {"cpu_comparable": False} if kept else {}
+
+
 def _cpus(text):
     out = []
     for part in text.split(","):
@@ -211,6 +223,7 @@ def run_record(run_dir, cal, block=None, attempt=1):
             "time_to_mitigate_s": time_to_mitigate(m.get("q_per_s"), window[0]),
             "server_q": a["server"] and a["server"]["Q"], "unrecorded": m.get("unrecorded"),
             "attacker_served": attacker_served(log, man, window) if log else None, "cpu": cpu_load(run_dir, window),
+            **cpu_condition(run_dir),
             "addresses": addresses_seen(log, man) if log else None,
             "acted_on": acted_on(man, events, meta.get("budget"))}
 

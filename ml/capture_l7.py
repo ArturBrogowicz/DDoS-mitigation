@@ -55,6 +55,10 @@ import l7_traffic
 
 import l7_dataset
 
+if os.path.join(REPO, "bench") not in sys.path:
+    sys.path.append(os.path.join(REPO, "bench"))     # last: bench's module names must not shadow the others
+import keepawake as KA
+
 DEFAULT_OUT = "/var/tmp/ddos_l7_datasets"
 CAPTURE_CONF = os.path.join(REPO, "nginx_l7capture.conf")
 DEPLOYED_CONF = os.path.join(REPO, "nginx.conf")
@@ -441,9 +445,18 @@ def alias_batch(addresses, mask="/16", dev="veth_in"):
     return "".join(f"addr add {a}{mask} dev {dev}\n" for a in addresses)
 
 
-def host_record(workers, threads, conf_sha256):
+KEEP_AWAKE_OPS = None            # the operations of --keep-awake's loops: None is the real ones, a test gives its own
+
+
+def loops_sound(record):
+    """True when a capture's keep-awake record (bench/keepawake.py Loops.stop) shows every loop running at its end, or there is none."""
+    return not KA.problems(record)
+
+
+def host_record(workers, threads, conf_sha256, keep_awake=None):
     """The host block of a P3 manifest, in the shape of bench/calibration.py HOST_SHAPE as far as it
-    applies to l7_webapp (origin and loadgen fields are None here)."""
+    applies to l7_webapp (origin and loadgen fields are None here). `keep_awake`: the record of the keep-awake loops the capture ran
+    under (--keep-awake), kept in the block when there is one."""
     def out(cmd):
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=10, check=False)
@@ -456,11 +469,14 @@ def host_record(workers, threads, conf_sha256):
             mem = int(fh.readline().split()[1]) // 1024
     except (OSError, ValueError, IndexError):
         pass
-    return {"uname": " ".join(os.uname()), "cpus": os.cpu_count(), "mem_mib": mem,
+    rec = {"uname": " ".join(os.uname()), "cpus": os.cpu_count(), "mem_mib": mem,
             "origin_seed": None, "origin_sha256": None, "loadgen_sha256": None, "pins": None,
             "gunicorn": {"version": out([sys.executable, "-m", "gunicorn", "--version"]),
                          "workers": workers, "threads": threads, "nofile": None},
             "nginx": {"version": out(["nginx", "-v"]), "conf_sha256": conf_sha256}}
+    if keep_awake is not None:
+        rec["keep_awake"] = keep_awake
+    return rec
 
 
 class P3Capture(Capture):
@@ -563,14 +579,25 @@ def run_p3(args, plan):
         sys.exit(f"[-] {exc}")
     global S
     import test_distributed_suite as S
-    started = time.gmtime()
-    cid = l7_store.capture_id(plan["seed"], started)
-    out_dir, staging = l7_store.make_capture_dir(vdir, cid)
-    print(f"[*] P3 capture -> {out_dir}  (seed={plan['seed']} {plan['seed_role']}, "
-          f"{len(plan['entities'])} entities, {plan['duration_s']:.0f}s)")
-    cap = P3Capture(args, out_dir, staging, plan)
+    loops = None
+    if args.keep_awake:                    # up before the capture's first process, down after its last (bench/keepawake.py)
+        try:
+            loops = KA.start(ops=KEEP_AWAKE_OPS)
+        except KA.KeepAwakeError as exc:
+            sys.exit(f"[-] keep-awake loops did not start: {exc}")
+    try:
+        started = time.gmtime()
+        cid = l7_store.capture_id(plan["seed"], started)
+        out_dir, staging = l7_store.make_capture_dir(vdir, cid)
+        print(f"[*] P3 capture -> {out_dir}  (seed={plan['seed']} {plan['seed_role']}, "
+              f"{len(plan['entities'])} entities, {plan['duration_s']:.0f}s)")
+        cap = P3Capture(args, out_dir, staging, plan)
+    except BaseException:
+        if loops:
+            loops.stop()
+        raise
     ok = ready = False
-    t0, launched = None, 0
+    t0, launched, keep = None, 0, None
     try:
         S.cleanup_all()
         cleanup_l7_topology()
@@ -582,9 +609,12 @@ def run_p3(args, plan):
         t0, launched = cap.run_capture(S)
         ok = True
     finally:
-        cap.kill_all()
-        S.cleanup_all()
-        cleanup_l7_topology()
+        try:
+            cap.kill_all()
+            S.cleanup_all()
+            cleanup_l7_topology()
+        finally:
+            keep = loops.stop() if loops else None
     ended = time.gmtime()
     records = collect_records(staging, out_dir)
     files = l7_store.finalize_logs(staging, out_dir) + records
@@ -599,7 +629,7 @@ def run_p3(args, plan):
         code={**git0, "inputs_sha256": {f: sha256(os.path.join(REPO, f))
                                         for f in PROVENANCE_INPUTS + P3_INPUTS}},
         server=server, host=host_record(plan["server"]["gunicorn_workers"],
-                                        plan["server"]["gunicorn_threads"], conf_sha),
+                                        plan["server"]["gunicorn_threads"], conf_sha, keep_awake=keep),
         pool=plan["pool"],
         timeline=dict(plan["timeline"], t0_wall=t0, ready=ready, completed=ok, launched=launched,
                       population=plan["population"], scale=plan["scale"], dropped=plan["dropped"]),
@@ -609,7 +639,9 @@ def run_p3(args, plan):
     l7_store.write_sha256sums(vdir, cid)
     n = l7_store.hand_back(out_dir, uid, gid) + l7_store.hand_back(os.path.join(vdir, l7_store.SUMS), uid, gid)
     acc = next(f for f in files if f["path"] == D.ACCESS_LOG_GZ)
-    good = ok and ready and acc["lines"] > 0
+    good = ok and ready and acc["lines"] > 0 and loops_sound(keep)     # a capture whose loops died is for review, as one that did not complete
+    for reason in KA.problems(keep):
+        print(f"[!] {reason}")
     print(f"[{'+' if good else '!'}] capture {'OK' if good else 'REVIEW'}: {acc['lines']} access-log lines, "
           f"{launched} entities launched, {n} paths handed back; manifest {manifest['manifest_sha256'][:12]}")
     return 0 if good else 1
@@ -658,10 +690,15 @@ def main():
     ap.add_argument("--knees", help="p3 l7v2: a JSON file of the frozen knees of the P1 ladder with the record_sha256 "
                                     "of the --calibration record they were measured on (training, validation and "
                                     "evaluation plans need both)")
+    ap.add_argument("--keep-awake", action="store_true",
+                    help="p3: run one keep-awake loop on every CPU during the capture (bench/keepawake.py); the manifest's host block "
+                         "records them")
     ap.add_argument("--store", default="/home/artur/datasets/l7",
                     help="p3: the dataset store; the capture goes to <store>/<version>/<capture_id>/ "
                          "(refused under /var/tmp, /tmp or the repository)")
     args = ap.parse_args()
+    if args.keep_awake and args.pipeline != "p3":
+        ap.error("--keep-awake is an option of --pipeline p3")
     if args.heuristics is None:
         args.heuristics = "tolerant" if args.pipeline == "p3" else "default"
     if args.pipeline == "p3":

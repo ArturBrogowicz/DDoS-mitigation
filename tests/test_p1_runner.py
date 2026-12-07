@@ -21,6 +21,7 @@ for _p in (HERE, REPO, os.path.join(REPO, "eval"), os.path.join(REPO, "ml"), os.
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import executor as X
+import keepawake_fake as KF
 import l7v2_harm as LH
 import l7v2_verdict_prereg as VP
 import p1_fake_host as F
@@ -1081,6 +1082,149 @@ class TimerLimitFlagTest(Base):
         self.assertTrue(res["ok"], res["reasons"])
         self.assertEqual([(x["attempt"], x["valid"]) for x in index(self.root)], [(1, False), (2, True)])
         self.assertTrue(os.path.isfile(os.path.join(first["dir"], "C", "run.json")), "attempt 1 is kept")
+
+
+class KeepAwakeFlagTest(Base):
+    """--keep-awake (bench/keepawake.py): the loops of a run, up before its timer gate and down after its last process, recorded in
+    plan, block, block settings and run.json, and one setting for the blocks of a root. Without the option nothing changes."""
+
+    def host(self, ops=None, **kw):
+        host = F.P1FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def run_with(self, ops=None, keep_awake=True, **host_kw):
+        self.n = getattr(self, "n", 0) + 1
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"k{self.n}", benign_specs=F.thin_benign(),
+                             keep_awake=keep_awake)
+        host = self.host(ops, **host_kw)
+        res = dict(R.run_block(host, block))["C"]
+        return res, read_json(os.path.join(block["dir"], "C", "run.json")), host, block
+
+    def test_the_loops_are_up_before_the_timer_gate_and_down_after_the_last_process(self):
+        ops = KF.FakeOps()
+        real_gate, real_teardown = R.timer_gate, R.P4.teardown
+
+        def gate(host, plan, ctx):
+            ops.events.append("gate")
+            return real_gate(host, plan, ctx)
+
+        def teardown(host, plan):
+            real_teardown(host, plan)
+            ops.events.append("teardown")
+        with mock.patch.object(R, "timer_gate", gate), mock.patch.object(R.P4, "teardown", teardown):
+            res, _meta, _h, _b = self.run_with(ops)
+        self.assertTrue(res["ok"], res["reasons"])
+        ev = ops.events
+        self.assertEqual(ev[0], "build")
+        self.assertLess(max(i for i, e in enumerate(ev) if e.startswith("spawn")), ev.index("gate"))
+        self.assertLess(ev.index("teardown"), min(i for i, e in enumerate(ev) if e.startswith("stop")))
+        self.assertEqual(len(ops.stopped), 8)
+
+    def test_the_run_records_its_loops_and_the_plan_says_so(self):
+        res, meta, _h, block = self.run_with()
+        self.assertTrue(res["ok"], res["reasons"])
+        rec = meta["keep_awake"]
+        self.assertEqual((rec["cpus"], len(rec["pids"]), rec["all_alive_at_stop"], rec["dead_at_stop"]), (list(range(8)), 8, True, []))
+        self.assertTrue(block["keep_awake"] and block["runs"][0]["keep_awake"])
+        self.assertTrue(read_json(os.path.join(block["dir"], "C", "plan.json"))["keep_awake"])
+        self.assertTrue(read_json(os.path.join(block["dir"], "block.json"))["settings"]["keep_awake"])
+
+    def test_a_loop_that_was_not_running_at_the_end_makes_the_run_invalid_by_an_ordinary_reason(self):
+        res, meta, _h, _b = self.run_with(KF.FakeOps(dies_after_spawn=(2,)))
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["reasons"], meta["checks"]["reasons"])
+        self.assertEqual(len(res["reasons"]), 1)
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops: 1 of 8 were not running at the run's end")
+        self.assertEqual([(x["valid"], x["reasons"]) for x in index(self.root)][-1], (False, res["reasons"]))
+
+    def test_loops_that_do_not_start_refuse_the_run_before_anything_starts(self):
+        res, meta, host, _b = self.run_with(KF.FakeOps(build_fails=True))
+        self.assertFalse(res["ok"])
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops did not start: .*: nothing was started$")
+        self.assertEqual([c for c in host.commands if c[2] == "popen"], [])
+        self.assertIsNone(meta["timer"], "the gate was not reached")
+
+    def test_a_refused_timer_gate_still_stops_the_loops_and_records_them(self):
+        res, meta, _h, _b = self.run_with(timer_p99=500.0)
+        self.assertRegex(res["reasons"][0], "the timer gate refused the run")
+        self.assertTrue(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_an_exception_outside_the_run_s_handler_stops_the_loops(self):
+        ops = KF.FakeOps()
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="boom", benign_specs=F.thin_benign(), keep_awake=True)
+        with mock.patch.object(R, "timer_gate", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            R.run_block(self.host(ops), block)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+
+    def test_ctrl_c_stops_the_loops_and_the_run_keeps_their_record(self):
+        ops = KF.FakeOps()
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="ctrlc", benign_specs=F.thin_benign(), keep_awake=True)
+        with self.assertRaises(KeyboardInterrupt):
+            R.run_block(self.host(ops, interrupt_at=60.0), block)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+        self.assertEqual(len(read_json(os.path.join(block["dir"], "C", "run.json"))["keep_awake"]["pids"]), 8)
+
+    def test_without_the_option_nothing_is_started_and_nothing_new_is_recorded(self):
+        ops = KF.FakeOps()
+        res, meta, _h, block = self.run_with(ops, keep_awake=False)
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual(ops.events, [])
+        self.assertNotIn("keep_awake", meta)
+        self.assertNotIn("keep_awake", block["runs"][0])
+        self.assertIs(block["keep_awake"], False)
+        self.assertNotIn("keep_awake", R.block_settings(block))
+        self.assertNotIn("keep_awake", read_json(os.path.join(block["dir"], "block.json"))["settings"])
+
+    def test_a_simulated_host_with_no_operations_of_its_own_gets_no_real_loops(self):
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="real", benign_specs=F.thin_benign(), keep_awake=True)
+        res = dict(R.run_block(F.P1FakeHost(), block))["C"]
+        self.assertRegex(res["reasons"][0], r"keep-awake loops did not start: a simulated host")
+
+    def test_the_plan_text_and_the_command_line(self):
+        def text(*extra):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", *extra, "--plan",
+                               "--calibration", self.frozen["calibration"], "--root", self.root])
+            self.assertEqual(code, 0)
+            return out.getvalue()
+        self.assertNotIn("keep-awake", text())
+        self.assertIn("keep-awake loops on every CPU", text("--keep-awake"))
+        host = self.host()
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--keep-awake", "--calibration", self.frozen["calibration"],
+                           "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(read_json(os.path.join(self.root, "smoke", "b9001_a1", "C", "run.json"))["keep_awake"]["pids"]), 8)
+
+    def test_a_campaign_is_refused_both_ways_and_nothing_is_started(self):
+        R.run_block(self.host(), thin(self.frozen, self.root, cut=True, keep_awake=True))
+        ops = KF.FakeOps()
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(self.host(ops), thin(self.frozen, self.root, seed=3002, cut=True))
+        self.assertEqual(ops.events, [])
+        self.assertFalse(os.path.exists(os.path.join(self.root, "campaign", "b3002_a1")), "nothing was started")
+        R.run_block(self.host(), thin(self.frozen, self.root, seed=3002, cut=True, keep_awake=True))
+        other = tempfile.mkdtemp(dir=self.tmp.name)
+        R.run_block(F.P1FakeHost(), thin(self.frozen, other, cut=True))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(self.host(), thin(self.frozen, other, seed=3002, cut=True, keep_awake=True))
+
+    def test_a_health_step_and_a_ladder_block_of_one_root_share_the_setting(self):
+        base = os.path.join(self.root, "health", "b9001_a1_h0")
+        os.makedirs(base)
+        with open(os.path.join(base, "block.json"), "w", encoding="utf-8") as fh:
+            json.dump({"settings": {"keep_awake": True}}, fh)
+        ladder = {"phase": "ladder", "seed": 9101, "root": self.root}
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is off, but health/b9001_a1_h0 ran with the loops"):
+            R.check_keep_awake({**ladder, "keep_awake": False})
+        R.check_keep_awake({**ladder, "keep_awake": True})
+        R.check_keep_awake({**ladder, "phase": "smoke", "keep_awake": False})
 
 
 class RunnerReportTest(Base):

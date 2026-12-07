@@ -132,6 +132,7 @@ REPO = os.path.dirname(HERE)
 for _p in (REPO, os.path.join(REPO, "ml"), HERE, os.path.join(REPO, "bench")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+import keepawake as KA
 import p4_outcome as OUT
 import p4_traffic as PT
 
@@ -462,13 +463,14 @@ def load_factor(health, calibration, root):
 
 def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thresholds=None, family=None,
                arms=None, label="", calibration=PLACEHOLDER, python=PYTHON, selection=None, knees=None, families=OUT.FAMILIES,
-               health=None, timer_limit_ms=None):
+               health=None, timer_limit_ms=None, keep_awake=False):
     """One block's runs, in their seeded order, as data. `selection`: the campaign's record of the validation, which run_block
     checks (check_selection); `knees`: the validation's and the campaign's record of the ladder (check_knees); a plan can be printed
     without them. `families`: what the block runs; a fenced family's sources must be 0. `health`: the halving rule's frozen
     factor (eval/p4_health.py --out), whose factor a ladder, a validation and a campaign run at; a typed `halvings` must be
     it, and a host that measures refuses them without it (check_health). `timer_limit_ms`: the timer gate's limit, the record's
-    validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md)."""
+    validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md). `keep_awake`: every run of the block runs
+    under the keep-awake loops of bench/keepawake.py, which a root holds for all its blocks of one kind (run_block)."""
     sources = {"loris": 0, "post": 0, **(sources or {})}
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
@@ -521,10 +523,12 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     for run in runs:
         run["timer_limit_ms"] = limit
         run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
+        if keep_awake:
+            run["keep_awake"] = True
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root,
             "order": order, "sources": sources, "halvings": halvings, "thresholds": thresholds, "families": families, "health": health,
             "calibration": calibration, "calibration_status": status, "timer_limit_ms": limit,
-            "timer_limit_record_ms": record["validity"]["timer_p99_ms"], "selection": selection, "knees": knees, "runs": runs}
+            "timer_limit_record_ms": record["validity"]["timer_p99_ms"], "keep_awake": bool(keep_awake), "selection": selection, "knees": knees, "runs": runs}
 
 
 def describe(block):
@@ -534,6 +538,7 @@ def describe(block):
               f"thresholds {block['thresholds']}; calibration {block['calibration']} ({block['calibration_status']})"
               + (f"; timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
                  f"; timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)")
+              + ("; keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)" if block["keep_awake"] else "")
               + (f"; selection {block['selection']}" if block["phase"] == "campaign" else "")
               + (f"; knees {block['knees']}" if block["phase"] in ("validation", "campaign") else ""))]
     if block["calibration_status"] != "frozen" and block["phase"] in ("validation", "campaign"):
@@ -667,7 +672,16 @@ def leftovers(host, plan, prefix=NS_PREFIX):
 
 
 def execute_run(host, plan):
-    """Run one planned run on `host` and write its directory. Returns {"ok", "reasons", "started", "ended"}."""
+    """Run one planned run on `host` and write its directory. Returns {"ok", "reasons", "started", "ended"}. A plan with keep_awake
+    (--keep-awake) has its loops up from before the timer gate to after the run's last process; whatever ends the run, they are stopped."""
+    loops = KA.RunLoops(host, plan.get("keep_awake"))
+    try:
+        return _execute_run(host, plan, loops)
+    finally:
+        loops.stop()
+
+
+def _execute_run(host, plan, loops):
     out, t = plan["out"], plan["timeline"]
     reasons, procs, launched = [], [], []
     os.makedirs(os.path.join(out, "records"), exist_ok=True)
@@ -683,15 +697,18 @@ def execute_run(host, plan):
     if plan["enforcing"] and host.exists(plan["kill_file"]):
         return finish(host, plan, [(f"the kill file {plan['kill_file']} exists: an enforcing run would run in shadow; "
                                     "nothing was started")], started, None, [], {}, [])
+    refused = loops.start()
+    if refused:
+        return finish(host, plan, [f"{refused}: nothing was started"], started, None, [], {}, [], keep=loops)
     timer, refused = timer_gate(host, plan)
     if refused:
-        return finish(host, plan, [f"{refused}: nothing was started"], started, None, [], {}, [], timer=timer)
+        return finish(host, plan, [f"{refused}: nothing was started"], started, None, [], {}, [], timer=timer, keep=loops)
     logs, stub, t0, logs_at_start = {}, [], None, None
     try:
         procs.append(("topology", None))                # from here on the teardown runs, whatever happens
         reasons += topology(host, plan)
         if reasons:
-            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start)
+            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start, keep=loops)
         host.run(["mkdir", "-p", "/var/log/nginx", os.path.join(out, "feed_before")])
         for name, path in NGINX_LOGS.items():          # nginx starts its logs afresh; nothing of the host's is lost
             host.run(["mv", "-f", path, os.path.join(out, "feed_before", name)])
@@ -723,7 +740,7 @@ def execute_run(host, plan):
                          and any(e.get("kind") == "start" for e in _events(events)), DAEMON_READY_TIMEOUT_S):
                 reasons.append(f"the daemon was not ready within {DAEMON_READY_TIMEOUT_S:g} s")
         if reasons:
-            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start)
+            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start, keep=loops)
         t0 = host.time()
         total = sum(t.values())
         pending = list(plan["launches"])
@@ -753,15 +770,15 @@ def execute_run(host, plan):
                 break
             elapsed = host.time() - t0                                    # on the second, whatever the sample took
             host.sleep(max(0.0, min(math.floor(now) + 1, total) - elapsed))
-        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start)
+        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops)
     except KeyboardInterrupt as exc:     # Ctrl-C, or TERM or HUP in main: the testbed comes down, the generators with it, and the block stops
         with host.shielded():          # as P1's: only this pass is shielded, so a second interrupt cannot cut it short
             finish(host, plan, [*reasons, f"the run was interrupted ({exc})"], started, t0, procs, logs, stub, launched, timer=timer,
-                   logs_at_start=logs_at_start, interrupted=True)
+                   logs_at_start=logs_at_start, interrupted=True, keep=loops)
         raise
     except Exception as exc:  # noqa: BLE001 - whatever failed, the run is recorded and the teardown runs
         reasons.append(f"the runner failed: {type(exc).__name__}: {exc}")
-        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start)
+        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops)
 
 
 def timer_limit(record, wanted):
@@ -840,13 +857,14 @@ def _stop(host, proc, grace=STOP_GRACE_S, interrupt=False):
             proc.kill()
 
 
-def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), timer=None, logs_at_start=None, interrupted=False):
+def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), timer=None, logs_at_start=None, interrupted=False, keep=None):
     """Stop everything, take the logs into the run, tear the testbed down, check and write the run's records. As in P1, only the `interrupted` finish runs inside host.shielded(), from execute_run's handler: a Ctrl-C, TERM or HUP during an ordinary
     finish reaches that handler, whose shielded pass completes the stop and the teardown, and the block stops; a second interrupt in that pass is
     lost. So an interrupted pass may follow an ordinary one cut short, and repeats what it did harmlessly. An `interrupted` run keeps
     its t0 and its generators, so its record keeps its figures: they are stopped at once, not waited for, and the reasons a run's end
     and checks would add are left out, gunicorn's exit, nginx's quit and the logs' inodes included, which a first pass may already have taken,
-    so that the interrupt is its reason."""
+    so that the interrupt is its reason. `keep`: the run's keep-awake loops (KA.RunLoops), stopped here, after the teardown, and
+    recorded in run.json; a loop that was not running then makes the run invalid."""
     import executor
     out = plan["out"]
     reasons = list(reasons)
@@ -885,6 +903,8 @@ def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), tim
             fh.close()
         if procs or t0 is not None:
             teardown(host, plan)
+    keep_awake = keep.stop() if keep else None
+    reasons += KA.problems(keep_awake)
     ended = host.time()
     reasons += [] if interrupted else checks(host, plan, t0, launched)
     stall = stall_reading(plan, t0, launched, stub) if t0 is not None else None
@@ -909,6 +929,8 @@ def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), tim
             "thresholds": plan["thresholds"], "provenance": plan["provenance"],
             "attack": attack_summary(plan) if t0 is not None else None, "stall": stall, "timer": timer, "daemon_provenance": daemon_prov,
             "git": executor.git_state(host)}
+    if keep_awake:
+        meta["keep_awake"] = keep_awake
     write_json(os.path.join(out, "run.json"), meta)
     write_json(os.path.join(out, "manifest.json"), manifest(plan, t0))
     if plan["daemon"] and plan["daemon"]["mode"] in ("pc", "shadow"):
@@ -1120,6 +1142,7 @@ def block_settings(block):
             "thresholds": list(block["thresholds"]) if block["thresholds"] else None,
             "calibration_sha256": sha256_file(block["calibration"]), "calibration_status": block["calibration_status"],
             "timer_limit_ms": block["timer_limit_ms"], "code_sha256": code,
+            **({"keep_awake": True} if block["keep_awake"] else {}),
             "selection_sha256": sha256_file(block["selection"]) if block.get("selection") else None,
             "health_sha256": sha256_file(block["health"]) if block.get("health") else None,
             "knees_sha256": sha256_file(block["knees"]) if block.get("knees") else None}
@@ -1265,6 +1288,16 @@ def check_settings(block):
             raise PlanError(f"{block['phase']} block {block['seed']}: {', '.join(differ)} differ from {name}'s")
 
 
+def check_keep_awake(block):
+    """A root holds one keep-awake setting for its health steps, ladder, validation and campaign blocks, refused both ways; a smoke is
+    free. Blocks made before the option have no loops."""
+    if block["phase"] == "smoke":
+        return
+    why = KA.mixed_with(block["root"], block["keep_awake"])
+    if why:
+        raise PlanError(f"{block['phase']} block {block['seed']}: {why}")
+
+
 def check_attempt(block):
     """The attempt must be the next one the index shows, and a re-run needs a reason: attempt N-1 of
     the block had an invalid or missing needed arm (a run whose runner died is invalid), or, in the ladder or the campaign, an unhealthy
@@ -1315,6 +1348,7 @@ def check_attempt(block):
 def run_block(host, block):
     """Every run of a block in its order; each in ROOT/index.jsonl before it begins and when it ends, valid or not."""
     check_frozen(block, host)
+    check_keep_awake(block)
     check_attempt(block)
     check_knees(block, host)
     check_health(block, host)
@@ -1482,6 +1516,9 @@ def main(argv=None, host=None):
     ap.add_argument("--calibration", default=PLACEHOLDER)
     ap.add_argument("--timer-limit-ms", type=float, help="the timer gate's limit in ms (default: the record's validity.timer_p99_ms); "
                     "recorded in every run and in the block's settings (docs/TIMER_GATE_DEPARTURE_2026-12.md)")
+    ap.add_argument("--keep-awake", action="store_true", help="run one keep-awake loop on every CPU from before each run's timer gate to "
+                    "after its last process (bench/keepawake.py); recorded in every run and in the block's settings, and one root holds "
+                    "one setting for its health steps, ladder and campaign")
     ap.add_argument("--root", default="/var/tmp/p4_runs")
     ap.add_argument("--python", default=PYTHON)
     ap.add_argument("--plan", action="store_true", help="print the plan and exit (offline)")
@@ -1508,7 +1545,7 @@ def main(argv=None, host=None):
                            arms=args.arms.split(",") if args.arms else None, label=args.label,
                            calibration=args.calibration, python=args.python, selection=args.selection, knees=args.knees,
                            families=tuple(args.families.split(",")), health=args.health,
-                           timer_limit_ms=args.timer_limit_ms)
+                           timer_limit_ms=args.timer_limit_ms, keep_awake=args.keep_awake)
     except (PlanError, PT.PlanError) as exc:
         print(f"[-] {exc}", file=sys.stderr)
         return 2
