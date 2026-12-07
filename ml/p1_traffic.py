@@ -152,6 +152,7 @@ def next_step(steps, decisions=None, minimum=0):
     factor), "refused" (there is no factor, and the ladder and the campaign refuse) and "stopped" (ml/p1_prereg_4.json halving): a control
     unhealthy with a server-side Q of at least server_q_min does not fire the rule, whose limit is the client's or a timer's. It waits for a dated
     decision, `decisions` {step's dir: {"action": "fire" | "repeat", "text"}}: to fire the rule at that step, or to take it as no reading.
+    A step whose "judged_on" is "server_side" (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md) has no such stop: its reasons are the server's own.
     `minimum` is the halvings of its first step, 0 as registered (1 for memory, docs/P1_MEMORY_DEPARTURE_2026-12.md): no step runs below it."""
     rule = prereg()["halving"]
     floor, max_reruns = rule["floor"]["max_halvings"], rule["max_reruns"]
@@ -176,7 +177,7 @@ def next_step(steps, decisions=None, minimum=0):
             return {"decision": "frozen", "benign_halvings": h, "next_halvings": None,
                     "why": f"both controls healthy at {h} halvings"}
         client_side = [q for r, q in zip(step["reasons"], step.get("server_q") or (None, None), strict=False)
-                       if r and q is not None and q >= server_q_min]
+                       if r and q is not None and q >= server_q_min and step.get("judged_on") != "server_side"]
         if client_side:
             action = (decisions.get(step.get("dir")) or {}).get("action")
             if action is None:

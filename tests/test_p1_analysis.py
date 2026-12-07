@@ -1148,6 +1148,7 @@ class HealthTest(unittest.TestCase):
         self.step(0, fail_share=self.sick_until(1))
         got = A.health_result(self.root, self.cal)
         self.assertEqual((got["decision"], got["next_halvings"]), ("run", 1))
+        self.assertEqual(got["steps"][0]["judged_on"], "server_side")
         control = got["steps"][0]["controls"]["C"]
         self.assertLess(control["server_q"], 99.0)
         self.assertIn("server-side Q(C)", control["reasons"][0])

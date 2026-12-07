@@ -443,6 +443,20 @@ class HalvingTest(unittest.TestCase):
         self.assertEqual((got["decision"], got["benign_halvings"]), ("frozen", 1))
         self.assertEqual(P.prereg_4()["halving"]["server_q_min"], 99.0)
 
+    def test_a_step_judged_on_the_server_side_fires_on_a_failing_class_whatever_its_overall_q(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: a control that is unhealthy on the server side fires the rule; the stop for a
+        dated decision is for a limit that is not the server's, and a step judged on the server side has none."""
+        reason = ["server-side class C0: 90.00 % of 100 requests within the SLO, below 95 %"]
+        sick = {"dir": "health/h1", "halvings": 1, "sound": True, "judged_on": "server_side", "reasons": [reason, []],
+                "server_q": [99.5, 100.0]}
+        got = P.next_step([sick], minimum=1)
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 2))
+        got = P.next_step([sick, {**sick, "dir": "health/h2", "halvings": 2}], minimum=1)
+        self.assertEqual(got["decision"], "refused")
+        self.assertIn("does not reach health at the floor of 2 halvings", got["why"])
+        old = {k: v for k, v in sick.items() if k != "judged_on"}
+        self.assertEqual(P.next_step([old], minimum=1)["decision"], "stopped", "a step of the client-side judge keeps its stop")
+
     def test_a_server_side_limit_fires_the_rule_as_before(self):
         sick = {"dir": "d", "halvings": 0, "sound": True, "reasons": [["Q(C) is 90.00 %"], []], "server_q": [90.0, 100.0]}
         self.assertEqual(P.next_step([sick])["next_halvings"], 1)

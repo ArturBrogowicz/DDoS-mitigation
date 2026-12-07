@@ -617,7 +617,7 @@ def health_step(root, block_dir, cal):
     figure (no access log) gives no reading and fires nothing (ml/p1_prereg.json halving.unsound)."""
     path = os.path.join(root, block_dir)
     step = {"dir": block_dir, "halvings": REC.read_json(os.path.join(path, "block.json"))["halvings"], "sound": True,
-            "controls": {}, "reasons": [], "server_q": []}
+            "judged_on": "server_side", "controls": {}, "reasons": [], "server_q": []}
     try:
         runs = LH.assess_block(path, cal)["runs"]
     except LH.HarmError as exc:
