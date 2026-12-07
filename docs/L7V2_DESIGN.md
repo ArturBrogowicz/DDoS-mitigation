@@ -1257,6 +1257,7 @@ against its bound of 50-100: only level 2 is reachable, where the placeholder re
   knees must name the same factor, and each block, run and manifest records it. A ladder at two factors is refused.
 - **At the floor.** Still unhealthy at 2 halvings: no factor, and the ladder and the campaign refuse and say why. Going on is a new decision.
 - **The first step.** 2026-12-05 (POST HOC, before any P1 outcome figure): the first step runs at 1 halving instead of 0, fixed for memory, and no P1 step runs at 0 halvings; the floor, the health test and the re-run limits stay (`docs/P1_MEMORY_DEPARTURE_2026-12.md`).
+- **The judge of health.** 2026-12-07 (POST HOC, before any P1 outcome figure): a control is judged on nginx's own figures, Q >= 99 % and each route class of at least 20 requests >= 95 %, not on the client's, which stay in every record as reported figures; the thresholds, the floor and the re-run limits stay (`docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md`).
 
 **The benign rate against C_slo and rho.** (Arithmetic on plans at nominal times, without the seven kinds that have no plan (about 10 req/s by their parameters, an inference); HG2's measured capacity and route costs of
 2026-11-03 and 2026-10-30 in a frozen fixture; NOT RUN.) C_slo 84.5 req/s, first unhealthy 109.9, C_sat 241.3; rho 42.25; seeds 3001-3005 at 30 + 210 + 30 s:
@@ -1363,6 +1364,7 @@ The offline review found that a campaign from integ/s4 could not give a fair ver
 - **Over all attempts.** An arm's bans and the benign users it wrongly acted on count over all attempts of all blocks, so an arm's worst run cannot vanish from the budget. Q and the contrasts read the judged blocks' final attempts.
 - **The halving rule's stop.** A control unhealthy with a server-side Q of at least 99 % does not fire the rule. The rule stops for a dated decision, which fires or repeats that step (`--health-decision`). The file records each control's server-side Q, CPU shares and largest view slip.
 - **P1's control health.** The class floor applies from 20 judged requests; a smaller class is reported. `eval/harm_gate.py control_health` is unchanged.
+  Since 2026-12-07 the judge reads the server-side figures, and the client-side ones are reported (`docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md`).
 - **V-C.** When the GRU beats R* on harm and the verdict would be V-C through an HGB-led best learned arm, the class is inconclusive, with every contrast reported.
 
 **Reported, judging nothing (-11, -15).** Server-side Q per run beside Q; the late window's Q over [210, 240) s, where arrivals have ended and no source is younger than 30 s, so that a speed effect can be told from a removal effect; per run the largest view slip, with its entity and time, where a stall in mid-life shows and no validity rule looks; the runner's largest launch lag and loop gap.

@@ -187,6 +187,7 @@ A test asserts that two rebuilds are byte-identical, and that a single flipped b
       the manifest keeps.
     - **Dated note, 2026-11-08 (before any P1 data):** P1's knees file now gives each class a status. A plan takes a family's
       knee only at status knee and its top tested level only at no_knee; incomplete, not_tested and no_sound_level are refused by name.
+    - **Dated note, 2026-12-07 (POST HOC, before any ladder run):** a family at status incomplete, not_tested or no_sound_level takes the middle rung of its registered ladder (C2 4, C3a 4, C3b 150), marked in the plan and in the manifest; the knee and no_knee routes stay (`docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md`).
   - C3b at M1 joins the C3b phase with 10 entities.
   - **Evaluation captures only:** C3b at M3 (held out) runs in a fourth slot, with the 120 s tail extended to 240 s (1,020 s in
     all), together with the held-out benign kinds.
