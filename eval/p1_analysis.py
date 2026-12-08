@@ -33,7 +33,9 @@ in the file that the ladder and the campaign take (--health). Its exit code is 1
 server-side Q of at least 99 % waits for a dated decision (--health-decision).
 
 point_check() replays the pilot's benign traffic through each arm at its frozen point, before the campaign (ml/p1_prereg_2.json
-point_check), into the file the campaign takes (--points): one valid control per pilot seed at the frozen factor. An arm that may
+point_check), into the file the campaign takes (--points): one counted control per pilot seed at the frozen factor, from the phases health
+and ladder when its run is valid and from the phase point_control when it is also healthy on the server side
+(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md); per_seed names the phase and attempt each came from. An arm that may
 stop the campaign and is over the budget there is named, the exit code is then 1, and nothing is re-tuned.
 
     ./venv/bin/python eval/p1_analysis.py ROOT --calibration REC --selection SEL/selection.json --selection-sha256 H \\
@@ -673,14 +675,40 @@ def health_result(root, cal, decisions=None, minimum=0):
 
 # --- the frozen operating points on the pilot's benign traffic -----------------------------------------
 
-def pilot_controls(root, factor):
-    """One valid control C per pilot seed at the factor, the first of the index, of the phases health and ladder: {seed: its run dir}."""
+POINT_PHASES = ("health", "ladder", "point_control")      # the phases whose control C the point check may read
+
+
+def control_health_of(run_dir, cal, timeline):
+    """(healthy, reasons) of one control run, judged on the server side (eval/l7v2_harm.control_health,
+    docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): a control with no server-side figure, or whose files cannot be read, is not healthy."""
+    try:
+        run = LH.assess_run(run_dir, cal, timeline)
+    except (LH.HarmError, OSError, ValueError, KeyError) as exc:
+        return False, [f"the run cannot be read: {exc}"]
+    reasons = LH.control_health(run["server"], cal)[0]
+    return not reasons, reasons
+
+
+def counted_controls(root, factor, cal):
+    """The control C that the point check reads for each pilot seed, the first of the index, at the factor: {seed: {"run_dir", "phase",
+    "attempt", "block_dir"}}. Of the phases health and ladder a control counts when its run is valid (ml/p1_prereg_2.json point_check);
+    of the phase point_control (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md) when its run is valid and healthy on the server side."""
     out = {}
     for x in REC.index_lines(root):
-        if (x["phase"] in ("health", "ladder") and x["run"] == "C" and x["valid"] and x["block"] not in out
-                and REC.read_json(os.path.join(root, x["block_dir"], "block.json"))["halvings"] == factor):
-            out[x["block"]] = os.path.join(root, x["dir"])
+        if x["phase"] not in POINT_PHASES or x["run"] != "C" or not x["valid"] or x["block"] in out:
+            continue
+        meta = REC.read_json(os.path.join(root, x["block_dir"], "block.json"))
+        if meta["halvings"] != factor:
+            continue
+        if x["phase"] == "point_control" and not control_health_of(os.path.join(root, x["dir"]), cal, meta["timeline"])[0]:
+            continue
+        out[x["block"]] = {"run_dir": os.path.join(root, x["dir"]), "phase": x["phase"], "attempt": x["attempt"], "block_dir": x["block_dir"]}
     return out
+
+
+def pilot_controls(root, factor, cal):
+    """One counted control C per pilot seed at the factor (counted_controls): {seed: its run dir}."""
+    return {seed: c["run_dir"] for seed, c in counted_controls(root, factor, cal).items()}
 
 
 def point_check(root, cal, frozen, factor, arms_factory=None):
@@ -688,13 +716,14 @@ def point_check(root, cal, frozen, factor, arms_factory=None):
     budget; the arms that stop the campaign; the seeds missing. It reads the points and changes none."""
     rule = PT.prereg_2()["point_check"]
     arms_factory = arms_factory or default_factory(frozen)
-    controls = pilot_controls(root, factor)
+    controls = counted_controls(root, factor, cal)
     rows, per_seed, units = {}, [], 0
-    for seed, run_dir in sorted(controls.items()):
+    for seed, control in sorted(controls.items()):
+        run_dir = control["run_dir"]
         man = REC.read_json(os.path.join(run_dir, D.MANIFEST_FILE))
         res = RP.replay(REC.recording(run_dir), arms_factory(run_dir, man), RP.RunLabels(man))
         units += res["benign_units"]
-        per_seed.append({"seed": seed, "benign_units": res["benign_units"],
+        per_seed.append({"seed": seed, "phase": control["phase"], "attempt": control["attempt"], "benign_units": res["benign_units"],
                          "flagged": {a: v.get("benign_units_flagged", 0) for a, v in res["arms"].items()}})
         for name, arm in res["arms"].items():
             row = rows.setdefault(name, {"flagged": 0, "by_kind": {}, "note": arm.get("note")})

@@ -15,6 +15,10 @@ The halving rule (ml/p1_prereg.json), before the ladder: phase `health` runs C a
 `--halvings`; eval/p1_analysis.py --health reads them into the next step, the frozen factor or a refusal, in a file bound to the
 record. A ladder and a campaign refuse without a frozen factor in that file (--health), say why, and run every block at it.
 
+A pilot seed that the halving rule and the ladder left without a counted control gets one from phase `point_control`
+(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md): a block of the control C alone, on its seed, at the frozen factor, in the root of the health
+step and the ladder and under their keep-awake and timer settings, at most 2 re-runs per seed.
+
 The check of the frozen operating points (ml/p1_prereg_2.json point_check), after the ladder: eval/p1_analysis.py --points
 replays one control per pilot seed through each arm. A campaign refuses without its file (--points), bound to the record, the two
 selections and the factor; with an arm over the budget it stays refused until a dated decision is named (--points-decision), which goes
@@ -49,6 +53,7 @@ fails one is invalid, with its reasons. CPU per core is sampled every second (cp
     ./venv/bin/python eval/p1_runner.py --phase health --seed 9001 --halvings 0 --plan
     ./venv/bin/python eval/p1_runner.py --phase ladder --seed 9001 --class C2 --level 2 --repeat 1 --health HEALTH --plan
     ./venv/bin/python eval/p1_runner.py --phase smoke --seed 9001 --levels C3b=50 --runs C,U_C3b --plan
+    ./venv/bin/python eval/p1_runner.py --phase point_control --seed 9007 --health HEALTH --keep-awake --timer-limit-ms 100 --plan
 """
 import argparse
 import gzip
@@ -86,7 +91,9 @@ import l7_denymap
 import l7_ingest
 
 FORMAT = "p1-run/1"
-PHASES = ("smoke", "health", "ladder", "campaign")
+PHASES = ("smoke", "health", "ladder", "point_control", "campaign")
+POINT_LABEL = "point_C"                   # the one label of a point_control block: a seed has one control, re-run under it
+POINT_RERUNS = 2                          # at most 2 re-runs per seed (3 attempts), the halving rule's limit for a control with no reading
 HEALTH_FORMAT = "p1-health/1"
 POINTS_FORMAT = "p1-points/1"
 PINS = dict(POP.PIN_PLAN_DAEMON)           # the harm benchmark's plan with a daemon, in every run of a block
@@ -500,6 +507,23 @@ def check_ladder(levels, label, seed):
                         "of a level never share a seed")
 
 
+POINT_NOT_TAKEN = ("knees", "points", "points_decision", "selection", "selection_sha256", "rules", "rules_sha256")
+
+
+def check_point_control_plan(seed, frozen, levels, runs, label, cut):
+    """A point_control block is one control run C on one of the point check's pilot seeds (ml/p1_prereg_2.json point_check.seeds), at the
+    frozen factor: it takes a seed, the calibration record, the health file and the options every block takes, and nothing that names
+    other runs, a class, a level, a cut, a label or a frozen item that an arm reads (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)."""
+    seeds = PT.prereg_2()["point_check"]["seeds"]
+    if seed not in seeds:
+        raise PlanError(f"point_control: seed {seed} is not one of the point check's pilot seeds {seeds} (ml/p1_prereg_2.json point_check.seeds)")
+    given = [name for name, value in (("runs", runs), ("levels", levels), ("a label", label), ("cut", cut)) if value]
+    given += [k for k in POINT_NOT_TAKEN if frozen.get(k)]
+    if given:
+        raise PlanError(f"a point_control block is one control run C on a pilot seed, at the frozen factor: it takes no {', '.join(given)} "
+                        "(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)")
+
+
 def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", runs=None, cut=False, python=PYTHON,
                benign_specs=None, max_sources=None, halvings=None, address_limit=None, timer_limit_ms=None, min_halvings=None,
                keep_awake=False):
@@ -515,6 +539,8 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
     if address_limit is not None and phase != "smoke":
         raise PlanError(f"only a smoke reads above the verified address limit, not a {phase}")
     role = "eval" if phase == "campaign" else "pilot"
+    if phase == "point_control":
+        check_point_control_plan(seed, frozen, levels, runs, label, cut)
     knees = load_knees(frozen.get("knees"))
     no_knee, left_out = [], {}
     if phase == "campaign":
@@ -545,6 +571,8 @@ def plan_block(phase, seed, root, *, frozen, levels=None, attempt=1, label="", r
             raise PlanError(f"a health step runs on the rule's pilot seed {rule['seed']}, not on {seed} (ml/p1_prereg.json)")
         pairs, levels = [parse_run(n) for n in rule["controls"]], {}
         label = label or f"h{(min_halvings or 0) if halvings is None else halvings}"
+    elif phase == "point_control":
+        pairs, levels, label = [("C", None)], {}, POINT_LABEL
     else:
         if runs is None:
             raise PlanError(f"{phase}: name the runs")
@@ -641,6 +669,9 @@ def describe(block):
               f"the level window, peak {load['peak_20s_req_s']} req/s over 20 s, without {len(load['without_a_plan'])} kinds; the record's "
               f"rho {load['rho_req_s']:g} req/s, {load['rho_cpu_s_s']} CPU-s/s; C_slo {load['c_slo_req_s']:g} req/s, "
               f"{load['c_slo_cpu_s_s']} CPU-s/s; S {load['spare_cpu_s']} CPU-s/s"),
+             *([f"point control: one run C on the pilot seed, no attack, no daemon, the unprotected configuration with the file sink; attempt "
+                f"{block['attempt']} of at most {POINT_RERUNS + 1} (at most {POINT_RERUNS} re-runs); it counts for the point check when its "
+                "run is valid and healthy on the server side (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)"] if block["phase"] == "point_control" else []),
              f"VM time of this block: {vm_minutes(len(block['runs'])):.0f} min [ESTIMATE]"]
     if block["no_knee"]:
         lines.append(f"not in this campaign: {', '.join(block['no_knee'])}, which has no knee (D-074): its line is in the knees file")
@@ -1110,6 +1141,8 @@ def check_attempt(block):
     of eval/l7v2_harm.py). A campaign holds one re-run per block and two in all (ml/p1_prereg_4.json reruns). A ladder's repeat stays on its
     seed: on another one it would be attempt 1, with no reason asked, and the analysis keys by class, level and repeat."""
     phase = block["phase"]
+    if phase == "point_control":
+        return check_point_attempt(block)
     if phase not in ("ladder", "campaign"):
         return
     rows = read_index(block["root"])
@@ -1147,6 +1180,56 @@ def check_attempt(block):
     reruns = {x["block"] for x in rows if x["phase"] == "campaign" and x["attempt"] > 1}
     if len(reruns - {block["seed"]}) >= rule["max_per_campaign"]:
         raise PlanError(f"the campaign already holds {len(reruns)} re-run blocks, at most {rule['max_per_campaign']} (D-058)")
+
+
+def check_point_attempt(block):
+    """A point_control block's attempt is the next one the index shows for its seed, and at most POINT_RERUNS re-runs follow the first
+    attempt (ml/p1_prereg.json max_reruns, the limit that the record's gate and the halving rule give a control with no reading). The
+    reason for a re-run, that the attempt before it had a control that was invalid or not healthy, is check_point_control's: a seed
+    whose last attempt was valid and healthy has a counted control, and gets no further block."""
+    seed = block["seed"]
+    mine = [x for x in read_index(block["root"]) if x["phase"] == "point_control" and x["block"] == seed]
+    following = max((x["attempt"] for x in mine), default=0) + 1
+    if block["attempt"] != following:
+        raise PlanError(f"point_control {block['label']} on seed {seed}: attempt {block['attempt']}, and the index says the next is {following}")
+    if following - 1 > POINT_RERUNS:
+        raise PlanError(f"point_control block {seed}: {following - 2} re-runs already, at most {POINT_RERUNS} re-runs per seed "
+                        "(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)")
+
+
+def check_point_control(block):
+    """Before a point_control block runs: the seed has no counted control (eval/p1_analysis.py counted_controls: a valid control of the
+    health step or the ladder, or a valid and healthy one of this phase, at the frozen factor), so that the phase neither adds a control to
+    a seed that has one nor chooses between two; the block's timer limit is that of the root's health step and ladder blocks and its
+    keep-awake setting theirs. Returns the counted controls, {seed: ...}; any other phase is left alone and gets {}."""
+    if block["phase"] != "point_control":
+        return {}
+    import l7_backend
+    import p1_analysis as A
+    cal = l7_backend.load_record(block["calibration"])[0]
+    counted = A.counted_controls(block["root"], block["halvings"], cal)
+    have = counted.get(block["seed"])
+    if have:
+        raise PlanError(f"point_control block {block['seed']}: the seed already has a counted control, attempt {have['attempt']} of the phase "
+                        f"{have['phase']} ({have['block_dir']}); the phase adds none and chooses between none "
+                        "(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)")
+    for phase in ("health", "ladder"):
+        base = os.path.join(block["root"], phase)
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else ():
+            path = os.path.join(base, name, "block.json")
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    theirs = (json.load(fh).get("settings") or {}).get("timer_limit_ms")
+            except (OSError, ValueError, AttributeError) as exc:
+                raise PlanError(f"{path} cannot be read ({exc}): its timer limit is not known") from exc
+            if theirs != block["timer_limit_ms"]:
+                raise PlanError(f"point_control block {block['seed']}: timer_limit_ms is {block['timer_limit_ms']:g}, but {phase}/{name} "
+                                f"{'records none' if theirs is None else f'ran at {theirs:g}'}: the phase runs at the setting of the root's "
+                                "health step and ladder blocks")
+    check_keep_awake(block)
+    return counted
 
 
 def check_settings(block):
@@ -1199,6 +1282,7 @@ def check_conditional(block):
 
 def run_block(host, block):
     """Every run of a block in its order; each in ROOT/index.jsonl before it begins and when it ends, valid or not."""
+    check_point_control(block)
     check_keep_awake(block)
     check_conditional(block)
     check_attempt(block)
@@ -1280,10 +1364,19 @@ def main(argv=None, host=None):
         lv = int(args.level) if args.cls == "C3b" else args.level
         levels, runs = {args.cls: lv}, ["C", f"U_{args.cls}"]
         label = label or f"{args.cls}_L{lv:g}_r{args.repeat}"
+    counted = None
     try:
+        if args.phase == "point_control":
+            given = [f"--{o}" for o, v in (("class", args.cls), ("level", args.level)) if v is not None] + (["--repeat"] if args.repeat != 1 else [])
+            if given:
+                raise PlanError(f"a point_control block is one control run C on a pilot seed, at the frozen factor: it takes no {', '.join(given)} "
+                                "(docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md)")
         block = plan_block(args.phase, args.seed, args.root, frozen=frozen, levels=levels, attempt=args.attempt, label=label,
                            runs=runs, cut=args.cut, python=args.python, halvings=args.halvings, address_limit=args.address_limit,
                            timer_limit_ms=args.timer_limit_ms, min_halvings=args.min_halvings, keep_awake=args.keep_awake)
+        if args.phase == "point_control":              # the checks of run_block, so that --plan refuses what the run would
+            counted = check_point_control(block)
+            check_point_attempt(block)
     except PlanError as exc:
         if isinstance(exc, Unreachable) and args.phase == "ladder" and not args.plan:
             try:
@@ -1295,6 +1388,8 @@ def main(argv=None, host=None):
         print(f"[-] {exc}", file=sys.stderr)
         return 2
     print(describe(block))
+    if counted is not None:
+        print(f"counted controls of this root at {block['halvings']} halvings: {sorted(counted) or 'none'}; seed {block['seed']} has none")
     if args.plan:
         return 0
     if host is None:

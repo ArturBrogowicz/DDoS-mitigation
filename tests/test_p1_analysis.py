@@ -1051,6 +1051,147 @@ class PointCheckTest(unittest.TestCase):
                          max_sources=2)
 
 
+class PointControlPhaseTest(unittest.TestCase):
+    """The control-only phase of the point check (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md): the root has controls at 9001-9006 from the
+    halving step and the ladder, and the seeds 9007 and 9008 get theirs from phase point_control. A control of the new phase counts when its
+    run checks passed and it is healthy on the server side; the other two phases are read as before."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.frozen = F.frozen_inputs(os.path.join(cls.tmp.name, "frozen"))
+        cls.cal = l7_backend.load_record(cls.frozen["calibration"])[0]
+        cls.base = os.path.join(cls.tmp.name, "base")
+        block = R.plan_block("health", 9001, cls.base, frozen=cls.frozen, benign_specs=F.thin_benign(LEAN))
+        R.run_block(F.P1FakeHost(), block)
+        for seed in range(9002, 9007):
+            level, repeat = next((lv, r) for lv, r in PointCheckTest.LADDER if R.PT.ladder_seed("C2", lv, r) == seed)
+            block = R.plan_block("ladder", seed, cls.base, frozen=F.bound_health(cls.frozen, cls.base), levels={"C2": level},
+                                 runs=["C", "U_C2"], label=f"C2_L{level:g}_r{repeat}", benign_specs=F.thin_benign(LEAN), max_sources=2)
+            R.run_block(F.P1FakeHost(), block)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.root = os.path.join(self.tmp.name, f"r{self.id().rsplit('.', 1)[-1]}")
+        shutil.copytree(self.base, self.root)
+
+    def control(self, seed, attempt=1, **host):
+        """One block of the new phase on the fake host; the factor file is bound to the root's health steps."""
+        block = R.plan_block("point_control", seed, self.root, frozen=self.inputs(self.root), attempt=attempt,
+                             benign_specs=F.thin_benign(LEAN))
+        res = R.run_block(F.P1FakeHost(**host), block)
+        return block, res
+
+    def inputs(self, root, health=None):
+        """The fixture's frozen items that the phase takes: the record and the health file bound to the root's health steps."""
+        frozen = {**self.frozen, "health": health} if health else F.bound_health(self.frozen, root)
+        return {**frozen, **dict.fromkeys(R.POINT_NOT_TAKEN)}
+
+    def counted(self):
+        return A.pilot_controls(self.root, 0, self.cal)
+
+    def test_a_valid_healthy_control_of_the_new_phase_counts_for_its_seed(self):
+        block, res = self.control(9007)
+        self.assertEqual([(n, x["ok"]) for n, x in res], [("C", True)])
+        got = self.counted()
+        self.assertEqual(sorted(got), list(range(9001, 9008)))
+        self.assertEqual(got[9007], os.path.join(block["dir"], "C"))
+        self.assertEqual(os.path.basename(os.path.dirname(os.path.dirname(got[9007]))), "point_control")
+        self.assertNotIn("point_control", got[9001])
+
+    def test_the_first_control_of_the_index_counts_at_a_seed(self):
+        self.control(9007, quiet_from=30.0)                     # attempt 1 is invalid
+        block2, _res = self.control(9007, attempt=2)
+        self.assertEqual(self.counted()[9007], os.path.join(block2["dir"], "C"))
+        self.assertEqual(A.counted_controls(self.root, 0, self.cal)[9007]["attempt"], 2)
+
+    def test_an_invalid_control_does_not_count(self):
+        _block, res = self.control(9007, quiet_from=30.0)
+        self.assertFalse(res[0][1]["ok"])
+        self.assertNotIn(9007, self.counted())
+
+    def test_an_unhealthy_control_of_the_new_phase_does_not_count_and_a_later_healthy_one_does(self):
+        block1, res = self.control(9007, fail_share=lambda _run, _b, _t: 0.05)
+        self.assertTrue(res[0][1]["ok"], "its run checks passed: it is the server-side health that rules it out")
+        self.assertNotIn(9007, self.counted())
+        block2, _res = self.control(9007, attempt=2)
+        self.assertEqual(self.counted()[9007], os.path.join(block2["dir"], "C"))
+        self.assertNotEqual(block1["dir"], block2["dir"])
+
+    def test_health_is_judged_on_the_server_side(self):
+        """Unhealthy on the client with nginx's own Q at 100 %: healthy (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+        block, _res = self.control(9007, fail_share=lambda _run, _b, _t: 0.05, client_side=True)
+        self.assertEqual(self.counted()[9007], os.path.join(block["dir"], "C"))
+
+    def test_a_control_without_a_server_side_figure_is_not_healthy(self):
+        block, _res = self.control(9007)
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(block["dir"], "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        self.assertNotIn(9007, self.counted())
+
+    def test_a_control_at_another_factor_does_not_count(self):
+        self.control(9007)
+        self.assertEqual(sorted(A.pilot_controls(self.root, 1, self.cal)), [])
+
+    def test_the_other_two_phases_are_read_as_before(self):
+        """A control of the health step or the ladder counts when its run checks passed, healthy or not."""
+        ladder = os.path.join(self.root, "ladder")
+        sick = sorted(os.listdir(ladder))[0]
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(ladder, sick, "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        self.assertEqual(sorted(self.counted()), list(range(9001, 9007)))
+
+    def test_eight_seeds_from_three_phases_pass_and_seven_are_incomplete(self):
+        arms = PointCheckTest.flagging({})
+        self.control(9007)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=arms)
+        self.assertEqual((got["status"], got["missing_seeds"]), ("incomplete", [9008]))
+        self.control(9008)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=arms)
+        self.assertEqual((got["status"], got["missing_seeds"], got["over_budget"]), ("pass", [], []))
+        self.assertEqual([x["seed"] for x in got["per_seed"]], list(range(9001, 9009)))
+        sources = {x["seed"]: x["phase"] for x in got["per_seed"]}
+        self.assertEqual([sources[s] for s in (9001, 9002, 9006, 9007, 9008)], ["health", "ladder", "ladder", "point_control", "point_control"])
+        self.assertEqual({x["seed"]: x["attempt"] for x in got["per_seed"]}[9008], 1)
+
+    def test_a_seed_whose_attempts_all_failed_leaves_the_check_incomplete(self):
+        for attempt in (1, 2, 3):
+            self.control(9007, attempt=attempt, quiet_from=30.0)
+        self.control(9008)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=PointCheckTest.flagging({}))
+        self.assertEqual((got["status"], got["missing_seeds"]), ("incomplete", [9007]))
+
+    def test_the_new_phase_moves_neither_the_halving_rule_nor_the_ladder(self):
+        before = (A.health_result(self.root, self.cal), A.ladder_harm(self.root, self.cal), A.ladder_factor(self.root),
+                  R.health_index_sha256(self.root))
+        self.control(9007)
+        self.control(9008, quiet_from=30.0)
+        after = (A.health_result(self.root, self.cal), A.ladder_harm(self.root, self.cal), A.ladder_factor(self.root),
+                 R.health_index_sha256(self.root))
+        self.assertEqual(before, after)
+        self.assertEqual((after[0]["decision"], len(after[0]["steps"])), ("frozen", 1))
+        out = os.path.join(self.tmp.name, "health_after.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main([self.root, "--calibration", self.frozen["calibration"], "--health", "--out", out]), 0)
+        self.assertEqual(REC.read_json(out)["health_index_sha256"], after[3])
+        R.plan_block("point_control", 9008, self.root, frozen=self.inputs(self.root, out), attempt=2, benign_specs=F.thin_benign(LEAN))
+
+    def test_the_records_of_the_phase_are_summarised(self):
+        self.control(9007)
+        out = os.path.join(self.tmp.name, "point_control.jsonl")
+        REC.summarize_root(self.root, self.cal, out, "point_control")
+        with open(out, encoding="utf-8") as fh:
+            lines = [json.loads(x) for x in fh if x.strip()]
+        self.assertEqual(len(lines), 1)
+
+
 class FactorBindingTest(unittest.TestCase):
     """P1's side: the factor file records its root and its health steps' digest, and a ladder in another root refuses it."""
 

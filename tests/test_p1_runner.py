@@ -1728,5 +1728,261 @@ class HalvingTest(Base):
                                      "--calibration", self.frozen["calibration"], "--root", self.root]), 2)
 
 
+class PointControlRunnerTest(Base):
+    """The control-only phase of the point check (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md): one control C at a pilot seed that has no
+    counted control, at the frozen factor, in the root of the health step and the ladder, under their keep-awake and timer settings; at most
+    two re-runs per seed, each with a reason. The root holds controls at 9001-9006 (written here as the health step and the ladder leave them)."""
+
+    SEEDS = (9001, 9002, 9003, 9004, 9005, 9006)
+
+    def setUp(self):
+        super().setUp()
+        self.cal = l7_backend.load_record(self.frozen["calibration"])[0]
+        self.record_timer = self.cal["validity"]["timer_p99_ms"]
+        self.fabricate(self.root)
+
+    def fabricate(self, root, seeds=SEEDS, *, timer=None, keep_awake=False, halvings=0, valid=True):
+        """The index lines and block.json of a health step at 9001 and of ladder blocks at the other seeds, as a finished root leaves them."""
+        os.makedirs(root, exist_ok=True)
+        settings = {"timer_limit_ms": self.record_timer if timer is None else timer, **({"keep_awake": True} if keep_awake else {})}
+        with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8") as fh:
+            for seed in seeds:
+                phase, label = ("health", "h0") if seed == 9001 else ("ladder", f"C2_L1_r{seed - 9000}")
+                block_dir = f"{phase}/b{seed}_a1_{label}"
+                os.makedirs(os.path.join(root, block_dir))
+                with open(os.path.join(root, block_dir, "block.json"), "w", encoding="utf-8") as bj:
+                    json.dump({"halvings": halvings, "settings": settings}, bj)
+                for run in (("C", "Cp") if phase == "health" else ("C", "U_C2")):
+                    head = {"phase": phase, "block": seed, "attempt": 1, "label": label, "run": run, "arm": run, "class": None,
+                            "dir": f"{block_dir}/{run}", "block_dir": block_dir}
+                    fh.write(json.dumps({**head, "event": "started", "started_utc": "2026-12-07T13:00:00Z"}) + "\n")
+                    fh.write(json.dumps({**head, "event": "ended", "valid": valid, "reasons": [], "ended_utc": "2026-12-07T13:05:00Z"}) + "\n")
+
+    def inputs(self, root=None, **health):
+        """The fixture's frozen items, without what the phase does not take, and a health file bound to the root's health steps."""
+        frozen = F.bound_health(self.frozen, root or self.root)
+        if health:
+            with open(frozen["health"], encoding="utf-8") as fh:
+                data = {**json.load(fh), **health}
+            with open(frozen["health"], "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+        return {**frozen, **dict.fromkeys(R.POINT_NOT_TAKEN)}
+
+    def plan(self, seed=9007, root=None, frozen=None, **kw):
+        root = root or self.root
+        return R.plan_block("point_control", seed, root, frozen=frozen or self.inputs(root), benign_specs=F.thin_benign(), **kw)
+
+    def execute(self, seed=9007, root=None, host=None, **kw):
+        return R.run_block(host or F.P1FakeHost(), self.plan(seed, root, **kw))
+
+    def host(self, ops=None, **kw):
+        host = F.P1FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def test_a_block_is_one_control_run_at_the_frozen_factor(self):
+        for seed in (9007, 9008):
+            block = self.plan(seed)
+            self.assertEqual((block["phase"], block["seed"], block["attempt"], block["label"], block["order"], block["levels"]),
+                             ("point_control", seed, 1, "point_C", ["C"], {}))
+            self.assertEqual(block["dir"], os.path.join(self.root, "point_control", f"b{seed}_a1_point_C"))
+            self.assertEqual((block["halvings"], block["live_classes"], block["no_knee"], block["cut"]), (0, [], [], False))
+            (run,) = block["runs"]
+            self.assertEqual((run["name"], run["arm"], run["role"], run["seed_role"]), ("C", "C", "control", "pilot"))
+            self.assertIsNone(run["daemon"])
+            self.assertEqual(run["spec"]["conf"], "unprotected")
+            self.assertEqual({x["role"] for x in run["launches"]}, {"benign"})
+            self.assertEqual(set(block["frozen"]), {"calibration", "health"})
+        factor = self.plan(9007, frozen=self.inputs(benign_halvings=1, min_halvings=1))
+        self.assertEqual((factor["halvings"], factor["min_halvings"]), (1, 1))
+        plain = R.PT.build_block(9007, "pilot", {}, record_path=self.frozen["calibration"], halvings=1, benign_specs=F.thin_benign())
+        self.assertEqual([e["entity_id"] for e in R.PT.run_entities(plain, None)], [e["entity_id"] for e in factor["runs"][0]["entities"]],
+                         "the benign mix of the block is the health step's, at the factor")
+
+    def test_a_seed_outside_the_registered_eight_is_refused(self):
+        for seed in (3001, 9009, 9000, 0):
+            with self.subTest(seed=seed), self.assertRaisesRegex(R.PlanError, "point_check.seeds"):
+                self.plan(seed)
+
+    def test_anything_but_the_control_alone_is_refused(self):
+        for kw in ({"runs": ["C"]}, {"runs": ["C", "Cp"]}, {"runs": ["U_C2"]}, {"runs": ["Cp"]}, {"levels": {"C2": 1.0}}, {"cut": True},
+                   {"label": "x"}, {"label": "point_C"}, {"label": "h1"}):
+            with self.subTest(**kw), self.assertRaisesRegex(R.PlanError, "one control run C"):
+                self.plan(**kw)
+        for key in ("knees", "points", "points_decision", "selection", "selection_sha256", "rules", "rules_sha256"):
+            with self.subTest(key=key), self.assertRaisesRegex(R.PlanError, f"one control run C.*{key}"):
+                self.plan(frozen={**self.inputs(), key: "x"})
+        with self.assertRaisesRegex(R.PlanError, "only a smoke reads above"):
+            self.plan(address_limit=200)
+
+    def test_it_runs_at_the_frozen_factor_alone(self):
+        with self.assertRaisesRegex(R.PlanError, "frozen factor"):
+            self.plan(frozen={**self.inputs(), "health": None})
+        with self.assertRaisesRegex(R.PlanError, "not at --halvings"):
+            self.plan(halvings=1)
+        with self.assertRaisesRegex(R.PlanError, "takes the minimum from the health file"):
+            self.plan(min_halvings=1)
+        other = os.path.join(self.tmp.name, "elsewhere")
+        self.fabricate(other, seeds=(9001,))
+        with self.assertRaisesRegex(R.PlanError, "health file"):                       # a factor bound to a root with no health step
+            self.plan(root=other, frozen=self.inputs(self.root))
+        with self.assertRaisesRegex(R.PlanError, "calibration record"):
+            self.plan(frozen=self.inputs(record_sha256="f" * 64))
+
+    def test_a_seed_with_a_counted_control_is_refused_before_anything_starts(self):
+        before = index(self.root)
+        for seed in self.SEEDS:
+            block = self.plan(seed)
+            with self.subTest(seed=seed), self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+                R.run_block(F.P1FakeHost(), block)
+            self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(self.root), before)
+
+    def test_a_control_at_another_factor_or_an_invalid_one_does_not_count(self):
+        root = os.path.join(self.tmp.name, "other_factor")
+        self.fabricate(root, halvings=1)                      # the root's controls were made at another factor than the file's
+        block = self.plan(9003, root)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), block)], ["C"])
+        root = os.path.join(self.tmp.name, "invalid")
+        self.fabricate(root, valid=False)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), self.plan(9002, root))], ["C"])
+
+    def test_a_run_writes_its_block_and_its_index_lines_under_the_phase(self):
+        block = self.plan(9007)
+        res = R.run_block(F.P1FakeHost(), block)
+        self.assertEqual([(n, x["ok"]) for n, x in res], [("C", True)])
+        meta = read_json(os.path.join(block["dir"], "block.json"))
+        self.assertEqual((meta["phase"], meta["seed"], meta["attempt"], meta["order"], meta["halvings"]), ("point_control", 9007, 1, ["C"], 0))
+        self.assertEqual(meta["settings"]["timer_limit_ms"], self.record_timer)
+        rows = [x for x in index(self.root) if x["phase"] == "point_control"]
+        self.assertEqual([(x["block"], x["attempt"], x["label"], x["run"], x["valid"]) for x in rows], [(9007, 1, "point_C", "C", True)])
+        self.assertEqual(rows[0]["dir"], "point_control/b9007_a1_point_C/C")
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "run.json"))["phase"], "point_control")
+
+    def test_a_second_valid_control_at_a_seed_is_refused(self):
+        self.execute(9007)
+        before = index(self.root)
+        for attempt in (1, 2):
+            block = self.plan(9007, attempt=attempt)
+            with self.subTest(attempt=attempt), self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+                R.run_block(F.P1FakeHost(), block)
+        self.assertEqual(index(self.root), before)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), self.plan(9008))], ["C"], "the other seed is its own")
+
+    def test_a_re_run_needs_the_attempt_before_it_to_have_failed(self):
+        res = self.execute(9007, host=F.P1FakeHost(quiet_from=30.0))
+        self.assertFalse(res[0][1]["ok"])
+        with self.assertRaisesRegex(R.PlanError, "attempt 1, and the index says the next is 2"):
+            R.run_block(F.P1FakeHost(), self.plan(9007))
+        with self.assertRaisesRegex(R.PlanError, "attempt 3, and the index says the next is 2"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=3))
+        self.assertTrue(self.execute(9007, attempt=2)[0][1]["ok"])
+
+    def test_an_unhealthy_control_is_a_reason_for_a_re_run_and_health_is_the_server_s(self):
+        sick = F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05)
+        self.assertTrue(self.execute(9007, host=sick)[0][1]["ok"], "its run checks passed")
+        self.assertTrue(self.execute(9007, attempt=2)[0][1]["ok"], "a re-run after an unhealthy control")
+        with self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=3))
+        client = F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05, client_side=True)         # unhealthy on the client only
+        self.assertTrue(self.execute(9008, host=client)[0][1]["ok"])
+        with self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+            R.run_block(F.P1FakeHost(), self.plan(9008, attempt=2))
+
+    def test_at_most_two_re_runs_per_seed(self):
+        for attempt in (1, 2, 3):
+            res = self.execute(9007, attempt=attempt, host=F.P1FakeHost(quiet_from=30.0))
+            self.assertFalse(res[0][1]["ok"])
+        block = self.plan(9007, attempt=4)
+        before = index(self.root)
+        with self.assertRaisesRegex(R.PlanError, "at most 2 re-runs"):
+            R.run_block(F.P1FakeHost(), block)
+        self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(self.root), before)
+        self.assertEqual(len([x for x in before if x["phase"] == "point_control"]), 3)
+        self.assertTrue(self.execute(9008)[0][1]["ok"], "the limit is per seed")
+
+    def test_an_unhealthy_last_attempt_after_two_re_runs_still_ends_the_seed(self):
+        sick = lambda: F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05)           # noqa: E731
+        for attempt in (1, 2, 3):
+            self.execute(9007, attempt=attempt, host=sick())
+        with self.assertRaisesRegex(R.PlanError, "at most 2 re-runs"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=4))
+
+    def test_the_timer_limit_and_the_loops_are_those_of_the_roots_health_step_and_ladder(self):
+        root = os.path.join(self.tmp.name, "ka")
+        self.fabricate(root, timer=100.0, keep_awake=True)
+        before = index(root)
+        for kw, why in (({}, "timer_limit_ms"), ({"timer_limit_ms": 50.0, "keep_awake": True}, "timer_limit_ms"),
+                        ({"timer_limit_ms": 100.0}, "keep_awake")):
+            block = self.plan(9007, root, **kw)
+            with self.subTest(kw=kw), self.assertRaisesRegex(R.PlanError, why):
+                R.run_block(self.host(), block)
+            self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(root), before)
+        block = self.plan(9007, root, timer_limit_ms=100.0, keep_awake=True)
+        ops = KF.FakeOps()
+        res = R.run_block(self.host(ops), block)
+        self.assertTrue(res[0][1]["ok"], res[0][1]["reasons"])
+        self.assertEqual(len(ops.stopped), 8)
+        settings = read_json(os.path.join(block["dir"], "block.json"))["settings"]
+        self.assertEqual((settings["timer_limit_ms"], settings["keep_awake"]), (100.0, True))
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "run.json"))["timer"]["timer_limit_ms"], 100.0)
+
+    def test_a_root_without_the_loops_refuses_them(self):
+        with self.assertRaisesRegex(R.PlanError, "keep_awake is on"):
+            R.run_block(self.host(), self.plan(9007, keep_awake=True))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "point_control")))
+
+    def test_the_phase_is_one_of_the_runners_and_of_the_records(self):
+        self.assertIn("point_control", R.PHASES)
+        with self.assertRaisesRegex(R.PlanError, "unknown phase"):
+            R.plan_block("point_controls", 9007, self.root, frozen=self.inputs())
+
+    def test_the_command_line_takes_the_seed_the_attempt_and_the_common_options_only(self):
+        base = ["--phase", "point_control", "--seed", "9007", "--plan", "--calibration", self.frozen["calibration"], "--root", self.root,
+                "--health", self.inputs()["health"]]
+
+        def go(*extra, argv=None):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = R.main([*(argv or base), *extra])
+            return code, out.getvalue(), err.getvalue()
+        code, out, err = go()
+        self.assertEqual((code, err), (0, ""), err)
+        self.assertIn("P1 point_control block 9007 attempt 1", out)
+        self.assertIn("order ['C']", out)
+        self.assertIn("no attack", out)
+        self.assertIn("at most 2 re-runs", out)
+        self.assertIn("9001", out)
+        self.assertIn("counted control", out)
+        self.assertEqual(go("--attempt", "1", "--keep-awake", "--timer-limit-ms", "100")[0], 2, "the root's blocks ran without them")
+        for extra in (["--class", "C2"], ["--level", "1"], ["--repeat", "2"], ["--levels", "C2=1"], ["--runs", "C,Cp"], ["--label", "x"],
+                      ["--cut"], ["--knees", self.frozen["knees"]], ["--halvings", "1"], ["--min-halvings", "1"],
+                      ["--address-limit", "200"], ["--points", "p.json"], ["--points-decision", "2026-12-08"], ["--selection", "s"],
+                      ["--selection-sha256", "0" * 64], ["--rules", "r"], ["--rules-sha256", "0" * 64]):
+            with self.subTest(extra=extra):
+                code, _out, err = go(*extra)
+                self.assertEqual(code, 2)
+                self.assertRegex(err, "one control run C|not at --halvings|takes the minimum|only a smoke")
+        code, _out, err = go(argv=[*base[:3], "9003", *base[4:]])
+        self.assertEqual(code, 2)
+        self.assertIn("already has a counted control", err)
+        self.assertEqual(go(argv=[*base[:3], "3001", *base[4:]])[0], 2)
+
+    def test_the_command_line_runs_the_block(self):
+        argv = ["--phase", "point_control", "--seed", "9007", "--calibration", self.frozen["calibration"], "--root", self.root,
+                "--health", self.inputs()["health"]]
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(R.main(argv, host=F.P1FakeHost()), 0)
+            self.assertEqual(R.main([*argv, "--attempt", "2"], host=F.P1FakeHost()), 2)
+        self.assertEqual([(x["phase"], x["block"], x["valid"]) for x in index(self.root) if x["phase"] == "point_control"],
+                         [("point_control", 9007, True)])
+
+
 if __name__ == "__main__":
     unittest.main()
