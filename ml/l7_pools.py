@@ -59,6 +59,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,10 +77,49 @@ LEGACY_NETS = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/24", "10.0.1.0/2
 NETEM_PROFILES = ("perfect", "broadband", "mobile_3g", "mobile_bad")
 MAX_ALIASES = 80
 NS_PREFIX = "l7n"
+MEMORY_CAP_FILE = os.path.join(HERE, "p3_memory_cap.json")       # the dated decision on the benign mix's memory, when it exists
+MEMORY_CAP_ROLES = ("eval", "pilot")                             # training and validation plans never carry the cap
 
 
 class PlanError(ValueError):
     """A P3 plan cannot be built as asked (seed, role, population or limits)."""
+
+
+def memory_cap():
+    """The memory cap of ml/p3_memory_cap.json, or None while the file does not exist. A plan of a listed role keeps `keep_percent`
+    of every benign spec of count above 1 (kept_benign); training and validation cannot be listed. A file that is not a
+    well-formed decision is refused."""
+    if not os.path.isfile(MEMORY_CAP_FILE):
+        return None
+    try:
+        with open(MEMORY_CAP_FILE, "rb") as fh:
+            raw = fh.read()
+        got = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PlanError(f"{MEMORY_CAP_FILE}: not readable as JSON: {exc}") from exc
+    if not isinstance(got, dict):
+        raise PlanError(f"{MEMORY_CAP_FILE} must hold one JSON object")
+    percent, roles, cap, decision = got.get("keep_percent"), got.get("roles"), got.get("cap"), got.get("decision")
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 1 <= percent <= 100:
+        raise PlanError(f"{MEMORY_CAP_FILE}: keep_percent {percent!r} is not an int from 1 to 100")
+    if (not isinstance(roles, list) or not roles or len(set(map(str, roles))) != len(roles)
+            or any(r not in MEMORY_CAP_ROLES for r in roles)):
+        raise PlanError(f"{MEMORY_CAP_FILE}: roles {roles!r} is not a non-empty list without repeats from {MEMORY_CAP_ROLES}")
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+        raise PlanError(f"{MEMORY_CAP_FILE}: cap {cap!r} is not a positive int")
+    if not isinstance(decision, str) or not re.search(r"\d{4}-\d{2}-\d{2}", decision):
+        raise PlanError(f"{MEMORY_CAP_FILE} must name the dated decision, got {decision!r}")
+    return {"keep_percent": percent, "roles": list(roles), "cap": cap, "decision": decision,
+            "file_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def kept_benign(count, percent):
+    """How many entities of a benign spec of `count` entities a plan keeps at `percent`: max(1, count * percent // 100)."""
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 1 <= percent <= 100:
+        raise PlanError(f"keep_percent {percent!r} is not an int from 1 to 100")
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise PlanError(f"a spec count {count!r} is not a positive int")
+    return max(1, count * percent // 100)
 
 
 def subseed(version, seed, index):
@@ -710,7 +750,8 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
     specs = [("benign", s) for s in pop["benign"]] + [("attack", s) for s in pop["attack"]]
     rows, dropped, gate_cache, held_report = [], [], {}, []
     index = 0
-    for role, spec in specs:
+    spec_of = {}                                      # a row's index -> the position of its spec in `specs`
+    for position, (role, spec) in enumerate(specs):
         name = spec["kind"] if role == "benign" else spec["family"]
         for _ in range(spec["count"] * scale):
             i, index = index, index + 1
@@ -781,6 +822,7 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
                                     "trips": verdict["trips"]})
                     continue
             rows.append(row)
+            spec_of[i] = position
 
     reusers = [r for r in rows if r.get("reuse")]
     rows = [r for r in rows if not r.get("reuse")]
@@ -796,6 +838,17 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
         random.Random(subseed(version, seed, f"netem|{role}")).shuffle(order)
         for rank, k in enumerate(order):
             group[k]["netem"] = NETEM_PROFILES[rank % len(NETEM_PROFILES)]
+    cap = memory_cap()                                    # P3 memory cap: thin the benign mix after the addresses are drawn
+    capped = cap is not None and population == "l7v2" and seed_role in cap["roles"]     # the smoke population keeps its plan
+    if capped:
+        members = {}
+        for r in rows:
+            if r["role"] == "benign":
+                members.setdefault(spec_of[r["index"]], []).append(r["index"])
+        gone = sorted(i for m in members.values() for i in m[kept_benign(len(m), cap["keep_percent"]):])
+        rows = [r for r in rows if r["index"] not in set(gone)]
+        timeline["benign_cap"] = {"applied": True, "keep_percent": cap["keep_percent"], "cap": cap["cap"],
+                                  "file_sha256": cap["file_sha256"], "dropped": gone}
     namespaces, n_ns = [], 0
     for prof in NETEM_PROFILES:
         members = [r for r in rows if r["netem"] == prof]

@@ -1,0 +1,15 @@
+{
+ "keep_percent": 70,
+ "roles": ["eval", "pilot"],
+ "cap": 160,
+ "rule": "of every benign spec of count above 1 a plan of a listed role keeps the first max(1, count * keep_percent // 100) entities; a spec of count 1 stays; nothing else of the plan changes",
+ "decision": "decision of 2026-12-08 09:30 UTC on the memory smoke of the same day: no P3 plan peaks above 160 concurrent generators; keep_percent is the largest value in steps of 5 at which every evaluation and pilot plan peaks at 160 or fewer",
+ "approved": "text of the departure note approved 2026-12-08 10:08 UTC",
+ "note": "docs/P3_MEMORY_CAP_DEPARTURE_2026-12.md",
+ "margin_mb": 1024,
+ "reads": [
+  {"run": "memory smoke, pilot seed 9201, uncapped, server configuration A", "peak_generators": 190, "least_mem_available_kb": 274516, "oom_lines": 0, "read": "below the margin"}
+ ],
+ "peaks": {"keep_percent_75": 164, "keep_percent_70": 159, "keep_percent_65": 151},
+ "confirmation": "before the first dataset capture, one memory smoke of the capped pilot plan of seed 9202 (server configuration B, 150 generators at the peak), read by: no out-of-memory line in the kernel log, 'capture OK', and the least MemAvailable at or above 1,450 MiB (1,024 MiB + (159 - 150) x 47 MiB, rounded up to 50 MiB); a read that fails stops the dataset captures, and keep_percent is lowered by a new dated decision in this file"
+}

@@ -69,7 +69,7 @@ NETEM_PROFILES = ["perfect", "broadband", "mobile_3g", "mobile_bad"]
 PROVENANCE_INPUTS = ["l7_webapp.py", "nginx_l7capture.conf", "ml/l7_gen.py",
                      "ml/l7_traffic.py", "l7_dataset.py", "control_plane.py", "nginx.conf",
                      "ml/l7_benign.py", "ml/l7_admissibility.py"]
-P3_INPUTS = ["ml/l7_pools.py", "ml/l7_store.py", "ml/p3_prereg.json", "ml/capture_l7.py"]
+P3_INPUTS = ["ml/l7_pools.py", "ml/l7_store.py", "ml/p3_prereg.json", "ml/p3_memory_cap.json", "ml/capture_l7.py"]
 
 
 def sha256(path):
