@@ -78,3 +78,18 @@ What stays unchanged: the seeds, the order and the durations of the captures, th
 - No registered P3 rule counts or thresholds that group. `ml/p3_prereg.json` has no entry for the flash crowd (no match); `ml/l7_disjoint.py` rule 9 and the held-out lists name kinds, not counts. Two places carry the number 30 and are not changed: `ml/l7v2_prereg.json` line 55, `benign_kinds.flash_crowd.users` = 30 (a registered group size, which no code reads: the planner's own count is `ml/l7_pools.py` line 201, `"flash_crowd", "count": 30`, and `ml/l7_benign.py` lines 416-420 read only `arrive_within_s`), and `docs/L7V2_DESIGN.md` line 283 ("a flash crowd of 30 users (held out)"). The thesis states that the evaluation's crowd has 21 devices where the registration says 30, with this departure as the reason. P1's halved mixes already run the group at 15 devices (1 halving, `count >> halvings`, line 22) and 7 (the floor of 2 halvings, line 27) in `ml/p1_prereg.json`.
 
 **Commit:** this file and its row in `docs/P3_DATASET_DESIGN.md` section 13; the code, `ml/p3_memory_cap.json` and the tests in a separate commit, before any capture uses them.
+
+---
+
+**Addendum (2026-12-08 11:42 UTC, before any dataset capture of P3; text approved by the author on 2026-12-08 at 11:42 UTC).**
+Two consequences of rules 1 and 3 that the text above leaves implicit:
+- The step thins the population `l7v2` (the registered mix, `ml/l7_pools.py` `POPULATIONS["l7v2"]`). The smoke population
+  `smoke-v1` is not thinned, so the plans of the smoke captures of 2026-12-04 and 2026-12-05 are unchanged
+  (`tests/test_p3_memory_cap.py`, `test_the_smoke_population_is_not_thinned`).
+- A kept entity keeps the network profile it drew in the full plan (rule 3), where the 138 benign entities are spread over the
+  four profiles, 34 or 35 to a profile. A capped plan therefore does not hold its 99 benign entities balanced within one: in the
+  ten evaluation plans a profile holds 21 to 29 of them, in the pilot plans 20 to 32 (seed 9201) and 22 to 27 (seed 9202). The
+  attack entities and their profiles are those of the full plan. Section 4.2 of `docs/P3_DATASET_DESIGN.md` ("the draw is
+  balanced within each role") describes the draw; in evaluation and pilot plans the thinning after the draw leaves the benign
+  role unbalanced as stated here. Training and validation plans are not changed by the cap. The figures are the planner's
+  (`ml/capture_l7.py --plan --population l7v2` at the commit of the cap).
