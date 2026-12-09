@@ -654,6 +654,7 @@ def select_view(sets, out_dir, *, fractions, draws, inits, full_inits, epochs, h
         keep = nested_subsets(sets["train"].view, fractions, 1000 * seed + d)[f]
         train = V.thin([w for w in sets["train"].view if w["ip"] in keep])
         mean, std = T.fit_scaling(train, len(cols))
+        torch.manual_seed(1000 * d + i)                # the initial weights come from the fit's seed (not the process's)
         model, vloss = V.fit_torch(ViewGRU(len(cols), vg["embed"], hidden, layers, vg["dropout"]), train, val.view,
                                    mean, std, seed=1000 * d + i, epochs=epochs, lr=vg["lr"], batch=vg["batch"],
                                    threads=threads)

@@ -60,6 +60,7 @@ SEL_FORMAT = "l7v2-selection/1"
 RESULT_FORMAT = "l7v2-eval/1"
 VIEW_ARMS = ("view_gru", "hgb", "lr")
 MAX_TRAIN_WIN_PER_KEY = 400          # training windows per key (evenly thinned); validation and evaluation keep all
+INFER_CHUNK = 2048                   # windows per forward pass when scoring (bounds the GRU's activations)
 ENGINE_PARITY_PHASES = (0.0, 0.5)    # engine_parity: the evaluator's convention and a shift (the live phase is arbitrary)
 
 
@@ -255,7 +256,6 @@ def fit_torch(model, train, val, mean, std, *, seed, epochs, lr, batch, threads)
     torch.set_num_threads(int(threads))
     Xtr = torch.from_numpy(F.apply_scaling(_stack(train), mean, std))
     ytr = torch.tensor([[float(w["y"])] for w in train])
-    Xva = torch.from_numpy(F.apply_scaling(_stack(val), mean, std))
     yva = torch.tensor([[float(w["y"])] for w in val])
     pos = float(ytr.sum())
     pos_w = torch.tensor([(len(train) - pos) / pos]) if pos > 0 else torch.tensor([1.0])
@@ -270,7 +270,8 @@ def fit_torch(model, train, val, mean, std, *, seed, epochs, lr, batch, threads)
             opt.step()
     model.eval()
     with torch.no_grad():
-        vloss = float(crit(model(Xva), yva)) if len(val) else 0.0
+        vloss = float(crit(torch.cat([model(torch.from_numpy(F.apply_scaling(_stack(val[i:i + INFER_CHUNK]), mean, std)))
+                                      for i in range(0, len(val), INFER_CHUNK)]), yva)) if len(val) else 0.0
     return model, vloss
 
 
@@ -279,8 +280,9 @@ def torch_scores(model, X, mean, std):
     if not len(X):
         return np.zeros(0, dtype=np.float32)
     with torch.no_grad():
-        return torch.sigmoid(model(torch.from_numpy(F.apply_scaling(np.asarray(X, np.float32), mean, std)))
-                             ).numpy().ravel()
+        return np.concatenate([torch.sigmoid(model(torch.from_numpy(F.apply_scaling(
+            np.asarray(X[i:i + INFER_CHUNK], np.float32), mean, std)))).numpy().ravel()
+            for i in range(0, len(X), INFER_CHUNK)])
 
 
 def summaries(X):
@@ -629,6 +631,7 @@ def select(train, val, out_dir, *, arms=PRE.ARMS, epochs=None, threads=2, seed=N
     if {"view_gru", "gru_shuffled"} & set(arms):
         m = mods["view_gru"]
         mean, std = T.fit_scaling(tr_view, len(tok_cols))
+        torch.manual_seed(seed)                        # the initial weights come from the fit's seed (not the process's)
         model, vloss = fit_torch(ViewGRU(len(tok_cols), m["embed"], m["hidden"], m["layers"], m["dropout"]),
                                  tr_view, val.view, mean, std, seed=seed, epochs=epochs or m["epochs"], lr=m["lr"],
                                  batch=m["batch"], threads=threads)
@@ -678,6 +681,7 @@ def select(train, val, out_dir, *, arms=PRE.ARMS, epochs=None, threads=2, seed=N
         m, cols = mods["request_gru"], train.cols_req
         seq_len = pre["request_level"]["seq_len"]
         mean, std = T.fit_scaling(tr_req, len(cols))
+        torch.manual_seed(seed)
         model, vloss = fit_torch(GRUDDoSClassifier(len(cols), m["hidden"], m["layers"], dropout_rate=m["dropout"]),
                                  tr_req, val.req, mean, std, seed=seed, epochs=epochs or m["epochs"], lr=m["lr"],
                                  batch=m["batch"], threads=threads)
@@ -772,6 +776,11 @@ def derive_splits(sel_path, sel, train=None, val=None, eval_dirs=(), manifest_of
     return out
 
 
+def _score_chunked(scorer, X):
+    """scorer.score over X, INFER_CHUNK windows at a time."""
+    return np.concatenate([scorer.score(X[i:i + INFER_CHUNK]) for i in range(0, len(X), INFER_CHUNK)])
+
+
 def score(ev, sel, sel_path, out_dir, *, threads=2):
     """Apply every arm's frozen operating point to the evaluation Split; recall per family, benign units flagged per
     kind, time to decision. Writes eval.json."""
@@ -790,11 +799,11 @@ def score(ev, sel, sel_path, out_dir, *, threads=2):
             pkg = os.path.dirname(os.path.join(base, arm["artifact"]))
             sc = S.L7Scorer.load(pkg, level="request" if name == "request_gru" else "view")
             if name == "request_gru":
-                windows, p = ev.req, sc.score(_stack(ev.req)) if ev.req else np.zeros(0)
+                windows, p = ev.req, _score_chunked(sc, _stack(ev.req)) if ev.req else np.zeros(0)
             else:
                 X = shuffled_stack(ev.view, pre["models"]["gru_shuffled"]["shuffle_seed"]) if name == "gru_shuffled" \
                     else Xv
-                windows, p = ev.view, sc.score(X) if ev.view else np.zeros(0)
+                windows, p = ev.view, _score_chunked(sc, X) if ev.view else np.zeros(0)
         else:
             with open(os.path.join(base, arm["artifact"]), "rb") as fh:
                 clf = pickle.load(fh)                     # our own artifact, hash-checked in load_selection
@@ -816,7 +825,7 @@ def score(ev, sel, sel_path, out_dir, *, threads=2):
         op = sel["arms"]["gru_shuffled"]["operating_point"]
         sc = S.L7Scorer.load(os.path.dirname(os.path.join(base, sel["arms"]["gru_shuffled"]["artifact"])), level="view")
         X = shuffled_stack(ev.view, pre["models"]["gru_shuffled"]["shuffle_seed"], pin_first=True)
-        a = {x: v for x, v in at_point(ev.view, sc.score(X) if ev.view else np.zeros(0), ev, op).items()
+        a = {x: v for x, v in at_point(ev.view, _score_chunked(sc, X) if ev.view else np.zeros(0), ev, op).items()
              if not x.startswith("_")}
         allowed = op["allowed"] if op else None
         res["arms"]["gru_shuffled"]["gap"] = order_gap(res["arms"]["view_gru"], res["arms"]["gru_shuffled"], allowed)
