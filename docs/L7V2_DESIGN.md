@@ -716,6 +716,12 @@ engine's constants. Each module's constants are tested against it.
 - On the P5c.3 capture, the base 30cb4d8 and this branch give byte-identical window matrices for all five variants,
   probe transforms and 2-epoch GRU weights.
 
+**Dated note, 2026-12-09 (POST HOC, before any selection existed).** `ml/train_l7v2.py` runs every GRU forward pass over a validation or
+evaluation set in chunks of 2,048 windows (scores equal the whole-set scores in the checks of the note; not guaranteed bit for bit), and
+`ml/train_l7v2.py` and `ml/learning_curve.py` (view level) seed the generator with the fit's seed (`models.fit_seed`; 1000 × d + i in the curve tool)
+immediately before each GRU is built, so that the fitted models are reproducible from the commit; the registered constants, grids, epochs and
+operating-point rule are unchanged (`docs/P3_SELECTION_CODE_DEPARTURE_2026-12.md`).
+
 ## 17. As built: the fix round of 2026-10-31 (2026-10-31, branch `feat/l7v2-fix2`)
 
 The offline review found that key age still coded the role, that the v2 probe gate cannot fail a view arm on server
