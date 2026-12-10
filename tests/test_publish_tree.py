@@ -103,9 +103,47 @@ class PlainTreeTest(unittest.TestCase):
             publish(self.repo, self.sel, "--name", "big", "--tree", "--force")
         self.assertTrue(os.path.isdir(self.entry("big")))
 
-    def test_the_flag_is_refused_with_further_paths_and_a_calibration(self):
-        self.assertIn("--tree", self.refused(self.sel, "--name", "p3", "--tree", "--with", self.score))
-        self.assertIn("--tree", self.refused(self.sel, "--name", "p3", "--tree", "--calibration", self.score))
+    def test_a_further_file_is_copied_beside_the_trees_and_listed_in_the_checksums(self):
+        readme = os.path.join(self.tmp.name, "stage", "README.md")
+        write(readme, b"# entry\n")
+        publish(self.repo, self.sel, "--name", "p3", "--tree", "--with", readme)
+        self.assertEqual(sha256(readme), sha256(os.path.join(self.entry(), "README.md")))
+        with open(os.path.join(self.entry(), "SHA256SUMS"), encoding="utf-8") as fh:
+            self.assertIn(f"{sha256(readme)}  README.md\n", fh.read())
+        self.assertFalse(os.path.exists(os.path.join(self.entry(), "analysis")))
+
+    def test_a_further_directory_is_copied_as_a_tree_beside_the_others(self):
+        pre = os.path.join(self.tmp.name, "stage", "preregistration")
+        write(os.path.join(pre, "a", "p.json"), b"{}\n")
+        other = os.path.join(self.tmp.name, "stage", "notes.txt")
+        write(other, b"n\n")
+        publish(self.repo, self.sel, self.score, "--name", "p3", "--tree", "--with", pre, "--with", other)
+        self.assertEqual(sorted(os.listdir(self.entry())),
+                         ["SHA256SUMS", "notes.txt", "preregistration", "score_curve", "sel_curve"])
+        self.assertEqual(sha256(os.path.join(pre, "a", "p.json")),
+                         sha256(os.path.join(self.entry(), "preregistration", "a", "p.json")))
+
+    def test_a_further_path_that_collides_with_a_tree_is_refused(self):
+        other = os.path.join(self.tmp.name, "stage", "sel_curve")
+        write(other, b"x")
+        self.assertIn("collide", self.refused(self.sel, "--name", "p3", "--tree", "--with", other))
+        self.assertFalse(os.path.exists(self.entry()))
+
+    def test_a_symbolic_link_given_as_a_further_path_is_refused(self):
+        link = os.path.join(self.tmp.name, "stage", "link.md")
+        os.makedirs(os.path.dirname(link))
+        os.symlink(os.path.join(self.sel, "selection.json"), link)
+        self.assertIn("symbolic links", self.refused(self.sel, "--name", "p3", "--tree", "--with", link))
+        self.assertFalse(os.path.exists(self.entry()))
+
+    def test_a_further_file_is_not_a_tree_so_the_markers_are_not_looked_for_in_it(self):
+        readme = os.path.join(self.tmp.name, "stage", "plan.json")
+        write(readme, b"{}\n")
+        publish(self.repo, self.sel, "--name", "p3", "--tree", "--with", readme)
+        self.assertTrue(os.path.isfile(os.path.join(self.entry(), "plan.json")))
+
+    def test_a_calibration_is_refused_with_the_flag(self):
+        self.assertIn("--calibration", self.refused(self.sel, "--name", "p3", "--tree", "--calibration", self.score))
         self.assertFalse(os.path.exists(self.entry()))
 
     def test_a_tree_needs_a_name_and_must_be_a_directory(self):
