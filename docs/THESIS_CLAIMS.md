@@ -746,4 +746,5 @@ registered experiments P1 and P3
 has run (the thesis, `tab:zarejestrowane`); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
 (see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and their memory read are not
 results; P1 runs under [`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md) (minimum 1 benign halving, address
-limit 174) once it runs.
+limit 174); the confirmation read of M_gru_C2 failed on 2026-12-09 and is repeated with the CPU-only build of torch
+([`P1_TORCH_BUILD_DEPARTURE_2026-12.md`](P1_TORCH_BUILD_DEPARTURE_2026-12.md)) once it runs.

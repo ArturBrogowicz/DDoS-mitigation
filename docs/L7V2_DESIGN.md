@@ -1402,6 +1402,7 @@ that reads them. Where this section and the ones above differ, this one holds.
   - The runner samples MemAvailable into `cpu.jsonl`, and `run.json`'s runner report gives its least value.
   - 2026-12-05 (POST HOC): the read was made at 154, 174 and 204 addresses (1 halving); it passed at 154 and 174 and failed at 204, so the limit is 174. M_default_rules_C3b stood in for M_gru_C3b, which is read once, before the campaign, at each count that a campaign block uses (`docs/P1_MEMORY_DEPARTURE_2026-12.md`).
   - 2026-12-08 (POST HOC): a campaign of C2 alone has no C3b run; the read is made once on M_gru_C2 (the GRU arm with its daemon) at 174 addresses, before the first campaign block, with the same acceptance (`docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md`, item 2).
+  - 2026-12-10 (POST HOC): the read of 2026-12-09 on M_gru_C2 (1,012,276 kB least MemAvailable against 1,048,576 kB) failed; one further read, and the campaign if it passes, run on the same plan with the CPU-only build of torch in the runs' environment, and no other change (`docs/P1_TORCH_BUILD_DEPARTURE_2026-12.md`).
 - **Statuses and the no-knee rule.**
   - A level is run, with its repeats that had no sound attempt, not reachable or not run.
   - A registered ladder block that the plan refuses as not reachable (the source bounds, the address limit) goes into

@@ -138,6 +138,8 @@ The limit of 174 rests on that proxy at 154 until the arm itself has been read:
 - Passed: the count stands.
 - Failed: that count fails. Its levels are not reachable for the campaign, no campaign block that needs it runs, and the limit is
   lowered below it by a new dated decision in `ml/p1_address_limit.json`.
+- 2026-12-10 (POST HOC): the first read of M_gru_C2 failed; one further read with the CPU-only build of torch is made
+  (`docs/P1_TORCH_BUILD_DEPARTURE_2026-12.md`).
 
 No further memory read is made before that: no M run at 174, no count between 154 and 174 or between 174 and 204, and no step at 0
 halvings.
