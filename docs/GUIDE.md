@@ -725,7 +725,10 @@ All of this is off by default and none of it is part of a current claim of benef
   (offline). The published commands are in each `results/2026-10-1*_l7-*` README. Verdict: no advantage (P5c.4).
 * **L7 v2, P1, P3, P4** ([`L7V2_DESIGN.md`](L7V2_DESIGN.md), [`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md),
   [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). No outcome
-  of P1 or P3 exists. P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07
+  of P1 exists. P3 ran at the view level on 2026-12-08 and 2026-12-09 (`ml/capture_l7.py` for the 18 captures,
+  `ml/learning_curve.py score` for the curves; the scoring command is in
+  [`results/2026-12-09_p3-learning-curves/README.md`](../results/2026-12-09_p3-learning-curves/README.md), "Recomputation");
+  its result is claim L5 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md). P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07
   (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").

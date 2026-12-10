@@ -155,10 +155,13 @@ Polish.
   the pre-registered P2 outcome is **NOT MET**. That result follows a post hoc fix of the attack's
   launch (the first campaign, P2-2, was INVALID) and covers one family, one level, one host and that
   one protected arm. Claims HB1-HB3 of `docs/THESIS_CLAIMS.md` give the wording.
-- **The registered experiments P1 and P3** have not run: P1, the arms of the L7 v2 module
-  (`docs/L7V2_DESIGN.md`); P3, learning curves on entity-disjoint L7 datasets
-  (`docs/P3_DATASET_DESIGN.md`). Their code, pre-registrations and verdict rules are in the repository
-  and tested offline; the thesis lists them with empty result slots (table `tab:zarejestrowane`).
+- **P3, learning curves of the L7 v2 models on entity-disjoint captures** (`docs/P3_DATASET_DESIGN.md`), ran on
+  2026-12-08 and 2026-12-09 at the view level and is published in `results/2026-12-09_p3-learning-curves/`. By the
+  registered rule the GRU curve is flattened at 50 % of the training entities, the HGB curve at 10 % only, and the
+  logistic-regression curve and the GRU with shuffled order at no fraction; no ranking of the models is claimed (claim L5 of
+  `docs/THESIS_CLAIMS.md`). The request-level curves were not run.
+- **The registered experiment P1**, the arms of the L7 v2 module (`docs/L7V2_DESIGN.md`), has not run. Its code,
+  pre-registration and verdict rules are in the repository and tested offline.
 - **P4, the per-connection slow rule on profile R** (`docs/P4_SLOW_DESIGN.md`), was started and **closed as not
   completed** by its control-health rule. Four smoke runs (2026-12-05, not a result), the health step and the
   six-block ladder (levels 100, 175, 250) of 2026-12-05 and the same under keep-awake loops on 2026-12-07 are published

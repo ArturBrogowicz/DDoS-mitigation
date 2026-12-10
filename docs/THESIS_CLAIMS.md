@@ -8,7 +8,12 @@ published as `results/2026-11-16_harm-p2-hg4/`. No verdict of M1-M7, L2-L4 or Q2
 harm benchmark's drift check of 2026-11-08 to 11 (HB1) confirmed nothing; the VM then moved to the laptop,
 where the re-calibration froze a new record and confirmed it (HB2), and P2 gives the first harm-benchmark
 claim (HB3): gate PASS, P2 outcome of M_xdp **NOT MET**, obtained after the post hoc fix of the attack's
-launch. Nothing is claimed for the experiments registered but not run (P1, P3).
+launch. Nothing is claimed for the experiment registered but not run (P1); P3 has a claim (L5, 2026-12-09, below).
+
+**P3 (2026-12-09).** P3, the learning curves of the L7 v2 models on entity-disjoint captures, ran at the view level and is
+published as `results/2026-12-09_p3-learning-curves/`. By the registered rule (`docs/P3_DATASET_DESIGN.md` section 6.3) the GRU curve
+is flattened at 50 % of the training entities, the HGB curve at 10 % only, the logistic-regression curve and the GRU with shuffled
+order at no fraction, and no ranking of the models is claimed. Claim L5 gives the wording and the scope.
 
 **P4 (2026-12-07).** P4, the per-connection slow rule on profile R, has no claim: it was **closed as not completed** by
 its control-health rule, a decision of the author, not an outcome of a registered rule. On the profile R test bed of one VM
@@ -71,6 +76,7 @@ setting. *Partly supported*: one half holds. *Inconclusive*: the data cannot dec
 | L2 | The Nginx-log GRU adds detection value | Not supported |
 | L3 | A sequence model is needed | Not supported |
 | L4 | Static thresholds face a collateral-damage-versus-evasion dilemma | Partly supported; scope it |
+| L5 | P3: the learning curves of the L7 v2 models (view level) | Registered outcome, supported with scope: GRU flattened at 50 %, HGB at 10 % only, LR and shuffled-order GRU not flattened, no ranking; view level only |
 | Q1 | The results are reproducible | Supported for what is published |
 | Q2 | The L7 track was pre-registered | Supported with scope |
 | HB1 | The harm benchmark's frozen calibration record (2026-11-04) holds on the host of that time (the desktop, 2026-11-08 to 11) | Not confirmed: the drift check failed twice, then gave no reading; no claim rests on that record |
@@ -481,6 +487,44 @@ stops the false bans of CGNAT gateways, loses the suite's Slowloris and R.U.D.Y.
 **Would settle it.** A threat class where per-key sustained-rate rules also fail, with measurable
 harm (`docs/L7_GRU_DESIGN.md` §7 admission rule).
 
+### L5. P3: the learning curves of the L7 v2 models on entity-disjoint captures (view level)
+
+**Verdict: a registered outcome, supported with scope: the GRU curve flattened at 50 % of the training entities, the HGB curve
+at 10 % only, the LR curve and the GRU with shuffled order not flattened at any fraction, and no ranking of the models.**
+
+**Wording.** "On 18 entity-disjoint captures (four for training, four for validation, ten for evaluation), scored once at the
+view level with selections frozen before any evaluation capture was read, the pooled entity recall of the GRU is flattened at
+50 % of the training entities (recall 88.73 [86.78, 90.67] at 50 % against 89.84 [87.65, 91.86] at 100 %); that of the HGB is
+flattened at 10 % only: at 25 % and 50 % it lies above its recall at 100 % with the interval of the difference below 0, and the
+registration has no word for a decline. The LR curve and the GRU with shuffled order are not flattened at any fraction. No
+curve is 'still learning'. No ranking of the models is claimed: the GRU and the HGB have no common flattened fraction below
+100 %, and the HGB - GRU difference at 100 % is 2.35 pp [0.23, 4.58], below the 10 pp threshold. The HGB - LR difference at
+100 % (12.05 pp [10.09, 14.10]) is not ranked, because the LR curve never flattened. 'Sequence helps' is not claimed; the gap
+GRU minus GRU with shuffled order, a secondary metric, is 19.82, 19.19, 21.06 and 17.50 pp at 10, 25, 50 and 100 %, every 95 %
+interval above 0, and the registered rule does not turn it into that claim."
+
+**Evidence.** `results/2026-12-09_p3-learning-curves/` (its `README.md`): `score_curve/curve.json` (`estimates`, `decision`),
+`score_curve/summary.md`, `sel_curve/selection.json` (selection frozen at commit `dee49f7a` of 2026-12-09, recorded in
+`docs/P3_DATASET_DESIGN.md` section 13), `precision/precision.json` (precision check,
+`docs/P3_PRECISION_DEPARTURE_2026-12.md`) and `recomputation/p3_reread.py`, which reproduces the flattened fractions and "no
+ranking" from the stored estimates (not the bootstrap). The rule is section 6.3 of the design note, with constants in
+`ml/p3_prereg.json`, applied by `decide()` in `ml/learning_curve.py`. 18 of 18 captures valid; no invalid run.
+
+**Scope.** View level only. 18 captures of 2026-12-08 on one VM (seeds 1001-1004 training, 2001-2004 validation, 3201-3210
+evaluation), under keep-awake loops, on a host whose guest timer wakes late; the ten evaluation plans keep 70 % of every benign
+specification of count above 1. Recall is pooled over 2,100 evaluation attack entities of five groups (C2, C3a, C3b at M1,
+C3b at M2 and the held-out C3b at M3, which is present in the evaluation captures only); the pooled recall contains the
+held-out group, and the per-family means are descriptive. The attack sizes are multiples of each family's knee as recorded in
+the manifests; C3a and C3b@M2 have no knee (`no_knee` true), so they ran at the top tested level and not at a knee. For the HGB
+and the LR the 15 fits of a cell are 5 distinct models below 100 % and 1 at 100 %. Each fit's operating point is frozen on the
+validation captures at the 1 % benign budget.
+
+**It does not show** a ranking of the GRU, the HGB and the LR, any request-level result (the request-level curves were not
+run), that the order of the requests helps, or anything for other attack families, levels or hosts. Not verified: that scoring in
+chunks equals scoring on the whole set bit for bit, and the view-level age-only baseline.
+
+**Would settle the rest.** The request-level curves.
+
 ## Method claims
 
 ### Q1. The results are reproducible
@@ -741,9 +785,9 @@ Run on 2026-11-08 to 11: the harm benchmark's drift check, published as
 Run on 2026-11-14 to 16 on the laptop, each step with its own approval: the host check HS1, the
 re-calibration R1-R3 and its freeze, the confirmation R4 (HB2), then P2's smoke runs P2-1 (not
 host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3). P2 and R4's verdict are
-published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. None of the
-registered experiments P1 and P3
-has run (the thesis, `tab:zarejestrowane`); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
+published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. P3 ran
+on 2026-12-08 and 2026-12-09 (captures and curves at the view level, claim L5, published as
+`2026-12-09_p3-learning-curves`); the registered experiment P1 has not run (the thesis, `tab:zarejestrowane`); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
 (see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and their memory read are not
 results; P1 runs under [`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md) (minimum 1 benign halving, address
 limit 174); the confirmation read of M_gru_C2 failed on 2026-12-09 and is repeated with the CPU-only build of torch
