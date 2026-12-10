@@ -497,8 +497,8 @@ view level with selections frozen before any evaluation capture was read, the po
 50 % of the training entities (recall 88.73 [86.78, 90.67] at 50 % against 89.84 [87.65, 91.86] at 100 %); that of the HGB is
 flattened at 10 % only: at 25 % and 50 % it lies above its recall at 100 % with the interval of the difference below 0, and the
 registration has no word for a decline. The LR curve and the GRU with shuffled order are not flattened at any fraction. No
-curve is 'still learning'. No ranking of the models is claimed: the GRU and the HGB have no common flattened fraction below
-100 %, and the HGB - GRU difference at 100 % is 2.35 pp [0.23, 4.58], below the 10 pp threshold. The HGB - LR difference at
+curve is 'still learning'. No ranking of the models is claimed: both the GRU and the HGB curves are flattened, so the rule
+compares them at 100 %, where the HGB - GRU difference is 2.35 pp [0.23, 4.58], below the 10 pp threshold. The HGB - LR difference at
 100 % (12.05 pp [10.09, 14.10]) is not ranked, because the LR curve never flattened. 'Sequence helps' is not claimed; the gap
 GRU minus GRU with shuffled order, a secondary metric, is 19.82, 19.19, 21.06 and 17.50 pp at 10, 25, 50 and 100 %, every 95 %
 interval above 0, and the registered rule does not turn it into that claim."
