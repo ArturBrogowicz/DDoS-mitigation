@@ -1,0 +1,166 @@
+[2026-12-05 12:17:58 +0000] [84164] [INFO] Starting gunicorn 26.2.0
+[2026-12-05 12:17:58 +0000] [84164] [INFO] Listening at: http://127.0.0.1:8080 (84164)
+[2026-12-05 12:17:58 +0000] [84164] [INFO] Using worker: gthread
+[2026-12-05 12:17:58 +0000] [84177] [INFO] Booting worker with pid: 84177
+[2026-12-05 12:17:58 +0000] [84179] [INFO] Booting worker with pid: 84179
+[2026-12-05 12:17:58 +0000] [84164] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-05 12:21:09 +0000] [84164] [ERROR] Worker (pid:84179) was sent SIGKILL! Perhaps out of memory?
+[2026-12-05 12:21:09 +0000] [84164] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-05 12:21:09 +0000] [87109] [INFO] Booting worker with pid: 87109
+[2026-12-05 12:21:11 +0000] [84164] [ERROR] Worker (pid:84177) was sent SIGKILL! Perhaps out of memory?
+[2026-12-05 12:21:12 +0000] [87151] [INFO] Booting worker with pid: 87151
+[2026-12-05 12:21:12 +0000] [84164] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-05 12:21:46 +0000] [87109] [ERROR] Exception in worker process
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 753, in spawn_worker
+    worker.init_process()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/gthread.py", line 274, in init_process
+    super().init_process()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 137, in init_process
+    self.load_wsgi()
+    ~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 149, in load_wsgi
+    self.wsgi = self.app.wsgi()
+                ~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/base.py", line 66, in wsgi
+    self.callable = self.load()
+                    ~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/wsgiapp.py", line 57, in load
+    return self.load_wsgiapp()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/wsgiapp.py", line 47, in load_wsgiapp
+    return util.import_app(self.app_uri)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/util.py", line 420, in import_app
+    mod = importlib.import_module(module)
+  File "/usr/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_webapp.py", line 245, in <module>
+    _backend()
+    ~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_webapp.py", line 165, in _backend
+    _BACKEND.append(l7_backend.CostedApp.from_env())
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 215, in from_env
+    return cls(environ.get(ENV_RECORD) or None, data_seed=_env_seed(environ),
+               upload=environ.get(ENV_UPLOAD) or "legacy", checked=environ.get(ENV_CHECKED))
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 207, in __init__
+    self.origin = _origin(self.record, self.status, self.tag, knobs=knobs, data_seed=data_seed, clock=clock, checked=checked)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 153, in _origin
+    return O.make_app(O.CostKnobs(**merged), data_seed, frozen, tag, clock)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/bench/origin.py", line 356, in make_app
+    raise CalibrationError("; ".join(
+        f"{b['class']}: {b['measured_ms']:.3g} ms against {b['frozen_ms']:.3g} ms frozen"
+        if b["measured_ms"] is not None else f"{b['class']}: not measured" for b in bad))
+origin.CalibrationError: C0: 0.0152 ms against 0.00555 ms frozen; C1: 8.18 ms against 5.11 ms frozen; C2: 3.97 ms against 2.65 ms frozen; C3: 60.8 ms against 42.7 ms frozen; C5: 324 ms against 232 ms frozen
+[2026-12-05 12:21:46 +0000] [87151] [ERROR] Exception in worker process
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 753, in spawn_worker
+    worker.init_process()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/gthread.py", line 274, in init_process
+    super().init_process()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 137, in init_process
+    self.load_wsgi()
+    ~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 149, in load_wsgi
+    self.wsgi = self.app.wsgi()
+                ~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/base.py", line 66, in wsgi
+    self.callable = self.load()
+                    ~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/wsgiapp.py", line 57, in load
+    return self.load_wsgiapp()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/wsgiapp.py", line 47, in load_wsgiapp
+    return util.import_app(self.app_uri)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/util.py", line 420, in import_app
+    mod = importlib.import_module(module)
+  File "/usr/lib/python3.14/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1406, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_webapp.py", line 245, in <module>
+    _backend()
+    ~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_webapp.py", line 165, in _backend
+    _BACKEND.append(l7_backend.CostedApp.from_env())
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 215, in from_env
+    return cls(environ.get(ENV_RECORD) or None, data_seed=_env_seed(environ),
+               upload=environ.get(ENV_UPLOAD) or "legacy", checked=environ.get(ENV_CHECKED))
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 207, in __init__
+    self.origin = _origin(self.record, self.status, self.tag, knobs=knobs, data_seed=data_seed, clock=clock, checked=checked)
+                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/l7_backend.py", line 153, in _origin
+    return O.make_app(O.CostKnobs(**merged), data_seed, frozen, tag, clock)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/bench/origin.py", line 356, in make_app
+    raise CalibrationError("; ".join(
+        f"{b['class']}: {b['measured_ms']:.3g} ms against {b['frozen_ms']:.3g} ms frozen"
+        if b["measured_ms"] is not None else f"{b['class']}: not measured" for b in bad))
+origin.CalibrationError: C0: 0.00924 ms against 0.00555 ms frozen; C1: 7.15 ms against 5.11 ms frozen; C2: 3.61 ms against 2.65 ms frozen; C3: 59.8 ms against 42.7 ms frozen; C5: 322 ms against 232 ms frozen
+C0: 0.0152 ms against 0.00555 ms frozen; C1: 8.18 ms against 5.11 ms frozen; C2: 3.97 ms against 2.65 ms frozen; C3: 60.8 ms against 42.7 ms frozen; C5: 324 ms against 232 ms frozen
+C0: 0.00924 ms against 0.00555 ms frozen; C1: 7.15 ms against 5.11 ms frozen; C2: 3.61 ms against 2.65 ms frozen; C3: 59.8 ms against 42.7 ms frozen; C5: 322 ms against 232 ms frozen
+[2026-12-05 12:21:46 +0000] [87109] [INFO] Worker exiting (pid: 87109)
+[2026-12-05 12:21:46 +0000] [87151] [INFO] Worker exiting (pid: 87151)
+[2026-12-05 12:21:46 +0000] [84164] [ERROR] Worker (pid:87109) exited with code 3.
+[2026-12-05 12:21:46 +0000] [84164] [ERROR] Worker (pid:87151) exited with code 3.
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 271, in run
+    handler()
+    ~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 300, in handle_chld
+    self.reap_workers()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 684, in reap_workers
+    raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/__main__.py", line 10, in <module>
+    run(prog="gunicorn")
+    ~~~^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/wsgiapp.py", line 66, in run
+    WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/base.py", line 235, in run
+    super().run()
+    ~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/app/base.py", line 71, in run
+    Arbiter(self).run()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 279, in run
+    self.halt(reason=inst.reason, exit_status=inst.exit_status)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 406, in halt
+    self.stop()
+    ~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 486, in stop
+    self.reap_workers()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/gunicorn/arbiter.py", line 684, in reap_workers
+    raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>

@@ -1,0 +1,177 @@
+{
+ "address_limit": 174,
+ "age_check": {
+  "C2": {
+   "auc": 0.6245,
+   "held_out_ks": 0.2661,
+   "held_out_lifetime_ks": 0.1713,
+   "ks": 0.2448,
+   "lifetime_auc": 0.4514,
+   "lifetime_ks": 0.1773,
+   "n_attack": 100,
+   "n_benign": 93,
+   "pass": true,
+   "report_v3": {
+    "address_age_auc": 0.2152,
+    "address_age_auc_by_family": {
+     "C2": 0.2152
+    },
+    "ip_ua_age_auc": 0.2733,
+    "ip_ua_age_auc_by_family": {
+     "C2": 0.2733
+    },
+    "small_families": {}
+   },
+   "units_attack": 100,
+   "units_benign": 88,
+   "window_age_auc": 0.3885,
+   "window_age_auc_by_family": {
+    "C2": 0.3885
+   },
+   "windows_attack": 3829,
+   "windows_benign": 988
+  }
+ },
+ "attempt": 1,
+ "benign_load": {
+  "by_kind": {
+   "api_bulk": {
+    "cpu_s_s": 0.024,
+    "req_s": 9.2
+   },
+   "cgnat_browsers": {
+    "cpu_s_s": 0.031,
+    "req_s": 18.2
+   },
+   "crawler_polite": {
+    "cpu_s_s": 0.001,
+    "req_s": 2.5
+   },
+   "exporter": {
+    "cpu_s_s": 0.002,
+    "req_s": 0.5
+   },
+   "flash_crowd": {
+    "cpu_s_s": 0.007,
+    "req_s": 9.4
+   },
+   "search_user": {
+    "cpu_s_s": 0.018,
+    "req_s": 6.7
+   },
+   "tpcw_browsing": {
+    "cpu_s_s": 0.023,
+    "req_s": 19.0
+   },
+   "tpcw_shopping": {
+    "cpu_s_s": 0.005,
+    "req_s": 2.5
+   },
+   "zipf_browser": {
+    "cpu_s_s": 0.002,
+    "req_s": 5.6
+   }
+  },
+  "c_slo_cpu_s_s": 0.762,
+  "c_slo_req_s": 84.5,
+  "cpu_s_s": 0.115,
+  "level_req_s": 92.3,
+  "peak_20s_req_s": 132.1,
+  "req_s": 73.4,
+  "rho_cpu_s_s": 0.381,
+  "rho_req_s": 42.25,
+  "spare_cpu_s": 0.381,
+  "without_a_plan": [
+   "api_poll",
+   "curl_oneshot",
+   "downloader",
+   "http2",
+   "keepalive",
+   "nat_gateway",
+   "uploader"
+  ]
+ },
+ "block": 9001,
+ "calibration_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "cut": false,
+ "dropped": [],
+ "flash": {
+  "gap_kept": true,
+  "start_s": 118.443
+ },
+ "frozen": {
+  "calibration": {
+   "digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+   "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+   "status": "frozen"
+  },
+  "health": {
+   "path": "/home/artur/checkouts/p1-health-ka/p1_health_20261207_r2.json",
+   "sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7"
+  },
+  "selection": {
+   "path": "/home/artur/checkouts/p3-fits-ka-2/sel_l7v2/selection.json",
+   "sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b"
+  }
+ },
+ "halvings": 1,
+ "intensity": {
+  "knees": {
+   "C2": 1.0,
+   "status": "placeholder"
+  },
+  "label": "frozen",
+  "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "record_status": "frozen",
+  "record_tag": "frozen:7005a2ed",
+  "spare_cpu_s": 0.38106859405037796
+ },
+ "left_out": {},
+ "levels": {
+  "C2": 4.0
+ },
+ "live_classes": [
+  "C2"
+ ],
+ "min_halvings": 0,
+ "no_knee": [],
+ "order": [
+  "M_gru_C2"
+ ],
+ "phase": "smoke",
+ "seed": 9001,
+ "settings": {
+  "code_sha256": "3105938c1a6cededecc5b21507d509b84c324bc9b1590f15263269dc6898d412",
+  "cut": false,
+  "halvings": 1,
+  "health_sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7",
+  "keep_awake": true,
+  "knees_sha256": null,
+  "left_out": {},
+  "levels": {
+   "C2": 4.0
+  },
+  "live_classes": [
+   "C2"
+  ],
+  "min_halvings": 0,
+  "points_decision": null,
+  "points_sha256": null,
+  "record_digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "rules_sha256": null,
+  "selection_sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b",
+  "sources": {
+   "C2": 100
+  },
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "C2": 100
+ },
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

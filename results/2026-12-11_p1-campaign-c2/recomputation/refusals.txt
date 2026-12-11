@@ -1,0 +1,67 @@
+frozen route costs, ms (route_costs_ms of the record): {'C0': 0.00555, 'C1': 5.11281, 'C2': 2.65102, 'C3': 42.71168, 'C5': 231.96044}
+limit = frozen x 1.25: {'C0': 0.00693, 'C1': 6.39102, 'C2': 3.31378, 'C3': 53.38959, 'C5': 289.95055}
+runs refused by the origin (index.jsonl): 6
+
+=== campaign/b3005_a1 M_gru_C2: index started 2026-12-11T09:43:32Z, ended 2026-12-11T09:43:41Z, valid False, reason: ['gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 11564 bytes sha256 269da9393300fcb0b48aa4d5eccc60c7f1890cb46d0785e1f988a4bed209a17f
+    worker (process 17948) at 2026-12-11 09:43:40 UTC (log line 60):
+       C0: measured 0.00757 ms, frozen 0.005547 ms, ratio 1.365, off +36.5 % (limit 0.0069337 ms)
+       C1: measured 6.49 ms, frozen 5.1128 ms, ratio 1.269, off +26.9 % (limit 6.391 ms)
+       C2: measured 3.49 ms, frozen 2.651 ms, ratio 1.316, off +31.6 % (limit 3.3138 ms)
+       C3: measured 54.8 ms, frozen 42.712 ms, ratio 1.283, off +28.3 % (limit 53.39 ms)
+    worker (process 17947) at 2026-12-11 09:43:40 UTC (log line 116):
+       C0: measured 0.00764 ms, frozen 0.005547 ms, ratio 1.377, off +37.7 % (limit 0.0069337 ms)
+       C1: measured 6.48 ms, frozen 5.1128 ms, ratio 1.267, off +26.7 % (limit 6.391 ms)
+       C2: measured 3.43 ms, frozen 2.651 ms, ratio 1.294, off +29.4 % (limit 3.3138 ms)
+       C3: measured 54.8 ms, frozen 42.712 ms, ratio 1.283, off +28.3 % (limit 53.39 ms)
+       C5: measured 312 ms, frozen 231.96 ms, ratio 1.345, off +34.5 % (limit 289.95 ms)
+    workers that logged a refusal: 2; log lines 160
+
+=== campaign/b3005_a1 Cp: index started 2026-12-11T09:43:41Z, ended 2026-12-11T09:43:50Z, valid False, reason: ['gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 11416 bytes sha256 a3490ee5e4ec3bc090323d071e67b389fd47b2d2265590f1e4f47254e735f581
+    worker (process 18155) at 2026-12-11 09:43:49 UTC (log line 60):
+       C0: measured 0.00762 ms, frozen 0.005547 ms, ratio 1.374, off +37.4 % (limit 0.0069337 ms)
+       C2: measured 3.42 ms, frozen 2.651 ms, ratio 1.290, off +29.0 % (limit 3.3138 ms)
+       C5: measured 292 ms, frozen 231.96 ms, ratio 1.259, off +25.9 % (limit 289.95 ms)
+    worker (process 18154) at 2026-12-11 09:43:49 UTC (log line 117):
+       C0: measured 0.00745 ms, frozen 0.005547 ms, ratio 1.343, off +34.3 % (limit 0.0069337 ms)
+       C1: measured 6.55 ms, frozen 5.1128 ms, ratio 1.281, off +28.1 % (limit 6.391 ms)
+       C2: measured 3.45 ms, frozen 2.651 ms, ratio 1.301, off +30.1 % (limit 3.3138 ms)
+       C5: measured 304 ms, frozen 231.96 ms, ratio 1.311, off +31.1 % (limit 289.95 ms)
+    workers that logged a refusal: 2; log lines 160
+
+=== campaign/b3007_a1 U_C2: index started 2026-12-11T11:00:55Z, ended 2026-12-11T11:05:38Z, valid False, reason: ['gunicorn exited at 1 s (code 3): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 4731 bytes sha256 571abbc5847e0fe8859697d18329aad3a987656ff71141b931113b319e0c07eb
+    worker (process 42053) at 2026-12-11 11:01:02 UTC (log line 60):
+       C0: measured 0.00705 ms, frozen 0.005547 ms, ratio 1.271, off +27.1 % (limit 0.0069337 ms)
+    workers that logged a refusal: 1; log lines 66
+
+=== campaign/b3007_a2 Cp: index started 2026-12-11T11:40:29Z, ended 2026-12-11T11:45:11Z, valid False, reason: ['gunicorn exited at 1 s (code 3): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 4715 bytes sha256 863bdad286156b8cfe9d0b1c25767178c242efc5d27de9c41de08f5f75801626
+    worker (process 55923) at 2026-12-11 11:40:36 UTC (log line 60):
+       C5: measured 290 ms, frozen 231.96 ms, ratio 1.250, off +25.0 % (limit 289.95 ms)
+    workers that logged a refusal: 1; log lines 66
+
+=== campaign/b3009_a1 M_rstar_C2: index started 2026-12-11T12:40:59Z, ended 2026-12-11T12:41:07Z, valid False, reason: ['gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 11032 bytes sha256 5d5e989ec2b05d71f65739f340b65bade3e531b6d21af1f02bb2023a8c2f6bcd
+    worker (process 74401) at 2026-12-11 12:41:07 UTC (log line 60):
+       C5: measured 291 ms, frozen 231.96 ms, ratio 1.255, off +25.5 % (limit 289.95 ms)
+    worker (process 74402) at 2026-12-11 12:41:07 UTC (log line 117):
+       C5: measured 292 ms, frozen 231.96 ms, ratio 1.259, off +25.9 % (limit 289.95 ms)
+    workers that logged a refusal: 2; log lines 160
+
+=== campaign/b3010_a1 C: index started 2026-12-11T13:05:58Z, ended 2026-12-11T13:06:06Z, valid False, reason: ['gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)']
+    gunicorn.log 11628 bytes sha256 dc9a0d87e39fa4c1f2882a082e661eccb28aa6e0ae891484231061ed8366c03a
+    worker (process 81260) at 2026-12-11 13:06:05 UTC (log line 60):
+       C0: measured 0.00713 ms, frozen 0.005547 ms, ratio 1.285, off +28.5 % (limit 0.0069337 ms)
+       C1: measured 6.49 ms, frozen 5.1128 ms, ratio 1.269, off +26.9 % (limit 6.391 ms)
+       C2: measured 3.39 ms, frozen 2.651 ms, ratio 1.279, off +27.9 % (limit 3.3138 ms)
+       C3: measured 56.3 ms, frozen 42.712 ms, ratio 1.318, off +31.8 % (limit 53.39 ms)
+       C5: measured 297 ms, frozen 231.96 ms, ratio 1.280, off +28.0 % (limit 289.95 ms)
+    worker (process 81261) at 2026-12-11 13:06:05 UTC (log line 117):
+       C0: measured 0.00775 ms, frozen 0.005547 ms, ratio 1.397, off +39.7 % (limit 0.0069337 ms)
+       C1: measured 6.63 ms, frozen 5.1128 ms, ratio 1.297, off +29.7 % (limit 6.391 ms)
+       C2: measured 3.54 ms, frozen 2.651 ms, ratio 1.335, off +33.5 % (limit 3.3138 ms)
+       C3: measured 54 ms, frozen 42.712 ms, ratio 1.264, off +26.4 % (limit 53.39 ms)
+       C5: measured 297 ms, frozen 231.96 ms, ratio 1.280, off +28.0 % (limit 289.95 ms)
+    workers that logged a refusal: 2; log lines 160

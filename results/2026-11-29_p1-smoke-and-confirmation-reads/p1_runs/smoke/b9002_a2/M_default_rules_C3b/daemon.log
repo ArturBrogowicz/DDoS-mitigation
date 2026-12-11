@@ -1,0 +1,286 @@
+[*] Compiling and loading eBPF code from file: xdp_ddos_filter.c...
+[+] Successfully attached XDP program to interface veth_server.
+[*] Loading data scaler (training_results/scaler_testbed.save)...
+/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.0 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+[*] Loading trained GRU model (training_results/gru_testbed_model.pth, input_size=8)...
+[*] Starting tri-engine Anti-DDoS integration (XDP Telemetry + GRU ML + L7 Heuristics)...
+[*] Starting L3/L4 telemetry monitor (Interval: 1.0s)
+[+] Inference worker thread started.
+[*] Listening for Nginx error logs (RUDY detection): /var/log/nginx/error.log
+[+] RUDY detection thread started.
+[*] Listening for Nginx logs (heuristic engine): /var/log/nginx/ddos_ml_access.log
+
+[L4-DETECT] SLOW CONNECTION ABUSE - IP: 10.0.17.230 | Est. conns: 19 | Bytes/interval: 0
+[XDP] BLOCKED IP: 10.0.17.230. Rule is active on hardware.
+[BAN] 10.0.17.230 banned for 300s. Reason: Slow connection abuse (19 conns)
+[OS] Killed hanging TCP sessions for address 10.0.17.230.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.23.7 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.23.7. Rule is active on hardware.
+[BAN] 10.0.23.7 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.23.7.
+
+[L4-DETECT] SLOW CONNECTION ABUSE - IP: 10.0.28.165 | Est. conns: 24 | Bytes/interval: 0
+[XDP] BLOCKED IP: 10.0.28.165. Rule is active on hardware.
+[BAN] 10.0.28.165 banned for 300s. Reason: Slow connection abuse (24 conns)
+[OS] Killed hanging TCP sessions for address 10.0.28.165.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.21.52 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.21.52. Rule is active on hardware.
+[BAN] 10.0.21.52 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.21.52.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.17.251 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.17.251. Rule is active on hardware.
+[BAN] 10.0.17.251 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.17.251.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.17.97 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.17.97. Rule is active on hardware.
+[BAN] 10.0.17.97 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.17.97.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.22.17 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.22.17. Rule is active on hardware.
+[BAN] 10.0.22.17 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.22.17.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.27.209 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.27.209. Rule is active on hardware.
+[BAN] 10.0.27.209 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.27.209.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.28.33 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.28.33. Rule is active on hardware.
+[BAN] 10.0.28.33 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.28.33.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.30.135 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.30.135. Rule is active on hardware.
+[BAN] 10.0.30.135 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.30.135.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.25.197 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.25.197. Rule is active on hardware.
+[BAN] 10.0.25.197 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.25.197.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.17.161 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.17.161. Rule is active on hardware.
+[BAN] 10.0.17.161 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.17.161.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.28.163 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.28.163. Rule is active on hardware.
+[BAN] 10.0.28.163 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.28.163.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.20.145 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.20.145. Rule is active on hardware.
+[BAN] 10.0.20.145 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.20.145.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.25.101 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.25.101. Rule is active on hardware.
+[BAN] 10.0.25.101 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.25.101.
+[GC] Evicted tracking data for 1 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.22.219 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.22.219. Rule is active on hardware.
+[BAN] 10.0.22.219 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.22.219.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.28.247 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.28.247. Rule is active on hardware.
+[BAN] 10.0.28.247 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.28.247.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.20.224 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.20.224. Rule is active on hardware.
+[BAN] 10.0.20.224 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.20.224.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.21.176 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.21.176. Rule is active on hardware.
+[BAN] 10.0.21.176 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.21.176.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.23.77 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.23.77. Rule is active on hardware.
+[BAN] 10.0.23.77 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.23.77.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.28.220 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.28.220. Rule is active on hardware.
+[BAN] 10.0.28.220 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.28.220.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.20.252 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.20.252. Rule is active on hardware.
+[BAN] 10.0.20.252 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.20.252.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.22.202 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.22.202. Rule is active on hardware.
+[BAN] 10.0.22.202 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.22.202.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.27.147 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.27.147. Rule is active on hardware.
+[BAN] 10.0.27.147 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.27.147.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.22.102 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.22.102. Rule is active on hardware.
+[BAN] 10.0.22.102 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.22.102.
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.17.11 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.17.11. Rule is active on hardware.
+[BAN] 10.0.17.11 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.17.11.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.23.13 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.23.13. Rule is active on hardware.
+[BAN] 10.0.23.13 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.23.13.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.28.14 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.28.14. Rule is active on hardware.
+[BAN] 10.0.28.14 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.28.14.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.24.6 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.24.6. Rule is active on hardware.
+[BAN] 10.0.24.6 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.24.6.
+[GC] Evicted tracking data for 1 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.31.83 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.31.83. Rule is active on hardware.
+[BAN] 10.0.31.83 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.31.83.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.20.45 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.20.45. Rule is active on hardware.
+[BAN] 10.0.20.45 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.20.45.
+[GC] Evicted tracking data for 1 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.26.212 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.26.212. Rule is active on hardware.
+[BAN] 10.0.26.212 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.26.212.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.29.90 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.29.90. Rule is active on hardware.
+[BAN] 10.0.29.90 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.29.90.
+[GC] Evicted tracking data for 1 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.16.183 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.16.183. Rule is active on hardware.
+[BAN] 10.0.16.183 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.16.183.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.27.66 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.27.66. Rule is active on hardware.
+[BAN] 10.0.27.66 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.27.66.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.20.123 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.20.123. Rule is active on hardware.
+[BAN] 10.0.20.123 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.20.123.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.23.193 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.23.193. Rule is active on hardware.
+[BAN] 10.0.23.193 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.23.193.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.26.244 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.26.244. Rule is active on hardware.
+[BAN] 10.0.26.244 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.26.244.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.25.169 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.25.169. Rule is active on hardware.
+[BAN] 10.0.25.169 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.25.169.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.25.77 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.25.77. Rule is active on hardware.
+[BAN] 10.0.25.77 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.25.77.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.27.73 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.27.73. Rule is active on hardware.
+[BAN] 10.0.27.73 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.27.73.
+[GC] Evicted tracking data for 3 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.19.99 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.19.99. Rule is active on hardware.
+[BAN] 10.0.19.99 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.19.99.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.29.228 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.29.228. Rule is active on hardware.
+[BAN] 10.0.29.228 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.29.228.
+
+[HEURISTIC] L7 anomaly detected - IP: 10.0.22.9 | RPS: 51.0 | Error ratio: 0%
+[XDP] BLOCKED IP: 10.0.22.9. Rule is active on hardware.
+[BAN] 10.0.22.9 banned for 300s. Reason: Heuristic (RPS=51.0, errors=0%)
+[OS] Killed hanging TCP sessions for address 10.0.22.9.
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 3 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 3 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 3 idle client(s).
+
+[*] Execution interrupted by user. Cleaning up environment...
+[+] XDP program detached from veth_server. Finished.

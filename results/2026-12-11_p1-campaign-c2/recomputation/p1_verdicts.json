@@ -1,0 +1,98 @@
+{
+ "classes": {
+  "C2": {
+   "admission": {
+    "admitted": false,
+    "blocks_total": 10,
+    "blocks_valid": 7,
+    "class": "C2",
+    "criteria": {
+     "Q": {
+      "evaluable": true,
+      "floor": 10.0,
+      "hi": 30.278449724534603,
+      "interval_ok": true,
+      "lo": 25.050997312051244,
+      "mean": 27.664723518292924,
+      "mean_ok": true,
+      "n": 7,
+      "passed": true,
+      "same_sign_share": 1.0,
+      "share_ok": true
+     },
+     "p95": {
+      "evaluable": true,
+      "floor": 1.0,
+      "hi": 0.9175589627035545,
+      "interval_ok": true,
+      "lo": 0.4007617348952852,
+      "mean": 0.6591603487994199,
+      "mean_ok": false,
+      "n": 7,
+      "passed": false,
+      "same_sign_share": 1.0,
+      "share_ok": true
+     }
+    },
+    "dry_run": false,
+    "label": "frozen",
+    "placebo": {
+     "criteria": {
+      "Q": {
+       "evaluable": true,
+       "floor": 10.0,
+       "hi": 0.10623751932633271,
+       "interval_ok": false,
+       "lo": -0.033246766412674676,
+       "mean": 0.03649537645682902,
+       "mean_ok": false,
+       "n": 7,
+       "passed": false,
+       "same_sign_share": 0.7142857142857143,
+       "share_ok": false
+      },
+      "p95": {
+       "evaluable": true,
+       "floor": 1.0,
+       "hi": 0.01901118497404278,
+       "interval_ok": false,
+       "lo": -0.02203025868164098,
+       "mean": -0.0015095368537990982,
+       "mean_ok": false,
+       "n": 7,
+       "passed": false,
+       "same_sign_share": 0.42857142857142855,
+       "share_ok": false
+      }
+     },
+     "passed": false
+    },
+    "reasons": [
+     "7 valid blocks for C2, fewer than 10"
+    ],
+    "reruns": 2,
+    "verdict": "INVALID"
+   },
+   "blocks_final": 10,
+   "class": "C2",
+   "verdict": null,
+   "why_no_verdict": [
+    "7 valid blocks for C2, fewer than 10"
+   ]
+  },
+  "C3a": {
+   "class": "C3a",
+   "status": "not in the campaign (D-074, D-079): C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (C3a: 234 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 6 (C3a: 314 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 8 (C3a: 393 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top",
+   "verdict": null
+  },
+  "C3b": {
+   "class": "C3b",
+   "status": "not in the campaign (D-074, D-079): C3b: no level harmed in 2 of 2 up to 50 on this testbed; not reachable: 100 (C3b: 204 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 150 (C3b: 254 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 200 (C3b: 304 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 300 (C3b: 404 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top",
+   "verdict": null
+  }
+ },
+ "cut": false,
+ "dry_run": false,
+ "format": "p1-verdicts/1",
+ "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c"
+}

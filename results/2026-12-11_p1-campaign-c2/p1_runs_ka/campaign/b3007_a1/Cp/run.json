@@ -1,0 +1,160 @@
+{
+ "age_check": {
+  "applied": false,
+  "report": null,
+  "rule": "ml/p1_prereg.json age_check"
+ },
+ "arm": "C'",
+ "bans_by_engine": {},
+ "budget": null,
+ "checks": {
+  "ok": true,
+  "reasons": []
+ },
+ "class": null,
+ "daemon": null,
+ "ended_utc": "2026-12-11T11:15:09Z",
+ "format": "p1-run/1",
+ "halvings": 1,
+ "keep_awake": {
+  "all_alive_at_stop": true,
+  "cpus": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "dead_at_stop": [],
+  "pids": [
+   45988,
+   45989,
+   45990,
+   45991,
+   45992,
+   45993,
+   45994,
+   45995
+  ],
+  "program_sha256": "4c1b02763c600ac7a5fe3adbcbb86cc9b1cfe01feb32045d6158da5eb797ec35",
+  "source_sha256": "8a0979d622d680b370c242591897894aa41cc46cf001d88bfb0f8d3dd815f1db",
+  "started_utc": "2026-12-11T11:10:27Z",
+  "stopped_utc": "2026-12-11T11:15:09Z"
+ },
+ "levels": {
+  "C2": 4.0
+ },
+ "min_halvings": 1,
+ "phase": "campaign",
+ "provenance": {
+  "files_sha256": {
+   "control_plane.py": "617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd",
+   "eval/p1_runner.py": "5739b09bee704f104dc7ac7b66120cdfc495f280b27263f9393445770f35bdb8",
+   "l7_arms.py": "fd5d10c677af3a888867db5df62a808896aeb87cb5b0befff86eccd583e61093",
+   "l7_backend.py": "d91eed40daa4915368d7e391c7f4be8ccef548794a120db9686a0ac52333eba5",
+   "l7_conf.py": "79cdf9e8992b4bdc946cfbc58df8203df2492a641d34e91c3e46621439f5341b",
+   "l7_denymap.py": "4f9d9292cfdc6e22e0e1ebd8bbfd3f26771a296f58b6090cce122f6a4599859c",
+   "l7_enforce.py": "f3e428bf279e777bf48ba0dec72cf92c68ff0e9c3ebfb0abf34114b2698f2e8d",
+   "l7_engine.py": "e6cc1d6e842b6f139d301d5e7adad252e783b9030f85531a2be1eca98454478a",
+   "l7_features.py": "0757eb338539a1a6e9b2178395ca12313471a64cecbf1fdb85a518d11b3e9c3d",
+   "l7_ingest.py": "26aa6ec932529a5d0b367e7ed203fcf39e5187b63eb8db9f92b483a35debe080",
+   "l7_rule_engine.py": "ecda9dfa75c7a38ff3c566beae745bb53e14e392a0268377d250aefa846e6095",
+   "l7_scorer.py": "c213b649454a7de715366057e2628e3403cb78ad25d07a8248e555f51e919c89",
+   "l7_webapp.py": "9c62003374eba5578c807e8aea28ca5167eb5a495e4b658615190074ec471cd0",
+   "ml/l7_benign.py": "401dfc14c365e814fd804fdf7bdfd0224153578e39e6a22785aeb7d6bc952747",
+   "ml/l7_bots.py": "cbf71a2ef3f155fb5e72c584ac5a7775610b905f8ad215fc73424cc9058feebb",
+   "ml/l7_gen.py": "bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1",
+   "ml/l7_pools.py": "bdac5f6ea4f60ea1e0abfcc49e5432851ecf9049bb2b33bec9c30e834029cdd0",
+   "ml/l7v2_prereg.json": "60679b65785d0125b944c3fa64f45fc8d5753a0e715727557c4bf5535ebf1ba9",
+   "ml/l7v2_rules.py": "49bda737d19fe8b21a0d964b7394c8ef6dc3774c8094520a89434088131274f6",
+   "ml/l7v2_verdict_prereg_v4.json": "ed79a8e6064a300f0e0ea19b1cda87b9fdbb8c50987fe3775da88b2b19e8673a",
+   "ml/p1_prereg.json": "2c256fedc2352c8004ccb619748244ac5ee0c4cd5f677a5668a0cee3004b01ac",
+   "ml/p1_prereg_2.json": "0dd33f224f6a8d24b24913c23b5be21dc41aab0e9ca282ff4cfbc5628cf9ef99",
+   "ml/p1_prereg_3.json": "d29c2689c440f2e74c63aa9282435fb2fc899883d7e27d8ba05325d7fe1385b6",
+   "ml/p1_prereg_4.json": "e3a39613818313d69c32062a35d52499e36f46bf98bcac7517bdd059c84c3862",
+   "ml/p1_traffic.py": "28aeb2bb9ec128e80bb40bd7e3a59d9b856710bfe056414b241a84a5cffdff9e",
+   "nginx.conf": "2eca9903be80d874b281a78dc0573223d31103e51d4d1c263064410d06375e7f",
+   "nginx_unprotected.conf": "55f867904d18615b3f5405e3017ab17d425106d2e34d1b265ac4cf352135dfdb"
+  },
+  "frozen": {
+   "calibration": {
+    "digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+    "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+    "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+    "status": "frozen"
+   },
+   "health": {
+    "path": "/home/artur/checkouts/p1-health-ka/p1_health_20261207_r2.json",
+    "sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7"
+   },
+   "knees": {
+    "path": "/home/artur/checkouts/p1-ladder-ka/p1_knees_20261207.json",
+    "sha256": "9f4b3f5ede9501751466585a7769f991f91be68ad323494d953372eaa3613138"
+   },
+   "points": {
+    "decision": "2026-12-09 16:56 UTC, decision of the author: the campaign runs with R* over the point-check budget (42 of 914 benign units against 9; points file sha256 e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224); nothing is re-tuned; R* cannot carry a verdict, so the verdict it carries is inconclusive with R* named (docs/L7V2_DESIGN.md)",
+    "over_budget": [
+     "R*"
+    ],
+    "path": "/home/artur/checkouts/p1-points-ka/p1_points_20261209.json",
+    "sha256": "e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224",
+    "status": "over_budget"
+   },
+   "rules": {
+    "path": "/home/artur/checkouts/p3-fits-ka-2/rules/rules_selection.json",
+    "r_star": "cost_budget",
+    "sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1"
+   },
+   "selection": {
+    "path": "/home/artur/checkouts/p3-fits-ka-2/sel_l7v2/selection.json",
+    "sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b"
+   }
+  },
+  "gunicorn": {
+   "backend": "costed",
+   "gunicorn_threads": 8,
+   "gunicorn_workers": 2
+  },
+  "pins": {
+   "attack": "3-5",
+   "daemon": "2",
+   "executor": "6",
+   "legit": "7",
+   "server": "0-1"
+  },
+  "population": "2026-11-p1"
+ },
+ "role": "placebo",
+ "runner": {
+  "largest_launch_lag_s": 0.967,
+  "largest_loop_gap_s": 1.03,
+  "mem_available_min_kb": 4221120
+ },
+ "seed": 3007,
+ "shadow": null,
+ "sink": {
+  "attack_planned": 0,
+  "attack_seen": 0,
+  "benign_gap_s": 0.487,
+  "lines": 18663
+ },
+ "started_utc": "2026-12-11T11:10:27Z",
+ "timer": {
+  "timer_limit_is_override": true,
+  "timer_limit_ms": 100.0,
+  "timer_probes": [
+   {
+    "max_ms": 6.193833000215818,
+    "p50_ms": 1.4768299999923327,
+    "p99_ms": 5.489095369339338,
+    "passed": true,
+    "utc": "2026-12-11T11:10:27+00:00"
+   }
+  ],
+  "timer_refused_probes": 0,
+  "timer_waited_s": 2.4
+ }
+}

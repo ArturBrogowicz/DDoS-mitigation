@@ -1,0 +1,175 @@
+{
+ "C2": 4.0,
+ "C3a": null,
+ "C3b": null,
+ "benign_halvings": 1,
+ "format": "p1-knees/1",
+ "incomplete": {},
+ "knees": {
+  "C2": {
+   "level": 4.0,
+   "monotone": true,
+   "passing": [
+    4.0
+   ]
+  }
+ },
+ "levels": {
+  "C2": {
+   "1": {
+    "harm": [
+     {
+      "attempts": 1,
+      "dQ_pp": 0.2736,
+      "dlog2_p95": 0.1854,
+      "harm": 0.1854,
+      "repeat": 1,
+      "sound": true
+     },
+     {
+      "attempts": 1,
+      "dQ_pp": 0.3887,
+      "dlog2_p95": 0.1178,
+      "harm": 0.1178,
+      "repeat": 2,
+      "sound": true
+     }
+    ],
+    "no_sound_attempt": [],
+    "passed": false,
+    "premise": "evades",
+    "repeats": 2,
+    "sound": true,
+    "status": "run"
+   },
+   "16": {
+    "above_knee": true,
+    "condition": "run only when level 8 ran and did not pass in both repeats",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "2": {
+    "harm": [
+     {
+      "attempts": 1,
+      "dQ_pp": 2.349,
+      "dlog2_p95": 0.3052,
+      "harm": 0.3052,
+      "repeat": 1,
+      "sound": true
+     },
+     {
+      "attempts": 1,
+      "dQ_pp": 0.6595,
+      "dlog2_p95": 0.1999,
+      "harm": 0.1999,
+      "repeat": 2,
+      "sound": true
+     }
+    ],
+    "no_sound_attempt": [],
+    "passed": false,
+    "premise": "evades",
+    "repeats": 2,
+    "sound": true,
+    "status": "run"
+   },
+   "4": {
+    "harm": [
+     {
+      "attempts": 1,
+      "dQ_pp": 22.1583,
+      "dlog2_p95": 0.8711,
+      "harm": 2.2158,
+      "repeat": 1,
+      "sound": true
+     },
+     {
+      "attempts": 1,
+      "dQ_pp": 34.9019,
+      "dlog2_p95": 0.5815,
+      "harm": 3.4902,
+      "repeat": 2,
+      "sound": true
+     }
+    ],
+    "no_sound_attempt": [],
+    "passed": true,
+    "premise": "evades",
+    "repeats": 2,
+    "sound": true,
+    "status": "run"
+   },
+   "8": {
+    "above_knee": true,
+    "premise": "evades",
+    "status": "not run"
+   }
+  },
+  "C3a": {
+   "2": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "4": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "6": {
+    "condition": "run only when level 8 is not reachable",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "8": {
+    "premise": "evades",
+    "status": "not run"
+   }
+  },
+  "C3b": {
+   "100": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "150": {
+    "condition": "run only when 200 bots are not reachable",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "200": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "300": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "50": {
+    "premise": "evades",
+    "status": "not run"
+   }
+  }
+ },
+ "no_knee": [],
+ "no_sound_attempt": [],
+ "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "record_status": "frozen",
+ "results": {
+  "C2": "C2: knee at 4",
+  "C3a": "C3a: not tested",
+  "C3b": "C3b: not tested"
+ },
+ "status": "frozen",
+ "statuses": {
+  "C2": "knee",
+  "C3a": "not_tested",
+  "C3b": "not_tested"
+ },
+ "top_tested": {
+  "C2": 4,
+  "C3a": null,
+  "C3b": null
+ }
+}
