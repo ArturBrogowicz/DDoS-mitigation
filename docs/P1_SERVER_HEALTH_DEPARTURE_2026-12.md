@@ -36,7 +36,7 @@
 
 **Decided by:** the author: the server-side health on 2026-12-07 at about 15:25 UTC; the P3 rung rule with the approval of this text, before any ladder run. Text approved by the author on 2026-12-07 at 15:34 UTC; corrections of fact and wording were made afterwards within that approval.
 
-**Provenance of the figures.** The figures in "Change", "Why" and "Data at the time" are re-derived from the run files of the steps named there by a script that is published, with its output, in the results entry of the P1 health steps; until that entry exists, their source is those run files.
+**Provenance of the figures.** The figures in "Change", "Why" and "Data at the time" are re-derived from the run files of the steps named there by a script that is published, with its output, in `results/2026-12-07_p1-health-ladder-points-keepawake/` (`recomputation/health_departure_figures.py`, output `recomputation/health_departure_figures.txt`).
 
 **Effect on claims.** Every P1 reading (halving factor, ladder statuses and knees, point check, campaign verdicts) and every P3 result that uses P1's knees rests on control health judged on the server side. The thesis labels them post hoc as to this departure and states the scope: "benign mix of 74 of 138 addresses (1 halving) with 92-93 % client-side C0 in the controls on the broadband profile (new HTTPS connections), server-side Q 100 %; harm read client-side against those controls". A P3 family sized at a registered rung is labelled so, with the rung and the reason. The departure does not change any registered threshold or verdict ladder; a verdict that rests on it is not a result under the unamended rule.
 

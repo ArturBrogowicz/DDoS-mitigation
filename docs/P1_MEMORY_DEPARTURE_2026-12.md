@@ -89,8 +89,8 @@ least MemAvailable (`run.json` `runner.mem_available_min_kb`, equal to the least
 | 204 | M_default_rules_C3b (`b9002_a2`) | false | 387,100 (378) | -661,476 (-646) | 77 of 240 |
 | 204 | U_C3b (`b9002_a2`) | true | 648,964 (634) | -399,612 (-390) | 58 of 233 |
 
-- The run files are not yet in `results/`; they will be published with the results entry of these smoke runs, whose path is added
-  here at publication. Until then the figures are those of the runs' own `run.json` and `cpu.jsonl`.
+- The run files are published in `results/2026-11-29_p1-smoke-and-confirmation-reads/` (root `p1_runs/smoke/`, blocks `b9001_a3` and `b9002_a2`). The figures are those of the
+  runs' own `run.json` and `cpu.jsonl`.
 - 154: the read passed on the valid run M_default_rules_C3b. The U_C3b run is INVALID: a whole-guest stall of about 20 s at the start
   of the run (the runner's loop gap, `run.json` `runner.largest_loop_gap_s` 20.039) delayed nine generators, and the first of them
   was "still running 10 s after its end". Its memory minimum is above the margin as well.
