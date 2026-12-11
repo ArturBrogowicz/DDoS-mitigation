@@ -11,6 +11,9 @@ anything named here is in [`GUIDE.md`](GUIDE.md); what each result may be cited 
 A note on identifiers: the registration records under `ml/`, `docs/` and `results/` are kept byte for byte as they were registered, so
 they still contain short identifiers (a letter and a number, for example for a decision, a task or an approval packet). These refer to entries of the project's working log, which
 is not part of the repository. Where a design note in this repository cites a decision or a packet, it gives its date instead.
+For the same reason the provenance files of several 2026-10 results keep the paths of the development machine's working copies
+(for example in `results/2026-10-23_expc-open-vs-closed-loop`), and two registration records (`docs/HS1_PREREG.md`,
+`docs/RECALIBRATION_2026-11_PREREG.md`) name the desktop application that was allowed to stay open but idle during a measurement.
 
 | Phase | Dates | In one line |
 |---|---|---|
@@ -24,6 +27,7 @@ is not part of the repository. Where a design note in this repository cites a de
 | [7](#phase-7-the-harm-benchmarks-runners-p1-p4-designs-and-the-first-calibration-2026-10-23-to-11-05) | 10-23 to 11-05 | HG1c runners, first VM contact, P1, P3, P4 and HG4 built offline, record of 2026-11-04 |
 | [8](#phase-8-the-drift-check-fails-2026-11-05-to-11-12) | 11-05 to 11-12 | the drift check of that record fails, then gives no reading |
 | [9](#phase-9-the-laptop-re-calibration-and-p2-2026-11-13-to-11-17) | 11-13 to 11-17 | HS1, re-calibration R1-R4, P2: gate PASS, outcome NOT MET |
+| [10](#phase-10-p1-on-the-vm-2026-11-29-to-12-11) | 11-29 to 12-11 | P1: smoke, departures, ladder, point check, campaign for class C2: harm admission INVALID, no verdict |
 
 ### A note on the repository history (2026-11-29)
 
@@ -311,6 +315,31 @@ R-5).
 the re-calibration's raw data, a `.gitattributes` that keeps published results byte-exact, and the thesis' citations of
 them into **PR #5** (9 commits), merged on 2026-11-17 (`4f31066`).
 
+## Phase 10: P1 on the VM (2026-11-29 to 12-11)
+
+P1 is the registered experiment on the arms of the L7 v2 module ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)). It reached the VM after the drift check, the re-calibration and P2, in this order
+(each step is in the `steps.tsv` of its entry):
+
+* **Smoke blocks** (2026-11-29: the timer-gate attempt, six runs refused; 2026-12-05: four blocks without keep-awake loops). They judge nothing. Their timer, memory and
+  control-health figures, and the first confirmation read, led to post hoc departures, each stating what had been read when it was
+  written: the timer gate at 100 ms
+  ([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md)), the keep-awake loops ([`KEEPAWAKE_DEPARTURE_2026-12.md`](KEEPAWAKE_DEPARTURE_2026-12.md)),
+  the minimum of 1 benign halving and the address limit of 174 ([`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md)), the CPU-only build of torch in the
+  daemon ([`P1_TORCH_BUILD_DEPARTURE_2026-12.md`](P1_TORCH_BUILD_DEPARTURE_2026-12.md)) and the server-side control health
+  ([`P1_SERVER_HEALTH_DEPARTURE_2026-12.md`](P1_SERVER_HEALTH_DEPARTURE_2026-12.md)). A further post hoc departure, written after the ladder's harm lines were read and before any
+  point-check or campaign figure, takes the point check's controls for two pilot seeds from a control-only phase
+  ([`P1_POINT_CONTROLS_DEPARTURE_2026-12.md`](P1_POINT_CONTROLS_DEPARTURE_2026-12.md)).
+  Published in [`2026-11-29_p1-smoke-and-confirmation-reads`](../results/2026-11-29_p1-smoke-and-confirmation-reads/). The first confirmation read of the GRU arm's memory
+  (2026-12-09) failed its registered acceptance; the second (2026-12-10, with the CPU-only build) passed it.
+* **Health step, ladder and point check** (2026-12-07 to 12-09; [`2026-12-07_p1-health-ladder-points-keepawake`](../results/2026-12-07_p1-health-ladder-points-keepawake/)).
+  Both controls healthy at 1 halving (74 addresses); ladder: C2 has a knee at level 4, C3a and C3b show none up to levels 2 and 50 (the higher levels are not
+  reachable at 174 addresses); the point check of R* is over budget.
+* **Campaign for class C2** (blocks 3001-3010, 2026-12-10 and 12-11; [`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/)). The chain of 2026-12-10 stopped on a guest
+  crash before block 3005 and continued on 2026-12-11. **Outcome:** class C2 (level 4, 174 addresses, 1 halving, CPU-only torch daemon): harm admission INVALID,
+  "7 valid blocks for C2, fewer than 10" (blocks 3007, 3009 and 3010 counted invalid; two re-runs used); **no verdict, not V-D**. Block 3009 is counted invalid by the reader's handling
+  of a run that never started; counted the other way there are 8 valid blocks, with the same outcome (`recomputation/p1_verdicts.json` of the entry). No arm was named in a verdict, and classes
+  C3a and C3b were not run.
+
 ## What exists
 
 | Kind | What | Where |
@@ -324,6 +353,7 @@ them into **PR #5** (9 commits), merged on 2026-11-17 (`4f31066`).
 | Claims | M1-M7, L1-L5, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
 | Thesis | `thesis/main.tex` (Polish), a slide deck | `thesis/`, `presentation/` |
 | P4 entries (2026-12-05 and 2026-12-07) | smoke runs (not a result); the health step and the six-block ladder without the keep-awake loops; the same with them, where the ladder reader refused and P4 was closed as not completed (no knee, no harm figure, no outcome); a post hoc diagnosis of the controls | [`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/), [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/), [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/) |
+| P1 entries (2026-11-29 to 2026-12-11) | smoke blocks and confirmation reads (not results); health step, ladder and point check; the campaign for class C2, whose registered outcome is harm admission INVALID, 7 valid blocks of 10, no verdict (phase 10) | [`2026-11-29_p1-smoke-and-confirmation-reads`](../results/2026-11-29_p1-smoke-and-confirmation-reads/), [`2026-12-07_p1-health-ladder-points-keepawake`](../results/2026-12-07_p1-health-ladder-points-keepawake/), [`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/) |
 | P3 entry (2026-12-08 and 2026-12-09) | 18 entity-disjoint captures (4 training, 4 validation, 10 evaluation), the frozen selections, the precision check and the view-level learning curves; registered outcome: GRU flattened at 50 %, HGB at 10 % only, LR and the GRU with shuffled order not flattened, no ranking (claim L5) | [`2026-12-09_p3-learning-curves`](../results/2026-12-09_p3-learning-curves/) |
 
 The verdicts, as [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) gives them at `4f31066`: M1 supported with scope; M2 partly
@@ -336,7 +366,7 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 
 | Item | Status | Why, as far as the repository says |
 |---|---|---|
-| P1, the L7 v2 arms ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)) | built, pre-registered, tested offline; no run on the VM | its status line: "no P1 run exists"; the VM time from 2026-11-08 went to the drift check, the move to the laptop, the re-calibration and P2 (phases 8 and 9) [inference from the dates] |
+| P1 beyond the campaign for class C2 ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)) | not run: classes C3a and C3b (no knee on this testbed), and any verdict; the C2 campaign ended with harm admission INVALID (7 valid blocks of 10) | the registered admission rule gives no verdict for fewer than 10 valid blocks; the other classes have no knee within the address limit of 174 ([`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/README.md)) |
 | P3, the request-level learning curves ([`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md)) | not run; the captures and the view-level curves ran on 2026-12-08 and 2026-12-09 (see "What exists") | the entry's `README.md` states the result at the view level only |
 | P4, levels 300-500, the validation and the campaign ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | not run; P4 closed as not completed on 2026-12-07 (smoke, health step and ladder ran: see "What exists") | the ladder reader refused (5 of 6 repeats without a sound attempt), and the author decided not to make the registered re-runs ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
 | P2 beyond `M_xdp` on the cheap flood at level 8 | not run | other families and levels, `M_limits` and the GRU arms are outside P2-2b; after NOT MET no further P2 campaign runs (R-5); a later campaign needs a drift check first ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB3) |

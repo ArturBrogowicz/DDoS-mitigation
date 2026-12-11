@@ -20,8 +20,8 @@ probe before it held (21:29:56-21:38:39 UTC; probe pair 1 +3.2 %, pair 2 +6.8 %,
   `sink.attack_planned` (100 of 100).
 - By the two notes above the read failed: C2 at level 4 is not reachable for a campaign until a dated decision, and no campaign block
   ran.
-- The run files are not yet in `results/`; they will be published with the results entry of the P1 smoke and confirmation runs, whose
-  path is added here at publication. Until then the figures are those of the run's own `run.json` and `cpu.jsonl`.
+- The run files are published in `results/2026-11-29_p1-smoke-and-confirmation-reads/` (root `p1_runs_ka/smoke/`, block `b9001_a1`). The figures are those of the run's own
+  `run.json` and `cpu.jsonl`.
 
 **Why a plain re-run is not made.** The registered rule forbids repeating a failed read. The miss was 36,300 kB; a repeat of the same
 run in the same environment would leave the outcome to the run-to-run variation of the least MemAvailable, not to a change in its

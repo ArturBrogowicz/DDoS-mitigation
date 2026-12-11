@@ -8,12 +8,24 @@ published as `results/2026-11-16_harm-p2-hg4/`. No verdict of M1-M7, L2-L4 or Q2
 harm benchmark's drift check of 2026-11-08 to 11 (HB1) confirmed nothing; the VM then moved to the laptop,
 where the re-calibration froze a new record and confirmed it (HB2), and P2 gives the first harm-benchmark
 claim (HB3): gate PASS, P2 outcome of M_xdp **NOT MET**, obtained after the post hoc fix of the attack's
-launch. Nothing is claimed for the experiment registered but not run (P1); P3 has a claim (L5, 2026-12-09, below).
+launch. P1 ran (2026-12-11, below) and ended without a verdict, so no claim rests on it; P3 has a claim (L5, 2026-12-09, below).
 
 **P3 (2026-12-09).** P3, the learning curves of the L7 v2 models on entity-disjoint captures, ran at the view level and is
 published as `results/2026-12-09_p3-learning-curves/`. By the registered rule (`docs/P3_DATASET_DESIGN.md` section 6.3) the GRU curve
 is flattened at 50 % of the training entities, the HGB curve at 10 % only, the logistic-regression curve and the GRU with shuffled
 order at no fraction, and no ranking of the models is claimed. Claim L5 gives the wording and the scope.
+
+**P1 (2026-12-11).** P1, the registered experiment on the arms of the L7 v2 module, is published as
+`results/2026-11-29_p1-smoke-and-confirmation-reads/`, `results/2026-12-07_p1-health-ladder-points-keepawake/` and
+`results/2026-12-11_p1-campaign-c2/`. Strongest supported wording: class C2 (level 4, 174 addresses, 1 halving, CPU-only torch daemon): harm admission
+INVALID, "7 valid blocks for C2, fewer than 10" (blocks 3007, 3009 and 3010 counted invalid; two re-runs used); no verdict, not V-D
+(`recomputation/p1_verdicts.json` of the campaign entry: `classes.C2.admission.verdict` "INVALID", `blocks_valid` 7, `blocks_total` 10, `reruns` 2,
+`verdict` null). Block 3009 is counted invalid by the reader's handling of a run that never started; counted the other way there are 8 valid
+blocks, with the same outcome. Scope: class C2 only, the one study VM and the frozen record `bench/calibration/ddos-mitigation-2026-11-16.json`, run under the
+departure notes `docs/TIMER_GATE_DEPARTURE_2026-12.md`, `docs/KEEPAWAKE_DEPARTURE_2026-12.md`, `docs/P1_MEMORY_DEPARTURE_2026-12.md`,
+`docs/P1_TORCH_BUILD_DEPARTURE_2026-12.md`, `docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md` and `docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md`. Classes C3a and C3b were not run (the ladder found no knee
+for them within 174 addresses). It is not evidence that any arm, R* included, causes or avoids harm, and it supports no ranking of the arms. The smoke blocks
+and the confirmation reads are not results.
 
 **P4 (2026-12-07).** P4, the per-connection slow rule on profile R, has no claim: it was **closed as not completed** by
 its control-health rule, a decision of the author, not an outcome of a registered rule. On the profile R test bed of one VM
@@ -787,8 +799,6 @@ re-calibration R1-R3 and its freeze, the confirmation R4 (HB2), then P2's smoke 
 host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3). P2 and R4's verdict are
 published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. P3 ran
 on 2026-12-08 and 2026-12-09 (captures and curves at the view level, claim L5, published as
-`2026-12-09_p3-learning-curves`); the registered experiment P1 has not run (the thesis, `tab:zarejestrowane`); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
-(see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and their memory read are not
-results; P1 runs under [`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md) (minimum 1 benign halving, address
-limit 174); the confirmation read of M_gru_C2 failed on 2026-12-09 and is repeated with the CPU-only build of torch
-([`P1_TORCH_BUILD_DEPARTURE_2026-12.md`](P1_TORCH_BUILD_DEPARTURE_2026-12.md)) once it runs.
+`2026-12-09_p3-learning-curves`); P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2, without a verdict (the status paragraph "P1 (2026-12-11)" at the top); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
+(see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and the two confirmation reads (the first failed on 2026-12-09, the second passed on 2026-12-10) are not
+results; P1 ran under the post hoc departure notes listed in the status paragraph "P1 (2026-12-11)".

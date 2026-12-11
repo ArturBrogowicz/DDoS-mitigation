@@ -37,7 +37,7 @@ No harm-benchmark campaign or drift check runs under this departure.
 - the 62 P2 block runs of 2026-11-16 had a timer-probe p99 of 0.53 ms (median; maximum 0.57 ms; field `timer_probes`
   of each run's `environment.json` under `results/2026-11-16_harm-p2-hg4/hg4_mvp_xdp_recal*/b*/`);
 - the P1 smoke block of 2026-11-29/30 lost all six runs to the gate, each after its full 30-min wait. Its 297 probes had a
-  p99 between 19.5 and 79.6 ms (median 40.0 ms) (published with the P1 smoke's results entry, whose path is added here at publication).
+  p99 between 19.5 and 79.6 ms (median 40.0 ms) (published in `results/2026-11-29_p1-smoke-and-confirmation-reads/`, root `p1_runs/smoke/`).
 
 The host itself shows no other change:
 - its identity (kernel, memory, CPU model, VirtualBox version) equals the record's;
