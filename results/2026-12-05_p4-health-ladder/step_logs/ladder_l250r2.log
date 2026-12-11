@@ -1,0 +1,6 @@
+P4 ladder block 9106 attempt 1: /var/tmp/p4_runs/ladder/b9106_a1_l250r2
+families ['loris']; order ['C', 'U_loris']; sources {'loris': 250, 'post': 0}; halvings 0; thresholds None; calibration bench/calibration/ddos-mitigation-2026-11-16.json (frozen); timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)
+  run C: nginx nginx_profile_r.conf, daemon none; 6 namespaces, 60 addresses, 60 generators (0 attacking from 30 s, for 0 sources)
+  run U_loris: nginx nginx_profile_r.conf, daemon none; 6 namespaces, 310 addresses, 64 generators (4 attacking from 30 s, for 250 sources)
+  C: valid
+  U_loris: valid

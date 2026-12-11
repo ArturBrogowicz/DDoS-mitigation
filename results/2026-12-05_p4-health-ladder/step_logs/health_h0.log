@@ -1,0 +1,6 @@
+P4 health block 9101 attempt 1: /var/tmp/p4_runs/health/b9101_a1_h0
+families ['loris']; order ['Cp', 'C']; sources {'loris': 0, 'post': 0}; halvings 0; thresholds None; calibration bench/calibration/ddos-mitigation-2026-11-16.json (frozen); timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)
+  run Cp: nginx nginx_profile_r.conf, daemon none; 6 namespaces, 60 addresses, 60 generators (0 attacking from 30 s, for 0 sources)
+  run C: nginx nginx_profile_r.conf, daemon none; 6 namespaces, 60 addresses, 60 generators (0 attacking from 30 s, for 0 sources)
+  Cp: valid
+  C: valid

@@ -1,0 +1,296 @@
+[2026-12-07 11:38:49 +0000] [26105] [INFO] Starting gunicorn 26.2.0
+[2026-12-07 11:38:53 +0000] [26105] [INFO] Listening at: http://127.0.0.1:8080 (26105)
+[2026-12-07 11:38:53 +0000] [26105] [INFO] Using worker: sync
+[2026-12-07 11:38:53 +0000] [26121] [INFO] Booting worker with pid: 26121
+[2026-12-07 11:38:53 +0000] [26122] [INFO] Booting worker with pid: 26122
+[2026-12-07 11:38:53 +0000] [26123] [INFO] Booting worker with pid: 26123
+[2026-12-07 11:38:53 +0000] [26124] [INFO] Booting worker with pid: 26124
+[2026-12-07 11:38:53 +0000] [26125] [INFO] Booting worker with pid: 26125
+[2026-12-07 11:38:53 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:39:33 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:26121)
+[2026-12-07 11:39:33 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:26124)
+[2026-12-07 11:39:33 +0000] [26124] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 137, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:39:33 +0000] [26124] [INFO] Worker exiting (pid: 26124)
+[2026-12-07 11:39:33 +0000] [26121] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 137, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:39:33 +0000] [26121] [INFO] Worker exiting (pid: 26121)
+[2026-12-07 11:39:33 +0000] [26880] [INFO] Booting worker with pid: 26880
+[2026-12-07 11:39:33 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:39:33 +0000] [26882] [INFO] Booting worker with pid: 26882
+[2026-12-07 11:39:33 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:39:34 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:26125)
+[2026-12-07 11:39:34 +0000] [26125] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 142, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:39:34 +0000] [26125] [INFO] Worker exiting (pid: 26125)
+[2026-12-07 11:39:34 +0000] [26885] [INFO] Booting worker with pid: 26885
+[2026-12-07 11:39:35 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:40:43 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:26122)
+[2026-12-07 11:40:43 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:26882)
+[2026-12-07 11:40:43 +0000] [26882] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 137, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:40:43 +0000] [26122] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 142, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:40:43 +0000] [26882] [INFO] Worker exiting (pid: 26882)
+[2026-12-07 11:40:43 +0000] [26122] [INFO] Worker exiting (pid: 26122)
+[2026-12-07 11:40:43 +0000] [27109] [INFO] Booting worker with pid: 27109
+[2026-12-07 11:40:43 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:40:43 +0000] [26105] [ERROR] Worker (pid:26882) was sent SIGKILL! Perhaps out of memory?
+[2026-12-07 11:40:43 +0000] [27111] [INFO] Booting worker with pid: 27111
+[2026-12-07 11:40:43 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:41:52 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:27109)
+[2026-12-07 11:41:52 +0000] [27109] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 142, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:41:52 +0000] [27109] [INFO] Worker exiting (pid: 27109)
+[2026-12-07 11:41:52 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:27111)
+[2026-12-07 11:41:52 +0000] [27111] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 142, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:41:52 +0000] [27111] [INFO] Worker exiting (pid: 27111)
+[2026-12-07 11:41:52 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:41:52 +0000] [27229] [INFO] Booting worker with pid: 27229
+[2026-12-07 11:41:52 +0000] [26105] [ERROR] Worker (pid:27111) was sent SIGKILL! Perhaps out of memory?
+[2026-12-07 11:41:52 +0000] [27231] [INFO] Booting worker with pid: 27231
+[2026-12-07 11:41:52 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:43:00 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:27229)
+[2026-12-07 11:43:00 +0000] [27229] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 137, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:43:00 +0000] [26105] [CRITICAL] WORKER TIMEOUT (pid:27231)
+[2026-12-07 11:43:00 +0000] [27231] [ERROR] Error handling request POST /upload
+Traceback (most recent call last):
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 141, in handle
+    self.handle_request(listener, req, client, addr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/sync.py", line 184, in handle_request
+    respiter = self.wsgi(environ, resp.start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_webapp.py", line 176, in app
+    return backend(environ, start_response)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 235, in __call__
+    return self._upload(environ, start_response)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/l7_backend.py", line 277, in _upload
+    chunk = inp.read(UPLOAD_CHUNK if want < 0 else min(UPLOAD_CHUNK, want - got))
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 227, in read
+    data = self.reader.read(1024)
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/body.py", line 137, in read
+    data = self.unreader.read()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 48, in read
+    d = self.chunk()
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/http/unreader.py", line 77, in chunk
+    return self.sock.recv(self.mxchunk)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/artur/checkouts/ddos-mitigation-6c1c6d62/venv/lib/python3.14/site-packages/gunicorn/workers/base.py", line 199, in handle_abort
+    sys.exit(1)
+    ~~~~~~~~^^^
+SystemExit: 1
+[2026-12-07 11:43:00 +0000] [27231] [INFO] Worker exiting (pid: 27231)
+[2026-12-07 11:43:00 +0000] [27229] [INFO] Worker exiting (pid: 27229)
+[2026-12-07 11:43:00 +0000] [27350] [INFO] Booting worker with pid: 27350
+[2026-12-07 11:43:00 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:43:01 +0000] [26105] [ERROR] Worker (pid:27229) was sent SIGKILL! Perhaps out of memory?
+[2026-12-07 11:43:01 +0000] [26105] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-07 11:43:01 +0000] [27353] [INFO] Booting worker with pid: 27353
+[2026-12-07 11:43:34 +0000] [26105] [INFO] Handling signal: term
+[2026-12-07 11:43:34 +0000] [26123] [INFO] Worker exiting (pid: 26123)
+[2026-12-07 11:43:34 +0000] [27350] [INFO] Worker exiting (pid: 27350)
+[2026-12-07 11:43:36 +0000] [27353] [INFO] Worker exiting (pid: 27353)
+[2026-12-07 11:43:41 +0000] [26885] [INFO] Worker exiting (pid: 26885)

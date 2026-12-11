@@ -1,0 +1,42 @@
+{
+ "all_alive_at_stop": true,
+ "argv": [
+  "taskset",
+  "-c",
+  "7",
+  "./venv/bin/python",
+  "-B",
+  "bench/loadtool_validate.py",
+  "timer-probe",
+  "--samples",
+  "200",
+  "--interval",
+  "0.01"
+ ],
+ "cpus": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "dead_at_stop": [],
+ "exit_code": 0,
+ "pids": [
+  508272,
+  508273,
+  508274,
+  508275,
+  508276,
+  508277,
+  508278,
+  508279
+ ],
+ "program_sha256": "4c1b02763c600ac7a5fe3adbcbb86cc9b1cfe01feb32045d6158da5eb797ec35",
+ "source_sha256": "8a0979d622d680b370c242591897894aa41cc46cf001d88bfb0f8d3dd815f1db",
+ "started_utc": "2026-12-08T15:54:47Z",
+ "stopped_utc": "2026-12-08T15:54:50Z"
+}

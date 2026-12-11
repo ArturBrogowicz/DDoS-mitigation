@@ -1,0 +1,88 @@
+{
+ "arm": "C",
+ "attack": null,
+ "checks": {
+  "ok": true,
+  "reasons": []
+ },
+ "class": null,
+ "daemon": null,
+ "daemon_provenance": null,
+ "ended_utc": "2026-12-05T16:13:16Z",
+ "git": {
+  "branch": "HEAD",
+  "commit": "1ec41cccfc6467ac281b826f25da416c45bc9bf0",
+  "dirty": false,
+  "dirty_files": []
+ },
+ "phase": "ladder",
+ "provenance": {
+  "calibration": {
+   "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+   "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4"
+  },
+  "code_sha256": {
+   "ban_events.py": "f3a1e3466ad784dd1f8a2fad8d2def1195dd2503cff9e81d820279c3d11c6aa5",
+   "bench/origin.py": "4cb5e276c04e8a4c003729170112c8b21000aa5bc89901681f7c07cc268ff2b2",
+   "control_plane.py": "617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd",
+   "l7_backend.py": "d91eed40daa4915368d7e391c7f4be8ccef548794a120db9686a0ac52333eba5",
+   "l7_webapp.py": "9c62003374eba5578c807e8aea28ca5167eb5a495e4b658615190074ec471cd0",
+   "ml/l7_benign.py": "401dfc14c365e814fd804fdf7bdfd0224153578e39e6a22785aeb7d6bc952747",
+   "ml/l7_gen.py": "bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1",
+   "ml/p4_traffic.py": "68b7b03434dccd4741debfb10a1db8e074fe8117f69d90653a74f97fcbd2f21e",
+   "slow_pc.py": "70a02ff1bc309c17b4cc4f30ac3e005f1d2c1820648a5c703f77d32b6c5b3285",
+   "xdp_ddos_filter.c": "1f9e86067ca3890d762e25912ae494389466c77494e0a10a4dcb0067a2650cfe"
+  },
+  "files_sha256": {
+   "gunicorn_profile_r.py": "ffd7356eeffd7a08a00454daee33a106526b2506b3e4ce551f978c1496b405b6",
+   "nginx_profile_r.conf": "d9ae456cf095edd72e0caff9212fac53a1c957ed5ad08eab7f81ea85080c6934",
+   "nginx_profile_r_limits.conf": "6dace93104b6dec7bda18f7158498951ed6cfe06c69591b1f6b05410fe1ea680"
+  },
+  "l7_gen_sha256": "bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1",
+  "p4_traffic_sha256": "68b7b03434dccd4741debfb10a1db8e074fe8117f69d90653a74f97fcbd2f21e",
+  "pins": {
+   "attack": "3-6",
+   "benign": "7",
+   "daemon": "2",
+   "runner": "3-6",
+   "server": "0-1",
+   "timer": "7"
+  },
+  "population": "2026-10-p4r",
+  "slow_pc_sha256": "70a02ff1bc309c17b4cc4f30ac3e005f1d2c1820648a5c703f77d32b6c5b3285"
+ },
+ "role": "control",
+ "seed": 9106,
+ "stall": {
+  "bound_s": 10.0,
+  "entity": "p4:9106:13",
+  "largest_launch_lag_s": 0.04274249076843262,
+  "largest_loop_gap_s": 3.640000000000015,
+  "largest_view_slip_s": 1.43147611618042,
+  "late_launch": "p4:9106:59",
+  "no_records": [],
+  "view": [
+   0,
+   23
+  ],
+  "views": 3886,
+  "views_over_bound": 0
+ },
+ "started_utc": "2026-12-05T16:08:03Z",
+ "thresholds": null,
+ "timer": {
+  "timer_limit_is_override": true,
+  "timer_limit_ms": 100.0,
+  "timer_probes": [
+   {
+    "max_ms": 465.91657999146264,
+    "p50_ms": 11.510870501515456,
+    "p99_ms": 41.50551938291751,
+    "passed": true,
+    "utc": "2026-12-05T16:08:03+00:00"
+   }
+  ],
+  "timer_refused_probes": 0,
+  "timer_waited_s": 5.4
+ }
+}

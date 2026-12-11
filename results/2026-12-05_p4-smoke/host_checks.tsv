@@ -1,0 +1,49 @@
+step	check	status	detail
+smoke s1	uptime	OK	73396 s (needs >= 1800 s after a boot)
+smoke s1	load	OK	1-min load 0.22 (limit 1.0)
+smoke s1	chrony	OK	leap Normal, system time 0.000045938 s
+smoke s1	package jobs	OK	none running
+smoke s1	timers	OK	none due within 28 min
+smoke s1	testbed leftovers	OK	none
+smoke s1	quiet (advisory)	OK	no other process above 5 % of a CPU
+smoke s1	disk /var/tmp	OK	9.4 GiB free (needs >= 5)
+smoke s1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+smoke s1	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+smoke s1	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+smoke s1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+smoke s2	uptime	OK	74980 s (needs >= 1800 s after a boot)
+smoke s2	load	OK	1-min load 0.38 (limit 1.0)
+smoke s2	chrony	OK	leap Normal, system time 0.000049825 s
+smoke s2	package jobs	OK	none running
+smoke s2	timers	OK	none due within 30 min
+smoke s2	testbed leftovers	OK	none
+smoke s2	quiet (advisory)	OK	no other process above 5 % of a CPU
+smoke s2	disk /var/tmp	OK	9.3 GiB free (needs >= 5)
+smoke s2	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+smoke s2	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+smoke s2	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+smoke s2	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+smoke s3	uptime	OK	73955 s (needs >= 1800 s after a boot)
+smoke s3	load	OK	1-min load 0.94 (limit 1.0)
+smoke s3	chrony	OK	leap Normal, system time 0.000205186 s
+smoke s3	package jobs	OK	none running
+smoke s3	timers	OK	none due within 28 min
+smoke s3	testbed leftovers	OK	none
+smoke s3	quiet (advisory)	OK	no other process above 5 % of a CPU
+smoke s3	disk /var/tmp	OK	9.3 GiB free (needs >= 5)
+smoke s3	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+smoke s3	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+smoke s3	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+smoke s3	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+smoke s4	uptime	OK	75585 s (needs >= 1800 s after a boot)
+smoke s4	load	OK	1-min load 0.72 (limit 1.0)
+smoke s4	chrony	OK	leap Normal, system time 0.000521651 s
+smoke s4	package jobs	OK	none running
+smoke s4	timers	OK	none due within 28 min
+smoke s4	testbed leftovers	OK	none
+smoke s4	quiet (advisory)	OK	no other process above 5 % of a CPU
+smoke s4	disk /var/tmp	OK	9.2 GiB free (needs >= 5)
+smoke s4	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+smoke s4	tree	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc at 1ec41cccfc64, clean
+smoke s4	venv	OK	/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/bin/python
+smoke s4	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use

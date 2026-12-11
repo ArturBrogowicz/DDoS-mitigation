@@ -1,0 +1,44 @@
+{
+ "attempt": 1,
+ "block": 9101,
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "families": [
+  "loris"
+ ],
+ "halvings": 0,
+ "order": [
+  "C",
+  "U_loris"
+ ],
+ "phase": "ladder",
+ "seed": 9101,
+ "settings": {
+  "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+  "calibration_status": "frozen",
+  "code_sha256": "df30449d293fea0582e3e73bac6b2119d5fc675aac6414ef8a1da0f6c26561ad",
+  "families": [
+   "loris"
+  ],
+  "halvings": 0,
+  "health_sha256": "7d6b243338d11e4d60dbdd93a93f61b2c59e97134716edd7bdde6e956fa2d625",
+  "keep_awake": true,
+  "knees_sha256": null,
+  "selection_sha256": null,
+  "sources": {
+   "loris": 100,
+   "post": 0
+  },
+  "thresholds": null,
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "loris": 100,
+  "post": 0
+ },
+ "thresholds": null,
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

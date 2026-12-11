@@ -1,0 +1,6 @@
+| run | arm | sources | daemon | thresholds | valid (index) | checks.ok | reasons | connections opened / planned | largest launch lag (s) | timer-gate limit (ms) | commit | started (UTC) | ended (UTC) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| smoke/b9101_a1_s1/C | C | 0 | shadow | None | True | True | [] | - / - | 0.044 | 100.0 | 1ec41ccc | 2026-12-05T10:38:41Z | 2026-12-05T10:43:52Z |
+| smoke/b9101_a1_s2/U_loris | U_loris | 500 | shadow | None | True | True | [] | 3000 / 3000 | 0.047 | 100.0 | 1ec41ccc | 2026-12-05T11:05:03Z | 2026-12-05T11:10:07Z |
+| smoke/b9101_a1_s3/C_M | C_M | 0 | pc | [20, 16, 6] | True | True | [] | - / - | 0.047 | 100.0 | 1ec41ccc | 2026-12-05T10:48:14Z | 2026-12-05T10:53:18Z |
+| smoke/b9101_a1_s4/U_loris | U_loris | 100 | shadow | None | True | True | [] | 600 / 600 | 0.042 | 100.0 | 1ec41ccc | 2026-12-05T11:15:08Z | 2026-12-05T11:20:06Z |

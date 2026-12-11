@@ -1,0 +1,5 @@
+[-] ladder: loris 300 runs only once every lower level has 2 sound repeats and none is a knee (D-073 (1)): [100, 175, 250] have not
+P4 ladder block 9101 attempt 1: /var/tmp/p4_runs_ka/ladder/b9101_a1_l300r1
+families ['loris']; order ['C', 'U_loris']; sources {'loris': 300, 'post': 0}; halvings 0; thresholds None; calibration bench/calibration/ddos-mitigation-2026-11-16.json (frozen); timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms); keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)
+  run C: nginx nginx_profile_r.conf, daemon none; 6 namespaces, 60 addresses, 60 generators (0 attacking from 30 s, for 0 sources)
+  run U_loris: nginx nginx_profile_r.conf, daemon none; 10 namespaces, 360 addresses, 68 generators (8 attacking from 30 s, for 300 sources)

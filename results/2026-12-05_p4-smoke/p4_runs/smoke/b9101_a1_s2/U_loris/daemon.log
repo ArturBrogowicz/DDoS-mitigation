@@ -1,0 +1,57 @@
+[*] Compiling and loading eBPF code from file: xdp_ddos_filter.c...
+[+] Successfully attached XDP program to interface veth_server.
+[*] Loading data scaler (training_results/scaler_testbed.save)...
+/home/artur/checkouts/ddos-mitigation-1ec41ccc/venv/lib/python3.14/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.0 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+[*] Loading trained GRU model (training_results/gru_testbed_model.pth, input_size=8)...
+[*] Starting tri-engine Anti-DDoS integration (XDP Telemetry + GRU ML + L7 Heuristics)...
+[*] Starting L3/L4 telemetry monitor (Interval: 1.0s)
+[+] Inference worker thread started.
+[*] Listening for Nginx error logs (RUDY detection): /var/log/nginx/error.log
+[+] RUDY detection thread started.
+[+] Per-connection slow rule thread started.
+[*] Listening for Nginx logs (heuristic engine): /var/log/nginx/ddos_ml_access.log
+
+[L4-DETECT] LOW-AND-SLOW SYN - IP: 10.0.26.114 | 4 SYN/s, 0 established, no handshake in 15s
+[XDP] BLOCKED IP: 10.0.26.114. Rule is active on hardware.
+[BAN] 10.0.26.114 banned for 300s. Reason: Low-and-slow SYN (4 SYN/s, no handshake)
+
+[L4-DETECT] LOW-AND-SLOW SYN - IP: 10.0.22.242 | 16 SYN/s, 0 established, no handshake in 15s
+[XDP] BLOCKED IP: 10.0.22.242. Rule is active on hardware.
+[BAN] 10.0.22.242 banned for 300s. Reason: Low-and-slow SYN (16 SYN/s, no handshake)
+[GC] Evicted tracking data for 2 idle client(s).
+
+[L4-DETECT] LOW-AND-SLOW SYN - IP: 10.0.24.208 | 9 SYN/s, 0 established, no handshake in 15s
+[XDP] BLOCKED IP: 10.0.24.208. Rule is active on hardware.
+[BAN] 10.0.24.208 banned for 300s. Reason: Low-and-slow SYN (9 SYN/s, no handshake)
+
+[L4-DETECT] LOW-AND-SLOW SYN - IP: 10.0.16.235 | 8 SYN/s, 0 established, no handshake in 15s
+[XDP] BLOCKED IP: 10.0.16.235. Rule is active on hardware.
+[BAN] 10.0.16.235 banned for 300s. Reason: Low-and-slow SYN (8 SYN/s, no handshake)
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+
+[*] Execution interrupted by user. Cleaning up environment...
+[+] XDP program detached from veth_server. Finished.

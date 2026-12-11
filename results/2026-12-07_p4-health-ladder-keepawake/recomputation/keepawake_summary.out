@@ -1,0 +1,44 @@
+# Keep-awake evidence
+
+## 1. Stall logs of 2026-12-06 (15 minutes of 10-ms sleeps each)
+
+| log | condition | start (UTC) | stalls >= 0.5 s | stalls >= 1 s | together (s) | longest (s) | per-minute p50 (ms) | per-minute p99 (ms) | sleeps over 100 ms |
+|---|---|---|---|---|---|---|---|---|---|
+| presession | idle VM, before the first restart | 2026-12-06T08:03:41 | 65 | 54 | 370.4 | 54.6 | 6.3-17.5 | 52.0-115.5 | 120 |
+| withsession | idle VM after a restart, host application running | 2026-12-06T10:42:34 | 80 | 62 | 325.2 | 22.8 | 6.0-17.0 | 23.8-844.4 | 226 |
+| nosession | idle VM after a restart, the host's desktop application and its service stopped | 2026-12-06T11:01:32 | 35 | 28 | 311.0 | 83.7 | 6.0-18.3 | 73.6-133.3 | 171 |
+| exclusive | idle VM, exclusive hardware virtualisation on | 2026-12-06T11:42:16 | 77 | 63 | 368.4 | 25.0 | 6.8-11.9 | 51.5-120.9 | 152 |
+| spin0 | one busy loop on CPU 0 | 2026-12-06T19:58:05 | 70 | 49 | 160.3 | 18.0 | 6.4-11.9 | 64.0-147.8 | 157 |
+| spinall | a busy loop on each of the 8 CPUs (Python) | 2026-12-06T20:14:17 | 0 | 0 | 0.0 | 0.0 | 1.5-1.5 | 5.5-7.5 | 1 |
+| pause8 | a PAUSE loop on each of the 8 CPUs | 2026-12-06T20:34:46 | 0 | 0 | 0.0 | 0.0 | 1.5-1.5 | 5.5-7.0 | 0 |
+
+In the four logs of the idle VM the stalls of 1 s or more number 54, 62, 28, 63 (presession, withsession, nosession, exclusive).
+
+## 2. Speed probes of 2026-12-07 (calibrator origin session, 21 repeats, CPUs 0 and 1)
+
+Record route costs (ms): C3 42.7117, C5 231.9604.
+
+| probe | CPU | C3 (ms) | C3 vs record | C5 (ms) | C5 vs record |
+|---|---|---|---|---|---|
+| without loops, 08:05 | 0 | 41.26 | -3.4 % | 226.65 | -2.3 % |
+| without loops, 08:05 | 1 | 41.60 | -2.6 % | 227.91 | -1.7 % |
+| without loops, 08:06 | 0 | 41.17 | -3.6 % | 230.80 | -0.5 % |
+| without loops, 08:06 | 1 | 41.53 | -2.8 % | 228.15 | -1.6 % |
+| without loops, 08:24 (before) | 0 | 41.90 | -1.9 % | 229.65 | -1.0 % |
+| without loops, 08:24 (before) | 1 | 41.43 | -3.0 % | 227.93 | -1.7 % |
+| 8 PAUSE loops, 08:24 | 0 | 44.44 | +4.0 % | 244.83 | +5.5 % |
+| 8 PAUSE loops, 08:24 | 1 | 44.88 | +5.1 % | 245.15 | +5.7 % |
+| without loops, 08:24 (after) | 0 | 41.35 | -3.2 % | 228.68 | -1.4 % |
+| without loops, 08:24 (after) | 1 | 41.73 | -2.3 % | 229.63 | -1.0 % |
+
+Mean deviation over C3, C5 and both CPUs: without loops, 08:05: -2.50 %; without loops, 08:06: -2.13 %; without loops, 08:24 (before): -1.91 %; 8 PAUSE loops, 08:24: +5.09 %; without loops, 08:24 (after): -1.98 %.
+
+## 3. Loop records
+
+| record | CPUs | all alive at the stop | dead at the stop | program sha256 |
+|---|---|---|---|---|
+| probes_20261207/loops_cpu0.json | 8 | True | 0 | 4c1b02763c600ac7a5fe3adbcbb86cc9b1cfe01feb32045d6158da5eb797ec35 |
+| probes_20261207/loops_cpu1.json | 8 | True | 0 | 4c1b02763c600ac7a5fe3adbcbb86cc9b1cfe01feb32045d6158da5eb797ec35 |
+| h1_speed_hold_20261207.json | 8 | True | 0 | 4c1b02763c600ac7a5fe3adbcbb86cc9b1cfe01feb32045d6158da5eb797ec35 |
+
+Resident size of the 8 loops (ps, KiB): 1556-1560 each, 12472 together (12.2 MiB).
