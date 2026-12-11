@@ -1,0 +1,511 @@
+% Bibliografia pracy (biblatex + biber, styl ieee szablonu eiti-thesis).
+% Przeniesiona 1:1 z dawnego środowiska thebibliography (klucze bez zmian). Styl ieee numeruje
+% pozycje według kolejności pierwszego cytowania w tekście, więc wpisy leżą w tej kolejności.
+% Źródła nierecenzowane oznaczono typem w polu howpublished: Industry technical report,
+% Vulnerability record, Conference talk (slides), Software documentation, Source code.
+
+@inproceedings{hiesgen2024age,
+  author    = {Hiesgen, R. and others},
+  title     = {The Age of DDoScovery: An Empirical Comparison of Industry and Academic DDoS Assessments},
+  booktitle = {Proc. 2024 ACM Internet Measurement Conference (IMC '24)},
+  date      = {2024-11},
+  pages     = {259--279},
+  doi       = {10.1145/3646547.3688451},
+}
+
+@report{rfc4732,
+  author      = {{Handley, Ed.}, M. and {Rescorla, Ed.}, E. and {IAB}},
+  title       = {Internet Denial-of-Service Considerations},
+  type        = {RFC},
+  number      = {4732},
+  institution = {Internet Engineering Task Force},
+  date        = {2006-12},
+  doi         = {10.17487/RFC4732},
+}
+
+@inproceedings{nawrocki2021far,
+  author    = {Nawrocki, M. and Jonker, M. and Schmidt, T. C. and Wählisch, M.},
+  title     = {The Far Side of DNS Amplification: Tracing the DDoS Attack Ecosystem from the Internet Core},
+  booktitle = {Proc. 21st ACM Internet Measurement Conference (IMC '21)},
+  date      = {2021-11},
+  pages     = {419--434},
+  doi       = {10.1145/3487552.3487835},
+}
+
+@inproceedings{bock2021weaponizing,
+  author    = {Bock, K. and Alaraj, A. and Fax, Y. and Hurley, K. and Wustrow, E. and Levin, D.},
+  title     = {Weaponizing Middleboxes for TCP Reflected Amplification},
+  booktitle = {Proc. 30th USENIX Security Symposium (USENIX Security 21)},
+  date      = {2021-08},
+  pages     = {3345--3361},
+  url       = {https://www.usenix.org/conference/usenixsecurity21/presentation/bock},
+}
+
+@report{rfc4987,
+  author      = {Eddy, W.},
+  title       = {TCP SYN Flooding Attacks and Common Mitigations},
+  type        = {RFC},
+  number      = {4987},
+  institution = {Internet Engineering Task Force},
+  date        = {2007-08},
+  doi         = {10.17487/RFC4987},
+}
+
+@inproceedings{nawrocki2021quicsand,
+  author    = {Nawrocki, M. and Hiesgen, R. and Schmidt, T. C. and Wählisch, M.},
+  title     = {QUICsand: Quantifying QUIC Reconnaissance Scans and DoS Flooding Events},
+  booktitle = {Proc. 21st ACM Internet Measurement Conference (IMC '21)},
+  date      = {2021-11},
+  pages     = {283--291},
+  doi       = {10.1145/3487552.3487840},
+}
+
+@misc{pardue2023rapidreset,
+  author       = {Pardue, L. and Desgats, J.},
+  title        = {HTTP/2 Rapid Reset: deconstructing the record-breaking attack},
+  howpublished = {Industry technical report, \textit{Cloudflare Blog}},
+  date         = {2023-10-10},
+  url          = {https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/},
+  urldate      = {2026-10-28},
+}
+
+@article{sikora2021generator,
+  author       = {Sikora, M. and Fujdiak, R. and Kuchar, K. and Holasova, E. and Misurec, J.},
+  title        = {Generator of Slow Denial-of-Service Cyber Attacks},
+  journaltitle = {Sensors},
+  volume       = {21},
+  number       = {16},
+  date         = {2021-08},
+  eid          = {5473},
+  doi          = {10.3390/s21165473},
+}
+
+@article{sood2023slowtrack,
+  author       = {Sood, S. and Hubballi, N.},
+  title        = {SlowTrack: Detecting Slow Rate Denial of Service Attacks against HTTP with Behavioral Parameters},
+  journaltitle = {The Journal of Supercomputing},
+  volume       = {80},
+  number       = {2},
+  pages        = {1788--1817},
+  date         = {2024-01},
+  doi          = {10.1007/s11227-023-05453-3},
+}
+
+@article{tripathi2024delays,
+  author       = {Tripathi, N.},
+  title        = {Delays Have Dangerous Ends: Slow HTTP/2 DoS Attacks Into the Wild and Their Real-Time Detection Using Event Sequence Analysis},
+  journaltitle = {IEEE Transactions on Dependable and Secure Computing},
+  volume       = {21},
+  number       = {3},
+  pages        = {1244--1256},
+  date         = {2024-05},
+  doi          = {10.1109/TDSC.2023.3276062},
+}
+
+@report{rfc9293,
+  author      = {{Eddy, Ed.}, W.},
+  title       = {Transmission Control Protocol (TCP)},
+  type        = {RFC},
+  number      = {9293},
+  institution = {Internet Engineering Task Force},
+  date        = {2022-08},
+  doi         = {10.17487/RFC9293},
+}
+
+@misc{kernel_ipsysctl,
+  author       = {{The Linux Kernel Documentation}},
+  title        = {IP Sysctl (\texttt{tcp\_syncookies})},
+  howpublished = {Software documentation},
+  url          = {https://docs.kernel.org/networking/ip-sysctl.html},
+  urldate      = {2026-10-29},
+}
+
+@report{rfc7323,
+  author      = {Borman, D. and Braden, B. and Jacobson, V. and {Scheffenegger, Ed.}, R.},
+  title       = {TCP Extensions for High Performance},
+  type        = {RFC},
+  number      = {7323},
+  institution = {Internet Engineering Task Force},
+  date        = {2014-09},
+  doi         = {10.17487/RFC7323},
+}
+
+@misc{linux_syncookies,
+  author       = {{The Linux Kernel Developers}},
+  title        = {net/ipv4/syncookies.c (\texttt{cookie\_init\_timestamp})},
+  howpublished = {Source code, Linux kernel source tree},
+  url          = {https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/net/ipv4/syncookies.c},
+  urldate      = {2026-10-28},
+}
+
+@report{rfc3954,
+  author      = {{Claise, Ed.}, B.},
+  title       = {Cisco Systems NetFlow Services Export Version 9},
+  type        = {RFC},
+  number      = {3954},
+  institution = {Internet Engineering Task Force},
+  date        = {2004-10},
+  doi         = {10.17487/RFC3954},
+}
+
+@report{rfc7011,
+  author      = {{Claise, Ed.}, B. and {Trammell, Ed.}, B. and Aitken, P.},
+  title       = {Specification of the IP Flow Information Export (IPFIX) Protocol for the Exchange of Flow Information},
+  type        = {RFC},
+  number      = {7011},
+  institution = {Internet Engineering Task Force},
+  date        = {2013-09},
+  doi         = {10.17487/RFC7011},
+}
+
+@report{rfc8955,
+  author      = {Loibl, C. and Hares, S. and Raszuk, R. and McPherson, D. and Bacher, M.},
+  title       = {Dissemination of Flow Specification Rules},
+  type        = {RFC},
+  number      = {8955},
+  institution = {Internet Engineering Task Force},
+  date        = {2020-12},
+  doi         = {10.17487/RFC8955},
+}
+
+@report{rfc5358,
+  author      = {Damas, J. and Neves, F.},
+  title       = {Preventing Use of Recursive Nameservers in Reflector Attacks},
+  type        = {RFC},
+  number      = {5358 (BCP~140)},
+  institution = {Internet Engineering Task Force},
+  date        = {2008-10},
+  doi         = {10.17487/RFC5358},
+}
+
+@report{rfc8482,
+  author      = {Abley, J. and Gudmundsson, O. and Majkowski, M. and Hunt, E.},
+  title       = {Providing Minimal-Sized Responses to DNS Queries That Have QTYPE=ANY},
+  type        = {RFC},
+  number      = {8482},
+  institution = {Internet Engineering Task Force},
+  date        = {2019-01},
+  doi         = {10.17487/RFC8482},
+}
+
+@report{rfc6891,
+  author      = {Damas, J. and Graff, M. and Vixie, P.},
+  title       = {Extension Mechanisms for DNS (EDNS(0))},
+  type        = {RFC},
+  number      = {6891},
+  institution = {Internet Engineering Task Force},
+  date        = {2013-04},
+  doi         = {10.17487/RFC6891},
+}
+
+@report{rfc2827,
+  author      = {Ferguson, P. and Senie, D.},
+  title       = {Network Ingress Filtering: Defeating Denial of Service Attacks which employ IP Source Address Spoofing},
+  type        = {RFC},
+  number      = {2827 (BCP~38)},
+  institution = {Internet Engineering Task Force},
+  date        = {2000-05},
+  doi         = {10.17487/RFC2827},
+}
+
+@report{rfc4786,
+  author      = {Abley, J. and Lindqvist, K.},
+  title       = {Operation of Anycast Services},
+  type        = {RFC},
+  number      = {4786 (BCP~126)},
+  institution = {Internet Engineering Task Force},
+  date        = {2006-12},
+  doi         = {10.17487/RFC4786},
+}
+
+@inproceedings{rizvi2022anycast,
+  author    = {Rizvi, A. S. M. and Bertholdo, L. and Ceron, J. and Heidemann, J.},
+  title     = {Anycast Agility: Network Playbooks to Fight DDoS},
+  booktitle = {Proc. 31st USENIX Security Symposium (USENIX Security 22)},
+  date      = {2022-08},
+  pages     = {4201--4218},
+  url       = {https://www.usenix.org/conference/usenixsecurity22/presentation/rizvi},
+}
+
+@article{ding2021tracking,
+  author       = {Ding, D. and Savi, M. and Siracusa, D.},
+  title        = {Tracking Normalized Network Traffic Entropy to Detect DDoS Attacks in P4},
+  journaltitle = {IEEE Transactions on Dependable and Secure Computing},
+  volume       = {19},
+  number       = {6},
+  pages        = {4019--4031},
+  date         = {2022-11},
+  doi          = {10.1109/TDSC.2021.3116345},
+}
+
+@report{rfc7999,
+  author      = {King, T. and Dietzel, C. and Snijders, J. and Doering, G. and Hankins, G.},
+  title       = {BLACKHOLE Community},
+  type        = {RFC},
+  number      = {7999},
+  institution = {Internet Engineering Task Force},
+  date        = {2016-10},
+  doi         = {10.17487/RFC7999},
+}
+
+@misc{nginx_core,
+  author       = {{NGINX}},
+  title        = {Module ngx\_\allowbreak http\_\allowbreak core\_\allowbreak module (\texttt{client\_\allowbreak header\_\allowbreak timeout}, \texttt{client\_\allowbreak body\_\allowbreak timeout})},
+  howpublished = {Software documentation, nginx},
+  url          = {https://nginx.org/en/docs/http/ngx_http_core_module.html},
+  urldate      = {2026-10-28},
+}
+
+@misc{nginx_proxy,
+  author       = {{NGINX}},
+  title        = {Module ngx\_\allowbreak http\_\allowbreak proxy\_\allowbreak module (\texttt{proxy\_\allowbreak request\_\allowbreak buffering})},
+  howpublished = {Software documentation, nginx},
+  url          = {https://nginx.org/en/docs/http/ngx_http_proxy_module.html},
+  urldate      = {2026-10-28},
+}
+
+@report{rfc9113,
+  author      = {{Thomson, Ed.}, M. and {Benfield, Ed.}, C.},
+  title       = {HTTP/2},
+  type        = {RFC},
+  number      = {9113},
+  institution = {Internet Engineering Task Force},
+  date        = {2022-06},
+  doi         = {10.17487/RFC9113},
+}
+
+@misc{nvd2023cve44487,
+  author       = {{National Institute of Standards and Technology}},
+  title        = {CVE-2023-44487},
+  howpublished = {Vulnerability record, National Vulnerability Database},
+  date         = {2023-10-10},
+  url          = {https://nvd.nist.gov/vuln/detail/CVE-2023-44487},
+  urldate      = {2026-10-28},
+}
+
+@misc{yoachimik2025q3,
+  author       = {Yoachimik, O. and Pacheco, J.},
+  title        = {Cloudflare's 2025 Q3 DDoS threat report -- including Aisuru, the apex of botnets},
+  howpublished = {Industry technical report, \textit{Cloudflare Blog}},
+  date         = {2025-12-03},
+  url          = {https://blog.cloudflare.com/ddos-threat-report-2025-q3/},
+  urldate      = {2026-11-24},
+}
+
+@inproceedings{liu2021jaqen,
+  author    = {Liu, Z. and others},
+  title     = {Jaqen: A High-Performance Switch-Native Approach for Detecting and Mitigating Volumetric DDoS Attacks with Programmable Switches},
+  booktitle = {Proc. 30th USENIX Security Symposium (USENIX Security 21)},
+  date      = {2021-08},
+  pages     = {3829--3846},
+  url       = {https://www.usenix.org/conference/usenixsecurity21/presentation/liu-zaoxing},
+}
+
+@misc{althouse2017ja3,
+  author       = {Althouse, J. B.},
+  title        = {Open Sourcing JA3},
+  howpublished = {Industry technical report, \textit{Salesforce Engineering Blog}},
+  date         = {2017-06-25},
+  url          = {https://engineering.salesforce.com/open-sourcing-ja3-92c9e53c3c41/},
+  urldate      = {2026-10-29},
+}
+
+@misc{althouse2023ja4,
+  author       = {Althouse, J.},
+  title        = {JA4+ Network Fingerprinting},
+  howpublished = {Industry technical report, \textit{FoxIO Blog}},
+  date         = {2023-09-26},
+  url          = {https://foxio.io/blog/ja4-network-fingerprinting},
+  urldate      = {2026-10-29},
+}
+
+@report{rfc8701,
+  author      = {Benjamin, D.},
+  title       = {Applying Generate Random Extensions And Sustain Extensibility (GREASE) to TLS Extensibility},
+  type        = {RFC},
+  number      = {8701},
+  institution = {Internet Engineering Task Force},
+  date        = {2020-01},
+  doi         = {10.17487/RFC8701},
+}
+
+@misc{iptables_ext,
+  author       = {{Netfilter Project}},
+  title        = {iptables-extensions(8): list of extensions in the standard iptables distribution (\texttt{limit}, \texttt{hashlimit}, \texttt{connlimit})},
+  howpublished = {Software documentation (manual page), iptables~1.8.3},
+  url          = {https://ipset.netfilter.org/iptables-extensions.man.html},
+  urldate      = {2026-10-28},
+}
+
+@misc{majkowski2017gatebot,
+  author       = {Majkowski, M.},
+  title        = {Meet Gatebot -- a bot that allows us to sleep},
+  howpublished = {Industry technical report, \textit{Cloudflare Blog}},
+  date         = {2017-09-25},
+  url          = {https://blog.cloudflare.com/meet-gatebot-a-bot-that-allows-us-to-sleep/},
+  urldate      = {2026-10-28},
+}
+
+@inproceedings{feraudo2024mitigating,
+  author    = {Feraudo, A. and Popescu, D. A. and Yadav, P. and Mortier, R. and Bellavista, P.},
+  title     = {Mitigating IoT Botnet DDoS Attacks through MUD and eBPF based Traffic Filtering},
+  booktitle = {Proc. 25th International Conference on Distributed Computing and Networking (ICDCN '24)},
+  date      = {2024-01},
+  pages     = {164--173},
+  doi       = {10.1145/3631461.3631549},
+}
+
+@misc{kernel_conntrack,
+  author       = {{The Linux Kernel Documentation}},
+  title        = {Netfilter Conntrack Sysfs variables (\texttt{nf\_conntrack\_max})},
+  howpublished = {Software documentation},
+  url          = {https://docs.kernel.org/networking/nf_conntrack-sysctl.html},
+  urldate      = {2026-10-28},
+}
+
+@inproceedings{scholz2018performance,
+  author    = {Scholz, D. and Raumer, D. and Emmerich, P. and Kurtz, A. and Lesiak, K. and Carle, G.},
+  title     = {Performance Implications of Packet Filtering with Linux eBPF},
+  booktitle = {Proc. 30th International Teletraffic Congress (ITC 30)},
+  date      = {2018-09},
+  pages     = {209--217},
+  doi       = {10.1109/ITC30.2018.00039},
+}
+
+@article{kostopoulos2026ebpf,
+  author       = {Kostopoulos, S. and Tsakonas, P. and Markakis, E. K.},
+  title        = {eBPF-Based Cybersecurity Mechanisms: A Systematic Literature Review},
+  journaltitle = {International Journal of Information Security},
+  volume       = {25},
+  number       = {5},
+  date         = {2026-08},
+  eid          = {150},
+  doi          = {10.1007/s10207-026-01326-x},
+}
+
+@misc{hadisalim2021acl,
+  author       = {{Hadi Salim}, J. and Bitar, N.},
+  title        = {Linux ACL Performance Analysis},
+  howpublished = {Conference talk (slides), presented at \textit{Netdev 0x15, The Technical Conference on Linux Networking}},
+  date         = {2021-07},
+  url          = {https://netdevconf.info/0x15/slides/7/LinuxACLPerformanceAnalysis.pdf},
+  urldate      = {2026-11-24},
+}
+
+@misc{fabre2018l4drop,
+  author       = {Fabre, A.},
+  title        = {L4Drop: XDP DDoS Mitigations},
+  howpublished = {Industry technical report, \textit{Cloudflare Blog}},
+  date         = {2018-11-28},
+  url          = {https://blog.cloudflare.com/l4drop-xdp-ebpf-based-ddos-mitigations/},
+  urldate      = {2026-10-28},
+}
+
+@article{goldschmidt2025network,
+  author       = {Goldschmidt, P. and Chudá, D.},
+  title        = {Network Intrusion Datasets: A Survey, Limitations, and Recommendations},
+  journaltitle = {Computers \& Security},
+  volume       = {156},
+  date         = {2025-09},
+  eid          = {104510},
+  doi          = {10.1016/j.cose.2025.104510},
+}
+
+@inproceedings{karrakchou2025collaborative,
+  author    = {Karrakchou, O. and Zniber, A. and Sebbar, A. and Ghogho, M.},
+  title     = {Collaborative P4-SDN DDoS Detection and Mitigation with Early-Exit Neural Networks},
+  booktitle = {Proc. 2025 IEEE Global Communications Conference (GLOBECOM)},
+  date      = {2025-12},
+  pages     = {6081--6086},
+  doi       = {10.1109/GLOBECOM59602.2025.11431920},
+}
+
+@article{cantone2024machine,
+  author       = {Cantone, M. and Marrocco, C. and Bria, A.},
+  title        = {Machine Learning in Network Intrusion Detection: A Cross-Dataset Generalization Study},
+  journaltitle = {IEEE Access},
+  volume       = {12},
+  pages        = {144489--144508},
+  date         = {2024},
+  doi          = {10.1109/ACCESS.2024.3472907},
+}
+
+@article{almarazrivera2022transport,
+  author       = {Almaraz-Rivera, J. G. and Perez-Diaz, J. A. and Cantoral-Ceballos, J. A.},
+  title        = {Transport and Application Layer DDoS Attacks Detection to IoT Devices by Using Machine Learning and Deep Learning Models},
+  journaltitle = {Sensors},
+  volume       = {22},
+  number       = {9},
+  date         = {2022-04},
+  eid          = {3367},
+  doi          = {10.3390/s22093367},
+}
+
+@article{hochreiter1997long,
+  author       = {Hochreiter, S. and Schmidhuber, J.},
+  title        = {Long Short-Term Memory},
+  journaltitle = {Neural Computation},
+  volume       = {9},
+  number       = {8},
+  pages        = {1735--1780},
+  date         = {1997-11},
+  doi          = {10.1162/neco.1997.9.8.1735},
+}
+
+@inproceedings{cho2014learning,
+  author    = {Cho, K. and others},
+  title     = {Learning Phrase Representations using RNN Encoder--Decoder for Statistical Machine Translation},
+  booktitle = {Proc. 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  date      = {2014-10},
+  pages     = {1724--1734},
+  doi       = {10.3115/v1/D14-1179},
+}
+
+@article{satpathy2025cloud,
+  author       = {Satpathy, S. and Tripathy, U. and Swain, P. K.},
+  title        = {Cloud-based DDoS detection using hybrid feature selection with deep reinforcement learning (DRL)},
+  journaltitle = {Scientific Reports},
+  volume       = {15},
+  number       = {1},
+  date         = {2025-10},
+  eid          = {36546},
+  doi          = {10.1038/s41598-025-18857-3},
+}
+
+@article{doriguzzicorin2020lucid,
+  author       = {Doriguzzi-Corin, R. and Millar, S. and Scott-Hayward, S. and Martínez-del-Rincón, J. and Siracusa, D.},
+  title        = {Lucid: A Practical, Lightweight Deep Learning Solution for DDoS Attack Detection},
+  journaltitle = {IEEE Transactions on Network and Service Management},
+  volume       = {17},
+  number       = {2},
+  pages        = {876--889},
+  date         = {2020-06},
+  doi          = {10.1109/TNSM.2020.2971776},
+}
+
+@inproceedings{arp2022dos,
+  author    = {Arp, D. and others},
+  title     = {Dos and Don'ts of Machine Learning in Computer Security},
+  booktitle = {Proc. 31st USENIX Security Symposium (USENIX Security 22)},
+  date      = {2022-08},
+  pages     = {3971--3988},
+  url       = {https://www.usenix.org/conference/usenixsecurity22/presentation/arp},
+}
+
+@inproceedings{emmerich2015moongen,
+  author    = {Emmerich, P. and Gallenmüller, S. and Raumer, D. and Wohlfart, F. and Carle, G.},
+  title     = {MoonGen: A Scriptable High-Speed Packet Generator},
+  booktitle = {Proc. 2015 Internet Measurement Conference (IMC '15)},
+  date      = {2015-10},
+  pages     = {275--287},
+  doi       = {10.1145/2815675.2815692},
+}
+
+@inproceedings{panggabean2024intelligent,
+  author    = {Panggabean, C. and Venkatachalam, C. and Shah, P. and John, S. and {Renuka Devi}, P. and Venkatachalam, S.},
+  title     = {Intelligent DoS and DDoS Detection: A Hybrid GRU-NTM Approach to Network Security},
+  booktitle = {Proc. 5th International Conference on Smart Electronics and Communication (ICOSEC)},
+  date      = {2024-09},
+  pages     = {658--665},
+  doi       = {10.1109/ICOSEC61587.2024.10722438},
+}

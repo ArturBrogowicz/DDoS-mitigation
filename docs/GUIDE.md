@@ -124,7 +124,7 @@ from the project's operation notes, not from a published file.
    kernel packages held (`linux-generic`, `linux-headers-generic`, `linux-image-generic`)
    ([`HS1_PREREG.md`](HS1_PREREG.md) 2.2); `unattended-upgrades.service` was disabled on 2026-11-15 after the pre-check
    refused R1 on a running package job
-   ([`results/2026-11-15_harm-recalibration/README.md`](../results/2026-11-15_harm-recalibration/README.md), D-107). HS1
+   ([`results/2026-11-15_harm-recalibration/README.md`](../results/2026-11-15_harm-recalibration/README.md)). HS1
    also recommends masking `motd-news`, `update-notifier-*`, `dpkg-db-backup`, `fstrim`, `e2scrub_all`, `xfs_scrub_all`
    and holding snap refreshes. With systemd's and apt's own commands that is, for example (root, VM; not run for this
    guide, and the repository does not record the exact commands the operator typed):
@@ -143,7 +143,7 @@ from the project's operation notes, not from a published file.
    ([`REPORT.md`](REPORT.md), section 7).
 4. **Mind the daily window.** The pre-check refuses a packet when an apt, dpkg or daily timer is due within the packet's
    worst-case length (180 min) plus 10 min (`DUE_MARGIN_S`, `PACKET_MIN`). With `dpkg-db-backup.timer` due at 00:00 UTC
-   every day, no packet can start from about 20:50 UTC to midnight: AP-13's first launch was refused at 21:37:08Z for
+   every day, no packet can start from about 20:50 UTC to midnight: one packet's first launch was refused at 21:37:08Z for
    that reason and started at 00:40Z, after the timer and the weekly `fstrim`
    ([`packets/r_launch_20261115T213308Z.log`](../results/2026-11-15_harm-recalibration/packets/r_launch_20261115T213308Z.log),
    [`after_timers_launch_20261115T213900Z.log`](../results/2026-11-15_harm-recalibration/packets/after_timers_launch_20261115T213900Z.log)).
@@ -153,7 +153,22 @@ from the project's operation notes, not from a published file.
    by the session's own activity and is kept as recorded ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB1).
 6. **Wait 30 minutes after a boot** (`UPTIME_MIN_S` 1800, the environment gate's uptime) and start a step only with the
    load low: the executor's environment gate waits for uptime 30 min and load below 0.3, the timer gate for a timer
-   probe with p99 under the record's `validity.timer_p99_ms` (10 ms).
+   probe with p99 under the record's `validity.timer_p99_ms` (10 ms). Since 2026-12-04 the P1 and P4 runners use a limit of 100 ms
+   (`--timer-limit-ms 100`, recorded in every `run.json`) because the guest timer of the measuring host wakes late
+   ([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md), post hoc, before any P1, P3 or P4 data); the harm
+   benchmark and the calibration tool keep 10 ms and their smoke-override rule (`docs/EVALUATION.md`, smoke tests).
+   P1 runs at a minimum of 1 benign halving (`--min-halvings 1` on the health step and its analysis) and at an address limit of 174,
+   because the guest's memory does not carry the full mix with an attack
+   ([`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md), post hoc, before any P1 outcome figure).
+   The confirmation read of M_gru_C2 (174 addresses) failed on 2026-12-09 and is repeated once with the CPU-only build of torch in the
+   runs' environment ([`P1_TORCH_BUILD_DEPARTURE_2026-12.md`](P1_TORCH_BUILD_DEPARTURE_2026-12.md), post hoc, before any P1 outcome
+   figure).
+   For P1, P3 and P4 runs made since 2026-12-06 the loops that keep each of the VM's 8 CPUs from halting (`--keep-awake` of the runners and
+   of `ml/capture_l7.py`; `bench/keepawake.py`) are part of the condition, not other load: item 5 and check H6 do not apply to them, and the H1 probe of
+   item 7 runs under them ([`KEEPAWAKE_DEPARTURE_2026-12.md`](KEEPAWAKE_DEPARTURE_2026-12.md), post hoc, before any outcome figure).
+   P1 judges the health of its two controls on nginx's own figures, Q at least 99 % and each route class of at least 20 requests at least 95 %; the client-side figures are
+   reported with every step and block and judge nothing, and a family without a knee is sized in P3 at the middle rung of its ladder
+   ([`P1_SERVER_HEALTH_DEPARTURE_2026-12.md`](P1_SERVER_HEALTH_DEPARTURE_2026-12.md), post hoc, before any P1 outcome figure).
 7. **The host's speed must be the record's.** The VM's speed can change from the host side with an idle guest: on
    2026-11-11 the origin refused its own start because the routes cost 26-68 % more than the frozen record
    ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)). A packet
@@ -171,10 +186,12 @@ from `mpstat`, `pidstat`, chrony and the journal, a host-invalid run kept as `<r
 [`bench/vm/hs1_series.sh`](../bench/vm/hs1_series.sh), [`hs1_probe.py`](../bench/vm/hs1_probe.py) and
 [`hs1_eval.py`](../bench/vm/hs1_eval.py) (a 3-h stability check of an idle host, [`HS1_PREREG.md`](HS1_PREREG.md)), and
 the paired check [`bench/vm/paired_check.py`](../bench/vm/paired_check.py) (P-1: the speed probe as the user and as root
-agree within 5 %). HS1's script writes only under a directory of the experiment workspace, hard-coded as the
-constant `HOST_BASE` (`hs1_series.sh` line 23), and runs its probes through that workspace's sandbox runner (the
-environment variable `HS1_SBX`, empty to run without it): on another machine the constant must be edited, which is a
-change of the pre-registered script.
+agree within 5 %). HS1's script writes only under a base directory, read from `HS1_HOST_BASE` (default `$HOME/hs1_host`; the run
+directory given to the script must lie under it), and runs its probes through the sandbox runner named by `HS1_SBX`
+(no default: empty runs them without a sandbox). HS1 itself ran with a base directory and a sandbox runner written into
+the script of that time; the variables replaced them on 2026-11-29 and no HS1 run was made after the change
+([`bench/vm/README.md`](../bench/vm/README.md), "HS1 run directory and the paired check"). `paired_check.py` is pinned
+and still requires its output directory under the `WORKSPACE` directory named in its source.
 
 ## 3. Setup
 
@@ -640,7 +657,7 @@ state being done, paused, host unfit, not frozen or stopped.
 Reconstructed from the published launcher and packet logs
 ([`results/2026-11-15_harm-recalibration/packets/`](../results/2026-11-15_harm-recalibration/packets/),
 [`results/2026-11-16_harm-p2-hg4/packets/`](../results/2026-11-16_harm-p2-hg4/packets/)) and the two READMEs. Every step
-had its own approval packet (AP-11 to AP-18, published in each entry's `preregistration/`). The workflow started
+had its own approval packet (published in each entry's `preregistration/`). The workflow started
 each step with a small launcher script that is **not published**. What each launcher did; *[logs]* marks what the
 published launcher logs show, *[script only]* what only the unpublished scripts show (read for this guide, not
 published, so not checkable here):
@@ -707,8 +724,12 @@ All of this is off by default and none of it is part of a current claim of benef
   CPU), `ml/eval_l7.py --model PKG ...` (root, VM, shadow mode; `--plan` offline), `ml/replay_l7.py RECORDING`
   (offline). The published commands are in each `results/2026-10-1*_l7-*` README. Verdict: no advantage (P5c.4).
 * **L7 v2, P1, P3, P4** ([`L7V2_DESIGN.md`](L7V2_DESIGN.md), [`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md),
-  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`), never run on
-  the VM. `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
+  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). No outcome
+  of P1 exists. P3 ran at the view level on 2026-12-08 and 2026-12-09 (`ml/capture_l7.py` for the 18 captures,
+  `ml/learning_curve.py score` for the curves; the scoring command is in
+  [`results/2026-12-09_p3-learning-curves/README.md`](../results/2026-12-09_p3-learning-curves/README.md), "Recomputation");
+  its result is claim L5 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md). P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07
+  (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
 
@@ -732,16 +753,20 @@ two `regenerate.sh` and `publish_campaign.py` rewrite files inside `results/`: r
 
 ## 10. Building the thesis
 
-[`thesis/main.tex`](../thesis/main.tex) is a single file (article class, Polish) with its images in `thesis/images/`;
-the bibliography is written in the file. Build it with pdfLaTeX, three runs for the table of contents and the
-references:
+[`thesis/main.tex`](../thesis/main.tex) is written in Polish for the class `eiti/eiti-thesis` (the WEiTI thesis template in
+`thesis/eiti/`, kept unchanged). The bibliography is the database [`thesis/bibliografia.bib`](../thesis/bibliografia.bib),
+processed with biblatex and biber (the class selects `backend=biber`); the images are in `thesis/images/`. Build in
+`thesis/`:
 
-    cd thesis && pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
+    cd thesis && latexmk -pdf main.tex
 
-It needs a TeX distribution with the packages named in its preamble (at `4f31066`: `inputenc`, `fontenc`, `babel` with
-Polish, `graphicx`, `float`, `geometry`, `parskip`, `tabularx`, `longtable`, `booktabs`, `hyperref`, `pdfpages`,
-`amsmath`, `xcolor`, `listings`, `tikz`). The testbed VM has no TeX installation; build elsewhere (for example Overleaf
-with pdfLaTeX). Each claim of the thesis is traced to its evidence in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md).
+`latexmk` runs pdfLaTeX, biber and the further pdfLaTeX passes until the table of contents, the cross-references and the
+bibliography are settled. Without `latexmk` the sequence is `pdflatex main`, `biber main`, `pdflatex main`, `pdflatex main`.
+The TeX distribution needs the packages the class and the preamble load, among them `biblatex` (with `biber`), `babel`
+with Polish, `tikz`, `listings`, `tabularx`, `booktabs` and `pdfpages`. The testbed VM has no TeX installation, so the thesis
+is not built there; build it on a workstation or on Overleaf (main file `main.tex`, bibliography backend biber). The build
+products (`*.aux`, `*.bbl`, `*.bcf`, `*.run.xml`, `main.pdf`, and so on) are listed in `.gitignore` and stay untracked. Each
+claim of the thesis is traced to its evidence in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md).
 
 ## 11. Troubleshooting
 
@@ -761,7 +786,7 @@ offline.
 slower (or faster) than when the record was made, or it is another host. Wait and try a speed hold
 (`sudo ./venv/bin/python bench/hostcheck.py speed-hold --calibration FILE --reference FILE --lo -0.10 --hi 0.10 --max-min 30`),
 check the guest is idle ([2.2](#22-validity-checklist-for-a-measurement)), and calibrate again if the host changed. This
-stopped AP-7 on 2026-11-11
+stopped a packet on 2026-11-11
 ([`results/2026-11-11_harm-drift-check/README.md`](../results/2026-11-11_harm-drift-check/README.md)).
 
 ### 11.3 A packet paused or refused

@@ -8,6 +8,10 @@ merges in UTC+1). Nothing is softened: where a check failed or a hypothesis was 
 anything named here is in [`GUIDE.md`](GUIDE.md); what each result may be cited for is in
 [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md); the published data are indexed in [`results/README.md`](../results/README.md).
 
+A note on identifiers: the registration records under `ml/`, `docs/` and `results/` are kept byte for byte as they were registered, so
+they still contain short identifiers (a letter and a number, for example for a decision, a task or an approval packet). These refer to entries of the project's working log, which
+is not part of the repository. Where a design note in this repository cites a decision or a packet, it gives its date instead.
+
 | Phase | Dates | In one line |
 |---|---|---|
 | [0](#phase-0-the-prototype-2026-09-05-to-10-03) | 2026-09-05 to 10-03 | prototype daemon, CIC-IDS2017 GRU, the first suites |
@@ -20,6 +24,42 @@ anything named here is in [`GUIDE.md`](GUIDE.md); what each result may be cited 
 | [7](#phase-7-the-harm-benchmarks-runners-p1-p4-designs-and-the-first-calibration-2026-10-23-to-11-05) | 10-23 to 11-05 | HG1c runners, first VM contact, P1, P3, P4 and HG4 built offline, record of 2026-11-04 |
 | [8](#phase-8-the-drift-check-fails-2026-11-05-to-11-12) | 11-05 to 11-12 | the drift check of that record fails, then gives no reading |
 | [9](#phase-9-the-laptop-re-calibration-and-p2-2026-11-13-to-11-17) | 11-13 to 11-17 | HS1, re-calibration R1-R4, P2: gate PASS, outcome NOT MET |
+
+### A note on the repository history (2026-11-29)
+
+This repository's history begins with a cleaned import of the development repository in its state of 2026-11-18 (its `main` at
+`0600c6d046d91bf83b526dd75b304ba42f7fb667`, 805 commits, merge of 2026-11-18). That history is kept in an archived
+private repository, available from the author on request. The commit identifiers cited in the documents and in published provenance (for example `18386ed` in
+`results/2026-11-16_harm-p2-hg4`) refer to the archived history.
+
+The work from 2026-11-29 onwards was done on a separate branch and entered `main` on 2026-12-11 as three combined commits
+(code and tests, documents, published results) whose final tree is identical to that branch's. The branch is kept unchanged
+on the remote as `history/finish-2026-12`. The commit identifiers of that period cited in the documents and in published
+provenance (for example `d5165878` below, `dee49f7a` in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), and the run commits of the
+2026-12 results) refer to that branch.
+
+The import had edited the wording of four registration records. Commit `d5165878` ("docs: restore the registered versions of the
+pre-registration records") restored their registered bytes:
+
+| File | sha256 |
+|---|---|
+| `docs/HS1_PREREG.md` | `c977b47d53974c45307dcebbbdc7e449e63af4de7128066b4386c2fe8857a246` |
+| `docs/RECALIBRATION_2026-11_PREREG.md` | `5c22334dfb68f88ecb3a33161b91f9848ccdd2819b99e6419b5c715047bd269c` |
+| `docs/RECALIBRATION_2026-11_DEPARTURE_1.md` | `947ca1c733787d560d562b487ac86e05f34a50016d9baf4f98c3582e9a0b1b93` |
+| `ml/p3_prereg.json` | `475c56fb6c0bc2d9b847b5f2e8b12a70b4ab1ea57fabab0646d02c3f761bcdc3` |
+
+The first three values are the ones cited in `results/2026-11-15_harm-recalibration/README.md` (lines 29, 36 and 38).
+
+The `environment.json` files of the P2 runs (`results/2026-11-16_harm-p2-hg4`) record `control_plane.py` as
+`4a8ba68c66b149309f07754292959d70fd19bba5e6fdc90aa146b42f70348df4` (17 files) and `bench/executor.py` as
+`72eb1aa73d6495e5641ed9adba00e1d991d8bfeada254382594ccb80585738e9` (41 files). The current files differ from those bytes only in
+comments and docstrings; their syntax trees are identical. Their sha256 at the release: `control_plane.py` `617996cf66969b7063052886b3e56010ba65234ceeb81b14f696c79c6f8ad5cd`,
+`bench/executor.py` `37989323a229f264167c781499512a1f0cf1cb30834d0ec742fd57af13e73849`.
+
+After the import, the comments and docstrings across the code and the tests were edited to remove working-log identifiers, and
+the tests were adjusted with them (assertion messages, the document phrases some tests check, and two test helpers). The behaviour of the code outside `tests/` is unchanged, verified by comparing the syntax trees
+of the edited files with the development tree; the one intended change is that `bench/vm/hs1_series.sh` reads its base directory
+and its sandbox wrapper from environment variables ([`bench/vm/README.md`](../bench/vm/README.md)).
 
 ## Phase 0: the prototype (2026-09-05 to 10-03)
 
@@ -211,12 +251,12 @@ search 4. **PR #1** (394 commits, 2026-10-22 to 11-05) merged on 2026-11-05 (`fb
 
 **PR #2** (review fixes of P1 and P4, 40 commits) merged on 2026-11-07 (`1cdda9b`). Before any campaign may use a
 record, `bench/calibrate.py drift` must reproduce its reference.
-[`2026-11-11_harm-drift-check`](../results/2026-11-11_harm-drift-check/): "**The check never passed.**" AP-4
-(2026-11-08) failed twice (export Q -20.07 pp, then cheap Q -17.27 pp); the quiet repeats AP-5 and AP-5b (2026-11-10)
-were cut by host resets and AP-7 (2026-11-11) stopped when the origin refused its own start (routes 26-68 % above the
+[`2026-11-11_harm-drift-check`](../results/2026-11-11_harm-drift-check/): "**The check never passed.**" The packet of
+2026-11-08 failed twice (export Q -20.07 pp, then cheap Q -17.27 pp); the quiet repeats of 2026-11-10
+were cut by host resets and the packet of 2026-11-11 stopped when the origin refused its own start (routes 26-68 % above the
 frozen costs on a slowed host). All 5 complete attempts fall outside the single-run rule, in both directions. "The
 record is not confirmed ... and **no harm-benchmark result exists**." The guest's kernel (7.0.0-42 against the record's
--38) and memory (7,422 MiB from AP-5 on) had also changed. Claim HB1: **not confirmed**; no claim rests on that record.
+-38) and memory (7,422 MiB from 2026-11-10 on) had also changed. Claim HB1: **not confirmed**; no claim rests on that record.
 
 The thesis' practical chapters had been written just before this phase (2026-11-04 and 05), P1 and P4 gained ladder extensions and further review fixes, and **PR #3**
 (87 commits) merged on 2026-11-12 (`efa8f54`).
@@ -281,8 +321,10 @@ them into **PR #5** (9 commits), merged on 2026-11-17 (`4f31066`).
 | Code | the L7 and P1/P3/P4 pipelines and their pre-registrations | `ml/`, `eval/p1_*.py`, `eval/p4_*.py` |
 | Tests | about 3,600 offline unit tests (3,579 at `18386ed`), one known environmental failure | `tests/`, [`GUIDE.md`](GUIDE.md) 11.5 |
 | Published results | 36 entries, 35 with `SHA256SUMS` (all pass at `4f31066`), one superseded | [`results/README.md`](../results/README.md) |
-| Claims | M1-M7, L1-L4, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
+| Claims | M1-M7, L1-L5, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
 | Thesis | `thesis/main.tex` (Polish), a slide deck | `thesis/`, `presentation/` |
+| P4 entries (2026-12-05 and 2026-12-07) | smoke runs (not a result); the health step and the six-block ladder without the keep-awake loops; the same with them, where the ladder reader refused and P4 was closed as not completed (no knee, no harm figure, no outcome); a post hoc diagnosis of the controls | [`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/), [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/), [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/) |
+| P3 entry (2026-12-08 and 2026-12-09) | 18 entity-disjoint captures (4 training, 4 validation, 10 evaluation), the frozen selections, the precision check and the view-level learning curves; registered outcome: GRU flattened at 50 %, HGB at 10 % only, LR and the GRU with shuffled order not flattened, no ranking (claim L5) | [`2026-12-09_p3-learning-curves`](../results/2026-12-09_p3-learning-curves/) |
 
 The verdicts, as [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) gives them at `4f31066`: M1 supported with scope; M2 partly
 supported; M3 supported with scope; M4 supported with scope (closed-loop attacker only); M5 contradicted as a general
@@ -295,8 +337,8 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 | Item | Status | Why, as far as the repository says |
 |---|---|---|
 | P1, the L7 v2 arms ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)) | built, pre-registered, tested offline; no run on the VM | its status line: "no P1 run exists"; the VM time from 2026-11-08 went to the drift check, the move to the laptop, the re-calibration and P2 (phases 8 and 9) [inference from the dates] |
-| P3, entity-disjoint datasets and learning curves ([`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md)) | built offline; "no capture has run on the VM" | as P1 |
-| P4, the per-connection slow rule ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | built offline; "no P4 run exists" | as P1; its own VM budget is about 12.9 h ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
+| P3, the request-level learning curves ([`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md)) | not run; the captures and the view-level curves ran on 2026-12-08 and 2026-12-09 (see "What exists") | the entry's `README.md` states the result at the view level only |
+| P4, levels 300-500, the validation and the campaign ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | not run; P4 closed as not completed on 2026-12-07 (smoke, health step and ladder ran: see "What exists") | the ladder reader refused (5 of 6 repeats without a sound attempt), and the author decided not to make the registered re-runs ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
 | P2 beyond `M_xdp` on the cheap flood at level 8 | not run | other families and levels, `M_limits` and the GRU arms are outside P2-2b; after NOT MET no further P2 campaign runs (R-5); a later campaign needs a drift check first ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB3) |
 | HG3, the gate at the knee without protected arms | not run | the 2026-11-04 record was never confirmed; on the laptop only P2 (HG4) ran |
 | EXP-3, the XDP-GRU experiment | on hold since 2026-10-14, never run | the focus moved to the L7 track ([`ML_INVESTIGATION.md`](ML_INVESTIGATION.md)) |

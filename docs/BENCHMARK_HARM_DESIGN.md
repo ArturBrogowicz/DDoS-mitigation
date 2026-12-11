@@ -2,13 +2,12 @@
 
 **Status (2026-11-12): the text below is as last written on 2026-10-22 (6678ca5, branch `docs/harm-benchmark-f8`),
 merged into this line unchanged; the status paragraph that follows is of that date. Later departures from this design
-are dated in `docs/HG1C_DESIGN.md` section 14. One of them changes a rule stated here: since 2026-11-04 (departure 33,
-ledger D-062) an attack run of the drift check in 7.2 step 7 passes within the frozen record's gate floors (10 pp in
+are dated in `docs/HG1C_DESIGN.md` section 14. One of them changes a rule stated here: since 2026-11-04 (departure 33) an attack run of the drift check in 7.2 step 7 passes within the frozen record's gate floors (10 pp in
 `Q`, a factor of 2 in p95), while the 2-minute legit probe keeps 2 pp and 25 %. Step 7 itself is left as written.**
 
 **Status (2026-10-22): the design is approved; HG1a is written; its first run (a pilot) found faults in
 the harness, the harness was corrected, and the corrected run was approved and made the same day:
-k6 and the in-repo engine pass V1-V6, vegeta fails V3 and V5; on your decision the manifest now marks
+k6 and the in-repo engine pass V1-V6, vegeta fails V3 and V5; on the user's decision the manifest now marks
 k6 and the engine `verified` and leaves vegeta `smoke-tested` (Appendix F.7); a V3 repeat session
 (3 repeats per tool, with a warm-up) then showed that only the engine meets V3 at p99 on this VM
 (Appendix F.8).**
@@ -20,11 +19,11 @@ verification harness and the engine, `bench/loadtools.py`, `bench/loadtool_valid
 pilot whose verdicts are not used. Nothing else described here exists yet. The usual
 protocol applies: feature branch, static analysis first, approval of the
 design before code, approval of every VM workload with its duration and side effects, one concern
-per commit gated on `unittest` + ruff, you merge and push.
+per commit gated on `unittest` + ruff, the user merges and pushes.
 
-**Tags.** **[FACT]** read from a file or a published result (path given). **[INFERENCE]** reasoned,
-not measured. **[PROPOSAL]** a value or choice for you to confirm or change (decisions D1-D12,
-section 15). **[RISK]** a hazard with its mitigation. **[CLAIMED]** stated elsewhere without data.
+**Tags.** A statement without a tag is read from a file or a published result (path given). **(inference)** reasoned,
+not measured. **(proposal)** a value or choice for the user to confirm or change (decisions D1-D12,
+section 15). **[RISK]** a hazard with its mitigation. **(claimed)** stated elsewhere without data.
 Citations are from memory and carry **[verify before citing]**.
 
 **Scope.** This plan designs the *evaluation*: how harm is defined and gated, what the backend and the
@@ -53,7 +52,7 @@ detector, and it does not change any detector, threshold or model.
    then EXP-C: it needs no new origin, answers G-13 on its own, and a verified external driver is
    enough, so it does not wait for the in-repo engine, which everything else needs (section 12).
 5. **Cost.** 14-19 working days of code (9-11 for the minimum version) and about 18 VM hours in
-   sessions you approve one by one (7 h for the smallest useful cut).
+   sessions the user approves one by one (7 h for the smallest useful cut).
 6. **Limits, stated up front.** The cost model is a design choice, so conclusions are conditional
    on it and tested against it (x0.5 / x2); L3/L4 harm may be unproducible on veth;
    slow-connection harm needs a regime far above today's socket counts (6.4); nothing here is
@@ -65,7 +64,7 @@ detector, and it does not change any detector, threshold or model.
 
 ### 1.1 The four findings and what a fix must deliver
 
-| ID | What the audit found | Evidence [FACT] | A fix must deliver |
+| ID | What the audit found | Evidence | A fix must deliver |
 |---|---|---|---|
 | G-01 (High) | The "attackers" cause no harm, so mitigation claims reduce to label checks | The suite's origin `dummy_app.py` returns the same 31 bytes for every request; `l7_webapp.py` has a few cheap routes and one `time.sleep(0.04)` route. In P5c.4 benign success was 1.0 and the median server time 2.0 ms (p95 10-42 ms) with and without the fast attackers (`results/2026-10-20_audit-derived/l7_harm_p5c4.md`) | a backend whose route costs differ by orders of magnitude, and a *harm gate* applied to the unprotected system before any scenario counts as a threat |
 | G-05 (Medium) | The entity pools are tiny and repeated | 20 benign and 4 attacker roles, identical in every seed; "20 attackers / 100 benign IPs" are 4 and 20 roles x 5 seeds (`l7_roles_p5c4.md`) | populations drawn per seed from parametric role families, seed namespaces that never overlap, cluster-aware statistics |
@@ -76,7 +75,7 @@ Parts of G-03 (seed reuse), G-04 (netem confound), G-08 (rate conformance) and G
 rejections are invisible to the error ratio) are handled where they touch this design; they are
 named where they occur.
 
-### 1.2 Where harm exists today [FACT]
+### 1.2 Where harm exists today
 
 | Scenario family | Default operating point | Knee operating point | Source |
 |---|---|---|---|
@@ -154,14 +153,14 @@ scenario spec ──► population generator ──► load generators (open-loo
 ```
 
 Only the suite, `eval/run_campaign.py` and the daemon exist today; they are reused and gain
-settings only after your approval. The origin, generators, populations, calibration runner and gate
+settings only after the user's approval. The origin, generators, populations, calibration runner and gate
 analysis are new code (section 12). Every new runner writes the provenance record of the suite's
 `_write_provenance` (commit, dirty state, settings, hashes) and refuses a dirty tracked tree, as
 `eval/run_campaign.py` does.
 
 ## 5. Workstream A: a cost-calibrated origin (G-01)
 
-### 5.1 Why a flat cost cannot support a threat model [INFERENCE, arithmetic]
+### 5.1 Why a flat cost cannot support a threat model (inference: arithmetic)
 
 The rate an attacker needs to consume the server's spare capacity is `S / cost of the attacked
 route`. With every route costing microseconds, that rate is enormous and necessarily far above any
@@ -174,7 +173,7 @@ Appendix A works one example with illustrative numbers.
 ### 5.2 Route classes
 
 A new origin module (working name `bench/origin.py`) serves the following classes. Costs are
-**[PROPOSAL]** placeholders; the real values come from the calibration of 7.2 and are then frozen.
+**(proposal)** placeholders; the real values come from the calibration of 7.2 and are then frozen.
 What is fixed by design is the *ratio structure*: at least a factor of 50 between the
 cheapest dynamic route and the dearest (about 3,000 from a static asset to the export).
 
@@ -211,7 +210,7 @@ each fully recorded in the run's provenance:
 
 | Profile | Nginx | gunicorn | Pinning | Use |
 |---|---|---|---|---|
-| `bench-testbed` | the deployed `nginx.conf` / `nginx_unprotected.conf` (5-s timeouts, 16384 connections) | `gthread`, W x T slots **[PROPOSAL: 2 x 8]** | server on CPUs 0-1, daemon CPU 2, generators CPUs 4-7 | the main profile; modes are the existing four plus a control |
+| `bench-testbed` | the deployed `nginx.conf` / `nginx_unprotected.conf` (5-s timeouts, 16384 connections) | `gthread`, W x T slots **(proposal: 2 x 8)** | server on CPUs 0-1, daemon CPU 2, generators CPUs 4-7 | the main profile; modes are the existing four plus a control |
 | `bench-stock` | same limits, distro-default timeouts (60 s) | same | same | sensitivity: does the testbed's own hardening hide harm? (D3) |
 
 Transport is plain HTTP/1.1 on port 80, as in the suite (`HTTP_URL`). `nginx.conf` also listens on
@@ -235,12 +234,12 @@ stops the phase.
 * Open-loop sessions (section 8), not `curl` loops: the suite's 20 clients issue about 7 requests/s
   in total (`test_distributed_suite.py:828-850`), far below any capacity worth saturating, and
   each client is a closed loop that starts one process per request.
-* A fixed mix over the route classes, **[PROPOSAL]** C0 30 %, C1 20 %, C2 30 %, C3 10 %, C4 4 %,
+* A fixed mix over the route classes, **(proposal)** C0 30 %, C1 20 %, C2 30 %, C3 10 %, C4 4 %,
   C5 1 %, C6 5 %, so the mean cost is about 8 ms with the placeholder costs of 5.2.
 * **Nominal load `rho` = 50 % of `C_slo`**, the largest load with SLO-success >= 99 % in the
   capacity probe (7.2). Half-loaded is typical of a production service and leaves a finite `S`;
   an idle server (5 % load) would make every sub-saturating attack harmless by construction (D2).
-* SLO per class **[PROPOSAL]**: C0 100 ms, C1 and C2 300 ms, C3 and C4 1 s, C5 3 s, C6 1 s (an
+* SLO per class **(proposal)**: C0 100 ms, C1 and C2 300 ms, C3 and C4 1 s, C5 3 s, C6 1 s (an
   Apdex-style satisfaction threshold, Apdex Alliance, *Technical Specification* 1.1; and the
   percentage of failed transactions against per-application QoS thresholds of Mirkovic et al.,
   ExpCS 2007 [verify both]) (D1).
@@ -285,7 +284,7 @@ generator limit.
 | Slow connections | S7, S8, slow-read | worker slots, connections | harm only near the connection limit (HYP-4) |
 | Controls and hard negatives | plain floods; flash crowd; NAT pools; heavy legitimate users | any | rules win; the benign side must not be banned |
 
-Pre-registered expectations **[PROPOSAL]**:
+Pre-registered expectations **(proposal)**:
 
 * **HYP-1.** On the old flat origin only S4 at the knee passes the gate (what the record already
   shows in EXP-A, EXP-1d and the default-point campaign; the gate itself was never applied to them).
@@ -323,7 +322,7 @@ An attack harms by saturating a *resource*; calibration is per resource, not per
 | Packet processing | L3/L4 floods | pinned CPUs for softirq, RPS masks, generator CPUs |
 | Bandwidth | large responses | veth link rate |
 
-### 7.2 Procedure (offline plan; each VM step needs your approval)
+### 7.2 Procedure (offline plan; each VM step needs the user's approval)
 
 0. **Environment gate.** Clean tree, `uptime` above 30 minutes (the full-suite run of 2026-10-20
    started three minutes after a restart and its HTTP-flood time to mitigate was 1.08 s against
@@ -370,7 +369,7 @@ SYN floods are different: the SYN backlog is kernel state in the server's namesp
 depend on whose CPU ran the receive path, but stock Linux enables SYN cookies, so the ladder runs
 with the stock setting and, as a sensitivity arm, with cookies off and a small backlog (D3).
 
-### 7.4 Pinning plan [PROPOSAL]
+### 7.4 Pinning plan (proposal)
 
 Server stack on CPUs 0-1, daemon on CPU 2, legit generators on CPU 3, attack generators on CPUs
 4-7 (`taskset`, as `SERVER_CPUS` / `ATTACK_CPUS` already do). A run is INVALID if any generator
@@ -385,7 +384,7 @@ processes, and if that fails, the second-VM option of D8).
 
 ## 8. Workstream D: open-loop and closed-loop load (G-13)
 
-### 8.1 Why the distinction decides the rate-limiting result [INFERENCE]
+### 8.1 Why the distinction decides the rate-limiting result (inference)
 
 A closed-loop client sends its next request only after the previous one is answered. Against
 `limit_req`, a rejection is cheap and arrives fast, so a closed-loop client *speeds up* when it is
@@ -571,7 +570,7 @@ client namespaces: about 24 namespaces, each carrying roughly ten identities, ea
 multiplexing its identities and binding their source addresses. The daemon and XDP key on source
 IP and the L7 engine on (IP, UA), so nothing downstream changes. Memory and CPU are the limit
 (about 250 identities at a few hundred requests/s in total is within the 8-vCPU / 9.4 GiB VM
-[INFERENCE]; the generator-validity rules of 8.3 are the proof). If it is not, the fallback is 120
+(inference); the generator-validity rules of 8.3 are the proof). If it is not, the fallback is 120
 benign and 40 attacker identities with the reduction stated.
 
 ### 9.3 Units and statistics
@@ -598,7 +597,7 @@ and recovery windows feed the health check and the recovery time.
    rules (8.3) and the control is healthy (`Q(C)` >= 99 % and p95 within its class SLO); both are
    independent of the attack's effect. Reported, not repaired by dropping blocks or relaxing
    rules.
-2. **PASS** iff, on valid blocks, either (a) the mean of `dQ` is at least the floor **[PROPOSAL] 10
+2. **PASS** iff, on valid blocks, either (a) the mean of `dQ` is at least the floor **(proposal) 10
    pp**, its 95 % t-interval excludes 0 and at least 80 % of the blocks have its sign; or (b) the
    mean of `dL` is at least **1** (p95 doubles), with the same interval and sign conditions. The
    floor is the harm that 10 blocks detect with 80 % power at the spread seen in EXP-A (section
@@ -638,7 +637,7 @@ the others live:
   (recomputed from the block table in its README: SD 9.8 pp for the daemon-minus-unprotected
   differences, 13 pp for limits-only minus unprotected). `blocks_for_power`
   (`eval/run_level_stats.py:124`) gives the blocks needed for 80 % power at an SD of 10 pp:
-  **15 pp: 6; 10 pp: 10; 7 pp: 19; 5 pp: 34** [FACT, computed offline]. So 10 blocks certify a
+  **15 pp: 6; 10 pp: 10; 7 pp: 19; 5 pp: 34** (computed offline). So 10 blocks certify a
   harm of about 10 pp, 20 blocks about 7 pp, and a 5 pp floor would need 34. The floor of section
   10 is therefore the harm the planned number of blocks can detect, and it is re-derived from the
   pilot SD (the HG2 screening repeats) before the confirmation data (D1).
@@ -662,8 +661,8 @@ the others live:
 
 | Phase | Work | Files (working names) | Effort | VM time | Gate to proceed |
 |---|---|---|---|---|---|
-| **HG0** | this review | `docs/BENCHMARK_HARM_DESIGN.md` | - | none | your decisions D1-D12 |
-| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `/home/artur/loadtools/` (outside the repo), manifest | S, no repo code | done: about 3 min | your go on the exact commands (given) |
+| **HG0** | this review | `docs/BENCHMARK_HARM_DESIGN.md` | - | none | the user's decisions D1-D12 |
+| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `/home/artur/loadtools/` (outside the repo), manifest | S, no repo code | done: about 3 min | the user's go on the exact commands (given) |
 | **HG1a** generators | wrapper with scope lock and provenance; verification harness (two loopback origins, V2-V7, analysis); in-repo asyncio engine (schedules, intended-time latency, validity flags, records); a per-bot rate and tool setting for the HTTP flood (default unchanged) | `bench/loadtools.py`, `bench/loadtool_validate.py`, `bench/loadgen.py`, a setting in `test_distributed_suite.py` and `eval/run_campaign.py`, tests | 6-8 days | V2-V7 for vegeta, k6 and `wrk`, then for the in-repo engine: about 0.65 h | tests and ruff green; every generator verified or documented as unfit |
 | **EXP-C** | section 8.5, driven by a verified generator | a campaign | S | about 3.5 h | HYP-5 and HYP-6 reported |
 | **HG1b** offline build | cost-calibrated origin; populations and seed namespaces; scenario specification and `--plan`; harm-gate analysis (time-resolved metrics, placebo, HRR); calibration runner and freeze file | `bench/origin.py`, `bench/population.py`, `bench/calibrate.py`, `eval/harm_gate.py`, tests | 8-11 days | none | tests and ruff green; golden `--plan` files |
@@ -756,14 +755,14 @@ fail): label-detection only*, or *not producible on this topology*. Claim by cla
 The P5d plan on the branch `design/l7-sequence-benchmark` is independent of this one and would
 need Gate A as a prerequisite (REPORT 11.8).
 
-## 15. Decisions needed from you
+## 15. Decisions needed from the user
 
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | Harm definition: SLO table (6.1); floor 10 pp or p95 x 2; 10 blocks; 95 % interval excluding 0 and 80 % same-sign share (10) | Accept. 10 pp is what 10 blocks detect at the EXP-A spread; a 5 pp floor would need 34 blocks per gate (about three times the HG3 time). The pilot SD re-derives the floor before any confirmation data |
 | D2 | Nominal legit load at 50 % of the SLO capacity (6.1) | Accept; vary to 40 / 60 % only if a verdict is borderline |
 | D3 | Server profiles: `bench-testbed` only, or also `bench-stock` (60-s timeouts) and a SYN arm (cookies off, small backlog) as sensitivity | `bench-testbed` first; add the other two in HG3 if time allows (about 1.5 h each) |
-| D4 | Open-loop generator: in-repo asyncio, or install `wrk2` / `vegeta` / `k6` (needs network, a compiler for `wrk2`, and your approval); a one-off cross-check install? | **Decided 2026-10-22: both.** In-repo asyncio is primary; external tools are installed, pinned and verified (8.4, Appendix E). Stage 1 done: vegeta and k6 installed and smoke-tested; wrk2 unavailable on this OS (E.3), no retry |
+| D4 | Open-loop generator: in-repo asyncio, or install `wrk2` / `vegeta` / `k6` (needs network, a compiler for `wrk2`, and the user's approval); a one-off cross-check install? | **Decided 2026-10-22: both.** In-repo asyncio is primary; external tools are installed, pinned and verified (8.4, Appendix E). Stage 1 done: vegeta and k6 installed and smoke-tested; wrk2 unavailable on this OS (E.3), no retry |
 | D5 | Population size: 200+ benign, 8+ attacker instantiations per family; reduced to 120 / 40 if the VM cannot hold it | Accept, with the reduction rule |
 | D6 | First wave: cheap-route L7 flood, costly-route family (C3/C4), L3/L4 transferability probe + one packet flood. Second wave: slow connections, credential stuffing, pulsing and low-rate variants | Accept |
 | D7 | Where code lives: new modules in `bench/` (it holds two component micro-benchmarks today, run as scripts) and `eval/harm_gate.py`, or a new package `harm/` | `bench/` + `eval/`; `ml/` stays for the L7 model track |
@@ -869,7 +868,7 @@ the arrival-rate executors.
 
 ## Appendix E: installing and verifying the external load tools (D4)
 
-Two stages. Stage 1 needed your go on the exact commands below and wrote no repository code; it was
+Two stages. Stage 1 needed the user's go on the exact commands below and wrote no repository code; it was
 run on 2026-10-22 (outcome in E.3). Stage 2 is part of HG1a and needs the design approved, because
 it is code.
 
@@ -1020,12 +1019,12 @@ afterwards is in Appendix F.)
 
 ### E.3 Stage 1 outcome (run 2026-10-22, 07:46-07:50 on the VM clock, about 3 minutes of machine time)
 
-Run with your approval, commands as in E.1 with these additions: logs redirected to files, an
+Run with the user's approval, commands as in E.1 with these additions: logs redirected to files, an
 `nginx -t` config test before the origin started, and a `trap` that stops the origin. The smoke
 block did not abort when wrk2 failed, so the vegeta and k6 smoke runs also took place (both are in
-the approved block). One slip: gpg had started a `gpg-agent` for the throwaway keyring, which I did
-not notice until afterwards; I stopped it with `gpgconf --kill` and deleted that temporary keyring.
-No agent or tool process is left running.
+the approved block). One slip: gpg had started a `gpg-agent` for the throwaway keyring, which went unnoticed
+until afterwards; it was stopped with `gpgconf --kill` and that temporary keyring was deleted.
+No such process is left running.
 
 | Step | Result |
 |---|---|
@@ -1093,26 +1092,26 @@ them (details and numbers in the pilot's `NOTES.md`):
 
 1. **Generic settings.** Every tool ran with 100 VUs or an idle pool of 100, whatever the test. k6
    under-delivered in 2 of 9 V2 runs (it reported `dropped_iterations` equal to the shortfall) and
-   sent 621 of the 1,500 requests due during the stall [FACT]; a pre-allocated pool too small for a
-   late wake-up is the likely cause [INFERENCE].
+   sent 621 of the 1,500 requests due during the stall; a pre-allocated pool too small for a
+   late wake-up is the likely cause (inference).
 2. **V7 counted totals, not schedule adherence.** The engine delivered all 200,000 requests of the
    20,000/s step but only 16,000/s on schedule, finishing 2.3 s late, and the README called
-   20,000 held [FACT]. Its schedule was exact to 10,000/s.
+   20,000 held. Its schedule was exact to 10,000/s.
 3. **No socket monitoring.** vegeta at 5,000/s sent bursts then nothing for 7 s with 1,780 timeouts
    and mostly system CPU time (13.8 s against 2.4 s of user time), and at 10,000 and 20,000/s only
-   about 370 requests/s reached the origin [FACT]; connection churn and ephemeral-port exhaustion
-   are suspected and not shown [INFERENCE].
+   about 370 requests/s reached the origin; connection churn and ephemeral-port exhaustion
+   are suspected and not shown (inference).
 4. **CPU per 1,000 requests included the steps after the load** (vegeta `report` and `encode`, the
    engine's summary), so it was an upper bound.
 5. **The negative control was not one.** wrk 4.1.0 held its 50 connections and sent nothing during
-   the stall (0 arrivals), yet reported p99 2.61 s against an analytic 2.6075 s [FACT]; its latency
-   statistics appear to be corrected for coordinated omission after the run [INFERENCE].
+   the stall (0 arrivals), yet reported p99 2.61 s against an analytic 2.6075 s; its latency
+   statistics appear to be corrected for coordinated omission after the run (inference).
 6. **V3 did not tell apart latency from the intended time from latency from the actual send.** The
    engine's latency from the actual send agreed with the origin's own within 0.4 ms (p50) and 0.5 ms
    (p99); the 1.8 and 5.0 ms by which its reported figures exceed them are its schedule slip, which
-   intended-time accounting includes on purpose [FACT].
+   intended-time accounting includes on purpose.
 
-Also [FACT]: k6 reports every request it fails to start; vegeta stops starting requests silently
+Also: k6 reports every request it fails to start; vegeta stops starting requests silently
 once its `-max-workers` are busy (V5: 20,289 of 40,000 missing, nothing reported).
 
 ### F.3 What was corrected (offline; nothing run)
@@ -1149,14 +1148,13 @@ section of the README; every check carries `counts` and `post_hoc`, and the READ
 label next to each affected check. `reanalyse DIR` keeps the version DIR was judged by (1 when it
 records none), so published verdicts cannot change under it; judging by another version needs
 `--rejudge-into NEW`, which copies the job files, never overwrites, and records what changed.
-**Effect on the pilot** [FACT; a scratch copy re-judged by version 2, the published directory
-untouched]: exactly two verdicts change, the engine's V3 from fail to pass and the wrk V4 control
+**Effect on the pilot** (a scratch copy re-judged by version 2, the published directory untouched): exactly two verdicts change, the engine's V3 from fail to pass and the wrk V4 control
 from "NOT as expected" to "ok". Every other verdict is unchanged; V7 cannot be re-judged because the
 pilot recorded no readings. The first run keeps its original verdicts.
 
 ### F.5 The VM's timer noise, per vCPU (2026-10-22, about 13:30 UTC)
 
-Passive probes (a process sleeping and timing its wake-ups, pinned with `taskset`, no traffic) [FACT]:
+Passive probes (a process sleeping and timing its wake-ups, pinned with `taskset`, no traffic):
 
 * 8 probes at once, 50 ms sleeps, 30 s: vCPUs 0-5 and 7 p50 25.5-30.7 ms, p99 102.8-113.6 ms, max
   112-305 ms; **vCPU 6: p50 1.4 ms, p99 6.1 ms, max 7.6 ms**.
@@ -1169,7 +1167,7 @@ Passive probes (a process sleeping and timing its wake-ups, pinned with `taskset
   `sleep(0.5)` took 2.4 s.
 * steal time 0, 1-minute load 0.3-0.4, clocksource `tsc`.
 
-Reading [INFERENCE]: the lateness belongs to the vCPU, grows with the time it sat idle and with how
+Reading (inference): the lateness belongs to the vCPU, grows with the time it sat idle and with how
 many vCPUs idle together, and is not a VM-wide freeze; its cause (timer delivery to halted vCPUs) is
 not diagnosed. Consequences: (a) V3's tolerance, the larger of 1 ms and 10 %, is below this noise
 for any tool that sleeps between sends or between arrivals, so a V3 failure says as much about the
@@ -1178,7 +1176,7 @@ the tool idle between sends, so a late wake-up becomes a burst, which the one-se
 tolerate when it is short and charge when it is long; (c) time-to-mitigate figures taken on this VM
 carry the same jitter. Since 59e873e the run records the probe for every CPU set it uses, before and
 after, and its README is to be read with them. Mitigations **not taken**, because each changes what
-is measured and is your call: a lowest-priority busy loop on every vCPU (keeps them out of halt,
+is measured and is the user's call: a lowest-priority busy loop on every vCPU (keeps them out of halt,
 raises the load average, shares SMT and caches with the tool), the engine's `--spin-ms`, or moving
 the tool to vCPU 6.
 
@@ -1224,7 +1222,7 @@ timeout -s INT 3600 ./venv/bin/python bench/loadtool_validate.py run --yes \
   to 10,000/s for the engine (at about 90 % of a core, above the 70 % validity limit), and to
   2,000-5,000/s for vegeta and k6, with k6's cost including the start of its VUs. If V3 fails for
   every tool that does not spin, that is a finding about the VM, and whether to rebase V3's tolerance
-  on the measured noise would be a third, separate, post hoc decision for you.
+  on the measured noise would be a third, separate, post hoc decision for the user.
 * **After the run.** Publish C2 as `results/2026-10-22_loadtool-validation-run2` with a `NOTES.md`
   (the pilot stays); then, and only then, edit the manifest statuses by hand.
 
@@ -1246,11 +1244,11 @@ Verdicts by criteria version 2:
 | in-repo engine | pass | pass (9/9) | pass (A2) | pass | pass | pass | 10,000 |
 | wrk 4.1.0 (control) | - | - | - | control ok (A1) | - | - | - |
 
-What the run showed [FACT unless tagged]:
+What the run showed (unless tagged):
 
 1. **The settings fix did what it was meant to.** k6's two pilot failures are gone (V2 9/9; V4 1,496 of
    1,500 arrivals in the stall, p99 2.625 s against 2.6075 s) with 300-1,600 pre-allocated VUs instead of
-   100 [INFERENCE that this was the cause: the timer noise also differs between runs]. k6 starts 2,000 VUs
+   100 (inference that this was the cause: the timer noise also differs between runs). k6 starts 2,000 VUs
    in at most 1.6 s, so the 50 ms-per-VU timeout margin was far larger than needed.
 2. **A1 and A2 behave as intended on corrected-harness data.** The engine's latency from the actual
    send is within 0.5 ms of the origin's own; from the intended time it is 3.0 / 18.7 ms (p50 / p99)
@@ -1310,16 +1308,16 @@ rule are post hoc and labelled so; the V3 checks are unchanged (criteria version
 | in-repo engine | 3 of 3 | +1.8, +0.9, +1.5 (from the actual send) | pass (A2) |
 
 The tolerance was 1.7-2.8 ms (the larger of 1 ms and 10 % of the origin's p99); the p50 check passes in
-every job (+0.5 to +0.7 ms). What it showed [FACT unless tagged]:
+every job (+0.5 to +0.7 ms). What it showed (unless tagged):
 
 1. **The origin's own tail was calm**: p99 16.6-28.4 ms in all ten jobs, largest response 41-165 ms. The
    stalls of 578 and 983 ms in the two earlier vegeta jobs did not recur, so they cannot explain these
    failures.
 2. **The warm-up did not differ from the scored vegeta jobs.** The first-job-after-idle explanation is
-   neither shown nor ruled out: the CPUs were not idle for ten minutes before this session [INFERENCE].
+   neither shown nor ruled out: the CPUs were not idle for ten minutes before this session (inference).
 3. **The Go tools' tails read 5-16 ms above the origin's on this VM**; the pinned timer probes on the tool
    CPUs read p99 12-16 ms, the same order, while the single-threaded engine is within 2 ms. The excess is
-   probably on the tools' side [INFERENCE; the Go scheduler was not looked into].
+   probably on the tools' side (inference: the Go scheduler was not looked into).
 4. k6's p99 excess over the five runs so far ranges from +0.5 to +5.9 ms against a tolerance of about 2 ms,
    so its two earlier passes were the lowest values.
 
@@ -1329,6 +1327,6 @@ claims". Nothing enforces notes, and an overload experiment driven by vegeta wou
 load (V5), so my recommendation is: k6 stays `verified` with the restriction in its notes; vegeta stays
 `smoke-tested` with the repeat recorded in its notes, since k6 and the engine already drive open-loop load.
 
-* **O1b** The statuses of k6 and vegeta after the repeat (above). Notes only, if you agree; no status changes.
+* **O1b** The statuses of k6 and vegeta after the repeat (above). Notes only, if the user agrees; no status changes.
 * **O2b** V3's tolerance: leave it, so that only the engine can make millisecond-level latency claims on this
   VM, or let it follow the noise measured in the same session, which would be a third post hoc change.

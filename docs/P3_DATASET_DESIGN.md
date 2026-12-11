@@ -1,57 +1,52 @@
 # P3: multi-seed, entity-disjoint L7 datasets and learning curves (design note, written before the code)
 
-**Status (2026-11-12): approved on 2026-10-30 (ledger D-021) and built offline (`feat/p3-dataset-pipeline`, on `main`); no
+**Status (2026-11-12): approved on 2026-10-30 and built offline (`feat/p3-dataset-pipeline`, on `main`); no
 capture has run on the VM. The text below is the design as approved, with its dated re-registrations.** History: Status
 (2026-10-30): a design for approval. Nothing in it is built or run. It was written on `design/priority-p1-p4`, branched from
-`feat/hg1c` at e413a34, and changed no code. It details priority P3 of the approved direction
-(`/home/artur/agent_workspace/final/PRIORITY_PLAN.md` §5), refining T-005's learning-curve protocol
-(`S1:T-005/learning_curve_protocol.md`). It supplies P1's training and validation data (`docs/L7V2_DESIGN.md`). The tags and
-citation forms are those of `docs/L7V2_DESIGN.md` (header): `path:line` refers to e413a34, `S1:T-00x/<file>` is an accepted S1
-artifact, and `VR:Vn` is a verification row.
+`feat/hg1c` at e413a34, and changed no code. It details priority P3 of the approved direction, refining the learning-curve protocol of an earlier analysis. It supplies P1's training and validation data (`docs/L7V2_DESIGN.md`). The labels and
+citation forms are those of `docs/L7V2_DESIGN.md` (header): `path:line` refers to e413a34.
 
-## 1. Decisions for the user, and what I found
+## 1. Decisions for the user, and the findings
 
-**What I found** (each finding fixes a requirement below):
-- **F-D1: one role map serves every run.** [FACT]
+**The findings** (each finding fixes a requirement below):
+- **F-D1: one role map serves every run.**
   - Addresses are positional: benign clients are `10.0.1.{i+1}` (`ml/l7_traffic.py:294`) and attackers `10.0.2.{j+1}` (`:302`).
     The P5b kinds sit at fixed positions after them (`:328`).
   - The seed changes only start times and client seeds (`:303-310`).
   - P5c.4 run A1 replays the P5c.3 training capture: netem 29/29, benign UA sets 20/20, attacker UA sets 8/9, first-30 URIs of
-    attackers 7/8 [VR:V10].
+    attackers 7/8.
 - **F-D2: the attackers have no netem; the benign clients are spread over four profiles.** `assign_profiles` is applied to
-  benign clients only (`ml/capture_l7.py:65-74`, `:213-219`) [FACT]. That is the "no netem = attacker" confound
-  (`S1:T-005/p3_inventory.csv`, the P3 and P5c.3 rows).
-- **F-D3: the trainer splits attacks in time and selects on test sets.** [FACT]
+  benign clients only (`ml/capture_l7.py:65-74`, `:213-219`). That is the "no netem = attacker" confound
+  (the P3 and P5c.3 rows).
+- **F-D3: the trainer splits attacks in time and selects on test sets.**
   - Attacks are split by time within the same address (85/15). Benign addresses are split 67/16/17 (`ml/train_l7.py:106-151`).
   - The variant is selected on the held-out families and on `benign_test` (`ml/train_l7.py:403-416`).
 - **F-D4: raw captures default to `/var/tmp/ddos_l7_datasets`** (`ml/capture_l7.py:42`), which the 30-day tmpfiles purge
-  empties. The existing raw data were backed up under `/home/artur/agent_workspace/backup` (ledger D-011) [FACT].
+  empties. The existing raw data were backed up.
 - **F-D5: today's data cannot rank the models.** The "attack" class was learned from 3 addresses. Swapping the benign split seed
-  moves the GRU's online benign flags from 9 to 6, and the HGB's from 3 to 8 [FACT, `S1:T-005/p1_baseline_facts.md` §3].
-- **F-D6: the volume fits on disk.** P5c.3 logged 31,623 lines from 29 addresses in 600 s: 11.7 MB raw, 0.66 MB gzipped [FACT,
-  `S1:T-005/p3_inventory.csv`]. That is ~670 B per address-second [ARITHMETIC].
-  - At 300 addresses for 900 s, one capture is ~180 MB raw and ~10 MB gzipped [ESTIMATE]; the 16 captures of section 5 are ~3.1 GB raw.
-  - The root file system has 49 GB free [FACT, T0 `df -h`, 2026-10-30].
-- **F-D7: T-005's replicate design is ambiguous at 100 %.** "5 draws × 3 training-seed sets" (`S1:T-005/learning_curve_protocol.md`
-  §2) leaves the 100 % fraction undefined with 4 training seeds. Section 6 resolves it.
+  moves the GRU's online benign flags from 9 to 6, and the HGB's from 3 to 8.
+- **F-D6: the volume fits on disk.** P5c.3 logged 31,623 lines from 29 addresses in 600 s: 11.7 MB raw, 0.66 MB gzipped. That is ~670 B per address-second (arithmetic).
+  - At 300 addresses for 900 s, one capture is ~180 MB raw and ~10 MB gzipped (estimate); the 16 captures of section 5 are ~3.1 GB raw.
+  - The root file system has 49 GB free (T0 `df -h`, 2026-10-30).
+- **F-D7: the earlier analysis's replicate design is ambiguous at 100 %.** "5 draws × 3 training-seed sets" leaves the 100 % fraction undefined with 4 training seeds. Section 6 resolves it.
 
 **Decisions requested.**
 
 | # | Decision | Recommendation | Why, and what the alternative costs |
 |---|---|---|---|
-| D-D1 | Raw data are stored under `/home/artur/datasets/l7/<version>/`, outside git and outside `/var/tmp`, with a `SHA256SUMS`. `results/` keeps only the manifests and samples (section 4.5) | accept | The purge (F-D4). It uses ~3 GB of your home directory, which needs your consent |
-| D-D2 | Disjoint seed lists for every role in the three notes (section 5) | accept | VR:V10: seed 1 was used for both training and evaluation |
-| D-D3 | Volume per capture: 900 s; ≥ 200 benign users; ≥ 50 entities per core attack family; families in staggered phases at drawn intensities (section 5) | accept | T-005's minimum (`S1:T-005/learning_curve_protocol.md` §1), fitted to the ~300-address limit |
+| D-D1 | Raw data are stored under `/home/artur/datasets/l7/<version>/`, outside git and outside `/var/tmp`, with a `SHA256SUMS`. `results/` keeps only the manifests and samples (section 4.5) | accept | The purge (F-D4). It uses ~3 GB of the user's home directory, which needs the user's consent |
+| D-D2 | Disjoint seed lists for every role in the three notes (section 5) | accept | seed 1 was used for both training and evaluation |
+| D-D3 | Volume per capture: 900 s; ≥ 200 benign users; ≥ 50 entities per core attack family; families in staggered phases at drawn intensities (section 5) | accept | The earlier analysis's minimum, fitted to the ~300-address limit |
 | D-D4 | Two server configurations, alternating by seed: A, the P1 stack; B, gunicorn 4 × 4 (section 5) | accept | Server timing leaks load (R17). A second configuration stops one stack's queueing from becoming a label |
 | D-D5 | The learning-curve protocol as refined in section 6: fractions, replicates, models, thresholds, the two-level bootstrap, decision rules | accept | It resolves F-D7 and adds the uncertainty between fits |
-| D-D6 | Budget: ~5.7 VM h of captures and ~5 h of sandboxed CPU (+4 h if the per-request ablation is fitted) (section 7) | accept | The plan said ~1 VM day (`final/PRIORITY_PLAN.md` §5), which matches |
+| D-D6 | Budget: ~5.7 VM h of captures and ~5 h of sandboxed CPU (+4 h if the per-request ablation is fitted) (section 7) | accept | The plan said ~1 VM day, which matches |
 | D-D7 | P1 trains on P3's training seeds and tunes on P3's validation seeds. P3's evaluation captures serve P3's curves and P1's detection replays. P1's harm verdicts use their own live seeds (section 5) | accept | It keeps one data pipeline for P1 and P3, with no reuse across roles |
 
 ## 2. Scope
 
 | In | Out |
 |---|---|
-| The capture pipeline's changes (pools, netem, per-entity parameters, manifests, storage, rebuild, disjointness, selection); seeds and volume; the learning-curve protocol; compute and VM budget | The traffic content (classes, benign mix, navigation model), which is defined in `docs/L7V2_DESIGN.md` §7 and §12 and frozen with it; P4's connection snapshots (`docs/P4_SLOW_DESIGN.md`), which reuse the manifest and the storage; the XDP datasets (`S1:T-005/p3_inventory.csv` rows 2-4: out of the current pipeline) |
+| The capture pipeline's changes (pools, netem, per-entity parameters, manifests, storage, rebuild, disjointness, selection); seeds and volume; the learning-curve protocol; compute and VM budget | The traffic content (classes, benign mix, navigation model), which is defined in `docs/L7V2_DESIGN.md` §7 and §12 and frozen with it; P4's connection snapshots (`docs/P4_SLOW_DESIGN.md`), which reuse the manifest and the storage; the XDP datasets (out of the current pipeline) |
 
 ## 3. What exists (facts)
 - **The capture** (`ml/capture_l7.py`) stands up the testbed with the multi-path app behind the capture nginx. The log goes to a
@@ -62,21 +57,21 @@ artifact, and `VR:Vn` is a verification row.
   - It records the sha256 of its provenance inputs (`ml/capture_l7.py:49`).
 - **The dataset reader** is `l7_dataset.py`. The trainer is `ml/train_l7.py`: windows of 20 with stride 3, min events 5
   (`:52-55`), feature variants (`:333`) and a hard probe gate (`:19-22`).
-- **Published captures** [FACT, `S1:T-005/p3_inventory.csv`]:
+- **Published captures**:
   - P3: seed 1, 300 s, 9,012 lines;
   - P5c.3: seed 1, 600 s, 31,623 lines, 20 benign addresses and 9 attacker addresses;
   - the P5c.4 evaluation records: seeds 1-5, with seed 1 reused.
-- **What the S1 audit called P3** (`final/PRIORITY_PLAN.md` §1): one 29-address role map in every run; seed reuse; selection on
+- **What the S1 audit called P3**: one 29-address role map in every run; seed reuse; selection on
   test sets; raw data in `/var/tmp`.
 
-## 4. Capture pipeline changes [PROPOSAL]
+## 4. Capture pipeline changes (proposal)
 
 ### 4.1 Per-seed pools and role maps
 These follow `docs/L7V2_DESIGN.md` §6:
 - **The pool.** Each seed draws its pool from 10.0.16.0/20 and assigns roles by a seeded permutation. The address does not
   reveal the role.
 - **No address-to-role map is shared between seeds.** A test checks that, for any two seeds, the role maps differ in more than
-  90 % of positions [PROPOSAL; a random permutation of ~300 addresses from 4,094 makes this almost certain].
+  90 % of positions (proposal: a random permutation of ~300 addresses from 4,094 makes this almost certain).
 - **Sub-seeds.** Every entity's sub-seed is derived as `blake2b("p3|<version>|<seed>|<entity index>")`. No random stream is
   shared across seeds or roles.
 
@@ -127,9 +122,7 @@ These follow `docs/L7V2_DESIGN.md` §6:
   hashes, and only then deletes the staged copy.
 - **Ownership.** The capture runs as root. The directory is created by user artur beforehand, and the files are handed back to
   artur at the end.
-- **Permissions.** Logs are no longer world-writable. The capture currently does `chmod 0o666` (`ml/capture_l7.py:286`;
-  `S1:T-007/security.md` S8). The nginx master process opens its logs as root [CLAIMED, nginx behaviour; checked in the smoke
-  capture].
+- **Permissions.** Logs are no longer world-writable. The capture currently does `chmod 0o666` (`ml/capture_l7.py:286`). The nginx master process opens its logs as root (claimed: nginx behaviour; checked in the smoke capture).
 - **What git keeps.** `results/` holds only the manifests, a 1 % sample of each log, and the learning-curve outputs.
 
 ### 4.6 Rebuild from the manifests
@@ -150,7 +143,7 @@ A test asserts that two rebuilds are byte-identical, and that a single flipped b
 1. a required manifest field is missing (unknown means fail);
 2. entity ids intersect across train, validation and evaluation;
 3. an evaluation seed appears in a training or validation manifest;
-4. the `plan_set_sha256` of an evaluation capture equals any training or validation capture's (the seed-1 replay of VR:V10);
+4. the `plan_set_sha256` of an evaluation capture equals any training or validation capture's (the seed-1 replay of the verification);
 5. any single `plan_sha256` is shared across roles;
 6. an evaluation capture started before the last training capture ended;
 7. the generator commit differs within a version;
@@ -168,14 +161,14 @@ A test asserts that two rebuilds are byte-identical, and that a single flipped b
 - **Splits are by entity.** The time split of one attacker's traffic into train and test (F-D3) is abolished: attack entities
   in validation and evaluation come from other seeds.
 
-## 5. Seeds and volume targets [PROPOSAL, D-D2, D-D3, D-D4, D-D7]
+## 5. Seeds and volume targets (proposal: D-D2, D-D3, D-D4, D-D7)
 
 **Seed lists, disjoint across all three notes:**
 
 | Role | Seeds | Used by |
 |---|---|---|
 | P3 training captures | 1001-1004 | P3 curves; P1 training |
-| P3 validation captures | 2001-2004 (D-052, 2026-11-02, from 2001-2002, before any capture) | P3 thresholds and selection; P1 tuning of every arm |
+| P3 validation captures | 2001-2004 (2026-11-02, from 2001-2002, before any capture) | P3 thresholds and selection; P1 tuning of every arm |
 | P3 evaluation captures | 3201-3210 | P3 curves; P1 detection replays (not harm) |
 | P1 live evaluation | 3001-3010 | `docs/L7V2_DESIGN.md` §11 |
 | P4 validation and evaluation | 4001-4002, 3101-3110 | `docs/P4_SLOW_DESIGN.md` §6.4, §10 |
@@ -186,14 +179,15 @@ A test asserts that two rebuilds are byte-identical, and that a single flipped b
   order; then 120 s benign only.
   - Each phase's intensity is drawn from {0.5, 1, 2} × that family's knee from the P1 ladder. The models therefore see each
     class under more than one load (R17).
-    - **As built (D-076, `ml/p3_sizing_prereg.json`, 2026-11-07, before any capture):** each core family takes its own knee from P1's
+    - **As built (`ml/p3_sizing_prereg.json`, 2026-11-07, before any capture):** each core family takes its own knee from P1's
       knees file. A family without one takes its top tested level, marked; one with neither is refused.
     - The target m × K is carried as far as the capture carries it. C2 uses its per-entity rate. C3a uses its registered entities and
       then its pace, at most 2 × P1's per-source pace. C3b uses its registered bots only.
     - Target, realized, shortfall and excess are recorded per phase in the plan's intensity and on the phase in its timeline, which
       the manifest keeps.
-    - **Dated note, 2026-11-08 (D-079, before any P1 data):** P1's knees file now gives each class a status. A plan takes a family's
+    - **Dated note, 2026-11-08 (before any P1 data):** P1's knees file now gives each class a status. A plan takes a family's
       knee only at status knee and its top tested level only at no_knee; incomplete, not_tested and no_sound_level are refused by name.
+    - **Dated note, 2026-12-07 (POST HOC, before any ladder run):** a family at status incomplete, not_tested or no_sound_level takes the middle rung of its registered ladder (C2 4, C3a 4, C3b 150), marked in the plan and in the manifest; the knee and no_knee routes stay (`docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md`).
   - C3b at M1 joins the C3b phase with 10 entities.
   - **Evaluation captures only:** C3b at M3 (held out) runs in a fourth slot, with the 120 s tail extended to 240 s (1,020 s in
     all), together with the held-out benign kinds.
@@ -202,22 +196,22 @@ A test asserts that two rebuilds are byte-identical, and that a single flipped b
 - **Benign:** ≥ 200 users, the mix of `docs/L7V2_DESIGN.md` §7.2-§7.3. The two CGNAT pools hold 36 users on two addresses.
 - **Attack:** ≥ 50 entities per core family.
   - Each entity is active only in its family's phase. A C3b entity sees about 240 / 7 ≈ 34 views, which covers the 32-view
-    window [ARITHMETIC].
+    window (arithmetic).
   - The addresses fit the verified ~300-alias range: ~160 attacking (3 × 50, plus 10 at M1) and ~130 benign.
   - In evaluation captures, the M3 phase reuses the C2 phase's addresses. The role stays the same, and the entity ids, UAs
     and cookies are new. The manifest's time-indexed role map records the reuse.
 - **Server configurations:** A (the P1 stack: gunicorn 2 × 8 on loopback) on odd seeds; B (4 × 4 on loopback) on even seeds.
   Every split holds both.
 - **The optional classes C4 and C1** are not in the v1 captures. If they are approved, a v1.1 adds 4 training, 2 validation and
-  6 evaluation captures (≈ +3.6 VM h) [ESTIMATE].
-- **The minimum per family is met by every training seed alone**, as T-005 asked: ≥ 50 bot entities per family and ≥ 200
-  benign users per capture seed (`S1:T-005/learning_curve_protocol.md` §1).
+  6 evaluation captures (≈ +3.6 VM h) (estimate).
+- **The minimum per family is met by every training seed alone**, as the earlier analysis asked: ≥ 50 bot entities per family and ≥ 200
+  benign users per capture seed.
 
-## 6. The learning-curve protocol (T-005's, refined) [PROPOSAL, D-D5]
+## 6. The learning-curve protocol (refined) (proposal: D-D5)
 
 **The question** (unchanged): as the training data grow, does detection at a fixed benign budget keep improving, and does the
 ranking of GRU, HGB and LR change? It separates "the GRU loses because the data are small" from "the GRU loses because the
-signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
+signal is rate-separable".
 
 ### 6.1 Design
 - **Fractions.** f ∈ {10, 25, 50, 100} % of the training entities, stratified by kind or family and by training seed, with ≥ 1
@@ -248,10 +242,10 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
   - recall on the held-out family (C3b at M3).
 - **Interval: a two-level bootstrap, B = 2000, 95 % percentile.** Each draw resamples the 15 fits with replacement, and the
   evaluation seeds and the entities within each seed (clusters). The estimate is the mean over fits of the pooled recall.
-  - T-005 resampled the evaluation clusters only. That ignores the spread between fits, which F-D5 shows is large.
+  - The earlier analysis resampled the evaluation clusters only. That ignores the spread between fits, which F-D5 shows is large.
 - **Clopper-Pearson per cell** only as a descriptive aside: the units are not independent.
 
-### 6.3 Decision rules (fixed before the data; T-005 §4, unchanged in substance)
+### 6.3 Decision rules (fixed before the data; the earlier analysis §4, unchanged in substance)
 - **Flattened at f:** the 95 % interval of recall(100 %) − recall(f) includes 0 **and** its upper bound is < 5 pp.
 - **Still learning:** recall(100 %) − recall(50 %) ≥ 5 pp, with the interval excluding 0. Then no ranking is claimed, and "more
   data needed" is the result.
@@ -265,33 +259,32 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
   ranking" before any evaluation capture is scored (section 8).
 
 ### 6.4 Precision check before the freeze
-- **The expected half-width** of a recall difference at 10 evaluation seeds is ±8-12 pp [INFERENCE, review 2 §10.6 via
-  `S1:T-005/learning_curve_protocol.md` §1].
+- **The expected half-width** of a recall difference at 10 evaluation seeds is ±8-12 pp (inference).
 - **Recomputed before the freeze.** The intra-cluster correlation is recomputed from the two validation captures.
 - **If the predicted half-width exceeds 10 pp**, evaluation captures are added: n_eval = ceil(10 × (hw_pred / 8)²), capped
   at 20. The new seeds continue 3211, 3212, …
 - **Only the count may change, and it changes before any evaluation capture is scored.**
 
-## 7. Compute and VM budget [ESTIMATE, D-D6]
+## 7. Compute and VM budget (estimate: D-D6)
 
 | Item | Amount | Time |
 |---|---|---|
 | smoke capture (9201-9202; checks pools, netem, manifest, storage, rebuild) | 2 × 900 s | 0.6 VM h |
-| captures: 4 training + 4 validation (D-052) + 10 evaluation | 8 × 900 s + 10 × 1,020 s, plus ~3 min of set-up each | 5.7 VM h |
+| captures: 4 training + 4 validation + 10 evaluation | 8 × 900 s + 10 × 1,020 s, plus ~3 min of set-up each | 5.7 VM h |
 | re-capture allowance | 2 | 0.6 VM h |
 | **VM total** | | **~6.9 h** (6.3 h without the smoke) |
-| GRU fits: 4 fractions × 15 | 60 fits at ~4 min on 2 threads (T-005's estimate at ~10× today's data, `S1:T-005/learning_curve_protocol.md` §5) | ~4 h CPU |
+| GRU fits: 4 fractions × 15 | 60 fits at ~4 min on 2 threads (the earlier analysis's estimate at ~10× today's data) | ~4 h CPU |
 | HGB, LR | 2 × 60 fits | minutes |
 | shuffled-GRU and evaluation scoring | ~30 s per fit over 10 captures | ~0.5 h CPU |
 | optional per-request GRU | +60 fits | +4 h CPU |
-| storage | ~3.1 GB raw, ~0.2 GB gzipped [ESTIMATE, F-D6] | – |
+| storage | ~3.1 GB raw, ~0.2 GB gzipped (estimate: F-D6) | – |
 
 **How the work runs:**
 - **The captures are T3**, approved one step at a time, after the L7 v2 runner and these pipeline changes are built and tested.
 - **The fits are T1**, in the sandbox (`skills/sandboxed-offline-run/sbx.sh`), with ≤ 2 threads and only while no VM workload
   runs.
 
-## 8. Pre-registration: what is frozen, and before what [PROPOSAL]
+## 8. Pre-registration: what is frozen, and before what (proposal)
 
 | # | Frozen | Before |
 |---|---|---|
@@ -313,7 +306,7 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
 | The intervals are too wide to rank | The precision rule (6.4); the "still learning" and "no ranking" outcomes are reported as results |
 | Root-owned or world-writable files | Pre-created directory, ownership handed back, no `0o666` (4.5) |
 
-## 10. As built: address reuse waits for schema 3 (T-024, review T-029 P3-09)
+## 10. As built: address reuse waits for schema 3 (the offline review P3-09)
 
 - **Schema 2, as built on `feat/p3-dataset-pipeline`, maps one address to one entity for the whole capture.** The labels,
   `ip_map` and the trainer's entity key are keyed by address.
@@ -330,7 +323,7 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
 - **The smoke population still contains such entities.** That is allowed, because pilot captures are never fitted on
   (rule 11).
 
-## 11. As built: the curves at the view level (T-025b, 2026-10-30)
+## 11. As built: the curves at the view level (2026-10-30)
 
 - **The models of 6.1 run at the view level.** `ml/learning_curve.py --level view` fits them on identical view
   windows keyed by (IP, UA, sid), built by `ml/train_l7v2.py`: the view GRU, the HGB and LR on token summaries, and the
@@ -343,10 +336,10 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
   rule `docs/L7V2_DESIGN.md` section 10 gives the P1 arm. Before that decision, the request level chose the
   shuffled-GRU's own validation point. With the shared point, the gap measures order, not a re-tuned threshold.
 
-## 12. As built: key lifetimes and the evaluation capture's tail (T-041, 2026-10-31, D-034)
+## 12. As built: key lifetimes and the evaluation capture's tail (2026-10-31)
 
-- **Re-registered post hoc, before any capture; the user confirmed it on 2026-10-31 ("Confirm 1140 s", D-036)**
-  (`ml/p3_prereg.json` `eval_tail_label`). It was committed in the D-034 round, whose text does not cover the capture's
+- **Re-registered post hoc, before any capture; the user confirmed it on 2026-10-31 ("Confirm 1140 s")**
+  (`ml/p3_prereg.json` `eval_tail_label`). It was committed in the re-registration round of 2026-10-31, whose text does not cover the capture's
   length. An evaluation or pilot capture now ends with the same 120 s benign tail after the 240 s C3b@M3 slot that every capture has after its
   last slot: 60 + 3 × 240 + 240 + 120 = 1,140 s, instead of 1,020 s. Every key's lifetime now comes from one law
   (`docs/L7V2_DESIGN.md` section 17). Without the tail, the M3 bots' lifetimes and window ages are cut short: window-age
@@ -355,8 +348,18 @@ signal is rate-separable" (`S1:T-005/learning_curve_protocol.md`).
 - **The curves.** At the view level, the HGB of 6.1 is balanced and runs without early stopping, as the L7 v2 arms do.
   The request level is unchanged: its GRU still keeps its best validation epoch (`ml/train_l7.py`). This is labelled
   here as a residual departure from 6.1's "fixed epochs".
-- **The request-level curves are labelled (D-040, T-042 F01).** They key by (IP, UA), and a benign device keeps its address
+- **The request-level curves are labelled (the offline review F01).** They key by (IP, UA), and a benign device keeps its address
   and UA for the whole capture, so (IP, UA) key age can carry the role. An (IP, UA)-key age-only baseline now runs beside
   them (`learning_curve.age_only_ip_ua` in `ml/p3_prereg.json`). Unless it reads near chance on validation (AUC
   0.5 ± 0.15), every request-level result is labelled **age-assisted**: expect the label, since the replayed plans read
   0.724 (`docs/L7V2_DESIGN.md` section 18). The view level keys by (IP, UA, sid) and has its own baseline.
+
+## 13. As built: the host's timer (2026-12-04)
+
+- 2026-12-04: the captures run on a host whose guest timer wakes late; no P3 rule changes; the condition is recorded beside each capture (`docs/TIMER_GATE_DEPARTURE_2026-12.md`). The capture tool has no timer gate, and none is added.
+- 2026-12-05: P3's capture levels come from P1's knees, which are measured at a benign mix of at least 1 halving and at an address limit of 174 (`docs/P1_MEMORY_DEPARTURE_2026-12.md`); no P3 rule changes.
+- 2026-12-06: from then on every capture runs with one keep-awake loop on each of the VM's 8 CPUs (`ml/capture_l7.py --keep-awake`), recorded in the capture's manifest under `host.keep_awake`; no P3 rule changes, and the condition is stated with every P3 figure (`docs/KEEPAWAKE_DEPARTURE_2026-12.md`). The two smoke captures of 2026-12-05 were made without the loops.
+- 2026-12-08: evaluation and pilot plans keep 70 % of every benign spec of count above 1 (the first entities of its list; single-entity kinds stay), so that no P3 plan peaks above 160 concurrent generators, as the dated decision `ml/p3_memory_cap.json` says (`ml/p3_prereg.json` is not edited); training and validation plans do not change; a repeat memory smoke on the capped pilot plan precedes every dataset capture, and all dataset captures run at one commit (`docs/P3_MEMORY_CAP_DEPARTURE_2026-12.md`).
+- 2026-12-08: the precision check of section 6.4 is made operational (statistic, estimator, formula and order) by a dated, post hoc decision of the author taken before any validation or evaluation figure of P3 was read; the rule is in `ml/p3_precision_rule.json` and `ml/p3_precision.py`, `ml/p3_prereg.json` is not edited (`docs/P3_PRECISION_DEPARTURE_2026-12.md`).
+- 2026-12-09: the selection code scores in chunks of 2,048 windows and seeds each GRU with its registered seed before the model is built, after a first attempt of the selections ran out of memory (POST HOC, before any selection existed; the fits run at the commit that holds the change, the captures stay at 1644aae8; `ml/p3_prereg.json` is not edited) (`docs/P3_SELECTION_CODE_DEPARTURE_2026-12.md`).
+- 2026-12-09: the selections are frozen and the evaluation count is decided, before any evaluation capture is scored (`docs/P3_PRECISION_DEPARTURE_2026-12.md`, item 8). The selections ran at commit d719afada6d8effa5d4dfd22bff4a6abaffc7234 and ended at 16:03 UTC (a first attempt ran out of memory and produced no selection; `docs/P3_SELECTION_CODE_DEPARTURE_2026-12.md`). sha256: learning-curve `selection.json` 93af41490adc553fa89832571d8adcb5215ca818d4060aca4a6dc663d75ae499 and `split.json` 90d4c2a2e513034e2abe3d32b20b9faa71437a6118ec2b6b555b9562ca9874f6; L7 v2 arms `selection.json` cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b and `split.json` 8b7ad599e3cbf562865e8fc15992341fd13a2fbfc187f1d8162b4521c6aeb6c1; rules `rules_selection.json` 0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1. The precision check (`ml/p3_precision.py`; decision file `ml/p3_precision_rule.json`, sha256 f3d5deae3fce7157dc4532c05559d874a41318e2b1e963e1ceda9e19ec617748) ran once, 16:04-16:06 UTC, on the learning-curve selection: ρ = 0 (one-way ANOVA estimate −0.0025, truncated at 0), design effect 1.0, hw_pred = 0.36 pp, at most 10 pp, so n_eval = 10 and no evaluation capture is added.

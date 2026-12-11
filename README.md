@@ -123,17 +123,21 @@ harm benchmark's runners (HG1c)".
 
 ## The thesis
 
-`thesis/main.tex` (article class, Polish) and `thesis/images/`. There is no bibliography database
-(the bibliography is written in the file), no class file and no build script. Build with pdfLaTeX:
+`thesis/main.tex` (Polish) is typeset with the Faculty of Electronics and Information Technology (WEiTI)
+thesis template, the class `eiti/eiti-thesis` in `thesis/eiti/` (template files, kept unchanged). The
+bibliography is a database, `thesis/bibliografia.bib`, processed with biblatex and biber; the images are
+in `thesis/images/`. Build in `thesis/`:
 
     cd thesis
-    pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
+    latexmk -pdf main.tex
 
-It needs a TeX distribution with `babel` (Polish), `tikz`, `listings`, `tabularx`, `longtable`,
-`booktabs`, `hyperref`, `pdfpages` and the other standard packages its preamble loads; the three
-runs settle the table of contents and the cross-references.
-The testbed VM has no TeX installation, so the build is done elsewhere (for example Overleaf with
-the pdfLaTeX compiler). `presentation/Prezentacja_WEiTI_PL.pptx` is a slide deck in Polish.
+`latexmk` runs pdfLaTeX, biber and the further pdfLaTeX passes that settle the table of contents, the
+cross-references and the bibliography; without it, run `pdflatex main`, `biber main` and `pdflatex main`
+twice. The TeX distribution needs the packages the class and the preamble load (among them `biblatex`
+with `biber`, `babel` with Polish, `tikz`, `listings`, `tabularx`, `booktabs`, `pdfpages`). The testbed VM
+has no TeX installation, so the build is done elsewhere, for example on Overleaf with `main.tex` as the main
+file and biber as the bibliography backend. `presentation/Prezentacja_WEiTI_PL.pptx` is a slide deck in
+Polish.
 
 ## What has run, and what has not
 
@@ -151,11 +155,20 @@ the pdfLaTeX compiler). `presentation/Prezentacja_WEiTI_PL.pptx` is a slide deck
   the pre-registered P2 outcome is **NOT MET**. That result follows a post hoc fix of the attack's
   launch (the first campaign, P2-2, was INVALID) and covers one family, one level, one host and that
   one protected arm. Claims HB1-HB3 of `docs/THESIS_CLAIMS.md` give the wording.
-- **The registered experiments P1, P3 and P4** have not run: P1, the arms of the L7 v2 module
-  (`docs/L7V2_DESIGN.md`); P3, learning curves on entity-disjoint L7 datasets
-  (`docs/P3_DATASET_DESIGN.md`); P4, the per-connection slow rule (`docs/P4_SLOW_DESIGN.md`). Their
-  code, pre-registrations and verdict rules are in the repository and tested offline; the thesis
-  lists them with empty result slots (table `tab:zarejestrowane`).
+- **P3, learning curves of the L7 v2 models on entity-disjoint captures** (`docs/P3_DATASET_DESIGN.md`), ran on
+  2026-12-08 and 2026-12-09 at the view level and is published in `results/2026-12-09_p3-learning-curves/`. By the
+  registered rule the GRU curve is flattened at 50 % of the training entities, the HGB curve at 10 % only, and the
+  logistic-regression curve and the GRU with shuffled order at no fraction; no ranking of the models is claimed (claim L5 of
+  `docs/THESIS_CLAIMS.md`). The request-level curves were not run.
+- **The registered experiment P1**, the arms of the L7 v2 module (`docs/L7V2_DESIGN.md`), has not run. Its code,
+  pre-registration and verdict rules are in the repository and tested offline.
+- **P4, the per-connection slow rule on profile R** (`docs/P4_SLOW_DESIGN.md`), was started and **closed as not
+  completed** by its control-health rule. Four smoke runs (2026-12-05, not a result), the health step and the
+  six-block ladder (levels 100, 175, 250) of 2026-12-05 and the same under keep-awake loops on 2026-12-07 are published
+  in `results/2026-12-05_p4-smoke/`, `results/2026-12-05_p4-health-ladder/` and
+  `results/2026-12-07_p4-health-ladder-keepawake/`. In the ladder of 2026-12-07 the ladder reader refused (5 of 6
+  repeats have no sound attempt), so no knee was read, levels 300-500 did not run, and no harm figure and no P4 outcome
+  (`eval/p4_outcome.py`) exist. On 2026-12-07 the author decided not to make the registered re-runs.
 - **Not run either:** any harm-benchmark campaign beyond P2 (other families and levels, the
   limits-only and GRU arms), and any suite campaign since 2026-10-23. `docs/PROJECT_HISTORY.md` ends
   with the full list and the reasons.

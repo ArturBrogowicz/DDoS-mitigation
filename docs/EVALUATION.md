@@ -133,7 +133,7 @@ baseline for one recorded after.
 
 | Change | Before | Now | Why |
 |---|---|---|---|
-| `XDP_GRU` | 1 | **0** | 0 true bans and 1 false ban (legit 10.0.1.6, P1 smoke `20261014T152428Z`, p = 0.999, 3 hits) in the 39 distinct ban-event logs recorded up to the audit (71 files: 32 were raw copies of published logs; `eval/events_census.py`) [FACT, recounted; with the converted prototype campaigns of 2026-10-12 folded in on 2026-10-21 the census is 52 distinct logs and 710 bans, still that one GRU ban: `results/2026-10-20_audit-derived/events_census.md`]; ≈ 0.065 wrongful 300-s bans per client-hour at least [INFERENCE: one ban in ≈ 15.5 client-hours, audit §6.1]. `XDP_GRU=1` opts in; `GRU_ONLY=1` implies it |
+| `XDP_GRU` | 1 | **0** | 0 true bans and 1 false ban (legit 10.0.1.6, P1 smoke `20261014T152428Z`, p = 0.999, 3 hits) in the 39 distinct ban-event logs recorded up to the audit (71 files: 32 were raw copies of published logs; `eval/events_census.py`) (recounted; with the converted prototype campaigns of 2026-10-12 folded in on 2026-10-21 the census is 52 distinct logs and 710 bans, still that one GRU ban: `results/2026-10-20_audit-derived/events_census.md`); ≈ 0.065 wrongful 300-s bans per client-hour at least (inference: one ban in ≈ 15.5 client-hours, audit §6.1). `XDP_GRU=1` opts in; `GRU_ONLY=1` implies it |
 | L7 syslog sink in the nginx confs | `access_log syslog:…` in `nginx.conf` and `nginx_unprotected.conf`, always | only in the copy the L7 runners serve (`ml/eval_l7.py`, `ml/smoke_l7.py`) | with `L7_SHADOW=0` no socket is bound, so nginx logged one `[warn] send() to syslog failed` per request (868 in one second of the P1 flood burst). The file `access_log` and the `l7json` format stay |
 | XDP `ihl` check | none | `ihl < 5` → `XDP_PASS`, after the blacklist drop | G-17, in part: the IPv6 / 802.1Q bypass and the `doff`, fragment and `tot_len` handling stay open |
 | XDP `telemetry_map` | per-CPU hash, 100 k entries | per-CPU **LRU** hash, 100 k entries | G-18: once a spoofed-source flood had filled the map, new sources went uncounted by the per-IP L4 rules |
@@ -153,9 +153,7 @@ What this means for earlier results:
   marker is (`docs/L7_GRU_DESIGN.md` 4.3).
 * Not changed: `L7_SHADOW` stays 0 and `HEURISTIC_PROFILE` stays `default` (audit §10.5).
 
-**Verification, 2026-10-19/20** [FACT unless tagged; raw output under `/var/tmp`, not
-versioned: `ddos_verify_20261020/`, `ddos_l7_smoke/20261020T073029Z`,
-`ddos_l7_eval/20261020T073642Z`]. All live runs were made on a clean tree (the XDP program,
+**Verification, 2026-10-19/20** (unless tagged; raw output under `/var/tmp`, not versioned: `ddos_verify_20261020/`, `ddos_l7_smoke/20261020T073029Z`, `ddos_l7_eval/20261020T073642Z`). All live runs were made on a clean tree (the XDP program,
 `control_plane.py` and the confs as committed) on the namespace testbed.
 
 * **Unit tests:** 242 pass, 23 of them new (the `XDP_GRU` default, its opt-in and the
@@ -191,7 +189,7 @@ versioned: `ddos_verify_20261020/`, `ddos_l7_smoke/20261020T073029Z`,
   failed` among 4 152 `limit_req` rejections in nginx's error log. One run each: no claim on
   TTM.
 
-**Full suite on the change set, 2026-10-20** [FACT]: `results/2026-10-20_regression-after-audit-defaults/`,
+**Full suite on the change set, 2026-10-20**: `results/2026-10-20_regression-after-audit-defaults/`,
 one run of all ten scenarios in XDP mode at default settings and `PROFILE_SEED = 0`, taken against
 the baseline above at commit `618b2fc` (clean tree), three minutes after a VM restart. 10/10 PASS;
 five of five bots banned in every scenario by the same engines as in the baseline; no false positive,
@@ -207,15 +205,15 @@ G-17 checks (`doff`, fragments, IPv6 / 802.1Q, `tot_len`), which the program sti
 
 ## Defaults changed on 2026-10-30
 
-The review of 2026-10-29 (its report, not in the repository, H-03; security
-review S11 of task T-007) led to one change in what a suite run executes:
+The review of 2026-10-29 (its report is not in the repository; finding H-03 and
+the security review's finding S11) led to one change in what a suite run executes:
 
 | Change | Before | Now | Why |
 |---|---|---|---|
 | gunicorn bind in the suite (`_start_web_stack`) | `0.0.0.0:8080` | `127.0.0.1:8080`, nginx's upstream (`proxy_pass http://127.0.0.1:8080` in `nginx.conf` and `nginx_unprotected.conf`) | gunicorn listened on every address of `server_ns`, so a client could reach the backend directly and bypass nginx's limits, its access log (the L7 rate rule and the L7 shadow) and SlowConn, which counts connections to :80 and :443 only |
 
 What this means for earlier results: nothing, as far as the bypass goes. No published campaign's
-client used it [FACT]: in every version of `test_distributed_suite.py` (`git log -G8080`), port 8080
+client used it: in every version of `test_distributed_suite.py` (`git log -G8080`), port 8080
 appears only in the gunicorn bind; the legit clients, the readiness probe, wrk and the open-loop
 generators target `HTTP_URL` (`http://10.0.0.1/`, port 80), hping3 `-p 80`, and the Slowloris and
 R.U.D.Y. scripts `PORT = 80`. Not changed: `setup.sh` (the legacy two-namespace topology, still
@@ -298,8 +296,25 @@ without an error-log line (`src/http/ngx_http_request_body.c:276-282`), and none
 ## P4: the per-connection slow rule and profile R (2026-10-30)
 
 Part 1 of P4 (`docs/P4_SLOW_DESIGN.md`, approved 2026-10-30 as recommended) is built offline on
-`feat/p4-slow-detector`; nothing of it has run on the testbed. Part 2, the generators' scale and the
-runner, comes after the L7 v2 pipeline.
+`feat/p4-slow-detector`; nothing of it had run on the testbed when this section was written.
+Part 2, the generators' scale and the runner, came after the L7 v2 pipeline.
+
+**Status (2026-12-07): closed as not completed.** The smoke runs (2026-12-05), the health step and the ladder of
+profile R ran on the VM (host: kernel 7.0.0-42-generic, 7,422 MiB, the frozen record of 2026-11-16), without the
+keep-awake loops on 2026-12-05 and with them on 2026-12-07 (the health step and the ladder on the same seeds 9101-9106,
+the smoke on seed 9101 only); both under the timer gate at 100 ms
+(`docs/TIMER_GATE_DEPARTURE_2026-12.md`, `docs/KEEPAWAKE_DEPARTURE_2026-12.md`, post hoc, dated before the data).
+All 4 smoke runs and all 14 runs of 2026-12-07 are valid. The health step is healthy at 0 halvings on both days. In the
+ladder of 2026-12-07 one repeat of six (level 100, seed 9101) has a sound attempt; the ladder reader refuses (exit code 2: no
+sound attempt for 5 repeats), so no knee is read and "no knee" is not read either; levels 300, 400 and 500 did not run,
+and the validation and the campaign were not made. No harm figure of the ladder is a result and no P4 outcome
+(`eval/p4_outcome.py`) was produced. On 2026-12-07 the author decided to close P4 without the registered re-runs;
+this is not an outcome of a registered rule. The diagnosis of the controls (post hoc, descriptive; with all 5 workers
+held 94.0 % of the judged requests miss their SLO, 3,064 of 3,260, both days pooled) is in
+`results/2026-12-07_p4-health-ladder-keepawake/README.md` and its `recomputation/p4_control_diagnosis.out`. Entries:
+[`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/),
+[`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/),
+[`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/).
 
 **Profile R**, a named configuration of the system under test (D-S1, D-S2). Every P4 arm runs on it, and in
 P4 "unprotected" means R, not the hardened configurations above; results on R do not transfer to them, nor
@@ -380,44 +395,43 @@ note names on synthetic records.
 
 **Re-registration record.** The P4 attack length 120 → 210 s, re-registered 2026-10-31 by the user, before any
 data, so that the window of (b), from attack start + T_mit (90 s) to the attack's end, is 120 s long; a run is
-now 270 s (`eval/p4_outcome.TIMELINE`). The VM budget of the note's §11 grows with it [ESTIMATE, §11's method:
-the traffic plus about 60 s of set-up per run]: about 5.5 min per run instead of 4, so the smoke run (3 runs)
+now 270 s (`eval/p4_outcome.TIMELINE`). The VM budget of the note's §11 grows with it (estimate: §11's method: the traffic plus about 60 s of set-up per run): about 5.5 min per run instead of 4, so the smoke run (3 runs)
 about 0.3 h, the harm ladder (24) 2.2 h, the validation (6) 0.55 h, the campaign (80) 7.3 h and the re-runs (at
 most 16) 1.5 h: about 11.8 h in all, 10.4 h without re-runs, against 8.6 h and 7.5 h with the 120-s attack. The
 Slowloris-only cut grows by the same factor, from about 5 h to about 6.9 h.
 
-**Re-registration record (D-035, V-04).** 2026-10-31T12:44Z, the user's "Approve all four", before any data: the
+**Re-registration record (V-04).** 2026-10-31T12:44Z, the user's "Approve all four", before any data: the
 validation runs run M_pc's daemon mode without enforcement (HEURISTIC_PROFILE=tolerant, SLOW_PC=1,
 SLOW_PC_ENFORCE=0, SLOW_PC_RECORD), recorded under "daemon" in each manifest by `eval/p4_runner.py`;
 `eval/p4_validation.py` refuses a manifest with another mode, a poll the rule enforced, and a poll whose banned
-set holds an address that is not an attacker's (T-039 V-04: otherwise another engine's ban of a CGNAT pool would
+set holds an address that is not an attacker's (review finding V-04: otherwise another engine's ban of a CGNAT pool would
 make the benign constraints hold by construction).
 
-**Re-registration record (D-035, V-08).** 2026-10-31T12:44Z, before any data: an M_pc run is valid only if the
+**Re-registration record (V-08).** 2026-10-31T12:44Z, before any data: an M_pc run is valid only if the
 per-connection rule logged `slow_pc_poll` at least every 10 s (`eval/p4_runner.py` SLOW_PC_POLL_GAP_S = 10.0; the
 daemon logs one every 5 s, so this is two missed reports), with no longer gap from the traffic's start to the first
 poll or from the last to the run's end; the runner applies the same bound to the validation runs.
 
-**Re-registration record (D-035, V-01).** 2026-10-31T12:44Z, before any data: the harmed second of (a) is the
+**Re-registration record of 2026-10-31T12:44Z (harm onset and recovery).** Before any data: the harmed second of (a) is the
 first of 5 consecutive 1-s bins below 0.99 x Q(C) inside the attack window, and the recovery the end of the first 5
 consecutive bins at or above it after that second (0 when no such harm; `eval/p4_outcome.recovery` reports the
-recovery with its onset). With the first reading, one noisy bin made a late recovery pass (T-039 V-01: P(a) per
+recovery with its onset). With the first reading, one noisy bin made a late recovery pass (review finding V-01: P(a) per
 block 0.68-0.96 for a true recovery at +95 s); seeded binomial fixtures now pin that a recovery at +95 s fails (a)
 and one at +60 s passes, at 20 and 50 judged requests a second and Q(C) 99.5 and 99.9.
 
-**Re-registration record (D-035, V-02).** 2026-10-31T12:44Z, before any data: fewer than 10 valid blocks decide
+**Re-registration record of 2026-10-31T12:44Z (invalid family).** Before any data: fewer than 10 valid blocks decide
 nothing. The family's status is "invalid (k of 10 valid)", never "not harmful" or "harmful but not mitigated"; M7
 is "invalid (k of 10 valid)" unless another family qualifies, and then it names the invalid family next to its claim
-(T-039 V-02: one block that stayed invalid used to make a family "not harmful").
+(review finding V-02: one block that stayed invalid used to make a family "not harmful").
 
-**Re-registration record (D-035, V-03).** 2026-10-31T12:44Z, before any data: the outcome takes every attempt of
+**Re-registration record of 2026-10-31T12:44Z (all attempts).** Before any data: the outcome takes every attempt of
 the run index (`eval/p4_runner.py --summarize` writes a record for each, valid or not, and each record names its
 attempt): the harm and (a) and (b) are judged on the last valid attempt of each (block, arm), while (c), the benign
 connections closed and the bans per arm count ALL attempts, invalid ones included, so that a re-run cannot hide a
-ban (T-039 V-03, the recurrence of T-028 F-01).
+ban (review finding V-03, the recurrence of review finding F-01).
 
-**Re-registration record (D-041).** 2026-10-31T16:06Z, the user's "Approve as recommended", before any data
-(T-023c F3, T-039 V-13: in simulation the deployed limits refuse CGNAT-24 requests in 9 of 10 seeds). Each block gains an attack-free protected control C_M: profile R with
+**Re-registration record of 2026-10-31T16:06Z.** The user's "Approve as recommended", before any data
+(review finding F3: in simulation the deployed limits refuse CGNAT-24 requests in 9 of 10 seeds). Each block gains an attack-free protected control C_M: profile R with
 `nginx_profile_r_limits.conf` and M_pc's daemon configuration, no attack, seeded with the block, its validity rules
 C's. Criterion (b) compares M_pc's level window with 0.99 x Q(C_M) instead of Q(C); (a) and the harm stay on Q(C). The
 limits' own cost, Q(C_M) against Q(C) and the 503s by role with the CGNAT pools named, is reported as a separate
@@ -428,40 +442,40 @@ holds 5 runs and hand steps, about 0.75 h, which would add about 0.5 h. The same
 the slow_pc liveness bound also on the validation runs; M7 states its claim and names an invalid family; "seeded
 order" is each block's runs in a seeded order; `/upload` is class C6 doing C2's work until a measured C6 cost exists.
 
-**When the limits refuse, by simulation [computed, NOT RUN; T-023c `artifacts/limits_windows.txt`].**
+**When the limits refuse, by simulation [computed, NOT RUN].**
 `ml/l7_admissibility`, limit_req at 30 r/s with a burst of 100, 10 seeds of the 270-s run: CGNAT-24 is refused mean 62
 and at most 207 of about 3,190 requests in the attack window and none in the level window, 120-240 s; CGNAT-12 none in
 either (at most 69 in the baseline). The refusals follow the pools' cold first views, whose arrivals end at 60 s. So in
 this simulation the level window carries none of that cost, while Q(C_M), taken over the attack window as Q(C) is,
 does: when CGNAT-24 sits on a judged link it lowers the bar of (b) by about 0.7 pp on average and 2.5 pp at worst
-[INFERENCE from the counts], and not at all on another link. `limits_cost()` reports C_M's level next to Q(C_M), so
+(inference from the counts), and not at all on another link. `limits_cost()` reports C_M's level next to Q(C_M), so
 the runs will show it. A simulation of the plan is not a measurement: it has no network or server time.
 
-**Re-registration record (D-046).** 2026-11-01T15:52Z, the user's "Keep, with changes", before any data, told first
-that the premise of D-041 was overstated (the paragraph above). C_M stays, and: (1) criterion (b) compares M_pc's level
+**Re-registration record of 2026-11-01T15:52Z.** The user's "Keep, with changes", before any data, told first
+that the premise of the record of 2026-10-31T16:06Z was overstated (the paragraph above). C_M stays, and: (1) criterion (b) compares M_pc's level
 window with 0.99 x C_M's `q_level` over the same window, not with C_M's Q over the attack window; (2)
 `harm_gate.control_health` (Q(C) at least 99 %, each route class at least 95 %) is enforced for a block to count in the
 campaign, as §10 cites the harm gate: an unhealthy control makes the block invalid, "invalid (k of 10 valid)", never a
 negative verdict; it judges C alone, and C_M keeps no floor; (3) a CGNAT or browser identity banned in C_M, in any
 attempt, counts against (c), for both families. The VM budget does not change.
 
-**Re-registration record (D-050).** 2026-11-02T08:48Z, the user's "Approve as recommended", before any data (review
-T-047). (1) P-03, P-04: the runner refuses `--attempt N` unless the index shows that attempt N-1 of the block had an invalid
+**Re-registration record of 2026-11-02T08:48Z.** The user's "Approve as recommended", before any data (review).
+(1) The runner refuses `--attempt N` unless the index shows that attempt N-1 of the block had an invalid
 needed arm or an unhealthy C, and the campaign holds at most 2 re-run blocks; a block is judged on one attempt, the last with
 every arm a criterion needs valid, all arms from it; (c) and the benign closes count over all attempts, and superseded attempts
-are listed in the output. This replaces D-035's "last valid attempt of each (block, arm)". (2) P-02: stub_status is
-recorded, never a validity rule, as §8 says. (3) P-11: in P4's control health the class floor applies only to a class with at
+are listed in the output. This replaces the record of 2026-10-31T12:44Z's "last valid attempt of each (block, arm)". (2) stub_status is
+recorded, never a validity rule, as §8 says. (3) In P4's control health the class floor applies only to a class with at
 least 20 judged requests; smaller classes are reported, not judged; `harm_gate.control_health` itself is unchanged for the harm
 benchmark.
 
-**The budget as of 2026-11-02** [ESTIMATE, at ~5.5 min a run, the note's §11 method; review T-047 P-17]. The figures above count 3 smoke
+**The budget as of 2026-11-02** (estimate: at ~5.5 min a run, the note's §11 method; review finding). The figures above count 3 smoke
 runs and the ladder's 3 levels. In full: the P4-S packet, 6 runs and hand steps, ~0.8 h; the ladder, 24 runs, 2.2 h; the validation,
 6 runs, 0.55 h; the campaign, 90 runs, 8.25 h; the re-runs, at most 18 runs, 1.65 h: **~13.5 h**, ~11.8 h without re-runs. Beyond
 that, the ladder's 4th level, up to 8 runs, +0.73 h, and each firing of the halving rule, which repeats the pilot: at least its 2
 controls, +0.18 h, at most the ladder's 24-32 runs, +2.2 to +2.9 h. The worst case with one halving is ~17.1 h.
 
-**Re-registration record (T-052).** 2026-11-03T15:01Z, the task brief T-052, before any data (reviews T-047 and
-T-050; labelled, not a decision of the user). (1) The campaign's T, F and K must be the validation's selection, named by
+**Re-registration record of 2026-11-03T15:01Z.** The task brief, before any data (two offline reviews;
+labelled, not a decision of the user). (1) The campaign's T, F and K must be the validation's selection, named by
 `--selection`, under the same detector, scale, halving count and calibration. (2) A validation run with no readable socket of a
 benign role is invalid, and the scorer refuses it. (3) A ban-event line that cannot be read, or a daemon run whose ban file is
 gone, invalidates the run, and (c) cannot be met over an attempt of M_pc or C_M with an unreadable ban record. (4) A mid-life
@@ -470,15 +484,15 @@ schedule, or a generator launched more than 10 s late. (5) The outcome reports e
 block is left out of the comparison with M_def; the runner sits on the clients' CPUs.
 
 
-**Re-registration record (T-052b).** 2026-11-04T12:16Z, the task brief, before any data: a P4 campaign and its verdict
+**Re-registration record of 2026-11-04T12:16Z.** The task brief, before any data: a P4 campaign and its verdict
 refuse a calibration record that is not frozen, the rule of `eval/harm_gate.py` and `eval/l7v2_harm.py`. `--phase campaign` refuses
 one before anything runs, and `--summarize` and `eval/p4_outcome.py` refuse one too; a simulated campaign and the tests are exempt, as
-with `harm_gate`'s `--dry-run`, and labelled. Smoke, ladder and validation may name any record, and each attempt records which. Since T-052
+with `harm_gate`'s `--dry-run`, and labelled. Smoke, ladder and validation may name any record, and each attempt records which. Since
 (1) binds the campaign to the validation's record, a validation that is to feed a campaign must name the frozen one. No threshold,
 SLO or arm changes.
 
 
-**Re-registration record (D-063).** 2026-11-04T13:04Z, the decision, before any data; the user may overrule. (1) A
+**Re-registration record of 2026-11-04T13:04Z.** The decision, before any data; the user may overrule. (1) A
 gunicorn that exits during a run makes the run invalid, and the reason names a calibration refusal or a failed worker boot when
 `gunicorn.log` shows one; nginx not running at the run's end does too. (2) Profile R runs the frozen record's self-check once per
 server start, in gunicorn's master before it listens; replacement workers do not measure. The 25 %, the estimator and the clock stay,
@@ -527,14 +541,14 @@ the `l7_would_ban` events the shadow thread logs. No action on an allowlisted ad
 * Level 1: the (IP, UA, sid) key gets a line in `<L7_ENFORCE_DIR>/deny.map`, and nginx answers it 429. The map is
   written atomically and nginx reloaded (`nginx -c L7_NGINX_CONF -s reload`) at most once per 10 s, batched. Only
   keys that pass the write rules of 9.4 are written: a canonical IPv4 address, a printable-ASCII UA of at most 256
-  bytes without `"`, `\`, `{`, `}`, `$` (a `;` is allowed since D-038), and an empty sid or one in the server's format. Any other key is an
+  bytes without `"`, `\`, `{`, `}`, `$` (a `;` is allowed since 2026-10-31), and an empty sid or one in the server's format. Any other key is an
   `l7_enforce_miss` (unenforceable). Keys that differ only in case share a line (nginx matches map strings ignoring
   case and refuses a map that lists one twice).
 * Level 2: an XDP ban of the address through `ban_ip` (engine `l7v2`, TTL 300 s), then `ss -K dst`, only if the key
   sent a request at least 30 s after its deny took effect (after the decision, for an unenforceable key) and the
   address had fewer than 3 UA hashes and fewer than 3 sids in the last 10 min. An address with more is never banned
   by the arm (the CGNAT guard; `l7_enforce_skip` reason `cgnat_guard`).
-* A deny ends 300 s after it was added, unless it is renewed (D-047, a pre-data change, for every arm): when its TTL ends and its
+* A deny ends 300 s after it was added, unless it is renewed (a pre-data change, for every arm): when its TTL ends and its
   key still sends (a request that started in the last 120 s) or its address is XDP-banned, the TTL starts again in place, with
   no new would-ban, no reload and no new line (`l7_deny_renew`, with the arm and the level). A key that stopped sending lets its
   deny expire. The kill switch ends every deny, and nothing renews one afterwards. When an XDP ban has ended, level 2 applies
@@ -542,24 +556,24 @@ the `l7_would_ban` events the shadow thread logs. No action on an allowlisted ad
 
 **Safeguards.** The kill switch: while `L7_KILL_FILE` exists (read every step; by default `/run/l7v2/kill`, the same
 file as `SLOW_PC_KILL_FILE`) no action is taken, and when it appears the map is emptied with one reload, which keeps the
-10-s spacing (T-042 E04: up to 10 s later; a flapping file cannot storm nginx), and the arm's
+10-s spacing (review finding E04: up to 10 s later; a flapping file cannot storm nginx), and the arm's
 own XDP bans are lifted (`unban` with `lifted_by` `l7_kill`); every other engine's bans stay. At most 20 level-2 bans
 in any 60 s and 2,000 active denies; beyond either, `l7_enforce_capped` and no action. The map is emptied at the
 daemon's start (a map an earlier daemon left) and at its stop, after XDP is detached.
 
-**R*** (9.5, 10, 19; T-025e). The best rule arm runs on its own (IP, UA) path, `l7_rule_engine.py`, with the replay's own
+**R*** (9.5, 10, 19). The best rule arm runs on its own (IP, UA) path, `l7_rule_engine.py`, with the replay's own
 statistics and scorer, through this same policy. Its level 1 is a line in `<L7_ENFORCE_DIR>/deny_key.map`, `"ip|ua" 1;`,
 which covers every session of the key: a run's conf maps `"$remote_addr|$http_user_agent"` to `$l7_deny_key`
 (`l7_conf.protected(text, run_dir, key_map=True)`) and `l7_denymap.prepare_run_dir(run_dir, key_level=True)` creates the
-file before nginx starts. The write rules, reload pacing, TTL, caps, kill switch, start and stop are the same; D-040's
-guard is not, as a line of R*'s means to hit every user behind its key, and D-043 charges them. Level 2 keeps the CGNAT
+file before nginx starts. The write rules, reload pacing, TTL, caps, kill switch, start and stop are the same; the guard of the decision of 2026-10-31
+is not, as a line of R*'s means to hit every user behind its key, and the decision of 2026-11-01 charges them. Level 2 keeps the CGNAT
 guard. `ml/l7v2_replay.RulePath` is the reference for its decisions.
 
 **One path for every arm** (9.5). The arm's detector and its own operating point come from a frozen selection: the view
 GRU, the HGB or the LR from `ml/train_l7v2.py select`, behind `score(batch) -> p`, or R* from `ml/l7v2_rules.py select`
 (`L7_ARM=R*`), whose calibration record must also be frozen and whose rule spec must be this tree's. A selection that is not the recorded one, an altered artifact, an arm whose operating
 point is null (its package carries the placeholder 0.5 x 1), a selection not marked `valid_for_claims` (a smoke run or
-a legacy capture; T-042 E05), and the replay-only ablations are refused: the daemon writes why as a `daemon_error`
+a legacy capture; review finding E05), and the replay-only ablations are refused: the daemon writes why as a `daemon_error`
 (`where` `l7_enforce`) and does not start.
 
 | Variable | Default | Meaning |
@@ -570,9 +584,9 @@ a legacy capture; T-042 E05), and the replay-only ablations are refused: the dae
 | `L7_ALLOWLIST` | (none) | comma-separated IPv4 addresses or networks never acted on (the runner's monitoring identities), besides 127.0.0.0/8 and 10.0.0.1 |
 | `L7_KILL_FILE` | `/run/l7v2/kill` | the kill switch |
 | `L7_SELECTION`, `L7_SELECTION_SHA256`, `L7_ARM` | (none) | the frozen selection, its recorded sha256, and the arm's name (`view_gru`, `hgb`, `lr` from the learned selection; `R*` from the rule selection) |
-| `L7_SOCKET_GROUP` | `nogroup` | the group of the L7 socket, bound 0660 instead of 0666 while the arm runs (T-042 E06): a datagram there can drive a ban. Assumption: nginx's workers run as nobody:nogroup, the compiled defaults of the installed nginx 1.28.3 (no `--user`/`--group` in its configure string) with no `user` directive in `nginx.conf` or the runner's copy; with a `user` directive, set its group. Without `L7_ENFORCE=1` the socket stays 0666 as before |
+| `L7_SOCKET_GROUP` | `nogroup` | the group of the L7 socket, bound 0660 instead of 0666 while the arm runs (review finding E06): a datagram there can drive a ban. Assumption: nginx's workers run as nobody:nogroup, the compiled defaults of the installed nginx 1.28.3 (no `--user`/`--group` in its configure string) with no `user` directive in `nginx.conf` or the runner's copy; with a `user` directive, set its group. Without `L7_ENFORCE=1` the socket stays 0666 as before |
 
-**The runner's confs** (ledger D-028, review L7V2-09): `l7_conf.unprotected(text)` adds `ref`, `sid` and `sid_set` to
+**The runner's confs** (review finding): `l7_conf.unprotected(text)` adds `ref`, `sid` and `sid_set` to
 the l7json of a run's own copy of `nginx_unprotected.conf` (C, C', U); `l7_conf.protected(text, run_dir)` adds the
 deny map, `map_hash_bucket_size 1024`, `map_hash_max_size 8192` and `if ($l7_deny) { return 429; }` to a run's own
 copy of `nginx.conf` (the M arms). The tracked files are not changed (`nginx_unprotected.conf` is pinned by the harm
@@ -595,35 +609,35 @@ fakes), and for R* `tests/test_l7_rstar.py` (its parity with the replay), `tests
 
 Known limits:
 
-* D-038 (2026-10-31, the user: "Allow ';'"): 9.4 as written excluded `;`, which every User-Agent of
+* Amendment (2026-10-31, the user: "Allow ';'"): 9.4 as written excluded `;`, which every User-Agent of
   `ml/l7_benign.UA_TABLE` contains, so no testbed browser key could have been denied at level 1. Inside nginx's
   double quotes `;` is an ordinary character; it is now written, and all 17 UA_TABLE entries pass the rules. `"`,
   `\`, `$`, `{`, `}`, other bytes and UAs over 256 bytes stay excluded.
-* The rules' per-address table of keys holds at most 4,096 (T048-10): above that a returning key counts as new, for the
+* The rules' per-address table of keys holds at most 4,096: above that a returning key counts as new, for the
   population detector only.
-* No recovery while any user behind R*'s key sends (T048-08): any session of the (IP, UA) key renews its deny, so on a shared
+* No recovery while any user behind R*'s key sends (review finding): any session of the (IP, UA) key renews its deny, so on a shared
   address benign users answering 429 keep the line alive after the attacker has left (a view arm's deny ends with its session;
   P1's 180-s runs never reach the 300 s TTL, and no deny outlives its daemon).
 * A sid-less line answers 429 to the first requests of browsers with the same UA on its address, which then never get a cookie, so
-  only another UA or an earlier cookie can still withdraw it (T048-11; not reachable in P1, where no attack entity shares an
+  only another UA or an earlier cookie can still withdraw it (review finding; not reachable in P1, where no attack entity shares an
   address with benign users).
 * R*'s parity with the replay holds while `evicted` in `l7_shadow` is 0 (at most 65,536 keys and addresses are kept live).
 * `users_seen` counts sessions, not devices: one user can hold several. The run's manifest gives the devices.
-* The stop (T-042 E03): `Arm.stop` and the arm's steps hold one lock, and no step runs after the stop, so once the
+* The stop (review finding E03): `Arm.stop` and the arm's steps hold one lock, and no step runs after the stop, so once the
   stop returns `deny.map` is empty and nginx was told to reload it.
-* Hostile field types (T-042 E07, T048-09): a log record whose text field (ip, ua, uri, sid, ...) holds another JSON type than
+* Hostile field types (review finding E07): a log record whose text field (ip, ua, uri, sid, ...) holds another JSON type than
   a string, or whose numeric field is not a finite number, which only a forged datagram can produce, is dropped at ingest
   (`l7_ingest.normalise`); it used to raise and restart the shadow thread with a fresh engine. Other numeric fields are coerced
   as before.
 * The rate branch of the access-log rule (`l7_rate`) still counts a denied key's requests, so a key above its rate is banned there
-  with no CGNAT guard, denied or not, as before its deny; the error branch does not count the arm's 429s (D-054, T048-07).
-* D-040 (T-042 E02): a key without a session is written as `ip|ua|`, which nginx matches for every cookie-less request
+  with no CGNAT guard, denied or not, as before its deny; the error branch does not count the arm's 429s.
+* Decision of 2026-10-31 (review finding E02): a key without a session is written as `ip|ua|`, which nginx matches for every cookie-less request
   from that address with that UA (in any case), including the first request of another user's session (a 429 means
   the server never sets that user's sid). So such a key is denied at level 1 only while its address is single-key
   (fewer than 3 UA hashes and 3 sids in 10 min); on a shared address it is a miss (`sid_less_shared`), and a line
   already written is withdrawn (`l7_deny_end` reason `cgnat_guard`) at the next write once the address turns shared;
   nginx keeps the old map until that reload (at most 10 s). Such a key can still reach level 2 only if single-key.
-* A bot that sends a fresh well-formed sid with every request gets a new key each time (T-025b F8), and its address
+* A bot that sends a fresh well-formed sid with every request gets a new key each time (review finding F8), and its address
   looks multi-key, so neither level reaches it; the population-level detector is the counter.
 * `nginx -s reload`'s exit status says whether the new configuration parsed; that the workers took it is seen only
   in the 429s.
@@ -682,10 +696,10 @@ at the run directory; standalone default `/var/log/ddos/ban_events.jsonl`; `""` 
 | `slow_pc_capped` | `what` (`close` or `ban`), `n`, `cap`, and for bans `ips` (at most 50): decisions held back by the caps of 500 closes per poll and 20 bans per minute |
 | `l7_enforce_arm` | `armed`, `reason` (why not), `arm`, `arm_kind`, `model`, `selection_sha256`, `valid_for_claims`, `level`, `threshold`, `consecutive`: the L7 v2 arm attached to the shadow thread's engine (`L7_ENFORCE=1` only, as every kind below). R* adds `rule_arm`, `stat_threshold`, `calibration_sha256`, and every decision event of R* (and its `ban`) adds `rule_arm`, `statistic`, `stat_threshold` and `users_seen` (the session ids seen under the key so far), with `sid_h` null |
 | `l7_deny` | `ip`, `ua_h`, `sid_h`, `arm`, `threshold`, `consecutive`, `p`, `t_poll`, `level` (1), `shared` (a case-insensitive twin's line covers it), `key_age_s`, `active`, `ttl_s`: a key denied at nginx |
-| `l7_deny_renew` | the key fields, `level` (1), `why` (`sending`, `xdp_banned`), `renewal` (the count), `denied` (false for a tracked miss), `last_request_s`, `ttl_s`, `active`: a deny's TTL started again (D-047) |
-| `l7_deny_end` | the key fields, `reason` (`ttl`, `kill`, `stop`, `cgnat_guard`: a sid-less line withdrawn when its address turned shared, D-040), `denied`, `effective`, `age_s` |
+| `l7_deny_renew` | the key fields, `level` (1), `why` (`sending`, `xdp_banned`), `renewal` (the count), `denied` (false for a tracked miss), `last_request_s`, `ttl_s`, `active`: a deny's TTL started again |
+| `l7_deny_end` | the key fields, `reason` (`ttl`, `kill`, `stop`, `cgnat_guard`: a sid-less line withdrawn when its address turned shared), `denied`, `effective`, `age_s` |
 | `l7_enforce_skip` | the key fields, `reason` (`not_armed`, `killed`, `ip_format` (not a canonical dotted-quad IPv4 address), `allowlist`, `already_denied`, `ip_banned`, `key_age` with `key_age_s` and `until`, `cgnat_guard` with `ua_keys` and `sid_keys`) |
-| `l7_enforce_miss` | the key fields, `rule` (the write rule the key fails, `no_raw`, `ambiguous`, `sid_less_shared`: a key without a session on a shared address, D-040): unenforceable at level 1 |
+| `l7_enforce_miss` | the key fields, `rule` (the write rule the key fails, `no_raw`, `ambiguous`, `sid_less_shared`: a key without a session on a shared address): unenforceable at level 1 |
 | `l7_enforce_capped` | `what` (`deny`: the key fields, `cap`, `active`; `ban`: `n`, `cap`, `ips`, at most 50) |
 | `l7_reload` | `ok`, `entries`, `changes`, `detail` (nginx's error text with quoted strings blanked) |
 | `l7_kill` | `on`; when on, `denies` emptied and `bans_lifted` |
@@ -946,7 +960,8 @@ the namespaces, each namespace and each link, and the check for leftovers.
 **Smoke tests.** `--rho`, `--timeline` and `--timer-limit-ms` (`executor.py plan|run`, `gate_campaign.py`) shorten or lighten a run, or
 loosen the timer gate for it. They are recorded as `overrides` in `plan.json`, `run.json` and `block.json`, and `environment.json` says
 the timer limit used (`timer_limit_ms`) and whether a smoke test set it (`timer_limit_is_override`); the timer itself is measured and
-recorded as it was. The limit is otherwise the calibration's `validity.timer_p99_ms`, and `gate_campaign.py` needs `--dry-run` with
+recorded as it was. Since 2026-12-04 the P1 and P4 runners use a limit of 100 ms for every run, not as a smoke override of one: `--timer-limit-ms 100`, with `timer_limit_ms` and `timer_limit_is_override: true` in each `run.json`
+([`TIMER_GATE_DEPARTURE_2026-12.md`](TIMER_GATE_DEPARTURE_2026-12.md), post hoc, before any P1, P3 or P4 data). The harm benchmark (`bench/gate_campaign.py`, `eval/harm_gate.py`) and the calibration tool keep the limit of 10 ms and the rule of this paragraph. P1 also runs at a minimum of 1 benign halving and an address limit of 174, for the memory of the guest ([`P1_MEMORY_DEPARTURE_2026-12.md`](P1_MEMORY_DEPARTURE_2026-12.md), post hoc, before any P1 outcome figure). The limit is otherwise the calibration's `validity.timer_p99_ms`, and `gate_campaign.py` needs `--dry-run` with
 `--timer-limit-ms`. `eval/harm_gate.py` gives no verdict on a campaign whose runs or blocks carry any override: INVALID, with the reason,
 whatever the figures, and the report has a SMOKE TEST banner. Its blocks are assessed all the same, so the reason starts no re-run.
 `--allow-overrides` lifts it for a simulated campaign (`gate_campaign.py` passes it itself for a host that says it is simulated) and for

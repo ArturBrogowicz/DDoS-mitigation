@@ -358,7 +358,7 @@ What each mapping says, per component:
     - R.U.D.Y. sends one byte every 7 s against `client_body_timeout 5s`. Nginx times the connection out between reads, so the bots hold their sockets only part of the time, and those very timeouts are what the `l7_rudy` rule counts.
     - nginx documents `client_header_timeout` as a limit on transmitting the *entire* header, so Slowloris sockets also live at most 5 s.
 
-    This matches `docs/REPORT.md` F-10 ("Nginx's own timeouts … neutralise both scenarios", marked [CLAIMED]) and EXP-B (legitimate clients unharmed while the attacks ran unbanned). A slow-attack claim needs attacks tuned *below* the timeouts, or a server at nginx's default 60 s.
+    This matches `docs/REPORT.md` F-10 ("Nginx's own timeouts … neutralise both scenarios", marked (claimed)) and EXP-B (legitimate clients unharmed while the attacks ran unbanned). A slow-attack claim needs attacks tuned *below* the timeouts, or a server at nginx's default 60 s.
   - **Evaluation and caveats.** Its 48 h live-server evaluation is the remedy for Arp's P9. Detection granularity is 15 s windows, slower than SlowConn. The quotes are from the **pre-review** Research Square preprint.
 
 ### L7-03: Generator of Slow Denial-of-Service Cyber Attacks

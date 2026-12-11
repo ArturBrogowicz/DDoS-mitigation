@@ -88,7 +88,7 @@ downloaded:
 
 **Coverage gaps (honest limits of this review).** The screening found relevant, top-tier papers
 that fail only I4 (no downloadable full text from this environment). They are in
-`corpus/candidates.json` with Crossref metadata, and can be added if you supply the PDFs (library
+`corpus/candidates.json` with Crossref metadata, and can be added when the PDFs are supplied (library
 access):
 
 * *Application-layer and slow attacks (P1)*: N. Tripathi and N. Hubballi, ACM Computing Surveys 2021

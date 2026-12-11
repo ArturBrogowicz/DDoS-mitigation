@@ -173,8 +173,8 @@ Nginx logs?") recommends the move at ≈ 70 % confidence. `docs/ML_INVESTIGATION
 showed the XDP-fed GRU never banned after the MAC fix and learned tool fingerprints; its
 §6 lists the lessons this plan must honour.
 
-**Tags:** [FACT] verified by file:line, command output or a reproducible measurement;
-[INFERENCE] reasoned; [DECISION] a design choice with its rationale; [RISK] a hazard with
+**Tags:** verified by file:line, command output or a reproducible measurement;
+(inference) reasoned; [DECISION] a design choice with its rationale; [RISK] a hazard with
 mitigation and a gate. Overhead numbers come from `bench/l7_ingest_bench.py` (offline, CPU
 only), reproducible on this VM.
 
@@ -201,11 +201,11 @@ their traffic never reaches Nginx.
 **Enforcement is unchanged and stays decoupled.** Detection moves to L7 (Nginx request
 logs, read where TLS terminates). Enforcement stays in XDP: a ban writes the source IP to
 `blacklist_map`, and XDP drops it at ingress before the IP stack (`xdp_ddos_filter.c:64`,
-`XDP_DROP` at `:67`) [FACT]. This is already how the L7 rate rule and the R.U.D.Y.
-detector enforce today (`control_plane.py:ban_ip → block_ip_in_xdp`) [FACT], so the move
+`XDP_DROP` at `:67`). This is already how the L7 rate rule and the R.U.D.Y.
+detector enforce today (`control_plane.py:ban_ip → block_ip_in_xdp`), so the move
 changes the GRU's *input*, not the enforcement path.
 
-**Boundary condition [FACT, REPORT §9.4].** The plan assumes TLS terminates on the Nginx
+**Boundary condition (REPORT §9.4).** The plan assumes TLS terminates on the Nginx
 host (true here: `listen 443 ssl; http2 on`, `nginx.conf:39-40`). Behind an L4 load
 balancer or TLS passthrough, Nginx would not see plaintext L7 and the recommendation would
 not hold; the thesis should state this.
@@ -253,7 +253,7 @@ not hold; the thesis should state this.
     change.
 * **TLS/HTTP2 become visible.** Today clients use `http://` only (REPORT §4.3); the L7
   model works on decrypted requests regardless of TLS, including HTTP/2 streams, because
-  Nginx logs one line per request after decryption [FACT].
+  Nginx logs one line per request after decryption.
 
 ---
 
@@ -288,11 +288,11 @@ log_format l7json escape=json
   '}';
 ```
 
-* **`$request_completion` is the key addition for slow attacks** [INFERENCE]. It is `""`
+* **`$request_completion` is the key addition for slow attacks** (inference). It is `""`
   for a request Nginx closed before completion (header/body timeout), so a Slowloris or
   slow-body connection appears in the log *at the timeout* with an explicit incompleteness
   flag, instead of only as a 408/413/400 whose meaning must be inferred.
-* **`$limit_req_status` exposes the sub-threshold boundary** [FACT]. A client that Nginx's
+* **`$limit_req_status` exposes the sub-threshold boundary**. A client that Nginx's
   `limit_req` is already shaping (`DELAYED`/`REJECTED`) is near the rate limit; the model
   sees this without re-deriving the rate.
 * **`$upstream_response_time`** surfaces requests that are cheap to send but expensive to
@@ -306,9 +306,9 @@ log_format l7json escape=json
   truncation (§9 R2).
 
 The same format goes into **both** `nginx.conf` and `nginx_unprotected.conf`, so captures
-and evaluation runs are schema-identical (REPORT §9.5 prerequisite) [FACT].
+and evaluation runs are schema-identical (REPORT §9.5 prerequisite).
 
-**Verified [FACT].** The 16 standard variables above, plus `limit_req`/`limit_conn` and
+**Verified.** The 16 standard variables above, plus `limit_req`/`limit_conn` and
 the §4.3 socket sink, pass `nginx -t` on this build (nginx 1.28.3): "configuration file …
 test is successful". `$uri_hash` and `$ua_hash` are **not** built-in and were not in that
 test; they are the one part that needs a `map` or `njs` to produce (decided at P2, §5.4).
@@ -318,7 +318,7 @@ test; they are the one part that needs a `map` or `njs` to produce (decided at P
 
 ## 4. Ingestion transport and overhead
 
-### 4.1 What Nginx can emit [FACT]
+### 4.1 What Nginx can emit
 `access_log` supports three sinks: a file, `syslog:server=…` (UDP, TCP, or a Unix-domain
 socket), and an in-memory buffer. Open-source Nginx has no piped-log directive (unlike
 Apache's `|command`), so "pipe to the daemon" is not an option; the realistic choices are
@@ -331,7 +331,7 @@ log is lost when no reader is attached — so it is not considered.)
 | | File + tail (current) | Unix-domain datagram syslog | UDP syslog to localhost |
 |---|---|---|---|
 | Nginx blocks if the daemon is slow? | No (writes to disk) | **No** — `SOCK_DGRAM` drops when the socket buffer is full, never blocks the worker | No (same) |
-| Disk I/O under flood | **Yes** — ≈ 11 MB/s if the extended format (341 B/line [FACT, bench]) ran at the peak observed 31 k lines/s (REPORT §7 [FACT]) [INFERENCE] | None | None |
+| Disk I/O under flood | **Yes** — ≈ 11 MB/s if the extended format (341 B/line (bench)) ran at the peak observed 31 k lines/s (REPORT §7) (inference) | None | None |
 | Loss mode | None, but logrotate truncates mid-run (REPORT §7) | Datagrams dropped past `SO_RCVBUF`; **measurable** | Same, plus loopback |
 | Message size limit | None | Nginx may truncate long syslog messages [RISK §9] | Same |
 | Complexity | Lowest (already built) | One `AF_UNIX`/`SOCK_DGRAM` reader thread | Socket + syslog framing |
@@ -344,7 +344,7 @@ log is lost when no reader is attached — so it is not considered.)
   confs. With `L7_SHADOW=0` (the default) nothing binds the socket, so nginx logged
   `[warn] send() to syslog failed while logging request` for every request: 880 such
   lines in `error.log.3.gz`, 868 of them in the single second 2026-10-14 15:38:51 (the P1
-  flood burst) [FACT, re-counted 2026-10-19]. `nginx.conf` and `nginx_unprotected.conf` now
+  flood burst) (re-counted 2026-10-19). `nginx.conf` and `nginx_unprotected.conf` now
   hold the file `access_log`, the `l7json` format and a marker line instead. The runners
   that start the daemon with `L7_SHADOW=1` (`ml/eval_l7.py`, `ml/smoke_l7.py`) serve a
   copy in which `capture_l7.render_l7_sink()` replaces the marker with the line above, for
@@ -361,7 +361,7 @@ log is lost when no reader is attached — so it is not considered.)
   the daemon counts what it *received* and the P1 smoke test compares that against the
   file sink's line count (the file gets every line): drops = file lines − received. This
   is the concrete R2 gate, not an in-kernel counter.
-* **P1 smoke result [FACT, `results/2026-10-14_l7-p1-smoke/`].** In the GRU's sub-threshold
+* **P1 smoke result (`results/2026-10-14_l7-p1-smoke/`).** In the GRU's sub-threshold
   regime (~2.4 req/s) the socket received every line (0 real drops, 0 truncation, 0 parse
   errors). Under a 4-bot `wrk` flood burst it dropped ~40 % (peak 1765 in one 2 s interval):
   a sub-second spike of thousands of datagrams overruns `net.unix.max_dgram_qlen = 512`
@@ -374,7 +374,7 @@ log is lost when no reader is attached — so it is not considered.)
   file + tail with a per-run log dir (no logrotate) — the current code path, already
   proven.
 
-### 4.4 Overhead [FACT, `bench/l7_ingest_bench.py`, this VM, CPU, 1 thread]
+### 4.4 Overhead (`bench/l7_ingest_bench.py`, this VM, CPU, 1 thread)
 
 Ingestion (synthetic 341 B/line JSON, Python 3.14):
 
@@ -393,7 +393,7 @@ barely moves GRU cost):
 | 64 | 32 µs | ≈ 32 k |
 | 256 | 29 µs | ≈ 34 k |
 
-**Reading [INFERENCE].**
+**Reading (inference).**
 * One core parses and featurises ≈ 200 k request-lines/s. The heaviest observed L7 log
   rate was ≈ 31 k lines/s under flood (REPORT §7), so a single ingest thread has ~6× head
   room — and under the target regime (sub-threshold L7) the rate is far lower.
@@ -403,7 +403,7 @@ barely moves GRU cost):
   recommendation (REPORT F-29).
 * Memory is bounded by per-IP window state: a `deque(maxlen=N)` of small float tuples per
   active client, evicted on idle (the existing `evict_idle_clients`). At N = 20 and
-  thousands of active IPs this is a few MB [INFERENCE].
+  thousands of active IPs this is a few MB (inference).
 
 ---
 
@@ -485,7 +485,7 @@ So the L7 engine needs the XDP model's two guards, re-expressed:
 * **A completion/age gate:** do not score windows dominated by requests that overlapped a
   suppression interval.
 
-### 5.7 P2 implementation: the shadow scoring engine [FACT: code + 114 green tests]
+### 5.7 P2 implementation: the shadow scoring engine (code + 114 green tests)
 
 **Columns** (`l7_features.FEATURE_GROUPS`).
 * One row per request. A window holds the last `seq_len` = 20 requests of one
@@ -561,7 +561,7 @@ left untouched, padding left at exactly zero. So training and serving cannot dri
 * In the tests, a size-keyed stub model *fails* the padding probe (flip rate > 50 %).
   The harness catches exactly the XDP model's shortcut.
 
-**Measured cost [FACT, `bench/l7_ingest_bench.py`].**
+**Measured cost (`bench/l7_ingest_bench.py`).**
 * A full poll (encode + one batched score, GRU 64×2, 20-step windows) costs ≈ 110–125 µs
   per updated window.
 * 256 updated windows take ≈ 28 ms per poll (≈ 3 % of a core at 1 poll/s); 1024 take
@@ -593,7 +593,7 @@ trainer-v2 principles from `ML_INVESTIGATION.md` §5 (A5/A6), re-aimed at L7.
 * A new dataset directory under `/var/tmp`, never overwriting `training_data/`.
 * Clients run on `:80` and `:443` (the L7 model should be TLS-agnostic).
 
-### 6.2 Benign diversity (the FP budget) [FACT: tooling present/absent on this VM]
+### 6.2 Benign diversity (the FP budget) (tooling present/absent on this VM)
 From REPORT §9.5, constrained to what is installed (`curl` 8.18 with HTTP/2 via nghttp2;
 `wrk`; Python `requests`; **no** `wrk2`, `h2load`, `ab`, `slowhttptest`):
 * one-shot curl (as today), plus **keep-alive sessions** with think-time (a Python
@@ -636,7 +636,7 @@ produces it (`h2load`/custom client absent); noted as a capture-fidelity gap.
   not yet installed; P4 either adds it with approval or uses scikit-learn's gradient
   boosting / logistic regression, which are present.)
 
-### 6.5 P3 implementation: the capture pipeline [FACT: code + 17 tests, `--plan` verified]
+### 6.5 P3 implementation: the capture pipeline (code + 17 tests, `--plan` verified)
 
 **`l7_webapp.py`** — a multi-path WSGI origin (gunicorn serves it), fixing the P2
 finding that URIs and response sizes carried no signal: `/`, `/page/<n>` and
@@ -731,8 +731,7 @@ the deterministic SlowConn path's, not the GRU's (R1), and are reported per fami
 
 ### 7.2 P5b — benign-overlap re-test: pre-registered plan [APPROVED 2026-10-16; pre-registered in `09f58ca`, amended before any data — §7.2.1]
 
-**Why P5 found no value [FACT, `results/2026-10-16_l7-p5-eval/runA/summary.json`,
-`threshold_sweep.per_ip_peak_rps`].** Rate alone separated the classes. Every benign IP
+**Why P5 found no value (`results/2026-10-16_l7-p5-eval/runA/summary.json`, `threshold_sweep.per_ip_peak_rps`).** Rate alone separated the classes. Every benign IP
 peaked at ≤ 10 rps (NAT gateway 10, HTTP/2 client 6, the rest ≤ 2). The fast sub-threshold
 attackers peaked at 24–41 rps (floods 24 and 41, scraper 35, padded flood 31). A threshold
 in that gap is perfect, and no model can beat a perfect threshold.
@@ -771,7 +770,7 @@ mirror the circularity §7 forbids for attacks. These rules handle it:
 
 Only benign kinds are added.
 
-#### Deployed limits the benign mix must stay under [FACT]
+#### Deployed limits the benign mix must stay under
 
 A benign client that trips a deterministic rule is a false positive of the deterministic
 layer, outside the GRU's niche. One that nginx shapes is degraded by the existing system,
@@ -794,7 +793,7 @@ margin, by the same rule as attacks (§7):
 * never 8 or more idle connections.
 
 The rule's 1 s clamp means a burst after a quiet spell counts in full: 61 requests within
-one second read as 61 rps [INFERENCE from `:1010`]. The admissibility gate therefore
+one second read as 61 rps (inference from `:1010`). The admissibility gate therefore
 **simulates** the rule, nginx's token bucket and the connection counts on the seeded
 request schedule that `--plan` produces. Back-of-envelope arithmetic is not enough.
 
@@ -802,14 +801,14 @@ request schedule that `--plan` produces. Back-of-envelope arithmetic is not enou
 
 | Kind (IPs per run) | What it models | Parameters [source] | Expected per IP | Overlap / role |
 |---|---|---|---|---|
-| `browser_page` (×4) | One user on an asset-heavy site | **Page view:** the HTML, then the assets in two waves (CSS/JS, then images/fonts). Transport: HTTP/2 on :443, or 6 parallel HTTP/1.1 connections on :80 [amended, §7.2.1: HTTP/1.1 with 6 persistent connections on both ports]. **First view:** 30 or 60 same-origin assets, 2 IPs at each level. The median page makes 71 (desktop) / 66 (mobile) requests, third-party included [Web Almanac 2024, Page Weight]. 60 is the high level; 30 is a page with about half its requests third-party. **Repeat views:** the HTML plus page-specific assets only. Static assets carry `max-age=3600` (`l7_webapp`), so a browser does not re-request them. **Think time:** negative exponential, mean 7 s, cap 70 s [ASSUMPTION: the TPC-W convention — verify against the spec before citing]. **Visit:** 3–15 views | 1 s peak ≈ 20–45; sustained ≈ 2–8 rps | Overlaps the attackers on **peak**, not on sustained rate |
+| `browser_page` (×4) | One user on an asset-heavy site | **Page view:** the HTML, then the assets in two waves (CSS/JS, then images/fonts). Transport: HTTP/2 on :443, or 6 parallel HTTP/1.1 connections on :80 [amended, §7.2.1: HTTP/1.1 with 6 persistent connections on both ports]. **First view:** 30 or 60 same-origin assets, 2 IPs at each level. The median page makes 71 (desktop) / 66 (mobile) requests, third-party included [Web Almanac 2024, Page Weight]. 60 is the high level; 30 is a page with about half its requests third-party. **Repeat views:** the HTML plus page-specific assets only. Static assets carry `max-age=3600` (`l7_webapp`), so a browser does not re-request them. **Think time:** negative exponential, mean 7 s, cap 70 s (assumption: the TPC-W convention — verify against the spec before citing). **Visit:** 3–15 views | 1 s peak ≈ 20–45; sustained ≈ 2–8 rps | Overlaps the attackers on **peak**, not on sustained rate |
 | `cgnat_browsers` (×2) | Many users behind one carrier-grade or corporate NAT address | **Users:** M ∈ {12, 24} `browser_page` users at the 30-asset level, each over HTTP/2 on :443 (one connection each, so ≤ 24 < 45) [amended, §7.2.1: HTTP/1.1 with 6 persistent connections per user; the gate simulates in-flight requests and SlowConn]. **UAs:** each user draws its UA from a weighted table of **reduced** UA strings. Chrome freezes the minor version and the platform details (from Chrome 101 / 107 / 110) [chromium.org, User-Agent Reduction], so users on the same browser and OS send identical strings, and collisions arise naturally | peak ≈ 25–45; sustained ≈ 10–25 rps | Overlaps on peak **and** on sustained rate; where UAs collide, (IP, UA) keying merges users |
 | `api_bulk` (×1), **hard negative** | A legitimate integration or sync job | Steady 15–20 rps, keep-alive, 2–3 `/api/*` endpoints, one fixed UA | peak ≈ 20–25; sustained 15–20 | Looks like a sub-threshold flood to every detector |
 | `crawler_polite` (×1), **hard negative** | A search or monitoring crawler | `/robots.txt` (new route), then distinct `/page/<n>` and their assets at 2–5 rps, with an identifying bot UA | peak ≈ 5–8; sustained 2–5 | URI diversity like the scraper, at low rate: hard for the GRU, easy for rate limits |
 
 That gives 20 benign IPs per run (the 12 existing + 8 new).
 
-**M, the number of users per NAT address, is an [ASSUMPTION].** It is chosen so the
+**M, the number of users per NAT address, is an (assumption).** It is chosen so the
 sustained aggregate overlaps the 20 rps flood while staying admissible. No external
 source pins it here. Richter et al. (IMC 2016) measure CGN deployment, and their
 address-sharing figures must be checked before the thesis cites a ratio. Choosing M
@@ -871,7 +870,7 @@ in IPs, because enforcement is per IP.
 | **No advantage** | V2 or V3 fails in any other way |
 | **Uninformative** | V0 fails |
 
-**Statistical power [FACT, arithmetic].**
+**Statistical power (arithmetic).**
 * **Five seeds (decision 2)** × 4 attackers give 20 comparison-set attackers. (The
   pre-registered text assumed three: 12 attackers, where a baseline catching ≥ 8 made
   "decisive" unreachable.)
@@ -880,7 +879,7 @@ in IPs, because enforcement is per IP.
 * So if any baseline catches ≥ 16 of 20, "decisive" is unreachable, however good the GRU is.
   With one discordant pair against the GRU, ≥ 7 in its favour are needed (p ≈ 0.035).
 
-**Predictions, recorded before any data [INFERENCE].**
+**Predictions, recorded before any data (inference).**
 * **The 60-asset first view is likely inadmissible:** ~61 requests in under a second read as
   ~61 rps under the deployed rule. If the gate confirms this, it is reported as a
   deterministic false positive of the existing rule, and that level is dropped from the GRU
@@ -900,7 +899,7 @@ in IPs, because enforcement is per IP.
 
 | Step | Work | Where / ≈ time | Gate |
 |---|---|---|---|
-| P5b.0 | **Generator:** new kinds and the UA table (`ml/l7_gen.py`, `ml/l7_traffic.py`). **Web app:** page→asset lists and `/robots.txt` (`l7_webapp.py`). **Benign admissibility in `calibrate()`:** simulates the rule's actual formula including the error-ratio branch (this closes R10), `limit_req`, `limit_conn` and SlowConn. **`--plan`:** prints each kind's expected peak and sustained rate, and the overlap check. **Baselines:** B0–B4 in `ml/eval_l7.py`. **Verdict:** `ml/p5b_report.py` with fixture tests | Offline | Tests + ruff; you review the `--plan` output |
+| P5b.0 | **Generator:** new kinds and the UA table (`ml/l7_gen.py`, `ml/l7_traffic.py`). **Web app:** page→asset lists and `/robots.txt` (`l7_webapp.py`). **Benign admissibility in `calibrate()`:** simulates the rule's actual formula including the error-ratio branch (this closes R10), `limit_req`, `limit_conn` and SlowConn. **`--plan`:** prints each kind's expected peak and sustained rate, and the overlap check. **Baselines:** B0–B4 in `ml/eval_l7.py`. **Verdict:** `ml/p5b_report.py` with fixture tests | Offline | Tests + ruff; the user reviews the `--plan` output |
 | P5b.1 | Capture, ~10 min, no daemon and no XDP (as at P3) | VM, ~15 min including setup | **Conformance:** measured per-kind rates within the expected ranges. **V1 on the capture:** offline replay of the rules. **Capacity guard:** benign upstream p95 and 5xx no worse than at P3 |
 | P5b.2 | Retrain with `ml/train_l7.py` unchanged; the held-out benign kind is reported | Offline, CPU | Probe gate PASS; model card |
 | P5b.3 | Evaluation runs A′1–A′5 (seeds 1–5, ~6 min each) + soak C′ (~12 min); shadow mode, `XDP_GRU=0` | VM, ~55 min | Verdict computed by `ml/p5b_report.py` |
@@ -932,11 +931,11 @@ in IPs, because enforcement is per IP.
 Found while building, before any capture; each is disclosed here rather than silently
 applied. None changes a kind, a baseline or the verdict rule.
 
-1. **`limit_conn` counts in-flight requests, not TCP connections [FACT, nginx docs].** A
+1. **`limit_conn` counts in-flight requests, not TCP connections (nginx docs).** A
    connection counts only while it has a request being processed, and under HTTP/2 each
    concurrent stream counts separately. The pre-registered "one connection each, ≤ 24 < 45"
    argument was therefore wrong; the gate instead simulates in-flight requests per IP.
-2. **SlowConn sees idle keep-alive connections [FACT, `control_plane.py:780`].** It bans an IP
+2. **SlowConn sees idle keep-alive connections (`control_plane.py:780`).** It bans an IP
    with ≥ 8 ESTABLISHED connections and < 250 B ingress per 1 s interval for 3 intervals in
    a row. A NAT address whose users hold keep-alive connections (nginx closes them after
    15 s idle) can meet that during a quiet few seconds. The gate simulates it; a kind it
@@ -951,7 +950,7 @@ applied. None changes a kind, a baseline or the verdict rule.
    is off, so the model cannot see the difference; HTTP/2 multiplexing is listed as a
    threat to validity.
 
-#### 7.2.2 P5b.0 implementation and the admissibility gate's result [FACT: code + 188 green tests; `--plan` output]
+#### 7.2.2 P5b.0 implementation and the admissibility gate's result (code + 188 green tests; `--plan` output)
 
 **Implementation map.**
 * `ml/l7_benign.py` — seeded plans for the four kinds. The generator (`ml/l7_gen.py`) builds
@@ -983,12 +982,12 @@ applied. None changes a kind, a baseline or the verdict rule.
 | Value | Setting | Source |
 |---|---|---|
 | Site | 200 pages, Zipf-like popularity α = 0.75 | middle of the 0.64–0.83 range reported for web proxy traces (Breslau et al., 1999) [verify the exact range in the paper] |
-| Assets per cold view | half CSS/JS (wave 1); a sixth fonts plus a third per-page images (wave 2) | [ASSUMPTION] shaped by the Web Almanac type mix |
-| Visits | 3–15 views; 30–120 s between visits | [ASSUMPTION] |
+| Assets per cold view | half CSS/JS (wave 1); a sixth fonts plus a third per-page images (wave 2) | (assumption) shaped by the Web Almanac type mix |
+| Visits | 3–15 views; 30–120 s between visits | (assumption) |
 | Cache | a device never re-requests an asset during the run | `max-age=3600` (`l7_webapp`), longer than any run |
-| User agents | 17 reduced UA strings, weighted by approximate public browser shares | [ASSUMPTION] shaped by public share snapshots (Chrome ~70 %, Edge ~10 %) |
+| User agents | 17 reduced UA strings, weighted by approximate public browser shares | (assumption) shaped by public share snapshots (Chrome ~70 %, Edge ~10 %) |
 | `api_bulk` | 15–20 rps, Poisson | as `attack_rate_get`, so arrival timing is no shortcut |
-| `crawler_polite` | 2–5 rps, ±20 % jitter | [ASSUMPTION] |
+| `crawler_polite` | 2–5 rps, ±20 % jitter | (assumption) |
 | Gate | 20 simulated seeds × 600 s; 2 ms per request (the measured median benign `$request_time` in P3), i.e. the fastest-profile worst case | measured |
 
 **Gate result** (`./venv/bin/python ml/capture_l7.py --plan --duration 600 --mix overlap`):
@@ -1007,7 +1006,7 @@ Fast attackers under the same timing model: flood at 20 rps (1 s peak 33, sustai
 * **O1 (peak overlap):** holds, but only at the margin (33 vs 33).
 * **O2 (sustained overlap):** does not hold (18.0 vs 19.1).
 
-**Findings [FACT, simulation of the deployed rules; INFERENCE for the live system].**
+**Findings (simulation of the deployed rules; INFERENCE for the live system).**
 1. **The deployed L7 rate rule would ban a heavy first page view at LAN speed** (61 requests
    within a second read as 61 rps), as predicted in §7.2.
 2. **SlowConn would ban a browsing NAT address of 12 users in every simulated run.** Users
@@ -1106,7 +1105,7 @@ FP) is a **hypothesis**, not a goal to engineer toward. The following make it a 
 4. **Security cost is reported, not hidden.** Relaxing SlowConn / `limit_conn` / the rate
    rule measurably weakens the deterministic defense against genuine Slowloris and
    mid-rate floods. That cost is the *point* of the dilemma and is quantified (§7.3.4), not
-   buried: the honest framing is "behavioral detection lets you relax volume thresholds for
+   buried: the honest framing is "behavioral detection lets the operator relax volume thresholds for
    benign without losing fast-flood coverage," conditional on the result.
 5. **Every run reported, pre-registered verdict, and the result may be negative** (relaxed
    threshold matches the GRU, or the GRU false-positives on bursts) — reported as such.
@@ -1131,11 +1130,11 @@ grounded in measurement, not only the P5b.0 simulation.
 * **Expected (from the P5b.0 simulation, to be confirmed live):** `l4_slowconn` bans the
   CGNAT IPs; `l7_rate` bans the 60-asset browser IPs. Published as
   `results/2026-10-1x_l7-p5c-baseline/` with the `ban_events.jsonl` and the measured benign
-  profile. **Gate:** you review the documented bans + benign profile before P5c.2.
+  profile. **Gate:** the user reviews the documented bans + benign profile before P5c.2.
 * **Runner:** a `--benign-only` / `--no-attacks` mode of `ml/eval_l7.py --mix overlap` (no new
   attack code; offline-testable plan path first).
 
-#### 7.3.2.1 P5c.1 result [FACT: `results/2026-10-16_l7-p5c-baseline/`, one run, seed 1, 300 s]
+#### 7.3.2.1 P5c.1 result (`results/2026-10-16_l7-p5c-baseline/`, one run, seed 1, 300 s)
 
 **The default heuristics banned 3 of 20 legitimate IPs, each one predicted by the
 admissibility gate:**
@@ -1288,14 +1287,14 @@ outcomes:
   **stops in P5 but misses now** (e.g. a 6-socket Slowloris that the default SlowConn caught),
   quantifying the price of relaxation and framing why behavioral detection is needed.
 
-**P5c.4 result — pre-registered verdict: no advantage** (`results/2026-10-16_l7-p5c4-eval/`, 5 seeds + soak). V0 held: per-IP rate limits caught none of the fast attackers at 0 benign flags. The tolerant deterministic engines caught 0/20 fast sub-threshold attackers and no benign client (the dilemma, measured). The GRU caught 20/20 but flagged 9 % of benign IPs (budget 5 %) and 1.8/client-hour in the soak (budget 1.0): the held-out API client every run (R16) and one browser client in 4/5. Per-(IP, UA) sustained-rate and token-bucket rules and the HGB tabular baseline also caught 20/20, with 2 benign flags. [INFERENCE] The separating signal is per-(IP, UA) keying plus a sustained-rate view, which simple rules capture; P6 is not proposed.
+**P5c.4 result — pre-registered verdict: no advantage** (`results/2026-10-16_l7-p5c4-eval/`, 5 seeds + soak). V0 held: per-IP rate limits caught none of the fast attackers at 0 benign flags. The tolerant deterministic engines caught 0/20 fast sub-threshold attackers and no benign client (the dilemma, measured). The GRU caught 20/20 but flagged 9 % of benign IPs (budget 5 %) and 1.8/client-hour in the soak (budget 1.0): the held-out API client every run (R16) and one browser client in 4/5. Per-(IP, UA) sustained-rate and token-bucket rules and the HGB tabular baseline also caught 20/20, with 2 benign flags. (inference) The separating signal is per-(IP, UA) keying plus a sustained-rate view, which simple rules capture; P6 is not proposed.
 
 ### 7.3.6 Roadmap and gates
 
 | Step | Work | Where / ≈ time | Gate (approval) |
 |---|---|---|---|
 | **P5c.1** ✓ | Baseline confirmation: default heuristics vs realistic benign; document bans + benign profile | VM, ~5 min | **Done 2026-10-16** (`results/2026-10-16_l7-p5c-baseline/`): 3 benign bans as predicted; R17 found; two decisions needed (§7.3.2.1) |
-| **P5c.2** ✓ (gate PASSED) | Re-calibrate thresholds (`control_plane.py`, relaxed nginx conf, `THRESHOLDS`); update pinned tests; re-run admissibility gate | Offline | Tests + ruff; gate shows realistic benign admissible; you review the frozen profile |
+| **P5c.2** ✓ (gate PASSED) | Re-calibrate thresholds (`control_plane.py`, relaxed nginx conf, `THRESHOLDS`); update pinned tests; re-run admissibility gate | Offline | Tests + ruff; gate shows realistic benign admissible; the user reviews the frozen profile |
 | **P5c.3** ✓ | Capture full realistic mix under relaxed profile; retrain GRU + HGB | VM capture ~10 min; retrain offline | Dataset complete; probe gate PASS; benign-burst FP reported |
 | **P5c.4** ✓ | Shadow eval (5 seeds + soak), relaxed daemon; baselines B0–B4; pre-registered verdict | VM ~55 min | Verdict by `ml/p5b_report.py`; published campaign |
 | **P6** | Promotion + (if favoured) making the relaxed profile the deployed default | — | Explicit approval; only on "marginal value shown" |
@@ -1314,7 +1313,7 @@ outcomes:
 
 ## 8. Step-by-step roadmap with verification gates
 
-Each phase ends at a **gate**: an artifact you review and approve before the next phase.
+Each phase ends at a **gate**: an artifact the user reviews and approves before the next phase.
 Build steps (P1–P2, P4, P6) touch code only, on a feature branch; capture/eval steps
 (P3, P5) are VM workloads requiring explicit approval with duration and side effects, per
 the working protocol.

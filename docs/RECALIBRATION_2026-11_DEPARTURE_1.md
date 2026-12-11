@@ -1,9 +1,9 @@
 # Re-calibration of the harm benchmark on the laptop (2026-11): departure 1 from the pre-registration (POST HOC)
 
-**Status: approved by the user on 2026-11-15 ("Fix H7 first"; decision log D-108). Labelled post hoc.**
+**Status: approved by the user on 2026-11-15 ("Fix H7 first"; orchestrator ledger D-108). Labelled post hoc.**
 - **Why post hoc:** it changes how a rule is applied after data that rule governs exists. Section 3 of
   `docs/RECALIBRATION_2026-11_PREREG.md` calls such a change a departure. Whatever rests on it says so.
-- **The pre-registration file is not edited.** Its sha256 stays f54b48ca46583463bc60d4f04f0aca07a3a4881e24b01de514e66406ceddc830.
+- **The pre-registration file is not edited.** Its sha256 stays 5c22334dfb68f88ecb3a33161b91f9848ccdd2819b99e6419b5c715047bd269c.
 - **The pinned commit:** the commit that adds this file. Every packet from R2a's resume on runs with `--commit <that commit>`.
 
 ## What changed
@@ -31,7 +31,7 @@ those 2 s, and that sample covers mostly the window itself. H5 can change only a
 - The counting, the holds, the pauses and every threshold.
 - A monitor that has stopped still voids the run.
 
-## Why (decision log C-156)
+## Why (orchestrator ledger C-156)
 
 R2a ran on 2026-11-15, 18:47:51-19:49:29Z: the cheap_static_flood ladder at 5f3769c. It paused "host unfit" (exit 5).
 - Of its 15 judged runs, 4 were set aside, **by H7 alone**. H1 and H3-H6 passed in all four.

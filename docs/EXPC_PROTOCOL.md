@@ -7,7 +7,7 @@
 attacker's load model changed. This file fixes what that section leaves open: the three open-loop rates, how they
 sit against the per-IP rules, how each hypothesis is read, and what is reported whatever the outcome. The tools are
 `docs/EXPC_ATTACKER_SETTING_DESIGN.md` (the setting, the probe, amendment A) and `eval/` (`docs/EVALUATION.md`).
-Tags: **[FACT]** from the code or a published file; **[ARITHMETIC]** computed from them; **[RULE]** fixed here.
+Tags: a statement without a tag is from the code or a published file; **(arithmetic)** computed from them; **[RULE]** fixed here.
 
 ## 1. Design
 
@@ -26,7 +26,7 @@ Tags: **[FACT]** from the code or a published file; **[ARITHMETIC]** computed fr
 ## 2. The rates against the per-IP rules (design 8.5: written down before the blocks run)
 
 Nginx: `limit_req` 30 r/s with `burst=100 nodelay` and `limit_conn` 50 per source address. Daemon: the L7 rate rule
-bans a source above `HEURISTIC_MAX_RPS` = 50 requests/s over a 10 s window. **[FACT]**
+bans a source above `HEURISTIC_MAX_RPS` = 50 requests/s over a 10 s window.
 
 | Per bot | x `limit_req` rate | x L7 rule | Burst used up after | Rejected by `limit_req` afterwards |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ bans a source above `HEURISTIC_MAX_RPS` = 50 requests/s over a 10 s window. **[F
 | 250 | 8.3 | 5.0 | 0.45 s | 88 % |
 | 500 | 16.7 | 10.0 | 0.21 s | 94 % |
 
-**[ARITHMETIC]** (burst / (rate - 30); (rate - 30) / rate). All three cells are above both rules, so EXP-C answers the
+**(arithmetic)** (burst / (rate - 30); (rate - 30) / rate). All three cells are above both rules, so EXP-C answers the
 **amplification** question (does a closed-loop attacker speeding up when rejected explain limits-only's -22.5 pp in
 EXP-A) and not the sub-threshold question, which needs more sources (design 9). The file access log has no `lreq`
 field; a 503 is a `limit_req` or `limit_conn` rejection and is counted as such.
@@ -65,7 +65,7 @@ field; a 503 is a `limit_req` or `limit_conn` rejection and is counted as such.
 
 ## 4. Validity and what is not known
 
-* **[FACT]** The generators are killed before they write a summary, so what they sent is not recorded. The server's log
+* The generators are killed before they write a summary, so what they sent is not recorded. The server's log
   holds 97-99 % of the nominal count up to 190 per bot and 82, 63, 49 and 20 % at 230, 270, 320 and 640 per bot
   (`results/2026-10-23_expc-r50-refinement/`). For the 250 and 500 cells the nominal rate is the schedule, unverified at
   the sender, and `offered.csv` is a floor. The design's server-side check (8.3: the log within 5 % of the requests
@@ -77,7 +77,7 @@ field; a 503 is a `limit_req` or `limit_conn` rejection and is counted as such.
   and is reported to the user. A stopped campaign resumes from `campaign.json`: a run without `DONE` is removed and
   repeated, which the report then says.
 
-## 5. Cost **[ARITHMETIC from the probe and the refinement runs]**
+## 5. Cost **(arithmetic from the probe and the refinement runs)**
 
 Healthy runs take 88-99 s, collapsed ones at 230-270 per bot 99-113 s, one at 640 per bot 395 s (its post-attack check
 waited for the server to drain). 120 runs at 95-100 s are 3.2-3.3 h; the unprotected and limits-only runs at 500 per
