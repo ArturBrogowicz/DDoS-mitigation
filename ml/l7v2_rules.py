@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The L7 v2 rule arms at their own level (docs/L7V2_DESIGN.md 9.5, 10; ml/l7v2_rules_prereg_v3.json, re-registered
-under review finding T042-E08 and the user's decision D-043) as detector packages on the common score(batch) -> p
+under the user's decision) as detector packages on the common score(batch) -> p
 interface, tuned on validation captures only at the common budget.
 
 Each rule is keyed (IP, UA), or reaches a key through its address, as section 10 states it: its statistics are computed
@@ -10,10 +10,10 @@ the replay): each statistic's maximum over the key's requests in the poll (RuleS
 its statistics passes its threshold (RuleScorer.score), theta is 0.5, and the policy is the section-9 one: p > theta in
 k consecutive rows of the key. The budget, the objective, the ties and the k grid are the learned arms'
 (ml/l7v2_model_prereg.json selection); a flagged (IP, UA) key costs every benign user behind it, because a deny there
-hits them all (D-043; D-031's one unit per key stays for the learned arms' view-level keys). A rule arm never decides on the view windows of (IP, UA, sid) keys: a 32-token window of a C2 key spans seconds and
-sid rotation splits an (IP, UA) key, so that would starve it (T042-E08; the format-1 build did).
+hits them all (one unit per key stays for the learned arms' view-level keys). A rule arm never decides on the view windows of (IP, UA, sid) keys: a 32-token window of a C2 key spans seconds and
+sid rotation splits an (IP, UA) key, so that would starve it (the format-1 build did).
 
-A threshold level (D-043) is tau x the statistic's benign validation maximum (section 10), or a quantile, from the median
+A threshold level is tau x the statistic's benign validation maximum (section 10), or a quantile, from the median
 up, of its per-key maximum over the benign keys.
 
 Arms (ml/l7v2_rules_prereg_v3.json "arms"):
@@ -23,7 +23,7 @@ Arms (ml/l7v2_rules_prereg_v3.json "arms"):
   multiscale_rate  any of the rates over {1, 10, 60, 300} s > its threshold level (jointly)
   population       the address's new keys in 60 s, or its cookie-less share in 60 s, > its level (jointly; replay only)
   default_rules, tolerant_rules, nginx_limits: the fixed replays (control_plane.py's heuristic, nginx.conf's limit_req)
-  age_only_key     a diagnostic beside them: the (IP, UA) key's age (T042-F01), never R*, never live
+  age_only_key     a diagnostic beside them: the (IP, UA) key's age, never R*, never live
 R* is the best of the candidates of ml/l7v2_verdict_prereg.json best_rule by validation recall at the budget.
 
 Offline and CPU only; it never opens an evaluation capture (select refuses one):
@@ -62,7 +62,7 @@ JOINT = ("multiscale_rate", "population")
 FIXED = ("default_rules", "tolerant_rules", "nginx_limits")
 ARMS = TUNED + FIXED
 POP_WINDOW_S = 60.0
-SEEN_MAX = 4096                    # the (IP, UA, sid) keys one address's new-key count remembers (T048-10)
+SEEN_MAX = 4096                    # the (IP, UA, sid) keys one address's new-key count remembers
 
 
 class RuleError(ValueError):
@@ -246,7 +246,7 @@ class RuleStats:
         new = v2 not in seen or T - seen[v2] > self.lookback
         seen[v2] = T
         seen.move_to_end(v2)                               # ordered by last seen: T does not fall for one address
-        if len(seen) > SEEN_MAX:                           # bounded, in O(1) (T048-10: a rebuild on every request was O(n))
+        if len(seen) > SEEN_MAX:                           # bounded, in O(1) (a rebuild on every request was O(n))
             seen.popitem(last=False)                       # an entry past the lookback changes nothing: it reads as new anyway
         cl = v2[2] == I.NO_SID
         pop = st["pop"]
@@ -300,7 +300,7 @@ def rule_rows(loaded, costs, poll_s=None, spec=None):
 
 
 def plan_users(manifest):
-    """{(address, ua_h): the benign users behind that (IP, UA) key}, from the manifest's entity plans (D-043, E-4): the
+    """{(address, ua_h): the benign users behind that (IP, UA) key}, from the manifest's entity plans: the
     plan's devices that carry the UA (a plan user's "device", one device per plan user without sessions)."""
     out = {}
     if manifest.get("format") not in D.FORMATS_P3:
@@ -337,7 +337,7 @@ class Runs:
     windows, of which those the live engine would score, or rule rows, all of them), vectorised so that a rule's whole
     grid can be scored: the same time order per (capture, key), the same k-consecutive rule, the same entity outcome
     (one unit per flagged key, at most the entity's units; a test checks it equals train_l7v2's). `key_cost` {(capture,
-    key): units} gives the rule level's cost of a flagged key (the users behind it, D-043); a capped entity stays capped."""
+    key): units} gives the rule level's cost of a flagged key (the users behind it); a capped entity stays capped."""
 
     def __init__(self, windows, split, key_cost=None):
         keep = V.engine_scored(windows) if windows and windows[0].get("level") == "view" else range(len(windows))
@@ -403,7 +403,7 @@ class Runs:
 def benign_levels(stats, rows, spec=None):
     """{column: [(level name, threshold)]}: the threshold levels of ml/l7v2_rules_prereg_v3.json threshold_levels in
     their order, tau x the statistic's maximum over the benign rows, then the quantiles of its per-key maximum over the
-    benign keys (D-043); empty without a benign row."""
+    benign keys; empty without a benign row."""
     spec = spec or load_spec()
     keys = {}
     for i, r in enumerate(rows):
@@ -557,7 +557,7 @@ def age_scores(stats, rows, ref=None):
 def tune_age(stats, rows, runs, sel=None, spec=None):
     """The (IP, UA) age-only arm (ml/l7v2_rules_prereg_v2.json age_only) on validation: its operating point on the
     theta and k grids at the budget, its validation AUC (attack rows against benign rows) and reading; the address
-    age's AUC beside it (descriptive, T042-F01)."""
+    age's AUC beside it (descriptive)."""
     sel, spec = sel or MPRE.selection(), spec or load_spec()
     p = age_scores(stats, rows)
     y = [r["y"] for r in rows]

@@ -361,7 +361,7 @@ class LadderTest(unittest.TestCase):
 
 
 class LevelWindowTest(unittest.TestCase):
-    """D-053: the harm contrasts read the level window, admission and the whole-window Q the attack window."""
+    """The harm contrasts read the level window, admission and the whole-window Q the attack window."""
 
     @classmethod
     def setUpClass(cls):
@@ -423,7 +423,7 @@ class LevelWindowTest(unittest.TestCase):
 
 
 class LadderAttemptsTest(unittest.TestCase):
-    """T050-13: one invalid run does not sink its level for good; a re-run needs a reason; --ladder's file is what a campaign takes."""
+    """One invalid run does not sink its level for good; a re-run needs a reason; --ladder's file is what a campaign takes."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -448,7 +448,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertEqual(A.ladder_knees(self.root, self.cal)["C2"]["level"], 1.0)
 
     def test_a_repeat_with_no_sound_attempt_is_named_where_it_counts_as_no_harm(self):
-        """T063-01: the registered rule stays (no sound attempt is no harm), and the file and the summary name the repeats it applied to."""
+        """The registered rule stays (no sound attempt is no harm), and the file and the summary name the repeats it applied to."""
         self.pair("C2", 1.0, 1, quiet_from=60.0)
         self.pair("C2", 1.0, 2, seed=9002)
         out, said = os.path.join(self.tmp, "knees.json"), io.StringIO()
@@ -467,7 +467,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertIn("counted as no harm (ml/p1_prereg_3.json ladder): none", said.getvalue())
 
     def test_every_level_has_its_status_and_a_class_without_a_knee_its_line(self):
-        """D-074: run, not reachable, not run; 'no harm reached up to X on this testbed'; 'not reachable' never reads as no harm."""
+        """Run, not reachable, not run; 'no harm reached up to X on this testbed'; 'not reachable' never reads as no harm."""
         for rep in (1, 2):
             self.pair("C2", 1.0, rep)
             self.pair("C3a", 2.0, rep, share=0.0)
@@ -498,7 +498,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertIn("C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (", said.getvalue())
 
     def test_a_knee_over_an_unrun_lower_level_and_a_level_outside_its_condition_are_incomplete(self):
-        """D-079 (T078-01, T078-02): neither is a knee nor a no-knee result. The index here is hand-made: the runner refuses the second."""
+        """Neither is a knee nor a no-knee result. The index here is hand-made: the runner refuses the second."""
         for rep in (1, 2):
             self.pair("C2", 2.0, rep)                                   # 1 never ran
             with mock.patch.object(R, "check_conditional", lambda _block: None, create=True):
@@ -520,7 +520,7 @@ class LadderAttemptsTest(unittest.TestCase):
         self.assertTrue(got["levels"]["C2"]["16"]["condition_holds"])
 
     def test_every_repeat_s_harm_is_in_the_file_and_printed(self):
-        """T078-03: the registration asks for both repeats' harm beside every level's status (ml/p1_prereg_5.json no_knee.result)."""
+        """The registration asks for both repeats' harm beside every level's status (ml/p1_prereg_5.json no_knee.result)."""
         self.pair("C2", 1.0, 1)
         self.pair("C2", 1.0, 2, quiet_from=60.0)
         gate = self.cal["gate"]
@@ -554,7 +554,7 @@ class LadderAttemptsTest(unittest.TestCase):
             self.assertEqual(A.knees_file(self.root, self.cal)["levels"]["C2"]["1"]["premise"], "crosses")
 
     def test_a_crossing_level_reads_its_raw_harms_and_is_never_x(self):
-        """T078-04: dropped before the knee, a crossing level read passed: false although it harmed 2 of 2, and it could become X."""
+        """Dropped before the knee, a crossing level read passed: false although it harmed 2 of 2, and it could become X."""
         for rep in (1, 2):
             self.pair("C2", 1.0, rep)
             self.pair("C3a", 2.0, rep, share=0.0)
@@ -596,7 +596,7 @@ class LadderAttemptsTest(unittest.TestCase):
         for cls, level, share in (("C2", 1.0, 0.30), ("C3a", 2.0, 0.0), ("C3b", 50, 0.30)):
             self.pair(cls, level, 1, share=share)
             self.pair(cls, level, 2, seed=9002, share=share)
-        for lv, seed in ((4.0, 9003), (6.0, 9005), (8.0, 9007)):          # D-079: a no_knee class has run out of levels
+        for lv, seed in ((4.0, 9003), (6.0, 9005), (8.0, 9007)):          # a no_knee class has run out of levels
             R.record_unreachable(self.root, "C3a", lv, 1, seed, f"C3a at level {lv:g}: not reachable")
         got = A.knees_file(self.root, self.cal)
         self.assertEqual((got["C3a"], got["no_knee"], got["statuses"]["C3a"]), (None, ["C3a"], "no_knee"))
@@ -605,14 +605,14 @@ class LadderAttemptsTest(unittest.TestCase):
             json.dump(got, fh)
         block = R.plan_block("campaign", SEEDS[0], self.root, frozen={**self.frozen, "knees": path}, benign_specs=F.thin_benign(LEAN), max_sources=2)
         self.assertEqual((sorted(block["levels"]), block["no_knee"], block["live_classes"]), (["C2", "C3b"], ["C3a"], ["C2", "C3b"]))
-        self.assertFalse([n for n in block["order"] if n.endswith("_C3a")], "D-074: no run of a class without a knee")
+        self.assertFalse([n for n in block["order"] if n.endswith("_C3a")], "no run of a class without a knee")
         self.assertIn("not in this campaign: C3a, which has no knee (D-074)", R.describe(block))
         block = R.plan_block("campaign", SEEDS[0], self.root, frozen={**self.frozen, "knees": path}, cut=True, benign_specs=F.thin_benign(LEAN), max_sources=2)
         self.assertEqual((sorted(block["levels"]), block["no_knee"]), (["C2", "C3b"], []))
 
 
 class NoKneeCampaignTest(unittest.TestCase):
-    """D-074: the campaign runs the classes with a knee, C2 alone if it is the only one, and the analysis judges what ran."""
+    """The campaign runs the classes with a knee, C2 alone if it is the only one, and the analysis judges what ran."""
 
     @classmethod
     def setUpClass(cls):
@@ -650,7 +650,7 @@ class NoKneeCampaignTest(unittest.TestCase):
         self.assertEqual((block["no_knee"], block["levels"]), (["C2"], {"C3b": 50}))
 
     def test_a_class_at_any_other_status_is_refused_by_name(self):
-        """D-079 (T078-01): only knee and no_knee are taken; an unfinished ladder is not a no-knee result."""
+        """Only knee and no_knee are taken; an unfinished ladder is not a no-knee result."""
         rec = calibration_fixtures.frozen()
         bound = {"status": "frozen", "record_sha256": rec["sha256"]}
         for knees, says in (({**bound, "C2": 4.0, "C3a": None, "C3b": 50, "statuses": {"C2": "knee", "C3a": "not_tested", "C3b": "knee"}},
@@ -705,7 +705,7 @@ def one_invalid(run, seed):
 
 
 class ReRunTest(unittest.TestCase):
-    """D-058, T050-06: a re-run for one invalid run costs no class, the runner holds its limits, and an arm's bans count over all attempts."""
+    """A re-run for one invalid run costs no class, the runner holds its limits, and an arm's bans count over all attempts."""
 
     @classmethod
     def setUpClass(cls):
@@ -789,7 +789,7 @@ class ReRunLimitTest(unittest.TestCase):
 
 
 class TooFewJudgedBlocksTest(unittest.TestCase):
-    """D-058, T050-05: the reviewer's S1, on a whole fake campaign: one invalid M run, and the GRU's gain over U of 30 pp must not read V-D."""
+    """The reviewer's S1, on a whole fake campaign: one invalid M run, and the GRU's gain over U of 30 pp must not read V-D."""
 
     @classmethod
     def setUpClass(cls):
@@ -823,7 +823,7 @@ class TooFewJudgedBlocksTest(unittest.TestCase):
 
 
 class CampaignSettingsTest(unittest.TestCase):
-    """T050-12: the analysis refuses blocks at two settings, and a record or selection other than the campaign's."""
+    """The analysis refuses blocks at two settings, and a record or selection other than the campaign's."""
 
     @classmethod
     def setUpClass(cls):
@@ -860,7 +860,7 @@ class CampaignSettingsTest(unittest.TestCase):
         return code, err.getvalue()
 
     def test_a_full_campaign_read_with_cut_is_refused(self):
-        """T057-02: it would drop default_rules from V-A's baselines, in the GRU's favour. Blocks of the runner's own writing."""
+        """It would drop default_rules from V-A's baselines, in the GRU's favour. Blocks of the runner's own writing."""
         root = os.path.join(self.tmp.name, "full")
         block = R.plan_block("campaign", SEEDS[0], root, frozen=self.frozen, benign_specs=F.thin_benign(LEAN), max_sources=2)
         R.run_block(F.P1FakeHost(), block)
@@ -924,7 +924,7 @@ class AdmittedOnTest(unittest.TestCase):
 
 
 class AgeReadingTest(unittest.TestCase):
-    """The age-only reading on the U replays (D-049): beside every view-level contrast, and read by nothing that judges."""
+    """The age-only reading on the U replays: beside every view-level contrast, and read by nothing that judges."""
 
     def test_the_auc_s_sign_and_reading(self):
         young = [{"age": a, "y": 1, "family": "C2"} for a in (1.0, 2.0)] + [{"age": a, "y": 0, "family": None} for a in (10.0, 20.0, 30.0)]
@@ -956,7 +956,7 @@ class AgeReadingTest(unittest.TestCase):
 
 
 class PointCheckTest(unittest.TestCase):
-    """The frozen points on the pilot's benign traffic (D-052), through the replay's real accounting; only the arms' decisions are stubs."""
+    """The frozen points on the pilot's benign traffic, through the replay's real accounting; only the arms' decisions are stubs."""
 
     LADDER = tuple((level, repeat) for level in (1.0, 2.0, 4.0, 8.0) for repeat in (1, 2))       # one (level, repeat) per seed from 9002 on
 
@@ -972,7 +972,7 @@ class PointCheckTest(unittest.TestCase):
 
     @classmethod
     def ladder_inputs(cls, root):
-        """The fixture's factor bound to ROOT's health step (D-080), as --health would write it."""
+        """The fixture's factor bound to ROOT's health step, as --health would write it."""
         return F.bound_health(cls.frozen, root)
 
     @classmethod
@@ -1051,8 +1051,149 @@ class PointCheckTest(unittest.TestCase):
                          max_sources=2)
 
 
+class PointControlPhaseTest(unittest.TestCase):
+    """The control-only phase of the point check (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md): the root has controls at 9001-9006 from the
+    halving step and the ladder, and the seeds 9007 and 9008 get theirs from phase point_control. A control of the new phase counts when its
+    run checks passed and it is healthy on the server side; the other two phases are read as before."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.frozen = F.frozen_inputs(os.path.join(cls.tmp.name, "frozen"))
+        cls.cal = l7_backend.load_record(cls.frozen["calibration"])[0]
+        cls.base = os.path.join(cls.tmp.name, "base")
+        block = R.plan_block("health", 9001, cls.base, frozen=cls.frozen, benign_specs=F.thin_benign(LEAN))
+        R.run_block(F.P1FakeHost(), block)
+        for seed in range(9002, 9007):
+            level, repeat = next((lv, r) for lv, r in PointCheckTest.LADDER if R.PT.ladder_seed("C2", lv, r) == seed)
+            block = R.plan_block("ladder", seed, cls.base, frozen=F.bound_health(cls.frozen, cls.base), levels={"C2": level},
+                                 runs=["C", "U_C2"], label=f"C2_L{level:g}_r{repeat}", benign_specs=F.thin_benign(LEAN), max_sources=2)
+            R.run_block(F.P1FakeHost(), block)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.root = os.path.join(self.tmp.name, f"r{self.id().rsplit('.', 1)[-1]}")
+        shutil.copytree(self.base, self.root)
+
+    def control(self, seed, attempt=1, **host):
+        """One block of the new phase on the fake host; the factor file is bound to the root's health steps."""
+        block = R.plan_block("point_control", seed, self.root, frozen=self.inputs(self.root), attempt=attempt,
+                             benign_specs=F.thin_benign(LEAN))
+        res = R.run_block(F.P1FakeHost(**host), block)
+        return block, res
+
+    def inputs(self, root, health=None):
+        """The fixture's frozen items that the phase takes: the record and the health file bound to the root's health steps."""
+        frozen = {**self.frozen, "health": health} if health else F.bound_health(self.frozen, root)
+        return {**frozen, **dict.fromkeys(R.POINT_NOT_TAKEN)}
+
+    def counted(self):
+        return A.pilot_controls(self.root, 0, self.cal)
+
+    def test_a_valid_healthy_control_of_the_new_phase_counts_for_its_seed(self):
+        block, res = self.control(9007)
+        self.assertEqual([(n, x["ok"]) for n, x in res], [("C", True)])
+        got = self.counted()
+        self.assertEqual(sorted(got), list(range(9001, 9008)))
+        self.assertEqual(got[9007], os.path.join(block["dir"], "C"))
+        self.assertEqual(os.path.basename(os.path.dirname(os.path.dirname(got[9007]))), "point_control")
+        self.assertNotIn("point_control", got[9001])
+
+    def test_the_first_control_of_the_index_counts_at_a_seed(self):
+        self.control(9007, quiet_from=30.0)                     # attempt 1 is invalid
+        block2, _res = self.control(9007, attempt=2)
+        self.assertEqual(self.counted()[9007], os.path.join(block2["dir"], "C"))
+        self.assertEqual(A.counted_controls(self.root, 0, self.cal)[9007]["attempt"], 2)
+
+    def test_an_invalid_control_does_not_count(self):
+        _block, res = self.control(9007, quiet_from=30.0)
+        self.assertFalse(res[0][1]["ok"])
+        self.assertNotIn(9007, self.counted())
+
+    def test_an_unhealthy_control_of_the_new_phase_does_not_count_and_a_later_healthy_one_does(self):
+        block1, res = self.control(9007, fail_share=lambda _run, _b, _t: 0.05)
+        self.assertTrue(res[0][1]["ok"], "its run checks passed: it is the server-side health that rules it out")
+        self.assertNotIn(9007, self.counted())
+        block2, _res = self.control(9007, attempt=2)
+        self.assertEqual(self.counted()[9007], os.path.join(block2["dir"], "C"))
+        self.assertNotEqual(block1["dir"], block2["dir"])
+
+    def test_health_is_judged_on_the_server_side(self):
+        """Unhealthy on the client with nginx's own Q at 100 %: healthy (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+        block, _res = self.control(9007, fail_share=lambda _run, _b, _t: 0.05, client_side=True)
+        self.assertEqual(self.counted()[9007], os.path.join(block["dir"], "C"))
+
+    def test_a_control_without_a_server_side_figure_is_not_healthy(self):
+        block, _res = self.control(9007)
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(block["dir"], "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        self.assertNotIn(9007, self.counted())
+
+    def test_a_control_at_another_factor_does_not_count(self):
+        self.control(9007)
+        self.assertEqual(sorted(A.pilot_controls(self.root, 1, self.cal)), [])
+
+    def test_the_other_two_phases_are_read_as_before(self):
+        """A control of the health step or the ladder counts when its run checks passed, healthy or not."""
+        ladder = os.path.join(self.root, "ladder")
+        sick = sorted(os.listdir(ladder))[0]
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(ladder, sick, "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        self.assertEqual(sorted(self.counted()), list(range(9001, 9007)))
+
+    def test_eight_seeds_from_three_phases_pass_and_seven_are_incomplete(self):
+        arms = PointCheckTest.flagging({})
+        self.control(9007)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=arms)
+        self.assertEqual((got["status"], got["missing_seeds"]), ("incomplete", [9008]))
+        self.control(9008)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=arms)
+        self.assertEqual((got["status"], got["missing_seeds"], got["over_budget"]), ("pass", [], []))
+        self.assertEqual([x["seed"] for x in got["per_seed"]], list(range(9001, 9009)))
+        sources = {x["seed"]: x["phase"] for x in got["per_seed"]}
+        self.assertEqual([sources[s] for s in (9001, 9002, 9006, 9007, 9008)], ["health", "ladder", "ladder", "point_control", "point_control"])
+        self.assertEqual({x["seed"]: x["attempt"] for x in got["per_seed"]}[9008], 1)
+
+    def test_a_seed_whose_attempts_all_failed_leaves_the_check_incomplete(self):
+        for attempt in (1, 2, 3):
+            self.control(9007, attempt=attempt, quiet_from=30.0)
+        self.control(9008)
+        got = A.point_check(self.root, self.cal, self.frozen, 0, arms_factory=PointCheckTest.flagging({}))
+        self.assertEqual((got["status"], got["missing_seeds"]), ("incomplete", [9007]))
+
+    def test_the_new_phase_moves_neither_the_halving_rule_nor_the_ladder(self):
+        before = (A.health_result(self.root, self.cal), A.ladder_harm(self.root, self.cal), A.ladder_factor(self.root),
+                  R.health_index_sha256(self.root))
+        self.control(9007)
+        self.control(9008, quiet_from=30.0)
+        after = (A.health_result(self.root, self.cal), A.ladder_harm(self.root, self.cal), A.ladder_factor(self.root),
+                 R.health_index_sha256(self.root))
+        self.assertEqual(before, after)
+        self.assertEqual((after[0]["decision"], len(after[0]["steps"])), ("frozen", 1))
+        out = os.path.join(self.tmp.name, "health_after.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(A.main([self.root, "--calibration", self.frozen["calibration"], "--health", "--out", out]), 0)
+        self.assertEqual(REC.read_json(out)["health_index_sha256"], after[3])
+        R.plan_block("point_control", 9008, self.root, frozen=self.inputs(self.root, out), attempt=2, benign_specs=F.thin_benign(LEAN))
+
+    def test_the_records_of_the_phase_are_summarised(self):
+        self.control(9007)
+        out = os.path.join(self.tmp.name, "point_control.jsonl")
+        REC.summarize_root(self.root, self.cal, out, "point_control")
+        with open(out, encoding="utf-8") as fh:
+            lines = [json.loads(x) for x in fh if x.strip()]
+        self.assertEqual(len(lines), 1)
+
+
 class FactorBindingTest(unittest.TestCase):
-    """D-080, P1's side (T078-08): the factor file records its root and its health steps' digest, and a ladder in another root refuses it."""
+    """P1's side: the factor file records its root and its health steps' digest, and a ladder in another root refuses it."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1092,8 +1233,8 @@ class FactorBindingTest(unittest.TestCase):
 
 
 class HealthTest(unittest.TestCase):
-    """The halving rule on fake runs: a control's real figures through eval/harm_gate.control_health, into the health file that the
-    ladder and the campaign take (ml/p1_prereg.json, D-049)."""
+    """The halving rule on fake runs: a control's real figures through eval/l7v2_harm.control_health (judged on the server side), into the
+    health file that the ladder and the campaign take (ml/p1_prereg.json)."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -1116,26 +1257,55 @@ class HealthTest(unittest.TestCase):
 
     @staticmethod
     def sick_until(h):
-        return lambda _run, block_dir, _t: 0.05 if int(re.search(r"_h(\d)", block_dir).group(1)) < h else 0.0
+        return lambda _run, block_dir, _t: 0.05 if int(re.search(r"_h(\d)", os.path.basename(block_dir)).group(1)) < h else 0.0
 
-    def test_a_client_side_failure_stops_the_rule_and_the_ladder_says_so(self):
-        """D-058, T050-09: unhealthy on the client, with nginx's own Q at 100 %."""
+    def test_the_injected_failure_reads_the_step_from_the_block_directory_name_only(self):
+        """A parent directory whose name contains _h0 must not change which step is sick."""
+        sick = self.sick_until(1)
+        parent = os.path.join(os.sep, "tmp", "tmpab_h0xyz", "runs", "health")
+        self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h0"), None), 0.05)
+        self.assertEqual(sick(None, os.path.join(parent, "b9001_a1_h1"), None), 0.0)
+
+    def test_a_client_side_failure_alone_does_not_fire_or_stop_the_rule(self):
+        """Unhealthy on the client, with nginx's own Q at 100 %: healthy under the server-side judge
+        (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md), the client's figures reported beside it."""
         self.step(0, fail_share=self.sick_until(1), client_side=True)
         got = A.health_result(self.root, self.cal)
-        self.assertEqual(got["decision"], "stopped")
-        self.assertEqual(got["steps"][0]["server_q"], [100.0, 100.0])
-        self.assertEqual(got["stopped_step"], got["steps"][0]["dir"])
-        health = self.result_file(code=1)
-        with self.assertRaisesRegex(R.PlanError, "stopped.*waits for a dated decision"):
-            R.plan_block("ladder", 9001, self.root, frozen={**self.frozen, "health": health}, levels={"C2": 1.0}, runs=["C", "U_C2"],
-                         benign_specs=F.thin_benign(LEAN), max_sources=2)
-        out = os.path.join(self.tmp, "h2.json")
-        step = got["stopped_step"]
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(A.main([self.root, "--calibration", self.frozen["calibration"], "--health", "--out", out,
-                                     "--health-decision", f"{step}=fire:D-999, 2026-11-05: the client's limit, halve anyway"]), 0)
-        self.assertEqual((REC.read_json(out)["decision"], REC.read_json(out)["next_halvings"]), ("run", 1))
-        self.assertIn(step, REC.read_json(out)["decisions"])
+        self.assertEqual((got["decision"], got["benign_halvings"]), ("frozen", 0))
+        step = got["steps"][0]
+        self.assertEqual((step["server_q"], step["reasons"]), ([100.0, 100.0], [[], []]))
+        for name in ("C", "Cp"):
+            control = step["controls"][name]
+            self.assertEqual((control["reasons"], control["server_q"]), ([], 100.0))
+            reported = control["client_side_reported"]
+            self.assertTrue(reported["reported_only"])
+            self.assertLess(reported["Q"], 99.0)
+            self.assertTrue(reported["reasons"], "the client-side reasons are kept, not judged")
+            self.assertNotIn("Q", control, "no unlabelled client-side Q beside the judged figures")
+        health = self.result_file(code=0)
+        self.assertEqual(REC.read_json(health)["benign_halvings"], 0)
+
+    def test_a_server_side_failure_fires_the_rule(self):
+        self.step(0, fail_share=self.sick_until(1))
+        got = A.health_result(self.root, self.cal)
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 1))
+        self.assertEqual(got["steps"][0]["judged_on"], "server_side")
+        control = got["steps"][0]["controls"]["C"]
+        self.assertLess(control["server_q"], 99.0)
+        self.assertIn("server-side Q(C)", control["reasons"][0])
+
+    def test_a_control_without_an_access_log_gives_no_reading_and_fires_nothing(self):
+        self.step(0)
+        for name in ("access.log.gz", "access.log"):
+            path = os.path.join(self.root, "health", "b9001_a1_h0", "C", name)
+            if os.path.exists(path):
+                os.remove(path)
+        got = A.health_result(self.root, self.cal)
+        step = got["steps"][0]
+        self.assertFalse(step["sound"])
+        self.assertFalse(step["controls"]["C"]["sound"])
+        self.assertIn("no server-side figure", step["controls"]["C"]["checks"][0])
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 0), "the step is repeated at the same halvings")
 
     def test_an_undated_decision_is_refused(self):
         for text in ("d=fire:the user said so", "d=later:D-1, 2026-11-05", "d:2026-11-05"):
@@ -1143,19 +1313,19 @@ class HealthTest(unittest.TestCase):
                 A.parse_health_decision(text)
 
     def test_the_class_floor_reads_from_20_judged_requests(self):
-        """D-058, T050-10: one slow export of five decides nothing; harm_gate.control_health itself is unchanged."""
+        """One slow export of five decides nothing; harm_gate.control_health itself is unchanged. The client-side reading is reported only."""
         cal = self.cal
         def m(n, ok):
             return {"Q": 99.5, "by_class": {"C5": {"n": n, "ok": ok, "Q": 100.0 * ok / n, "p95_s": 0.1}}}
-        reasons, small = LH.control_health(m(5, 4), cal)
+        reasons, small = LH.client_control_health(m(5, 4), cal)
         self.assertEqual((reasons, small), ([], {"C5": {"n": 5, "ok": 4, "Q": 80.0}}))
-        reasons, small = LH.control_health(m(20, 18), cal)
+        reasons, small = LH.client_control_health(m(20, 18), cal)
         self.assertEqual((len(reasons), small), (1, {}))
         self.assertTrue(HG.control_health(m(5, 4), cal), "the harm benchmark's own stays as it was")
         self.assertEqual(LH.CONTROL_CLASS_MIN_N, PT.prereg_4()["control_health"]["class_floor_from_n"])
 
     def test_the_file_records_each_control_s_server_q_cpu_and_slip(self):
-        """T050-09's recording: a client-side firing can be told from a server-side one; the rule itself does not read them."""
+        """The recording: a client-side firing can be told from a server-side one; the rule itself does not read them."""
         self.step(0)
         got = A.health_result(self.root, self.cal)["steps"][0]["controls"]["C"]
         self.assertEqual(got["server_q"], 100.0)

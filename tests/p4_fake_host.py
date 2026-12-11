@@ -3,7 +3,7 @@ from a small model, processes live on a virtual clock, and the files a real run 
 asks for them. Nothing here touches the machine: no namespace, no socket, no process.
 
 The model, as far as the runner's outputs need it:
-  * nginx starts as the real one does (review T-057 T057-01): `popen` with no pipe gives a launcher that returns at once, or exits 1 with its message on
+  * nginx starts as the real one does: `popen` with no pipe gives a launcher that returns at once, or exits 1 with its message on
     its stderr (`nginx_fails`), or never returns (`nginx_hangs`); `run`, which captures its output, comes back only at its 120-s timeout, with -1;
   * the stack answers its readiness probe and stub_status (except over `stub_fails`, seconds of the run: slots exhausted);
   * a generator (ml/l7_gen.py) exits 0 at the end of its duration, or `gen_late[its address]` seconds later (or `gen_code`
@@ -15,7 +15,7 @@ The model, as far as the runner's outputs need it:
     `modelled_attackers` attack sources, unanswered and dribbling (a line every 20 s); a connection the rule closes is
     re-opened 10 s later with a new port, and a banned address holds none;
   * an attack generator writes its --stats at its exit (`attack_fails`: nothing opens, for a local reason;
-    `attack_opened_share`: the share that opens, the rest refused; None: no stats); a group (--group, D-075) is its sources'
+    `attack_opened_share`: the share that opens, the rest refused; None: no stats); a group (--group) is its sources'
     generators in one process: each source opens its connections and writes its own stats, `gen_fails` and `gen_late` name a
     source's address, and the group exits with the code and at the time of its latest source;
   * nginx's access log (l7json, written where the runner moves it): one line per answered request of a plan-kind

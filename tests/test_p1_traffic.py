@@ -29,14 +29,15 @@ RECORD = os.path.join(_TMP.name, "frozen.json")
 with open(RECORD, "w", encoding="utf-8") as _fh:
     json.dump(FROZEN, _fh)
 LEVELS = {"C2": 4.0, "C3a": 1.0, "C3b": 100}
-NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created (T078-10)
-PINNED_ROWS_SHA256 = "4395b2a7bdafbe4e06f5323368a6ac447bacab1da87ac8e1a4338fa9bce4cd92"         # the rows of seed 9001's C2 1 and C3b 50 block as planned before D-073's extension
+NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created
+PINNED_ROWS_SHA256 = "4395b2a7bdafbe4e06f5323368a6ac447bacab1da87ac8e1a4338fa9bce4cd92"         # the rows of seed 9001's C2 1 and C3b 50 block as planned before the ladder's extension
 _BLOCKS = {}
 
 
 def block(seed=3001):
     if seed not in _BLOCKS:
-        _BLOCKS[seed] = P.build_block(seed, "eval", LEVELS, record_path=RECORD, knees=KNEES)
+        with mock.patch.object(P, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE):      # the verified 300: these blocks are at 0 halvings, whatever the read decided
+            _BLOCKS[seed] = P.build_block(seed, "eval", LEVELS, record_path=RECORD, knees=KNEES)
     return _BLOCKS[seed]
 
 
@@ -196,7 +197,7 @@ class BlockTest(unittest.TestCase):
 
 
 class LadderExtensionTest(unittest.TestCase):
-    """D-073 (ml/p1_prereg_5.json): the per-class ladder, its seed map, C3a past 100 sources and P1's own address limit."""
+    """(ml/p1_prereg_5.json) The per-class ladder, its seed map, C3a past 100 sources and P1's own address limit."""
     FROZEN_RECORD = os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-04.json")
 
     def test_the_seed_map_never_puts_a_level_s_repeats_on_one_seed(self):
@@ -210,7 +211,7 @@ class LadderExtensionTest(unittest.TestCase):
             P.ladder_seed("C2", 3, 1)
 
     def test_the_conditional_levels_are_the_record_s(self):
-        """D-079: the runner and the knees file read ml/p1_prereg_5.json ladder.conditional from one table."""
+        """The runner and the knees file read ml/p1_prereg_5.json ladder.conditional from one table."""
         self.assertEqual(sorted(c["record"] for c in P.CONDITIONAL.values()), sorted(P.prereg_5()["ladder"]["conditional"]))
         for (cls, level), cond in P.CONDITIONAL.items():
             self.assertIn(level, [float(x) for x in P.ladder_levels(cls)])
@@ -242,8 +243,8 @@ class LadderExtensionTest(unittest.TestCase):
             b = P.build_block(9001, "pilot", {"C3b": 200}, record_path=RECORD)
             with self.assertRaisesRegex(P.Unreachable, "368 addresses exceed the verified limit of 300.*not reachable on this testbed"):
                 P.run_entities(b, "C3b")
-        for limit, decision, ok in ((400, "D-099, 2026-11-20, the smoke's read", True), (469, "D-099, 2026-11-20", False),
-                                    (400, "the read passed", False), (True, "D-099, 2026-11-20", False)):
+        for limit, decision, ok in ((400, "decision of 2026-11-20, the smoke's read", True), (469, "decision of 2026-11-20", False),
+                                    (400, "the read passed", False), (True, "decision of 2026-11-20", False)):
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump({"limit": limit, "decision": decision}, fh)
             with self.subTest(limit=limit, decision=decision), mock.patch.object(P, "ADDRESS_LIMIT_FILE", path):
@@ -262,7 +263,7 @@ class LadderExtensionTest(unittest.TestCase):
 
 
 class ArrivalsAt210Test(unittest.TestCase):
-    """D-053's slot: the frozen arrival rules on 30 + 210 + 30 s, flash_gap_s now kept."""
+    """The slot: the frozen arrival rules on 30 + 210 + 30 s, flash_gap_s now kept."""
 
     def test_arrivals_and_stops(self):
         for seed in (3001, 3002):
@@ -285,7 +286,7 @@ class ArrivalsAt210Test(unittest.TestCase):
 
 
 class BenignLoadTest(unittest.TestCase):
-    """The plan's benign rate against the record's rho, on the path a campaign uses (D-049's check): a frozen record, build_block."""
+    """The plan's benign rate against the record's rho, on the path a campaign uses (the age check): a frozen record, build_block."""
 
     def test_the_arithmetic_on_a_counted_plan(self):
         one = dict(LP.POPULATIONS["l7v2"]["benign"][0], count=1)
@@ -333,7 +334,7 @@ class BenignLoadTest(unittest.TestCase):
 
 
 class HalvingTest(unittest.TestCase):
-    """The halving rule of ml/p1_prereg.json (D-049), as ml/p4_traffic.py's."""
+    """The halving rule of ml/p1_prereg.json, as ml/p4_traffic.py's."""
 
     @classmethod
     def setUpClass(cls):
@@ -423,7 +424,7 @@ class HalvingTest(unittest.TestCase):
         self.assertIn("Q(C) is 98.00 %", got["why"])
 
     def test_a_client_side_limit_stops_the_rule_for_a_dated_decision(self):
-        """D-058, T050-09."""
+        """The fourth record's halving rule."""
         sick = {"dir": "health/h0", "halvings": 0, "sound": True, "reasons": [["Q(C) is 98.00 %"], []], "server_q": [99.5, 100.0]}
         got = P.next_step([sick])
         self.assertEqual((got["decision"], got["benign_halvings"], got["stopped_step"]), ("stopped", None, "health/h0"))
@@ -433,6 +434,28 @@ class HalvingTest(unittest.TestCase):
         repeat = P.next_step([sick], {"health/h0": {"action": "repeat", "text": "D-1, 2026-11-05"}})
         self.assertEqual((repeat["decision"], repeat["next_halvings"]), ("run", 0))
         self.assertEqual(P.next_step([sick, self.step(0)], {"health/h0": {"action": "repeat", "text": "x"}})["benign_halvings"], 0)
+
+    def test_a_server_healthy_step_freezes_and_next_step_is_unchanged_by_the_server_side_judge(self):
+        """P1's control health is judged on the server side (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): a step whose controls give no
+        reasons freezes whatever the client saw; the rule's own function is the registered one."""
+        ok = {"dir": "health/h1", "halvings": 1, "sound": True, "reasons": [[], []], "server_q": [100.0, 100.0]}
+        got = P.next_step([ok], minimum=1)
+        self.assertEqual((got["decision"], got["benign_halvings"]), ("frozen", 1))
+        self.assertEqual(P.prereg_4()["halving"]["server_q_min"], 99.0)
+
+    def test_a_step_judged_on_the_server_side_fires_on_a_failing_class_whatever_its_overall_q(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: a control that is unhealthy on the server side fires the rule; the stop for a
+        dated decision is for a limit that is not the server's, and a step judged on the server side has none."""
+        reason = ["server-side class C0: 90.00 % of 100 requests within the SLO, below 95 %"]
+        sick = {"dir": "health/h1", "halvings": 1, "sound": True, "judged_on": "server_side", "reasons": [reason, []],
+                "server_q": [99.5, 100.0]}
+        got = P.next_step([sick], minimum=1)
+        self.assertEqual((got["decision"], got["next_halvings"]), ("run", 2))
+        got = P.next_step([sick, {**sick, "dir": "health/h2", "halvings": 2}], minimum=1)
+        self.assertEqual(got["decision"], "refused")
+        self.assertIn("does not reach health at the floor of 2 halvings", got["why"])
+        old = {k: v for k, v in sick.items() if k != "judged_on"}
+        self.assertEqual(P.next_step([old], minimum=1)["decision"], "stopped", "a step of the client-side judge keeps its stop")
 
     def test_a_server_side_limit_fires_the_rule_as_before(self):
         sick = {"dir": "d", "halvings": 0, "sound": True, "reasons": [["Q(C) is 90.00 %"], []], "server_q": [90.0, 100.0]}

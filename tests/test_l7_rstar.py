@@ -298,7 +298,7 @@ class SelectionTest(SelectionCase):
 
 
 class HostileNumbersTest(SelectionCase):
-    """T048-09 on R*'s path: {"msec": 1e999} raised ZeroDivisionError in RuleStats and restarted the thread and its 60-s windows."""
+    """On R*'s path: {"msec": 1e999} raised ZeroDivisionError in RuleStats and restarted the thread and its 60-s windows."""
 
     def test_r_stars_path_keeps_its_windows_through_them(self):
         det = self.detector()

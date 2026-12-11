@@ -63,14 +63,14 @@ class ContractTest(unittest.TestCase):
         start = doc.index("## L7 v2: the enforcing arm")
         section = doc[start:doc.index("\n## ", start + 1)]
         for name in ("deny_key.map", "key_map=True", "key_level=True", "L7_ARM=R*", "l7_rule_engine.py",
-                     "ml/l7v2_replay.RulePath", "D-043"):
+                     "ml/l7v2_replay.RulePath"):
             self.assertIn(name, section, name)
         events = doc[doc.index("## Ban events"):doc.index("## Metrics")]
         for name in ("rule_arm", "statistic", "stat_threshold", "users_seen", "calibration_sha256"):
             self.assertIn(f"`{name}`", events, name)
         design = source(os.path.join("docs", "L7V2_DESIGN.md"))
-        built = design[design.index("## As built: R*'s live path"):design.index("## References (T-012 ids")]
-        for name in ("D-040", "D-043", "D-044", "RulePath", "post hoc", "`users_seen`", "NOT RUN"):
+        built = design[design.index("## As built: R*'s live path"):design.index("## References")]
+        for name in ("RulePath", "post hoc", "`users_seen`", "NOT RUN"):
             self.assertIn(name, built, name)
 
     def test_the_reviews_two_limits_are_listed(self):
@@ -78,19 +78,19 @@ class ContractTest(unittest.TestCase):
         start = doc.index("## L7 v2: the enforcing arm")
         section = doc[start:doc.index("\n## ", start + 1)]
         limits = section[section.index("Known limits:"):]
-        for name in ("No recovery while any user behind R*'s key sends (T048-08)", "A sid-less line answers 429 to the first requests",
-                     "(T048-11;"):
+        for name in ("No recovery while any user behind R*'s key sends (review finding)", "A sid-less line answers 429 to the first requests",
+                     "(review finding;"):
             self.assertIn(name, limits, name)
 
     def test_the_renewal_is_documented_and_labelled_a_pre_data_change(self):
         doc = source(os.path.join("docs", "EVALUATION.md"))
         start = doc.index("## L7 v2: the enforcing arm")
         section = doc[start:doc.index("\n## ", start + 1)]
-        for name in ("D-047", "`tests/test_l7_deny_renewal.py`", "`l7_deny_renew`"):
+        for name in ("`tests/test_l7_deny_renewal.py`", "`l7_deny_renew`"):
             self.assertIn(name, section, name)
         design = source(os.path.join("docs", "L7V2_DESIGN.md"))
-        built = design[design.index("## As built: R*'s live path"):design.index("## References (T-012 ids")]
-        for name in ("D-047", "pre-data change", "RENEW_RECENT_S"):
+        built = design[design.index("## As built: R*'s live path"):design.index("## References")]
+        for name in ("pre-data change", "RENEW_RECENT_S"):
             self.assertIn(name, built, name)
 
     def test_every_attribute_the_daemon_takes_from_the_arms_modules_exists(self):

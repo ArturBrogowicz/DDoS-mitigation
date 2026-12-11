@@ -146,7 +146,7 @@ class UploaderGeneratorTest(unittest.TestCase):
 
 
 class RealClockTest(unittest.TestCase):
-    """Review T-047 P-01, on the real generator and the real clock. Nearly every run of P4 would otherwise be invalid: the
+    """On the real generator and the real clock. Nearly every run of P4 would otherwise be invalid: the
     deadline bounded only the START of an upload, and a 24 kB body took 12 s and then the 15-s read timeout on a 1.5-s generator.
     These tests do not bound the call by wall time: a sleep in this very path has been measured returning 30 s late on this VM,
     cause not established. What they show holds however late a wake-up is."""
@@ -295,7 +295,7 @@ class HalvingTest(unittest.TestCase):
             P.halve([healthy])
 
     def test_the_rule_does_not_fire_on_one_slow_export(self):
-        # D-050: P4's control health judges a class of at least 20 requests; this class holds one.
+        # P4's control health judges a class of at least 20 requests; this class holds one.
         cal = {"gate": {"control_q_min": 99.0}, "slo_ms": {"C5": 3000}}
         one = {"Q": 99.5, "by_class": {"C5": {"Q": 0.0, "ok": 0, "n": 1}}}
         self.assertTrue(HG.control_health(one, cal))

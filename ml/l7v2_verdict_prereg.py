@@ -1,6 +1,6 @@
 """The L7 v2 verdict pre-registration (docs/L7V2_DESIGN.md section 11 and section 13 item 4): the verdict ladder, the
 effect sizes, the fixed testing order, the live set per block, R*'s definition, the statistics, the judging choices the
-user settled (D-044) and each class's detection entities (D-043), read from the committed l7v2_verdict_prereg_v4.json.
+user settled and each class's detection entities, read from the committed l7v2_verdict_prereg_v4.json.
 
 Pure and standard library only. load() checks the file's format and its internal consistency; tests pin every value,
 and the verdict code (ml/l7v2_verdict.py) reads its constants from here, so code and pre-registration cannot drift.
@@ -68,5 +68,5 @@ def load(path=PREREG_PATH):
 
 
 def resolutions(pre=None):
-    """{choice id: its resolution} (D-044): the verdict code judges under exactly these."""
+    """{choice id: its resolution}: the verdict code judges under exactly these."""
     return {c["id"]: c["resolution"] for c in (pre or load())["choices"]}

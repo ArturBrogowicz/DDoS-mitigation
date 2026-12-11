@@ -1163,7 +1163,7 @@ def write_bans(path, ips):
 
 
 class EveryLegitBanTest(WithCopies):
-    """F-01 of T-028: "no legit identity blocked in any of its runs" counts the bans of every M run the campaign made, the runs that
+    """The rule "no legit identity blocked in any of its runs" counts the bans of every M run the campaign made, the runs that
     are not valid and the attempts a re-run superseded included; otherwise a ban could hide in exactly the run the gate drops."""
 
     def test_a_legit_ban_in_an_m_run_that_is_not_valid_misses_the_outcome(self):
@@ -1202,7 +1202,7 @@ class EveryLegitBanTest(WithCopies):
 
 
 class PostBanRuleTest(unittest.TestCase):
-    """T-028 F-02, fixed before any protected data and pending the user's confirmation: in a protected run an attack stream's sending
+    """Fixed before any protected data and pending the user's confirmation: in a protected run an attack stream's sending
     is judged only up to its sources' first bans; what it could not send after them is mitigated, not unsent."""
 
     NAN = float("nan")

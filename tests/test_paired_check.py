@@ -69,9 +69,9 @@ class PlanTest(unittest.TestCase):
         self.assertEqual([i for i, _, _ in P.plan()], list(range(8)))
 
     def test_context_a_is_hs1s_probe_in_the_sandbox(self):
-        cmd = P.command("A", "1", "/home/artur/agent_workspace/host/x", 903, root="/T")
+        cmd = P.command("A", "1", "/var/tmp/paired_x", 903, root="/T")
         self.assertEqual(cmd[0], P.SBX)
-        self.assertEqual(cmd[1], "/home/artur/agent_workspace/host/x")
+        self.assertEqual(cmd[1], "/var/tmp/paired_x")
         self.assertEqual(cmd[2:5], ["taskset", "-c", "1"])
         self.assertEqual(cmd[5:8], [P.HS1_PY, "-I", "-B"])
         self.assertEqual(cmd[8:], ["/T/bench/vm/hs1_probe.py", "903", "21"])

@@ -17,6 +17,7 @@ REPO = os.path.dirname(HERE)
 for _p in (HERE, REPO, os.path.join(REPO, "eval"), os.path.join(REPO, "ml")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+import keepawake_fake as KF
 import p4_fake_host as F
 import p4_outcome as OUT
 import p4_runner as R
@@ -57,7 +58,7 @@ def selection_file(where, point=POINT, sources=None, halvings=0, calibration=Non
 
 
 def health_file(where, calibration=None, halvings=0, name="health.json"):
-    """The halving rule's frozen factor, as far as the runner reads it (eval/p4_health.py --out, D-073 (3), D-080): bound to `where`."""
+    """The halving rule's frozen factor, as far as the runner reads it (eval/p4_health.py --out): bound to `where`."""
     import p4_health
     path = os.path.join(where, name)
     with open(path, "w", encoding="utf-8") as fh:
@@ -73,7 +74,7 @@ class PlanTest(unittest.TestCase):
         self.runs = {r["arm"]: r for r in self.block["runs"]}
 
     def test_the_nine_arms_in_a_seeded_order(self):
-        self.assertEqual(len(self.block["order"]), 9)                     # with C_M, re-registered by D-041
+        self.assertEqual(len(self.block["order"]), 9)                     # with C_M, re-registered
         self.assertEqual(sorted(self.block["order"]), sorted(OUT.ARMS))
         self.assertEqual(self.block["order"], R.plan_block("campaign", 3101, "/x", sources=KNEE,
                                                            thresholds=POINT)["order"])
@@ -139,9 +140,9 @@ class PlanTest(unittest.TestCase):
                           "uploader"])
         for x in loris["launches"]:
             argv = x["argv"]
-            self.assertEqual(argv[:3], ["taskset", "-c", "7" if x["role"] == "benign" else "3-6"])      # D-073 (4)
+            self.assertEqual(argv[:3], ["taskset", "-c", "7" if x["role"] == "benign" else "3-6"])
             self.assertEqual(argv[argv.index("--host") + 1], "10.0.0.1")
-            if "--group" in argv:            # D-075: a namespace's Slowloris sources, one generator (tests/test_p4_grouped.py)
+            if "--group" in argv:            # a namespace's Slowloris sources, one generator (tests/test_p4_grouped.py)
                 self.assertEqual((x["role"], x["start_s"], float(argv[argv.index("--duration") + 1])), ("attack", 30.0, 210.0))
                 continue
             e = next(e for e in loris["entities"] if e["entity_id"] == x["entity_id"])
@@ -152,7 +153,7 @@ class PlanTest(unittest.TestCase):
                                                "crawler_polite")
             self.assertEqual("--records" in argv, recorded, e["kind_or_family"])
         slow = [n for n in loris["namespaces"] if n["profile"] == PT.NETEM_SLOW]
-        self.assertEqual([len(n["addresses"]) for n in slow], [1, 1], "a qdisc per slow uploader (review T-047 P-12)")
+        self.assertEqual([len(n["addresses"]) for n in slow], [1, 1], "a qdisc per slow uploader")
         self.assertEqual(len({n["name"][:12] for n in loris["namespaces"]}), len(loris["namespaces"]), "the host's veth names")
         self.assertTrue(all(len(n["addresses"]) <= R.MAX_ALIASES for n in loris["namespaces"]))
         self.assertEqual(sum(len(n["addresses"]) for n in loris["namespaces"]), 160)
@@ -233,7 +234,7 @@ class PlanTest(unittest.TestCase):
 
 
 class LadderLabelTest(unittest.TestCase):
-    """Review T-063 T063-05: P4's ladder labels were free text, so a third repeat or another spelling reached the reader."""
+    """P4's ladder labels were free text, so a third repeat or another spelling reached the reader."""
 
     def test_a_ladder_label_is_its_level_and_a_repeat_of_two(self):
         self.assertEqual(R.ladder_labels(20), ["l20r1", "l20r2"])
@@ -257,7 +258,7 @@ class LadderLabelTest(unittest.TestCase):
 
 
 class ArmOrderTest(unittest.TestCase):
-    """Review T-047 P-13: the arm order is fixed by phase and seed; a label must not change it."""
+    """The arm order is fixed by phase and seed; a label must not change it."""
 
     def test_a_label_is_refused_in_the_campaign_and_the_validation(self):
         with self.assertRaisesRegex(R.PlanError, "no --label"):
@@ -287,7 +288,7 @@ class ArmOrderTest(unittest.TestCase):
 
 
 class AttemptRuleTest(unittest.TestCase):
-    """D-050 (review T-047 P-03): --attempt N needs a reason in the index, and the campaign holds 2 re-runs."""
+    """--attempt N needs a reason in the index, and the campaign holds 2 re-runs."""
 
     def row(self, arm, attempt=1, valid=True, block=3101, phase="campaign", label=""):
         return {"phase": phase, "block": block, "attempt": attempt, "label": label, "arm": arm, "valid": valid,
@@ -359,7 +360,7 @@ class HostThatMeasures(F.FakeHost):
 
 
 def frozen_record(where, name="frozen.json"):
-    """A synthetic frozen record (tests/calibration_fixtures.py); the real one is not this branch's to commit (D-061)."""
+    """A synthetic frozen record (tests/calibration_fixtures.py); the real one is not this branch's to commit."""
     import calibration as CAL
     import calibration_fixtures
     path = os.path.join(where, name)
@@ -368,7 +369,7 @@ def frozen_record(where, name="frozen.json"):
 
 
 class FrozenRecordTest(unittest.TestCase):
-    """T-052b, the rule of eval/harm_gate.py and eval/l7v2_harm.py: no campaign and no verdict on a record that is not frozen."""
+    """The rule of eval/harm_gate.py and eval/l7v2_harm.py: no campaign and no verdict on a record that is not frozen."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -458,7 +459,7 @@ class FrozenRecordTest(unittest.TestCase):
                 self.assertTrue(host.procs, "it ran")
 
     def test_a_validation_under_another_record_cannot_feed_the_campaign(self):
-        """T-052 (1)'s check holds this already: the frozen rule makes it a dead end, so the plan says so before the VM hours."""
+        """The earlier check holds this already: the frozen rule makes it a dead end, so the plan says so before the VM hours."""
         block = self.campaign(selection=selection_file(self.root, calibration=R.PLACEHOLDER))
         with self.assertRaisesRegex(R.PlanError, "calibration_sha256"):
             R.run_block(HostThatMeasures(), block)
@@ -478,7 +479,7 @@ class FrozenRecordTest(unittest.TestCase):
 
 
 class KneesTest(unittest.TestCase):
-    """§5 (review T-057 T057-04): `--loris 300 --post 40` passed every gate, whatever the ladder showed, and so did --halvings."""
+    """§5: `--loris 300 --post 40` passed every gate, whatever the ladder showed, and so did --halvings."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -506,7 +507,7 @@ class KneesTest(unittest.TestCase):
 
     def test_a_family_with_no_knee_stops_the_validation_and_the_campaign(self):
         path = knees_file(self.root, levels={"post": None})
-        self.refused("post has no knee .* nothing runs across it", knees=path)        # a record without statuses (D-074)
+        self.refused("post has no knee .* nothing runs across it", knees=path)        # a record without statuses
 
     def test_another_calibration_is_refused(self):
         other = os.path.join(self.root, "other.json")
@@ -546,7 +547,7 @@ class KneesTest(unittest.TestCase):
 
 
 class SelectionTest(unittest.TestCase):
-    """§13 row 4 (review T-047 P-08): the campaign runs what the validation chose, and nothing else that is on the grid."""
+    """§13 row 4: the campaign runs what the validation chose, and nothing else that is on the grid."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -626,8 +627,8 @@ class SelectionTest(unittest.TestCase):
 
 
 class ViewSlipTest(unittest.TestCase):
-    """Review T-050, post-verdict: the slip reads the client's own lateness and not the server's slowness, or a reason on it would
-    make the harm itself invalid, the trap of stub_status (D-050)."""
+    """From the post-verdict review: the slip reads the client's own lateness and not the server's slowness, or a reason on it would
+    make the harm itself invalid, the trap of stub_status."""
 
     def setUp(self):
         self.planned = {(0, 0): (0.0, ["C0"], 5.0), (0, 1): (5.0, ["C0"], 5.0), (0, 2): (10.0, ["C0"], 5.0)}
@@ -656,7 +657,7 @@ class ViewSlipTest(unittest.TestCase):
         self.assertAlmostEqual(slips[(0, 1)], 24.9, places=6)
 
     def test_a_view_left_unfinished_at_the_end_is_no_stall(self):
-        """A banned device hangs in a view until its generator ends: the views after it were never due, or T050-16 returns by this door."""
+        """A banned device hangs in a view until its generator ends: the views after it were never due, or the invalid-run check returns by this door."""
         planned = {(0, 0): (0.0, ["C0", "C1"], 5.0), (0, 1): (5.0, ["C0"], 5.0), (0, 2): (10.0, ["C0"], 5.0)}
         slips = R.view_slips([self.row(0, 100.0, 110.0)], planned, 100.0, 170.0)
         self.assertEqual(sorted(slips), [(0, 0)])
@@ -664,6 +665,287 @@ class ViewSlipTest(unittest.TestCase):
 
     def test_a_view_due_after_the_end_is_not_late(self):
         self.assertEqual(sorted(R.view_slips([self.row(0, 100.0, 100.1)], self.planned, 100.0, 104.0)), [(0, 0)])
+
+
+class TimerLimitFlagTest(unittest.TestCase):
+    """--timer-limit-ms (docs/TIMER_GATE_DEPARTURE_2026-12.md): the gate's limit, the record's unless the flag names another, which is
+    passed to the gate as an override and recorded."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def block(self, phase, seed, root=None, **kw):
+        kw.setdefault("sources", KNEE)
+        if phase == "campaign":
+            kw.setdefault("selection", selection_file(self.root, kw.get("thresholds"), kw["sources"], kw.get("halvings", 0),
+                                                      kw.get("calibration")))
+        return R.plan_block(phase, seed, root or self.root, **kw)
+
+    def run_with(self, name, p99, **kw):
+        run = self.block("campaign", 3106, os.path.join(self.root, name), thresholds=POINT, arms=["C"], **kw)["runs"][0]
+        res = R.execute_run(F.FakeHost(timer_p99=p99), run)
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            return res, json.load(fh), run
+
+    def test_a_probe_under_the_flag_s_limit_passes_where_the_record_s_would_refuse(self):
+        res, meta, run = self.run_with("pass", 50.0, timer_limit_ms=100.0)
+        self.assertEqual(res["reasons"], [])
+        self.assertEqual(run["timer_limit_ms"], 100.0)
+        self.assertEqual(meta["timer"]["timer_refused_probes"], 0)
+
+    def test_a_probe_over_the_flag_s_limit_is_refused_and_the_refusal_names_it(self):
+        host = F.FakeHost(timer_p99=120.0)
+        run = self.block("campaign", 3106, os.path.join(self.root, "over"), thresholds=POINT, arms=["C"], timer_limit_ms=100.0)["runs"][0]
+        res = R.execute_run(host, run)
+        self.assertRegex(res["reasons"][0], r"^the timer gate refused the run: .*p99 120\.0 ms, needs below 100 ms.*: nothing was started$")
+        self.assertEqual(host.procs, [])
+
+    def test_the_run_records_the_limit_and_that_it_was_set(self):
+        _res, meta, _run = self.run_with("set", 50.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+        _res, meta, _run = self.run_with("refused", 120.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_without_the_flag_the_record_s_limit_stands_and_nothing_is_set(self):
+        with open(R.PLACEHOLDER, encoding="utf-8") as fh:
+            record_limit = json.load(fh)["validity"]["timer_p99_ms"]
+        for name, kw in (("none", {}), ("explicit_none", {"timer_limit_ms": None}), ("same", {"timer_limit_ms": record_limit})):
+            res, meta, run = self.run_with(name, 2.0, **kw)
+            self.assertEqual(res["reasons"], [], name)
+            self.assertEqual(run["timer_limit_ms"], record_limit)
+            self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (record_limit, False), name)
+        res, _meta, _run = self.run_with("refused_at_record", 50.0)
+        self.assertRegex(res["reasons"][0], r"p99 50\.0 ms, needs below 10 ms")
+
+    def test_the_gate_gets_the_override_only_when_the_limit_differs(self):
+        seen = []
+        real = F.X.timer_gate
+
+        def spy(host, gate, wait):
+            seen.append((gate.timer_limit_ms, dict(gate.overrides)))
+            return real(host, gate, wait)
+        with mock.patch.object(F.X, "timer_gate", spy):
+            self.run_with("a", 2.0)
+            self.run_with("b", 2.0, timer_limit_ms=100.0)
+        self.assertEqual(seen, [(10.0, {}), (100.0, {"timer_limit_ms": 100.0})])
+
+    def test_the_flag_must_be_positive(self):
+        for bad in (0, -1, -100.0, float("nan"), float("inf")):
+            with self.assertRaisesRegex(R.PlanError, "timer.limit.ms"):
+                R.plan_block("smoke", 9101, "/r", arms=["C"], timer_limit_ms=bad)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--timer-limit-ms", "0", "--plan", "--root", "/nonexistent/p4"])
+        self.assertEqual(code, 2)
+        self.assertIn("timer-limit-ms", err.getvalue())
+
+    def test_the_plan_shows_the_limit(self):
+        base = ["--phase", "campaign", "--seed", "3101", "--loris", "100", "--post", "5", "--families", "loris,post", "--thresholds", "5,256,2",
+                "--root", "/nonexistent/p4", "--plan"]
+        for extra, want in (([], "timer limit 10 ms"), (["--timer-limit-ms", "100"], "timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(R.main([*base, *extra]), 0)
+            self.assertIn(want, out.getvalue())
+        self.assertFalse(os.path.exists("/nonexistent/p4"))
+
+    def test_the_command_line_flag_reaches_the_gate(self):
+        host = F.FakeHost(timer_p99=50.0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--timer-limit-ms", "100", "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.root, "smoke", "b9101_a1", "C", "run.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_the_settings_carry_the_limit(self):
+        block = self.block("campaign", 3101, thresholds=POINT, arms=["C"], timer_limit_ms=100.0)
+        R.run_block(F.FakeHost(modelled_attackers=1), block)
+        with open(os.path.join(block["dir"], "block.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["settings"]["timer_limit_ms"], 100.0)
+        self.assertEqual(R.block_settings(self.block("campaign", 3102, thresholds=POINT, arms=["C"]))["timer_limit_ms"], 10.0)
+
+    def test_a_campaign_block_at_another_limit_is_refused(self):
+        host = F.FakeHost(modelled_attackers=1)
+        R.run_block(host, self.block("campaign", 3101, thresholds=POINT, arms=["C"], timer_limit_ms=100.0))
+        for kw in ({}, {"timer_limit_ms": 50.0}):
+            with self.assertRaisesRegex(R.PlanError, "timer_limit_ms"):
+                R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], **kw))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.root, "campaign"))), ["b3101_a1"])
+        R.run_block(host, self.block("campaign", 3102, thresholds=POINT, arms=["C"], timer_limit_ms=100.0))
+
+
+class KeepAwakeFlagTest(unittest.TestCase):
+    """--keep-awake (bench/keepawake.py): the loops of a run, up before its timer gate and down after its last process, recorded in
+    plan, block, block settings and run.json, and one setting for the blocks of a root. Without the option nothing changes."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def block(self, phase="campaign", seed=3106, root=None, **kw):
+        kw.setdefault("sources", KNEE)
+        if phase == "campaign":
+            kw.setdefault("thresholds", POINT)
+            kw.setdefault("arms", ["C"])
+            kw.setdefault("selection", selection_file(self.root, kw["thresholds"], kw["sources"], kw.get("halvings", 0), kw.get("calibration")))
+        return R.plan_block(phase, seed, root or self.root, **kw)
+
+    def host(self, ops=None, **kw):
+        host = F.FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def run_one(self, name, ops=None, keep_awake=True, **host_kw):
+        run = self.block(root=os.path.join(self.root, name), keep_awake=keep_awake)["runs"][0]
+        host = self.host(ops, **host_kw)
+        res = R.execute_run(host, run)
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            return res, json.load(fh), run, host
+
+    def test_the_loops_are_up_before_the_timer_gate_and_down_after_the_last_process(self):
+        ops = KF.FakeOps()
+        real_gate, real_teardown = R.timer_gate, R.teardown
+
+        def gate(host, plan):
+            ops.events.append("gate")
+            return real_gate(host, plan)
+
+        def teardown(host, plan):
+            real_teardown(host, plan)
+            ops.events.append("teardown")
+        with mock.patch.object(R, "timer_gate", gate), mock.patch.object(R, "teardown", teardown):
+            res, _meta, _run, _host = self.run_one("order", ops)
+        self.assertEqual(res["reasons"], [])
+        ev = ops.events
+        self.assertEqual(ev[0], "build")
+        self.assertLess(max(i for i, e in enumerate(ev) if e.startswith("spawn")), ev.index("gate"))
+        self.assertLess(ev.index("teardown"), min(i for i, e in enumerate(ev) if e.startswith("stop")))
+        self.assertEqual(len(ops.stopped), 8)
+
+    def test_the_run_records_its_loops(self):
+        res, meta, run, _host = self.run_one("rec")
+        self.assertTrue(res["ok"])
+        self.assertTrue(run["keep_awake"])
+        rec = meta["keep_awake"]
+        self.assertEqual((rec["cpus"], len(rec["pids"]), rec["all_alive_at_stop"]), (list(range(8)), 8, True))
+        self.assertRegex(rec["program_sha256"], r"^[0-9a-f]{64}$")
+        with open(os.path.join(run["out"], "plan.json"), encoding="utf-8") as fh:
+            self.assertTrue(json.load(fh)["keep_awake"])
+
+    def test_a_loop_that_was_not_running_at_the_end_makes_the_run_invalid_by_an_ordinary_reason(self):
+        res, meta, _run, _host = self.run_one("dead", KF.FakeOps(dies_after_spawn=(5,)))
+        self.assertFalse(res["ok"])
+        self.assertEqual(len(res["reasons"]), 1)
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops: 1 of 8 were not running at the run's end")
+        self.assertEqual(meta["checks"]["reasons"], res["reasons"])
+        self.assertFalse(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_loops_that_do_not_start_refuse_the_run_before_anything_starts(self):
+        res, meta, _run, host = self.run_one("nostart", KF.FakeOps(build_fails=True))
+        self.assertFalse(res["ok"])
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops did not start: .*: nothing was started$")
+        self.assertEqual(host.procs, [])
+        self.assertNotIn("timer", [k for k, v in meta.items() if v], "the gate was not reached")
+        self.assertNotIn("keep_awake", meta)
+
+    def test_a_run_that_stops_before_its_gate_starts_no_loop(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "noroot"), keep_awake=True)["runs"][0]
+        host = self.host(ops, root=False)
+        res = R.execute_run(host, run)
+        self.assertEqual(res["reasons"], ["not root: nothing was started"])
+        self.assertEqual(ops.events, [])
+
+    def test_a_refused_timer_gate_still_stops_the_loops_and_records_them(self):
+        res, meta, _run, host = self.run_one("gate", timer_p99=500.0)
+        self.assertRegex(res["reasons"][0], "the timer gate refused the run")
+        self.assertEqual(host.procs, [])
+        self.assertTrue(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_an_exception_before_the_run_s_own_handler_stops_the_loops(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "boom"), keep_awake=True)["runs"][0]
+        with mock.patch.object(R, "timer_gate", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            R.execute_run(self.host(ops), run)
+        self.assertEqual(len(ops.stopped), 8)
+        self.assertEqual(ops.running, set())
+
+    def test_ctrl_c_stops_the_loops_and_the_run_keeps_their_record(self):
+        ops = KF.FakeOps()
+        run = self.block(root=os.path.join(self.root, "ctrlc"), keep_awake=True)["runs"][0]
+        host = self.host(ops, interrupt_at=100.0, modelled_attackers=1)
+        with self.assertRaises(KeyboardInterrupt):
+            R.execute_run(host, run)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+        with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
+            self.assertEqual(len(json.load(fh)["keep_awake"]["pids"]), 8)
+
+    def test_without_the_option_nothing_is_started_and_nothing_new_is_recorded(self):
+        ops = KF.FakeOps()
+        res, meta, run, _host = self.run_one("off", ops, keep_awake=False)
+        self.assertEqual(res["reasons"], [])
+        self.assertEqual(ops.events, [])
+        self.assertNotIn("keep_awake", run)
+        self.assertNotIn("keep_awake", meta)
+        block = self.block(root=os.path.join(self.root, "off2"))
+        self.assertIs(block["keep_awake"], False)
+        self.assertNotIn("keep_awake", R.block_settings(block))
+        self.assertTrue(R.block_settings(self.block(root=os.path.join(self.root, "on2"), keep_awake=True))["keep_awake"])
+
+    def test_a_simulated_host_with_no_operations_of_its_own_gets_no_real_loops(self):
+        run = self.block(root=os.path.join(self.root, "real"), keep_awake=True)["runs"][0]
+        res = R.execute_run(F.FakeHost(), run)
+        self.assertRegex(res["reasons"][0], r"keep-awake loops did not start: a simulated host")
+
+    def test_the_plan_text_and_the_command_line(self):
+        base = ["--phase", "campaign", "--seed", "3101", "--loris", "100", "--post", "5", "--families", "loris,post", "--thresholds", "5,256,2",
+                "--root", "/nonexistent/p4", "--plan"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(R.main(base), 0)
+        self.assertNotIn("keep-awake", out.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(R.main([*base, "--keep-awake"]), 0)
+        self.assertIn("keep-awake loops on every CPU", out.getvalue())
+        host = self.host()
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "C", "--keep-awake", "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        with open(os.path.join(self.root, "smoke", "b9101_a1", "C", "run.json"), encoding="utf-8") as fh:
+            self.assertEqual(len(json.load(fh)["keep_awake"]["pids"]), 8)
+
+    def test_the_block_s_settings_carry_it_and_a_root_refuses_the_other_setting_both_ways(self):
+        host = self.host(modelled_attackers=1)
+        R.run_block(host, self.block("health", 9101, sources={}, halvings=0, keep_awake=True))
+        with open(os.path.join(self.root, "health", "b9101_a1_h0", "block.json"), encoding="utf-8") as fh:
+            self.assertIs(json.load(fh)["settings"]["keep_awake"], True)
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is off, but health/b9101_a1_h0 ran with the loops"):
+            R.run_block(host, self.block("health", 9101, sources={}, halvings=0, attempt=2))
+        R.check_keep_awake(self.block("health", 9101, sources={}, halvings=0, attempt=2, keep_awake=True))      # the same setting is allowed
+        other = os.path.join(self.root, "other")
+        R.run_block(host, self.block("health", 9101, sources={}, root=other, halvings=0))
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is on, but health/b9101_a1_h0 ran without the loops"):
+            R.run_block(host, self.block("health", 9101, sources={}, root=other, halvings=0, attempt=2, keep_awake=True))
+
+    def test_a_smoke_does_not_count_in_a_root(self):
+        host = self.host()
+        R.run_block(host, self.block("smoke", 9101, arms=["C"], keep_awake=True))
+        R.run_block(host, self.block("smoke", 9102, arms=["C"]))
+
+    def test_a_campaign_is_refused_both_ways(self):
+        host = self.host(modelled_attackers=1)
+        R.run_block(host, self.block(seed=3101, keep_awake=True))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(host, self.block(seed=3102))
+        other = os.path.join(self.root, "c2")
+        R.run_block(host, self.block(seed=3101, root=other))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(host, self.block(seed=3102, root=other, keep_awake=True))
 
 
 class ExecuteTest(unittest.TestCase):
@@ -738,18 +1020,18 @@ class ExecuteTest(unittest.TestCase):
             self.assertEqual(OUT.main([runs_path, "--json", out, "--dry-run"]), 0)
         with open(out, encoding="utf-8") as fh:
             verdict = json.load(fh)
-        self.assertEqual(verdict["M7"], "invalid (1 of 10 valid)")    # one block of the ten (D-035, V-02)
+        self.assertEqual(verdict["M7"], "invalid (1 of 10 valid)")    # one block of the ten
         self.assertEqual(verdict["families"]["loris"]["harm"]["valid_blocks"], 1)
         self.assertEqual(verdict["bans_by_arm"]["M_pc_loris"], {"attack": 6})
         idx = index(self.root)
         self.assertEqual([(x["arm"], x["valid"]) for x in idx], [(a, True) for a, _r in res])
 
     def test_the_runner_keeps_off_the_servers_and_the_daemons_cpus(self):
-        """Review T-050 T050-17: pinned before it starts anything, and recorded."""
+        """Pinned before it starts anything, and recorded."""
         host = F.FakeHost()
         block = self.block("smoke", 9101, arms=["C"], label="pin", sources={"loris": 0, "post": 0})
         R.run_block(host, block)
-        self.assertEqual(host.commands[0], ("", ("pin", "3-6"), ""))                                     # D-073 (4)
+        self.assertEqual(host.commands[0], ("", ("pin", "3-6"), ""))
         self.assertEqual(block["runs"][0]["provenance"]["pins"]["runner"], "3-6")
         self.assertEqual((R.PINS["runner"], R.PINS["attack"], R.PINS["benign"], R.PINS["server"], R.PINS["daemon"]),
                          ("3-6", "3-6", "7", "0-1", "2"))
@@ -801,7 +1083,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(len(index(self.root)), 18)
         self.assertEqual({x["attempt"] for x in index(self.root)}, {1, 2})
         out = os.path.join(self.root, "runs.jsonl")
-        R.summarize_root(self.root, R.PLACEHOLDER, out, dry_run=True)                       # D-035 (V-03): every attempt, valid or not
+        R.summarize_root(self.root, R.PLACEHOLDER, out, dry_run=True)                       # every attempt, valid or not
         with open(out, encoding="utf-8") as fh:
             records = [json.loads(line) for line in fh]
         self.assertEqual(sorted((r["attempt"], r["arm"]) for r in records),
@@ -841,7 +1123,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertTrue(any("exited with code 3" in r for r in res["reasons"]), res["reasons"])
 
     def test_the_rule_must_poll_at_least_every_10_s(self):
-        """D-035 (V-08): an M_pc (or validation) run whose rule logged no poll for more than 10 s is invalid."""
+        """An M_pc (or validation) run whose rule logged no poll for more than 10 s is invalid."""
         self.assertEqual(R.SLOW_PC_POLL_GAP_S, 10.0)
         for every, ok in ((5.0, True), (9.5, True), (10.5, False), (15.0, False)):
             run = self.one_run(f"poll_{every}", "campaign", 3105, "M_pc_post", thresholds=POINT)
@@ -899,7 +1181,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_an_unhealthy_control_is_judged_when_the_records_are_made(self):
-        """D-046: every request fails in this fake run. Its C is sound as a run and is not healthy."""
+        """Every request fails in this fake run. Its C is sound as a run and is not healthy."""
         res = dict(R.run_block(F.FakeHost(harm=lambda _t: True, modelled_attackers=1),
                                self.block("campaign", 3107, thresholds=POINT)))
         self.assertTrue(res["C"]["ok"], res["C"]["reasons"])
@@ -916,7 +1198,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_a_mid_life_stall_leaves_a_reason_in_run_json(self):
-        """Review T-050, post-verdict: a generator's end is absolute, so a stall at 100 s only lost views, booked in Q with no reason."""
+        """From the post-verdict review: a generator's end is absolute, so a stall at 100 s only lost views, booked in Q with no reason."""
         run = self.one_run("stall", "campaign", 3106, "C", thresholds=POINT)
         device = next(e for e in run["entities"] if e["kind_or_family"] == "tpcw_browsing")
         res = R.execute_run(F.FakeHost(gen_stall={device["address"]: (100.0, 31.2)}), run)
@@ -955,7 +1237,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(R.STALL_BOUND_S, R.STOP_GRACE_S)
 
     def test_nginx_starts_with_no_pipe_for_its_daemon_to_hold(self):
-        """Review T-057 T057-01: on this VM's nginx a start run to completion with its output captured comes back only at the 120-s timeout,
+        """On this VM's nginx a start run to completion with its output captured comes back only at the 120-s timeout,
         so a runner that does that gets "nginx did not start" in every run, and the old fake answered it at once with 0."""
         host = F.FakeHost()
         self.assertEqual(tuple(host.run(["taskset", "-c", "0-1", "nginx", "-c", "x.conf"], ns="server_ns"))[:3], (-1, "", "timeout"))
@@ -977,7 +1259,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertRegex(res["reasons"][0], r"^nginx did not start: .* did not return within 10 s")
 
     def test_a_failed_alias_or_netem_makes_the_run_invalid_and_names_the_step(self):
-        """Review T-057 T057-03: an alias that was not added read as harm, and a netem that failed left a slow uploader fast, silently."""
+        """An alias that was not added read as harm, and a netem that failed left a slow uploader fast, silently."""
         for name, kw, want in (("alias", {"ip_batch_fails": True}, r"^ip -batch in p4n\d+_\S+ exited 2: RTNETLINK answers: File exists$"),
                                ("netem", {"netem_fails": True}, r"^netem in p4n\d+_\S+ exited 2: Error: Specified qdisc not found\.$")):
             run = self.one_run(name, "campaign", 3106, "U_post", thresholds=POINT)
@@ -991,7 +1273,7 @@ class ExecuteTest(unittest.TestCase):
                 self.assertEqual(json.load(fh)["checks"]["reasons"], res["reasons"])
 
     def test_the_timer_gate_goes_before_a_run_and_its_probes_are_recorded(self):
-        """Review T-057 T057-06: a host stall of the kind HG and P1 refuse reached P4's clients unprobed."""
+        """A host stall of the kind HG and P1 refuse reached P4's clients unprobed."""
         run = self.one_run("timer", "campaign", 3106, "C", thresholds=POINT)
         with open(R.PLACEHOLDER, encoding="utf-8") as fh:
             self.assertEqual(run["timer_limit_ms"], json.load(fh)["validity"]["timer_p99_ms"])
@@ -1023,7 +1305,7 @@ class ExecuteTest(unittest.TestCase):
             self.assertEqual([p["passed"] for p in json.load(fh)["timer"]["timer_probes"]], [False, False, True])
 
     def test_ctrl_c_takes_the_testbed_down_and_says_so(self):
-        """Review T-057 T057-07: only Exception was caught, so an interrupt left namespaces, nginx, gunicorn, the daemon and XDP up."""
+        """Only Exception was caught, so an interrupt left namespaces, nginx, gunicorn, the daemon and XDP up."""
         run = self.one_run("ctrl_c", "campaign", 3106, "M_pc_post", thresholds=POINT)
         host = F.FakeHost(interrupt_at=100.0, modelled_attackers=1)
         with self.assertRaises(KeyboardInterrupt):
@@ -1036,7 +1318,7 @@ class ExecuteTest(unittest.TestCase):
         with open(os.path.join(run["out"], "run.json"), encoding="utf-8") as fh:
             meta = json.load(fh)
         self.assertEqual(meta["checks"]["reasons"], ["the run was interrupted (signal 15)"])
-        self.assertIsNotNone(meta["stall"], "review T-063 T063-08: the run reached its traffic, and its record says so")
+        self.assertIsNotNone(meta["stall"], "the run reached its traffic, and its record says so")
         self.assertIsNotNone(meta["attack"])
         with open(os.path.join(run["out"], "manifest.json"), encoding="utf-8") as fh:
             self.assertIsNotNone(json.load(fh)["timeline"]["t0_wall"])
@@ -1057,7 +1339,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertIn("the testbed is down", err.getvalue())
 
     def test_a_second_ctrl_c_does_not_cut_the_teardown_short(self):
-        """Review T-063 T063-02: a second interrupt during the orderly stop left the testbed standing; HG shields that stretch."""
+        """A second interrupt during the orderly stop left the testbed standing; HG shields that stretch."""
         run = self.one_run("twice", "campaign", 3106, "M_pc_post", thresholds=POINT)
         host = F.FakeHost(interrupt_at=100.0, interrupt_again=True, modelled_attackers=1)
         with self.assertRaisesRegex(KeyboardInterrupt, r"^signal 15$"):
@@ -1070,7 +1352,7 @@ class ExecuteTest(unittest.TestCase):
             self.assertEqual(json.load(fh)["checks"]["reasons"], ["the run was interrupted (signal 15)"])
 
     def test_a_ctrl_c_during_an_ordinary_stop_stops_the_block_after_a_shielded_teardown(self):
-        """D-068 (review T-067 T067-01): the ordinary finish was shielded too, and RealHost's shield drops a signal, so a Ctrl-C, TERM or HUP in any
+        """The ordinary finish was shielded too, and RealHost's shield drops a signal, so a Ctrl-C, TERM or HUP in any
         run's stop phase was lost and the block went on. Now it reaches the handler, whose shielded pass repeats the stop and the teardown."""
         run = self.one_run("once", "campaign", 3106, "C", thresholds=POINT)
         host = F.FakeHost(interrupt_again=True)
@@ -1104,7 +1386,7 @@ class ExecuteTest(unittest.TestCase):
         handlers.assert_called_once()
 
     def test_a_generators_stderr_stays_with_the_run(self):
-        """Review T-057 T057-07: it went to /dev/null, so a failing generator's reason was only its exit code."""
+        """It went to /dev/null, so a failing generator's reason was only its exit code."""
         run = self.one_run("gen_stderr", "campaign", 3106, "C", thresholds=POINT)
         bad = next(e for e in run["entities"] if e["kind_or_family"] == "uploader")
         res = R.execute_run(F.FakeHost(gen_fails=[bad["address"]]), run)
@@ -1114,7 +1396,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(names, [bad["entity_id"].replace(":", "_") + ".log"], "the empty ones are gone")
 
     def test_a_log_rotated_in_mid_run_makes_the_run_invalid(self):
-        """Review T-057 T057-09: the daily timer, in a campaign of hours: `mv` then takes only the part after it, and the daemon loses what came between."""
+        """The daily timer, in a campaign of hours: `mv` then takes only the part after it, and the daemon loses what came between."""
         run = self.one_run("rotated", "campaign", 3106, "M_def_post", thresholds=POINT)
         res = R.execute_run(F.FakeHost(logs_rotate_at=100.0, modelled_attackers=1), run)
         self.assertTrue(any("l7_capture.log was replaced or removed during the run (inode 1" in r for r in res["reasons"]), res["reasons"])
@@ -1123,7 +1405,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(R.execute_run(F.FakeHost(modelled_attackers=1), run)["reasons"], [])
 
     def test_a_rotation_before_the_traffic_or_after_the_loop_is_seen(self):
-        """Review T-063 T063-07: the stats were taken at t0 and at the loop's end, blind to the daemon's readiness wait and to the generators' and
+        """The stats were taken at t0 and at the loop's end, blind to the daemon's readiness wait and to the generators' and
         the daemon's stop before the logs move."""
         run = self.one_run("before", "campaign", 3106, "M_def_post", thresholds=POINT)
         res = R.execute_run(F.FakeHost(logs_rotate_at_clock=1.0, modelled_attackers=1), run)
@@ -1135,7 +1417,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(sorted(R.log_stats(F.FakeHost(), ["/a", "/b"])), ["/a", "/b"])
 
     def test_gunicorn_dying_in_mid_run_makes_the_run_invalid(self):
-        """D-063: a dead backend read as harm: the run went on, every request failed, and run.json said nothing."""
+        """A dead backend read as harm: the run went on, every request failed, and run.json said nothing."""
         for arm in ("U_post", "C"):
             run = self.one_run(f"dies_{arm}", "campaign", 3106, arm, thresholds=POINT)
             res = R.execute_run(F.FakeHost(gunicorn_dies=(100.0, 1, ""), modelled_attackers=1), run)
@@ -1163,7 +1445,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(R.execute_run(F.FakeHost(), run)["reasons"], [])
 
     def test_a_refused_master_never_serves(self):
-        """D-063 (2): the record refused in gunicorn's master: named at once, with no traffic, no daemon and no 30-s wait."""
+        """The record refused in gunicorn's master: named at once, with no traffic, no daemon and no 30-s wait."""
         run = self.one_run("refused", "campaign", 3106, "M_pc_post", thresholds=POINT)
         host = F.FakeHost(gunicorn_refuses="[INFO] Starting gunicorn 26.2.0\nCalibrationError: C0: 0.005 ms against 0.05 ms frozen\n")
         res = R.execute_run(host, run)
@@ -1174,7 +1456,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(run["out"], "stub_status.jsonl")))
 
     def test_nginx_gone_at_the_runs_end_makes_the_run_invalid(self):
-        """stub_status records its errors and judges nothing (D-050), so a dead nginx said nothing either."""
+        """stub_status records its errors and judges nothing, so a dead nginx said nothing either."""
         run = self.one_run("nginx", "campaign", 3106, "U_post", thresholds=POINT)
         res = R.execute_run(F.FakeHost(nginx_gone=True, modelled_attackers=1), run)
         self.assertEqual(res["reasons"], ["nginx was not running at the run's end: its quit exited 1"])
@@ -1226,7 +1508,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(OUT.outcome(records, dry_run=True)["largest_view_slip"]["view_slip_s"], max(r["view_slip_s"] for r in records))
 
     def test_a_run_record_says_why_it_is_invalid(self):
-        """Review T-050 T050-16: the outcome names what emptied the comparison with M_def."""
+        """The outcome names what emptied the comparison with M_def."""
         block = self.block("campaign", 3101, thresholds=POINT, arms=["C", "M_def_loris"])
         pool = next(e["address"] for e in block["runs"][0]["entities"] if e["kind_or_family"] == "cgnat_browsers")
         R.run_block(F.FakeHost(gen_late={pool: 30.0}, modelled_attackers=1), block)
@@ -1239,7 +1521,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertIn("was still running 10 s after its end", OUT.outcome(list(by.values()), dry_run=True)["invalid_runs"][0]["reasons"][0])
 
     def test_a_generator_late_past_the_grace_makes_the_run_invalid(self):
-        """Why review T-047 P-01 blocked P4-S: this is what a slow uploader that outlives its duration did to every run."""
+        """Why the offline review blocked the smoke run: this is what a slow uploader that outlives its duration did to every run."""
         run = self.one_run("late")
         slow = next(e["address"] for e in run["entities"] if e["kind_or_family"] == "slow_uploader")
         res = R.execute_run(F.FakeHost(gen_late={slow: 30.0}), run)
@@ -1249,7 +1531,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_stub_status_is_recorded_and_judges_nothing(self):
-        """D-050 (review T-047 P-02): exhausted slots are the harm, so a stub that stops answering is data, not invalidity."""
+        """Exhausted slots are the harm, so a stub that stops answering is data, not invalidity."""
         host = F.FakeHost(stub_fails=(30.0, 240.0), modelled_attackers=1)
         run = self.one_run("stub", "campaign", 3106, "U_loris", thresholds=POINT)
         res = R.execute_run(host, run)
@@ -1273,7 +1555,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_a_run_whose_runner_dies_still_counts(self):
-        """Review T-047 P-07: the index line comes before the run, so a ban in a run that died cannot be hidden by a re-run."""
+        """The index line comes before the run, so a ban in a run that died cannot be hidden by a re-run."""
         block = self.block("campaign", 3108, thresholds=POINT, arms=["M_pc_loris"])
         cgnat = next(e["address"] for e in block["runs"][0]["entities"] if e["kind_or_family"] == "cgnat_browsers")
 
@@ -1315,7 +1597,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_a_rule_that_never_reads_is_not_alive(self):
-        """Review T-047 P-05: an `ss` that always fails still logs its reports. Such a run must not read as the rule's verdict."""
+        """An `ss` that always fails still logs its reports. Such a run must not read as the rule's verdict."""
         def silence(name, fails):
             run = self.one_run(name, "campaign", 3105, "M_pc_post", thresholds=POINT)
             res = R.execute_run(F.FakeHost(ss_fails=fails, modelled_attackers=1), run)
@@ -1325,8 +1607,8 @@ class ExecuteTest(unittest.TestCase):
         self.assertFalse(silence("blind_5s", (100.0, 105.0)))
 
     def test_a_validation_run_needs_a_socket_of_each_benign_role(self):
-        """Review T-047 P-09: invalid in the runner, so the seed can be re-run; the scorer alone would be a dead end, since a re-run
-        of a valid attempt is refused (D-050)."""
+        """Invalid in the runner, so the seed can be re-run; the scorer alone would be a dead end, since a re-run
+        of a valid attempt is refused."""
         res = R.execute_run(F.FakeHost(no_socket_of={"crawler_polite"}), self.one_run("no_crawler"))
         self.assertTrue(any("no socket of crawler_polite" in r for r in res["reasons"]), res["reasons"])
         self.assertEqual(R.execute_run(F.FakeHost(), self.one_run("all_roles"))["reasons"], [])
@@ -1344,7 +1626,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_an_unreadable_ban_record_makes_the_run_invalid(self):
-        """Review T-047 P-17 (4): a garbled line could be a ban, and a missing file read as no bans in a judged attempt."""
+        """A garbled line could be a ban, and a missing file read as no bans in a judged attempt."""
         for arm in ("M_pc_loris", "M_def_post", "C_M"):
             run = self.one_run(f"garbled_{arm}", "campaign", 3106, arm, thresholds=POINT)
             res = R.execute_run(F.FakeHost(garbled_bans=True, modelled_attackers=1), run)
@@ -1386,7 +1668,7 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual({(r["block"], r["valid"], r["ban_problem"]) for r in records}, {(3108, False, None), (3109, False, None)})
 
     def test_an_attack_that_never_connected_makes_the_run_invalid(self):
-        """Review T-047 P-06: such an M_pc would pass (a) and (b), and such a U would read "not harmful"."""
+        """Such an M_pc would pass (a) and (b), and such a U would read "not harmful"."""
         for arm in ("U_loris", "M_pc_loris"):
             run = self.one_run(f"no_attack_{arm}", "campaign", 3106, arm, thresholds=POINT)
             res = R.execute_run(F.FakeHost(attack_fails=True, modelled_attackers=1), run)
@@ -1418,7 +1700,7 @@ class ExecuteTest(unittest.TestCase):
 
 
     def test_a_block_at_other_settings_is_refused(self):
-        """Review T-047 P-08: another scale, T, F, K or calibration in one campaign, or in one block's next attempt."""
+        """Another scale, T, F, K or calibration in one campaign, or in one block's next attempt."""
         host = F.FakeHost(modelled_attackers=1)
         R.run_block(host, self.block("campaign", 3101, thresholds=POINT, arms=["C"]))
         other = os.path.join(self.root, "other.json")

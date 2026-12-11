@@ -43,7 +43,7 @@ class FrozenFileTest(unittest.TestCase):
                                            "Search Request", "Order Inquiry"})
 
     def test_the_review_rules_hold(self):
-        # T-018 review: the Search Request form page is not /search; the Order group is not /export
+        # the review of the mapping: the Search Request form page is not /search; the Order group is not /export
         r = P.routes()
         self.assertEqual(r["Search Request"][0], "page")
         self.assertEqual([s for s, v in r.items() if v == ("inpage", "search")], ["Search Results"])
@@ -113,7 +113,7 @@ class FrozenFileTest(unittest.TestCase):
         self.assertIn("every role", a["benign"])
 
     def test_lifetimes_d034(self):
-        # T038-01, re-registered 2026-10-31 under D-034: one lifetime law for every key unit of either role
+        # re-registered 2026-10-31: one lifetime law for every key unit of either role
         life = P.load()["arrivals"]["lifetimes"]
         self.assertTrue(life["label"].startswith("re-registered 2026-10-31 under D-034"))
         self.assertIn("2026-10-31T12:10:57Z", life["label"])
@@ -142,7 +142,7 @@ class FrozenFileTest(unittest.TestCase):
         self.assertIn("each plan user of a benign entity (a session", a["key_units_v2"])
 
     def test_the_report_only_readings_d040(self):
-        # T042-F01 and F03, registered 2026-10-31 under D-040: report-only, never a refusal
+        # registered 2026-10-31: report-only, never a refusal
         r = P.load()["arrivals"]["age_check"]["report_v3"]
         self.assertTrue(r["label"].startswith("registered 2026-10-31 under D-040"))
         self.assertIn("report-only, never a refusal", r["label"])

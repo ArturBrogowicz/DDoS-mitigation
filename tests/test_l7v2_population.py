@@ -20,7 +20,7 @@ import l7_dataset as D
 
 GATE = (0, 1)
 # a frozen record with the placeholder's numbers (tests/calibration_fixtures.frozen), so the plans keep their rates;
-# the knees name it (T-030 L7V2-08)
+# the knees name it
 FROZEN = calibration_fixtures.frozen()
 FROZEN_KNEES = {"status": "frozen", "C2": 4.0, "C3a": 1.0, "C3b": 100, "record_sha256": FROZEN["sha256"]}
 _TMP = tempfile.TemporaryDirectory()
@@ -38,7 +38,7 @@ _PLANS = {}
 
 
 class ValidationSeedsTest(unittest.TestCase):
-    """D-052: the new validation seeds pass the plan's own checks, the frozen age limits among them (a refused seed is reported, never redrawn)."""
+    """The new validation seeds pass the plan's own checks, the frozen age limits among them (a refused seed is reported, never redrawn)."""
 
     def test_2003_and_2004_are_val_seeds_and_their_plans_pass(self):
         for seed in (2003, 2004):
@@ -109,7 +109,7 @@ class TrainingPlanTest(unittest.TestCase):
             plan(1001, "train", knees={"status": "frozen", "C2": None})
 
     def test_knees_are_bound_to_a_frozen_record(self):
-        # T-030 L7V2-08: the knees name the record they were measured on, and a training, validation or evaluation
+        # the knees name the record they were measured on, and a training, validation or evaluation
         # plan runs on that record, frozen
         other = calibration_fixtures.frozen(created="2026-10-25T08:00:00Z")
         self.assertNotEqual(other["sha256"], FROZEN["sha256"])
@@ -144,7 +144,7 @@ class TrainingPlanTest(unittest.TestCase):
         self.assertEqual({e["params"]["route"] for e in p["entities"] if e["kind_or_family"] in ("C2", "C3a")}, {"C3"})
 
     def test_c3a_gaps_follow_its_own_knee_up_to_twice_p1_s_pace(self):
-        """D-076: page gaps divided by f = (m x K x S / per-source cost) / n, at most 2."""
+        """Page gaps divided by f = (m x K x S / per-source cost) / n, at most 2."""
         p = Cache.get(1001, "train")
         rec, _, _ = l7_backend.load_record(FROZEN_PATH)
         s, c = CAL.spare_capacity(rec), rec["route_costs_ms"]
@@ -155,7 +155,7 @@ class TrainingPlanTest(unittest.TestCase):
             self.assertEqual(e["params"]["page_gap_s"], [round(2.0 / round(f, 4), 3), round(8.0 / round(f, 4), 3)])
 
     def test_each_core_family_is_sized_from_its_own_knee_and_the_plan_says_how_far(self):
-        """D-076 (ml/p3_sizing_prereg.json): target m x K; C2 reaches it; C3a by its pace, capped; C3b by count, its shortfall recorded."""
+        """(ml/p3_sizing_prereg.json) Target m x K; C2 reaches it; C3a by its pace, capped; C3b by count, its shortfall recorded."""
         p = Cache.get(1001, "train")
         got = p["intensity"]["phases"]
         m = {ph["name"]: ph["intensity"] for ph in p["timeline"]["phases"]}
@@ -176,11 +176,51 @@ class TrainingPlanTest(unittest.TestCase):
         for bad, says in (({**FROZEN_KNEES, "C3a": None}, r"have C3a = None at status 'unknown'"),
                             ({k: v for k, v in FROZEN_KNEES.items() if k != "C3b"}, r"have no C3b at status 'unknown'"),
                             ({**FROZEN_KNEES, "C3b": None, "no_knee": ["C3b"]}, r"have C3b = None at status 'unknown'"),
-                            ({**knees, "statuses": {**statuses, "C3b": "incomplete"}}, r"have C3b = None at status 'incomplete'"),
+                            ({**knees, "statuses": {**statuses, "C3b": "unknown"}}, r"have C3b = None at status 'unknown'"),
                             ({**knees, "top_tested": {"C3a": 2}}, r"have C3b = None at status 'no_knee', top tested None"),
-                            ({**knees, "statuses": {**statuses, "C3a": "no_sound_level"}}, r"have C3a = None at status 'no_sound_level'")):
+                            ({**knees, "statuses": {**statuses, "C3a": "a status of the future"}}, r"have C3a = None at status 'a status of the future'")):
             with self.subTest(knees=bad), self.assertRaisesRegex(LP.PlanError, says):
                 plan(1001, "train", knees=bad)
+
+    def test_a_family_without_a_sound_knee_takes_the_middle_rung_of_its_registered_ladder_and_is_marked(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: incomplete, not_tested and no_sound_level take the middle rung, the lower middle
+        of an even list; the knee and no_knee routes are unchanged."""
+        for status in LP.RUNG_STATUSES:
+            statuses = {"C2": status, "C3a": status, "C3b": status}
+            knees = {**FROZEN_KNEES, "C2": None, "C3a": None, "C3b": None, "statuses": statuses}
+            p = plan(1001, "train", knees=knees)
+            got = p["intensity"]["phases"]
+            with self.subTest(status=status):
+                self.assertEqual({f: (r["knee"], r["no_knee"], r["level_source"], r["knees_status"]) for f, r in got.items()},
+                                 {"C2": (4.0, False, "registered_rung", status), "C3a": (4.0, False, "registered_rung", status),
+                                  "C3b@M2": (150, False, "registered_rung", status)})
+                m = {ph["name"]: ph["intensity"] for ph in p["timeline"]["phases"]}
+                self.assertEqual((got["C2"]["target"], got["C3b@M2"]["target"]), (m["C2"] * 4.0, m["C3b"] * 150))
+                sized = {f: r for ph in p["timeline"]["phases"] for f, r in (ph.get("sizing") or {}).items()}
+                self.assertEqual(sized, got, "the timeline, which the capture's manifest keeps, carries the marking")
+        self.assertEqual([LP.registered_rung(c) for c in ("C2", "C3a", "C3b")], [4.0, 4.0, 150])
+        self.assertIsInstance(LP.registered_rung("C3b"), int)
+
+    def test_a_family_with_a_status_missing_from_the_file_is_not_tested_and_takes_the_rung(self):
+        knees = {**FROZEN_KNEES, "C3b": None, "statuses": {"C2": "knee", "C3a": "knee"}}
+        got = plan(1001, "train", knees=knees)["intensity"]["phases"]
+        self.assertEqual((got["C3b@M2"]["knee"], got["C3b@M2"]["knees_status"]), (150, "not_tested"))
+
+    def test_the_knee_and_no_knee_routes_carry_no_rung_marking(self):
+        knees = {**FROZEN_KNEES, "C3a": None, "no_knee": ["C3a"], "top_tested": {"C3a": 2}, "statuses": {"C2": "knee", "C3a": "no_knee", "C3b": "knee"}}
+        for fam, r in plan(1001, "train", knees=knees)["intensity"]["phases"].items():
+            with self.subTest(fam=fam):
+                self.assertNotIn("level_source", r)
+        self.assertEqual(LP.family_knee(knees, "C2"), (4.0, "knee"))
+        self.assertEqual(LP.family_knee(knees, "C3a"), (2, "no_knee"))
+
+    def test_a_plan_still_needs_a_frozen_knees_file_for_the_rung(self):
+        for knees in (None, {"status": "placeholder", "C2": 1.0}):
+            with self.subTest(knees=knees), self.assertRaises(LP.PlanError):
+                plan(1001, "train", knees=knees)
+        unbound = {"status": "frozen", "statuses": {"C2": "incomplete", "C3a": "incomplete", "C3b": "incomplete"}}
+        with self.assertRaisesRegex(LP.PlanError, "must name the calibration record"):
+            plan(1001, "train", knees=unbound)
 
     def test_c3a_s_pace_stops_at_twice_p1_s_and_the_rest_is_a_shortfall(self):
         got = plan(1001, "train", knees={**FROZEN_KNEES, "C3a": 8.0})["intensity"]["phases"]["C3a"]
@@ -200,7 +240,7 @@ class TrainingPlanTest(unittest.TestCase):
 class EvaluationPlanTest(unittest.TestCase):
     def test_the_eval_slot_and_the_reused_addresses(self):
         p = Cache.get(3201, "eval")
-        self.assertEqual(p["duration_s"], 1140.0, "D-034: the 120 s benign tail follows the M3 slot")
+        self.assertEqual(p["duration_s"], 1140.0, "the 120 s benign tail follows the M3 slot")
         slot = p["timeline"]["phases"][-1]
         self.assertEqual((slot["name"], slot["start_s"], slot["stop_s"]), ("C3b@M3", 780.0, 1020.0))
         self.assertEqual(p["schema"], 3)
@@ -208,7 +248,7 @@ class EvaluationPlanTest(unittest.TestCase):
         m3 = [e for e in p["entities"] if e["kind_or_family"] == "C3b@M3"]
         trained = {e["address"]: e for e in p["entities"] if e["role"] == "attack" and not e["held_out"]}
         self.assertEqual(len(m3), 50)
-        self.assertEqual(len({e["address"] for e in m3}), 50, "D-034: no two M3 bots share a donor")
+        self.assertEqual(len({e["address"] for e in m3}), 50, "no two M3 bots share a donor")
         self.assertGreater(sum(trained[e["address"]]["kind_or_family"] == "C2" for e in m3), 0, "C2 donors first")
         for e in m3:
             donor = trained[e["address"]]
@@ -272,7 +312,7 @@ class HeldOutNamesTest(unittest.TestCase):
 
 
 class KeyAgeTest(unittest.TestCase):
-    """L7V2-03: key age (first-seen time) carries no information on role in a seed's plan (ml/l7v2_prereg.json arrivals,
+    """Key age (first-seen time) carries no information on role in a seed's plan (ml/l7v2_prereg.json arrivals,
     re-registered 2026-10-31)."""
     RULE = None
 
@@ -338,7 +378,7 @@ class KeyAgeTest(unittest.TestCase):
                 self.assertLessEqual(a["held_out_lifetime_ks"], self.RULE["held_out_lifetime_ks_max"])
 
     def test_the_lifetimes_of_t038_fail_the_extended_check(self):
-        # T038-01's plans: benign keys to the capture's end, attack keys inside their slot (window-age AUC ~0.88)
+        # the plans: benign keys to the capture's end, attack keys inside their slot (window-age AUC ~0.88)
         import copy
         rows = copy.deepcopy(Cache.get(1001, "train")["entities"])
         stops = {ph["name"]: ph["stop_s"] for ph in Cache.get(1001, "train")["timeline"]["phases"]}
@@ -351,7 +391,7 @@ class KeyAgeTest(unittest.TestCase):
         self.assertTrue(a["ks"] <= self.RULE["ks_max"], "the first-seen check alone passed them")
 
     def test_the_address_and_ip_ua_age_report_d040(self):
-        # T042-F01, report-only: a benign device keeps its address and UA, so these ages still separate the roles
+        # report-only: a benign device keeps its address and UA, so these ages still separate the roles
         for p in self.plans:
             a = p["age_check"]
             self.assertTrue(a["pass"], "report-only: it refuses no plan")
@@ -364,7 +404,7 @@ class KeyAgeTest(unittest.TestCase):
                 self.assertIn("C3b@M3", r["address_age_auc_by_family"])
 
     def test_the_small_families_are_reported_d040(self):
-        # T042-F03: C3b@M1 (10 units) is exempt from rule_v2's per-family check, so it is reported
+        # C3b@M1 (10 units) is exempt from rule_v2's per-family check, so it is reported
         for p in self.plans:
             a = p["age_check"]
             self.assertNotIn("C3b@M1", a["window_age_auc_by_family"])
@@ -429,7 +469,7 @@ class SmokeUnchangedTest(unittest.TestCase):
         p = LP.build_plan("2026-11-smoke1", 9201, "pilot", "smoke")
         self.assertEqual((p["duration_s"], p["schema"], p["intensity"]), (900.0, 2, None))
         self.assertEqual(p["server"]["backend"], "legacy")
-        self.assertTrue(p["plan_set_sha256"].startswith("1de8ed88"), "T-024's smoke plan for seed 9201")
+        self.assertTrue(p["plan_set_sha256"].startswith("1de8ed88"), "the smoke plan for seed 9201")
 
 
 if __name__ == "__main__":

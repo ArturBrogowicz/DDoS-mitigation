@@ -1,4 +1,4 @@
-"""T048-10: RuleStats' per-address table of keys is bounded, in O(1) per request, and exact up to its bound. A client rotating its
+"""RuleStats' per-address table of keys is bounded, in O(1) per request, and exact up to its bound. A client rotating its
 cookie used to make every request O(n) once above 4,096 keys inside the lookback. Offline."""
 import os
 import random

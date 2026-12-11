@@ -1,17 +1,17 @@
-"""The P1 runner's nginx configurations for L7 v2 (ledger D-028; review T-030 L7V2-09; docs/L7V2_DESIGN.md 8.4, 9.2).
+"""The P1 runner's nginx configurations for L7 v2 (docs/L7V2_DESIGN.md 8.4, 9.2).
 
 Pure functions over the text of the tracked confs: a run renders its own copies and never edits the tracked files.
 nginx_unprotected.conf is pinned by the harm benchmark (its sha256 is in the executor's golden plans and in a frozen
 calibration record's host block), so it stays as it is, and so does nginx.conf.
   * unprotected(text): nginx_unprotected.conf for the C, C' and U runs, with the three L7 v2 log fields nginx.conf's
     l7json already has (ref, sid, sid_set) added after ua, in the same lines, so every arm of a block logs the same
-    schema (L7V2-09: without them the U runs would key (IP, UA) and miss the referrer features).
+    schema (without them the U runs would key (IP, UA) and miss the referrer features).
   * protected(text, run_dir): nginx.conf for the M arms, with the enforcing arm's level 1 (9.2): in the http block,
     `map "$remote_addr|$http_user_agent|$cookie_sid" $l7_deny { default 0; include <run_dir>/deny.map; }` and the map
     hash sizes the deny map's keys need; in the server block, `if ($l7_deny) { return 429; }`. A server-level `if`
     with `return` runs in the server rewrite phase, before any location and before limit_req, and the 429 is still
     logged, which is how the arm sees that a denied key keeps sending (l7_enforce, level 2).
-  * protected(text, run_dir, key_map=True): the same plus R*'s second map (T-025e), which denies every session of an
+  * protected(text, run_dir, key_map=True): the same plus R*'s second map, which denies every session of an
     (IP, UA) key: `map "$remote_addr|$http_user_agent" $l7_deny_key { default 0; include <run_dir>/deny_key.map; }` and
     `if ($l7_deny_key) { return 429; }`. Without key_map the text is as it was.
 Every insertion point must occur exactly once, or the text is refused (ConfError), as capture_l7.render_l7_sink and
@@ -25,8 +25,8 @@ increase map_hash_bucket_size"; an element needs 8 + align(len + 2, 8) + 8 bytes
 nginx 1.28.3), and the default bucket is one cache line (64 bytes here): a testbed browser's key (about 150 bytes)
 would already not fit. MAP_HASH_BUCKET_SIZE covers the longest key the writer allows (305 bytes, l7_denymap), and
 MAP_HASH_MAX_SIZE lets nginx find a hash for 2,000 such keys; a port of nginx's size search over 2,000 realistic and
-2,000 worst-case keys finds sizes 671 and 4,378 (tasks/T-025c/artifacts/hash_sim). [NOT RUN: `nginx -t` of a rendered
-copy with a full map is in the smoke packet.]
+2,000 worst-case keys finds sizes 671 and 4,378 (a simulation outside the repository). Not run here: `nginx -t` of a rendered
+copy with a full map is part of the smoke run.
 """
 import os
 import re
@@ -63,7 +63,7 @@ def _one(pattern, text, what):
 
 
 def unprotected(text):
-    """nginx_unprotected.conf's text with ref, sid and sid_set logged in its l7json, after ua (D-028)."""
+    """nginx_unprotected.conf's text with ref, sid and sid_set logged in its l7json, after ua."""
     block = _one(L7JSON, text, "l7json log_format")
     if "$http_referer" in block.group(1) or "$cookie_sid" in block.group(1):
         raise ConfError("nginx configuration: the l7json format already logs the L7 v2 fields")

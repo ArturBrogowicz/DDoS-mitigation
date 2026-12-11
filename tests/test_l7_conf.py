@@ -1,4 +1,4 @@
-"""The P1 runner's conf rendering (l7_conf.py; ledger D-028, review T-030 L7V2-09): a run's own copy of
+"""The P1 runner's conf rendering (l7_conf.py): a run's own copy of
 nginx_unprotected.conf logs the L7 v2 fields, a run's own copy of nginx.conf carries the deny map and its 429, and
 the tracked confs are never changed. Static: no nginx is started."""
 import hashlib

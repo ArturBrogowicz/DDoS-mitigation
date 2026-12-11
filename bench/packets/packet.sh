@@ -10,13 +10,13 @@
 # HS1_MEDIANS=FILE; origin; capacity), R2a, R2b,
 # R2c (one family's ladder each), R3 (the
 # reference), R4 (the confirmation, a later window), P2-1 (the smoke runs of HG4 at twice the new knee), P2-2 (the MVP campaign; it
-# takes two or three packets). Stop it with `sudo kill -TERM` of the pid the terminal prints, the detached stage's (T-115 H-2; the stage
-# runs as root, so a kill without sudo is refused: T-117 N-1): the stage passes the TERM to the step's process, waits for it to end (the
+# takes two or three packets). Stop it with `sudo kill -TERM` of the pid the terminal prints, the detached stage's (the stage
+# runs as root, so a kill without sudo is refused): the stage passes the TERM to the step's process, waits for it to end (the
 # step's own teardown takes the testbed down), starts no further step, and still writes the tar, its sha256 and the summary ("stopped by
 # TERM" when the step ended on it); the same command resumes. No run starts after 85 min; the packet can end about 3 h after its start
-# at worst (PACKET_MIN below, T-117 N-2). (The step runs as `cmd &` in a
+# at worst (PACKET_MIN below). (The step runs as `cmd &` in a
 # non-interactive bash, which starts it with SIGINT ignored; each Python main puts the default handler back, so an INT to the step's
-# process stops it too, but TERM to the stage is the documented stop: T-105 F3.)
+# process stops it too, but TERM to the stage is the documented stop.)
 set -euo pipefail
 
 SELF=$(realpath "$0")
@@ -49,14 +49,14 @@ case "$SESSION" in /*) ;; *) echo "packet.sh: --session takes an absolute path (
 case "$CAMPAIGN" in /*) ;; *) echo "packet.sh: --campaign takes an absolute path (the stage runs from the repository's root), got '$CAMPAIGN'" >&2; exit 2;; esac
 
 BUDGET_MIN=85                       # no run starts after 85 min (--stop-after the minutes left, K6)
-# How late the packet can end (T-117 N-2): a run that starts just before 85 min may be the first run of its step, which takes the full gate
+# How late the packet can end: a run that starts just before 85 min may be the first run of its step, which takes the full gate
 # (uptime and load up to --wait-gate 30 min, then the timer gate up to 30 min more), then runs (2-5 min), and if it is host-invalid the
 # hold after it takes up to 30 min before the budget is checked again: 85 + 30 + 30 + 5 + 30 = 180 min, about 3 h. The pre-checks look
 # for timers due within it plus 10 min.
 PACKET_MIN=180
-PY="./venv/bin/python -B"           # root writes no bytecode into the repository (T-105 F10); its children inherit this:
+PY="./venv/bin/python -B"           # root writes no bytecode into the repository; its children inherit this:
 export PYTHONDONTWRITEBYTECODE=1
-# R1's paired check of the two probe contexts, P-1 (prereg 5.3; T-105 F8, T-115 M-1; K20b, a candidate until the user approves P-1): the
+# R1's paired check of the two probe contexts, P-1 (prereg 5.3; K20b, a candidate until the user approves P-1): the
 # user runs it right before R1, and the packet refuses R1 unless its paired.json says go on, from this boot, at most 30 min old
 PAIRED="P-1 (prereg 5.3), run by the user right before R1: bench/vm/paired_check.py run OUT_DIR --medians FILE (HS1's context A in sbx as uid 1000, the hold's context B as root, CPU 0 then 1, A B B A; D = the mean of B/A - 1 over the CPUs and C3, C5). R1 starts only if OUT_DIR/paired.json has schema paired-check/1, exit 0 (|D| <= 5 %, every probe read), this boot's boot_id, a judged_utc at most 30 min before the packet starts and an uptime_s_at_start (written by run, not by a later judge) (--paired OUT_DIR); otherwise packet.sh refuses, exit 2, before the hold and the pre-checks, and the user decides"
 
@@ -172,14 +172,14 @@ fi
 # --- the stage's functions (tests/test_packets.py StageStopTest runs this block with stand-in steps) ------------------------------------
 
 # the minutes of the packet's budget left at NOW for a packet that began at START (epoch seconds), to the hundredth, rounded down:
-# never more than is left (T-105 F15); nothing (status 1) when less than a minute is
+# never more than is left; nothing (status 1) when less than a minute is
 budget_left() {
   local left_s=$(( BUDGET_MIN * 60 - ( $2 - $1 ) ))
   [ "$left_s" -ge 60 ] || return 1
   printf '%d.%02d\n' $(( left_s / 60 )) $(( left_s % 60 * 100 / 60 ))
 }
 
-# kill -TERM of the stage stops the packet (T-115 H-2): the trap passes the TERM to the step's process, whose own handler takes the
+# kill -TERM of the stage stops the packet: the trap passes the TERM to the step's process, whose own handler takes the
 # testbed down (the executor's teardown), and the stage waits for it to end, starts no further step, and still writes the tar, its
 # sha256 and the summary. A TERM between two steps starts no further step. (INT is trapped too, but the stage starts with SIGINT
 # ignored, as every `&` of a non-interactive bash does, and bash cannot trap a signal that was ignored at its entry: TERM is the stop.)
@@ -211,7 +211,7 @@ step_wait() {
 
 # the detached stage: the steps in turn with the budget left, then the tar of the outputs, its sha256 and the one-line summary at the
 # end of the log; its exit code is the last step's (128 + the signal's number for a stop that found no step running). The states:
-# done 0, paused 4 (the budget), host unfit 5, not frozen 7 (a step's own rule, calibrate.py's StepRuleStop: T-115 H-1), stopped
+# done 0, paused 4 (the budget), host unfit 5, not frozen 7 (a step's own rule, calibrate.py's StepRuleStop), stopped
 # otherwise (2: a refusal of the host or the environment, a run unsound twice or a defect; 1, 3, 130 and others)
 stage() {
   local start stamp mark code=0 line left cmd stopped out tar made invalid state note="" i n
@@ -255,7 +255,7 @@ stage() {
   made=$( { find "$out" -name DONE -newer "$mark" -not -path '*hostinvalid*' 2>/dev/null || true; } | wc -l)
   invalid=$( { find "$out" -maxdepth 6 -type d -name '*.hostinvalid*' -newer "$mark" 2>/dev/null || true; } | wc -l)
   case "$code" in 0) state=done;; 4) state=paused;; 5) state="host unfit";; 7) state="not frozen";; *) state=stopped;; esac
-  if [ -n "$stopped" ]; then              # "stopped by TERM" only when the step ended on it (T-117 L-1): a TERM that came in the
+  if [ -n "$stopped" ]; then              # "stopped by TERM" only when the step ended on it: a TERM that came in the
     case "$code" in                       # executor's shielded teardown is ignored there, and the step may end otherwise
       130|143) state="stopped by $stopped";;
       *) note=" (a $stopped was received and forwarded; the step was not interrupted: send it again)";;

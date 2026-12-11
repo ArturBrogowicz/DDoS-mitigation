@@ -18,6 +18,7 @@ for _p in (REPO, os.path.join(REPO, "ml"), os.path.join(REPO, "eval"), os.path.j
            os.path.join(REPO, "bench")):
     sys.path.insert(0, _p)
 import calibration_fixtures as CF
+import harm_gate as HG
 import l7_gen
 import l7v2_harm as H
 
@@ -80,14 +81,14 @@ def write_run(run_dir, role, klass, seed, harm=0.0, server_harm=None, ok=True, d
                   fh)
 
 
-def write_block(root, block, cal, harm, attempt=1, **kw):
+def write_block(root, block, cal, harm, attempt=1, control=None, **kw):
     d = os.path.join(root, f"b{block:02d}a{attempt}")
     os.makedirs(d)
     seed = 3000 + block
     with open(os.path.join(d, "block.json"), "w") as fh:
         json.dump({"block": block, "attempt": attempt, "seed": seed, "calibration_sha256": cal["sha256"],
                    "timeline": TIMELINE, "order": ["C", "Cp", "U_C3b"]}, fh)
-    write_run(os.path.join(d, "C"), "control", None, seed)
+    write_run(os.path.join(d, "C"), "control", None, seed, **(control or {}))
     write_run(os.path.join(d, "Cp"), "placebo", None, seed)
     write_run(os.path.join(d, "U_C3b"), "attack", "C3b", seed, harm=harm, **kw)
     return d
@@ -123,7 +124,7 @@ class NeverSentTest(unittest.TestCase):
         self.assertEqual(never(out), [(2, "C0", 1020.02), (2, "C3", 1020.02)])
 
     def test_a_stall_in_mid_life_shows_as_a_view_slip(self):
-        """T050-11: a generator's sleep of 31 s loses views, with no reason in run.json; its slip names it."""
+        """A generator's sleep of 31 s loses views, with no reason in run.json; its slip names it."""
         rows = [row(0, 1000.0, "C1"), row(0, 1000.0, "C0"), row(1, 1010.01), row(2, 1051.5, "C3"), row(2, 1051.6, "C0")]
         slips = []
         H.with_never_sent(rows, PLANNED, 1000.0, (1015.0, 1025.0), after_s=10.0, slips=slips)
@@ -151,7 +152,7 @@ PACED = {"api_bulk": {"entity_id": "x:1:1", "kind_or_family": "api_bulk", "clien
 
 
 def closed_loop(planned, load_s, stall_view=None, stall_s=11.0, stop_after=None):
-    """The reviewer's probes (T-030 P7, probe_paced): a closed-loop device whose every view or request takes load_s (one
+    """The reviewer's probes (probe_paced): a closed-loop device whose every view or request takes load_s (one
     view stall_s), each next one starting at the previous completion plus its pause; it sends nothing after view
     stop_after."""
     rows, lag = [], 0.0
@@ -290,8 +291,116 @@ class BlockTest(unittest.TestCase):
         self.assertTrue(dry["dry_run"])
 
 
+def server_figure(q, classes):
+    """A run's server-side figure as server_q returns it: `classes` is {class: (n, ok)}."""
+    return {"requests": sum(n for n, _ in classes.values()), "ok": sum(k for _, k in classes.values()), "Q": q,
+            "by_class": {c: {"n": n, "ok": k, "Q": 100.0 * k / n} for c, (n, k) in classes.items()}}
+
+
+class ServerSideHealthTest(unittest.TestCase):
+    """P1's control health is judged on nginx's own figures (ml/p1_prereg_4.json server_q_min, control_health.class_floor_from_n,
+    ml/p1_prereg.json halving.health.class_q_min); the client-side figures are reported and judge nothing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.frozen = CF.frozen()
+
+    def test_the_server_figure_holds_each_class_s_count_ok_and_q(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = write_block(root, 1, self.frozen, 0.5)
+            got = H.assess_run(os.path.join(d, "U_C3b"), self.frozen, TIMELINE)["server"]
+        by_class = got["by_class"]
+        self.assertEqual(sorted(by_class), ["C0", "C1"])
+        self.assertEqual((sum(c["n"] for c in by_class.values()), sum(c["ok"] for c in by_class.values())), (got["requests"], got["ok"]))
+        for c in by_class.values():
+            self.assertEqual(sorted(c), ["Q", "n", "ok"])
+            self.assertAlmostEqual(c["Q"], 100.0 * c["ok"] / c["n"])
+        self.assertLess(got["Q"], 90.0)
+        self.assertTrue(any(c["ok"] < c["n"] for c in by_class.values()))
+
+    def test_the_thresholds_are_the_registered_ones(self):
+        import p1_traffic as PT
+        self.assertEqual(H.CONTROL_CLASS_Q_MIN, PT.prereg()["halving"]["health"]["class_q_min"])
+        self.assertEqual(H.CONTROL_CLASS_Q_MIN, 95.0)
+        self.assertEqual(H.CONTROL_CLASS_MIN_N, PT.prereg_4()["control_health"]["class_floor_from_n"])
+        self.assertEqual(H.server_q_min(), PT.prereg_4()["halving"]["server_q_min"])
+        self.assertEqual(H.server_q_min(), 99.0)
+
+    def test_a_healthy_server_figure_gives_no_reason(self):
+        for q, classes in ((100.0, {"C0": (6268, 6268), "C5": (3, 3)}), (99.0, {"C0": (100, 99)}),
+                           (99.5, {"C0": (20, 19), "C1": (775, 775)})):
+            with self.subTest(q=q):
+                reasons, _small = H.control_health(server_figure(q, classes), self.frozen)
+                self.assertEqual(reasons, [])
+
+    def test_the_overall_q_is_judged_at_server_q_min_inclusive(self):
+        reasons, _ = H.control_health(server_figure(98.9, {"C0": (1000, 989)}), self.frozen)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("server-side Q(C) is 98.90 %", reasons[0])
+
+    def test_a_class_is_judged_from_20_server_side_requests_at_95_inclusive(self):
+        reasons, small = H.control_health(server_figure(99.5, {"C0": (20, 18), "C1": (1000, 1000)}), self.frozen)
+        self.assertEqual((len(reasons), small), (1, {}))
+        self.assertIn("C0", reasons[0])
+        self.assertEqual(H.control_health(server_figure(99.5, {"C0": (20, 19)}), self.frozen), ([], {}))
+        reasons, small = H.control_health(server_figure(99.5, {"C0": (1000, 1000), "C5": (19, 10)}), self.frozen)
+        self.assertEqual((reasons, small), ([], {"C5": {"n": 19, "ok": 10, "Q": 100.0 * 10 / 19}}))
+
+    def test_no_server_figure_is_not_healthy(self):
+        for figure in (None, {"requests": 0, "ok": 0, "Q": None, "by_class": {}}):
+            with self.subTest(figure=figure):
+                reasons, _small = H.control_health(figure, self.frozen)
+                self.assertEqual(len(reasons), 1)
+                self.assertIn("no server-side figure", reasons[0])
+
+    def test_the_client_side_judge_is_kept_for_the_report_and_is_the_old_one(self):
+        m = {"Q": 99.5, "by_class": {"C5": {"n": 20, "ok": 18, "Q": 90.0, "p95_s": 0.1}, "C1": {"n": 5, "ok": 4, "Q": 80.0, "p95_s": 0.1}}}
+        reasons, small = H.client_control_health(m, self.frozen)
+        self.assertEqual((len(reasons), small), (1, {"C1": {"n": 5, "ok": 4, "Q": 80.0}}))
+        self.assertEqual(reasons, HG.control_health({**m, "by_class": {"C5": m["by_class"]["C5"]}}, self.frozen))
+
+    def test_a_control_that_is_unhealthy_on_the_client_alone_is_healthy_and_reported(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = write_block(root, 1, self.frozen, 0.0, control={"harm": 0.5, "server_harm": False})
+            got = H.assess_block(d, self.frozen)
+        self.assertEqual(got["shared_reasons"], [])
+        self.assertTrue(got["valid_all"], got["classes"])
+        rep = got["client_side_reported"]["C"]
+        self.assertTrue(rep["reported_only"])
+        self.assertLess(rep["Q"], 99.0)
+        self.assertTrue(rep["reasons"], "the client-side reasons are kept")
+        self.assertEqual(sorted(rep["by_class"]), ["C0", "C1", "C3"])
+        self.assertEqual(got["runs"]["C"]["server"]["Q"], 100.0)
+        self.assertEqual(sorted(got["client_side_reported"]), ["C", "Cp"])
+        self.assertEqual(got["client_side_reported"]["Cp"]["reasons"], [])
+
+    def test_a_control_that_is_unhealthy_on_the_server_makes_the_block_not_valid(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = write_block(root, 1, self.frozen, 0.0, control={"harm": 0.5, "server_harm": True})
+            got = H.assess_block(d, self.frozen)
+        self.assertTrue(any(r.startswith("control: server-side Q(C)") for r in got["shared_reasons"]), got["shared_reasons"])
+        self.assertFalse(got["valid_all"])
+        self.assertFalse(got["classes"]["C3b"]["valid"])
+
+    def test_a_control_without_an_access_log_is_not_healthy(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = write_block(root, 1, self.frozen, 0.0)
+            os.remove(os.path.join(d, "C", D.ACCESS_LOG_GZ))
+            got = H.assess_block(d, self.frozen)
+        self.assertIsNone(got["runs"]["C"]["server"])
+        self.assertIn("control: no server-side figure", "; ".join(got["shared_reasons"]))
+        self.assertFalse(got["valid_all"])
+
+    def test_the_cross_check_still_reads_the_attack_run_s_server_figure(self):
+        with tempfile.TemporaryDirectory() as root:
+            d = write_block(root, 1, self.frozen, 0.5, server_harm=False)
+            got = H.assess_block(d, self.frozen)
+        self.assertEqual(got["shared_reasons"], [])
+        self.assertIn("a client-side artefact", "; ".join(got["classes"]["C3b"]["reasons"]))
+
+
 class CoverageTest(unittest.TestCase):
-    """T-030 L7V2-05 and L7V2-10: a run that holds a P5 kind is assessed, the kind is named as unrecorded, and the
+    """A run that holds a P5 kind is assessed, the kind is named as unrecorded, and the
     server-side cross-check judges only the entities the client side judged."""
 
     def test_a_p5_kind_is_named_not_fatal_and_left_out_on_both_sides(self):

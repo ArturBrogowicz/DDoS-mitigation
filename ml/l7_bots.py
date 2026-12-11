@@ -1,7 +1,7 @@
 """The L7 v2 attack classes C2, C3a and C3b as request plans for this testbed's generator (docs/L7V2_DESIGN.md §7.1,
 §12 items 2 and 4; frozen in ml/l7v2_prereg.json).
 
-Content level (ledger D-006): evaluation parameters for the in-repo generator only. Each class is a seeded plan of
+Content level: evaluation parameters for the in-repo generator only. Each class is a seeded plan of
 paths, gaps and Referers against the testbed origin; ml/l7_gen.py executes it inside the testbed's namespaces with
 its existing machinery (closed-loop paced requests, or the browser-device executor for C3b), under its scope lock.
 
@@ -101,7 +101,7 @@ def c3a_requests(params, duration_s, rng):
 
 
 def c3b_views(params, duration_s, rng, mimicry):
-    """C3b at `mimicry` (ml/l7v2_prereg.json classes.C3b, re-registered 2026-10-31, T-030 L7V2-04): each navigation view is
+    """C3b at `mimicry` (ml/l7v2_prereg.json classes.C3b, re-registered 2026-10-31): each navigation view is
     followed by the form page of the costly route (Referer: the navigation page) and then by one costly request issued
     in-page from that form page (Referer: the form page); every step waits a dwell from the mimicry law, so the costly
     request comes a dwell after its form page, as a benign search or export does. Views: [{"t", "page", "waves",

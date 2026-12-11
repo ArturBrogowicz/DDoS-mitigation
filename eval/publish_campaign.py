@@ -4,6 +4,7 @@
     venv/bin/python eval/publish_campaign.py <campaign_dir> [--name ID] [--force]
     venv/bin/python eval/publish_campaign.py <run_contract_dir> [<run_contract_dir> ...] --name ID
         [--calibration FILE] [--with PATH ...] [--force]
+    venv/bin/python eval/publish_campaign.py <dir> [<dir> ...] --name ID --tree [--with PATH ...] [--force]
 
 A suite campaign (eval/run_campaign.py: a provenance.json per run). Copies campaign.json (if any) and, per run,
 provenance.json, scenario_results.csv, availability.csv, availability_raw.csv, metrics.csv, server_requests.csv (the load
@@ -25,6 +26,12 @@ published runs with bench/calibrate.py's own functions against the frozen record
 bench/calibration/ by its sha256, or --calibration), and analysis/drift.json holds both verdicts and says whether they
 agree apart from created_utc, waits and smoke. A drift directory without drift.json has no verdict (the step was cut);
 the Q and p95 of its complete runs are reported as descriptive only, never as a verdict. No other kind of run is judged.
+
+A plain tree (--tree: outputs that are neither: fitted models, selections, scores, logs; no run in them). Each directory
+given is copied as it is, every file, into results/<id>/<its name>/, and SHA256SUMS and the size limits apply as above. There
+is no analysis/ and no judgement: nothing is read from the files. A directory that holds a provenance.json, plan.json,
+run.json or FAILED is refused (it is one of the kinds above), as are symbolic links and --calibration. `--with` copies a
+further file or directory as it is beside the trees (a README.md); it is not a tree, so it is not searched for runs.
 
 Nothing outside results/<id>/ is touched; committing is left to you.
 """
@@ -353,17 +360,22 @@ def drift_markdown(name, cal_path, cal, drifts, records):
     return "\n".join(lines) + "\n"
 
 
-def publish_run_contract(sources, extras, dst, force, calibration=None):
-    names = [os.path.basename(os.path.normpath(p)) for p in sources + extras]
+def check_copyable(paths):
+    """Exits unless `paths` can be copied side by side as they are: distinct names, all present, no symbolic links."""
+    names = [os.path.basename(os.path.normpath(p)) for p in paths]
     clash = sorted({n for n in names if names.count(n) > 1 or n in RESERVED})
     if clash:
         sys.exit(f"these names would collide in the copy: {', '.join(clash)}")
-    for p in sources + extras:
+    for p in paths:
         if not os.path.exists(p):
             sys.exit(f"{p} does not exist")
         links = [os.path.join(d, n) for d, dirs, files in os.walk(p) for n in dirs + files if os.path.islink(os.path.join(d, n))]
         if os.path.islink(p) or links:
             sys.exit(f"{p} holds symbolic links ({', '.join(links[:3]) or p}); publish plain files")
+
+
+def publish_run_contract(sources, extras, dst, force, calibration=None):
+    check_copyable(sources + extras)
     drift_sources = [s for s in sources if os.path.isdir(os.path.join(s, "drift"))]
     cal, cal_path = frozen_record(named_records(drift_sources), calibration) if drift_sources else (None, None)
     os.makedirs(dst)
@@ -419,6 +431,27 @@ def publish_run_contract(sources, extras, dst, force, calibration=None):
     return finish(dst, force)
 
 
+def publish_tree(sources, extras, dst, force):
+    """Plain directory trees, and further files or directories, each copied as it is into dst/<its name>, then SHA256SUMS
+    and the size limits."""
+    for p in sources:
+        if not os.path.isdir(p):
+            sys.exit(f"{p} is not a directory")
+        marked = sorted({m for _, _, files in os.walk(p) for m in (*RUN_MARKERS, "provenance.json") if m in files})
+        if marked:
+            sys.exit(f"{p} holds {', '.join(marked)}: it is a suite campaign or run-contract directory; "
+                     "publish it without --tree")
+    check_copyable(sources + extras)
+    os.makedirs(dst)
+    for p in sources + extras:
+        target = os.path.join(dst, os.path.basename(os.path.normpath(p)))
+        if os.path.isdir(p):
+            shutil.copytree(p, target)
+        else:
+            shutil.copy2(p, target)
+    return finish(dst, force)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("campaign", nargs="+", help="a suite campaign; or one or more run-contract directories")
@@ -428,14 +461,21 @@ def main():
     ap.add_argument("--calibration", help="run-contract directories: the frozen record the runs name "
                     "(default: the one under bench/calibration/ with that sha256)")
     ap.add_argument("--with", dest="extras", action="append", default=[], metavar="PATH",
-                    help="run-contract directories: a file or directory copied as it is beside them")
+                    help="run-contract directories or --tree: a file or directory copied as it is beside them")
+    ap.add_argument("--tree", action="store_true", help="the directories are plain trees (neither a suite campaign nor "
+                    "run-contract directories): each is copied as it is into results/<name>/<its name>/ with SHA256SUMS "
+                    "and the size limits, and no analysis; needs --name; --calibration is not accepted")
     args = ap.parse_args()
     sources = [os.path.abspath(s) for s in args.campaign]
-    contract = [is_run_contract(s) for s in sources]
+    if args.tree and args.calibration:
+        sys.exit("--tree publishes plain directories as they are: --calibration is not accepted with it")
+    if args.tree and not args.name:
+        sys.exit("--tree needs --name")
+    contract = [False] * len(sources) if args.tree else [is_run_contract(s) for s in sources]
     if any(contract) and not all(contract):
         sys.exit("give either one suite campaign or run-contract directories, not both: " +
                  ", ".join(s for s, c in zip(sources, contract, strict=True) if not c))
-    if not any(contract) and (len(sources) > 1 or args.extras or args.calibration):
+    if not args.tree and not any(contract) and (len(sources) > 1 or args.extras or args.calibration):
         sys.exit("several directories, --with and --calibration are for run-contract directories")
     if len(sources) > 1 and not args.name:
         sys.exit("several directories need --name")
@@ -445,7 +485,9 @@ def main():
         if not args.force:
             sys.exit(f"{dst} exists (use --force to replace it)")
         shutil.rmtree(dst)
-    if all(contract):
+    if args.tree:
+        publish_tree(sources, [os.path.abspath(p) for p in args.extras], dst, args.force)
+    elif all(contract):
         publish_run_contract(sources, [os.path.abspath(p) for p in args.extras], dst, args.force, args.calibration)
     else:
         publish_suite(sources[0], dst, args.force)

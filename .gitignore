@@ -32,7 +32,7 @@ venv/
 # scratch
 /outputs/
 
-# LaTeX build products of thesis/main.tex (nothing tracked today)
+# LaTeX build products of thesis/main.tex (pdfLaTeX, biber, latexmk; nothing tracked)
 thesis/*.aux
 thesis/*.log
 thesis/*.out
@@ -42,4 +42,9 @@ thesis/*.blg
 thesis/*.fls
 thesis/*.fdb_latexmk
 thesis/*.synctex.gz
+thesis/*.bcf
+thesis/*.run.xml
+thesis/*.xdv
+thesis/*.lof
+thesis/*.lot
 thesis/main.pdf

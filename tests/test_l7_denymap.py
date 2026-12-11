@@ -189,7 +189,7 @@ class WriteRulesTest(unittest.TestCase):
         self.assertEqual(len(D.map_key("255.255.255.255", "x" * D.MAX_UA_BYTES, SID)), 305)
 
 
-# D-038: ';' is an ordinary character inside nginx's double quotes, so it is written; next to a quote or a backslash
+# ';' is an ordinary character inside nginx's double quotes, so it is written; next to a quote or a backslash
 # the key is still refused (for the quote or the backslash).
 SEMICOLONS_WRITABLE = (";", ";" * 16, "; ;", ";x", "x;", " ;", "; ", "a;b;c", "Mozilla/5.0 (X11; Linux x86_64)",
                        "x" * 255 + ";", ";" * 256, "; return 200;", ";#;", "a;b")

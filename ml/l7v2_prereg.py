@@ -83,7 +83,7 @@ def dwell(mimicry, rng, pre=None):
 
 
 def lifetime(rng, pre=None):
-    """One key lifetime in seconds from the frozen law (arrivals.lifetimes, re-registered 2026-10-31 under D-034, T038-01):
+    """One key lifetime in seconds from the frozen law (arrivals.lifetimes, re-registered 2026-10-31):
     the same law for a benign session, a machine client and an attack entity."""
     law = (pre or load())["arrivals"]["lifetimes"]["law"]
     return rng.uniform(law["lo"], law["hi"])

@@ -1,4 +1,4 @@
-"""Robustness tests for the daemon (T-013: H-01 to H-03 of the 2026-10-29 review).
+"""Robustness tests for the daemon (H-01 to H-03 of the 2026-10-29 review).
 
 The real code of control_plane.py runs against the fakes of tests/daemon_harness.py, as in
 tests/test_daemon_rules.py: nothing is imported from control_plane.py (it attaches XDP at
@@ -306,7 +306,7 @@ class MainLoopTest(DaemonCase):
         self.assertEqual(d.clock.sleeps, 1)
 
     def test_a_sigterm_inside_stop_event_set_cannot_deadlock_the_stop(self):
-        # D-02 (review T-017): stop_event.set() holds the Event's non-reentrant lock. A SIGTERM
+        # D-02: stop_event.set() holds the Event's non-reentrant lock. A SIGTERM
         # handled inside it (a second one during the handler's own set(), or one during the
         # finally's) called set() again and deadlocked, and remove_xdp never ran. The double
         # delivers a SIGTERM inside every set(); the handler and the finally now ignore SIGTERM
@@ -385,7 +385,7 @@ class TelemetryGuardTest(DaemonCase):
         self.assertEqual(d.blacklist.ips(), {IP})
 
     def test_an_outage_is_not_read_as_one_interval(self):
-        # D-01 (review T-017): 30 failed polls (`ss` failing with an OSError, which
+        # D-01: 30 failed polls (`ss` failing with an OSError, which
         # get_established_conns_by_ip does not catch) left every snapshot where it was. The first
         # good poll then read 31 s of normal traffic as one interval and banned an 8-SYN/s client
         # (l4_syn 248) and a 200-packet/s one (l4_volumetric 6107). Now that poll only re-takes
@@ -451,7 +451,7 @@ class SupervisorTest(DaemonCase):
         self.assertEqual(d.clock.sleeps, 2)                     # the backoff, then end of file
 
     def test_reporting_an_error_cannot_raise(self):
-        # D-06 (review T-017): report_daemon_error formatted the error outside its own try and
+        # D-06: report_daemon_error formatted the error outside its own try and
         # caught only OSError and ValueError around its writes. An exception whose str() fails,
         # or a write that fails otherwise (a re-entrant write raises RuntimeError), escaped from
         # the very handler that was meant to survive it.

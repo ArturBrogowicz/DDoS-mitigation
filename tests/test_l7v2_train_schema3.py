@@ -1,4 +1,4 @@
-"""train_l7 on L7 v2 (schema-3) captures: the default selection rule (T-030 L7V2-06). Offline: fixture captures are
+"""train_l7 on L7 v2 (schema-3) captures: the default selection rule (review finding). Offline: fixture captures are
 written under temporary directories."""
 import os
 import sys
@@ -26,8 +26,8 @@ def window(ent, cls, units=1, ua=1):
 
 class UserUnitsTest(unittest.TestCase):
     def test_a_flagged_pool_key_costs_one_unit(self):
-        """The budget's denominator counts a pool by its users (T-030 L7V2-07); a flagged key costs one unit, at
-        most its entity's units: the user's per-key rule of 2026-10-31 (a CGNAT user = one key; T-035)."""
+        """The budget's denominator counts a pool by its users; a flagged key costs one unit, at
+        most its entity's units: the user's per-key rule of 2026-10-31 (a CGNAT user = one key)."""
         windows = [window(f"b{i}", "benign") for i in range(173)] + [window("pool", "benign", 24)]
         windows += [window(f"a{i}", "attack") for i in range(20)]
         scores = [0.0] * 173 + [0.96] + [0.96] * 20

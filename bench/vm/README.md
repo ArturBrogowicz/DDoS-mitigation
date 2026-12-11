@@ -17,7 +17,7 @@ section 5.3). `tests/test_hs1_eval.py` and `tests/test_paired_check.py` test the
 
 | File | Lines | What it does |
 |---|---|---|
-| `hs1_series.sh` | 173 | `hs1_series.sh RUN_DIR`: checks the start conditions, then runs the 3-hour series detached (every 300 s one `hs1_probe.py` probe on CPU 0, then 1, then 7, beside mpstat, pidstat, chrony and iostat); `--collect RUN_DIR` writes the extracts. RUN_DIR must lie under the experiment workspace's directory hard-coded on line 23; the sandbox on line 30 lies there too (`HS1_SBX` overrides it). |
+| `hs1_series.sh` | 173 | `hs1_series.sh RUN_DIR`: checks the start conditions, then runs the 3-hour series detached (every 300 s one `hs1_probe.py` probe on CPU 0, then 1, then 7, beside mpstat, pidstat, chrony and iostat); `--collect RUN_DIR` writes the extracts. RUN_DIR must lie under `HS1_HOST_BASE` (default `$HOME/hs1_host`); `HS1_SBX` names the sandbox runner (empty by default: the probes then run without one); see "HS1 run directory and the paired check". |
 | `hs1_probe.py` | 63 | one probe: the origin's unloaded cost estimate of every route (`bench/origin.py`'s `time_routes`, with the knobs of the 2026-11-04 record), printed as one JSON line; no server, no network, writes nothing |
 | `hs1_eval.py` | 692 | HS1's verdict from one run directory (exit 0 PASS, 1 FAIL, 3 NO READING), with `verdict.json` and `medians.json`, the reference of R1's speed hold; `--precheck RUN_DIR` judges only the start conditions. Standard library only. |
 | `paired_check.py` | 296 | P-1: the probe as the user (A) and as root (B), in the order A B B A on CPU 0, then CPU 1; \|D\| <= 5 % lets R1 go on (exit 0), above it exit 6, an unreadable probe exit 3; `judge OUT_DIR` re-judges offline. Its default sandbox and workspace paths (lines 38 and 40) are the experiment workspace's. |
@@ -50,8 +50,7 @@ checked; `git show 450254f:bench/vm/<file>` gives those bytes.
 Commit 450254f added the three files byte for byte as they lie in `/var/tmp/hg1c_scratch/` on
 the VM, so its blobs have the hashes of the second column. Those are the hashes that every
 approval packet of the thesis experiments checked with `sha256sum -c` before it ran anything (for
-example lines 22-25 of `tasks/T-081/ap5b.sh` in the experiment workspace,
-`/home/artur/agent_workspace`). `docs/HG1C_DESIGN.md` names `vm_step.sh` by that path in its
+example lines 22-25 of the packet script `ap5b.sh` in the experiment workspace on the host). `docs/HG1C_DESIGN.md` names `vm_step.sh` by that path in its
 planned steps. In those bytes `WT` was hard-coded to the user's worktree
 `/home/artur/DDoS-mitigation/code/<worktrees>/audit-must-do-2-5` (`vm_step.sh` line 7,
 `s3_snapshot.sh` line 4) and `S` to `/var/tmp/hg1c_scratch` (`vm_step.sh` line 8); the next
@@ -81,15 +80,15 @@ records there.
 
 | Packet script | Worktree (`WT` in the copies) | Copies |
 |---|---|---|
-| `T-021/ap1.sh` | `worktrees/ap1-hg2b-origin4` | `T-021/ap1/` |
-| `T-036/ap2.sh` | `worktrees/ap2-hg2b-capacity` | `T-036/ap2/` |
-| `T-036/ap2b.sh` | `worktrees/ap2b-hg2b-capacity` | `T-036/ap2b/` |
-| `T-049/ap3.sh`, `T-049/ap3b.sh` | `worktrees/ap2b-hg2b-capacity` | `T-049/ap3/`, `T-049/ap3b/` |
-| `T-077/ap4.sh` | `worktrees/ap4-drift` | `T-077/ap4/` |
-| `T-081/ap5.sh`, `T-081/ap5b.sh` | `worktrees/ap4-drift` | `T-081/ap5/`, `T-081/ap5b/` |
-| `T-091/ap7.sh` | `worktrees/ap4-drift` | `T-091/ap7/` |
+| `ap1.sh` | `worktrees/ap1-hg2b-origin4` | `ap1/` |
+| `ap2.sh` | `worktrees/ap2-hg2b-capacity` | `ap2/` |
+| `ap2b.sh` | `worktrees/ap2b-hg2b-capacity` | `ap2b/` |
+| `ap3.sh`, `ap3b.sh` | `worktrees/ap2b-hg2b-capacity` | `ap3/`, `ap3b/` |
+| `ap4.sh` | `worktrees/ap4-drift` | `ap4/` |
+| `ap5.sh`, `ap5b.sh` | `worktrees/ap4-drift` | `ap5/`, `ap5b/` |
+| `ap7.sh` | `worktrees/ap4-drift` | `ap7/` |
 
-Paths are relative to the experiment workspace. The process lists in
+Paths are relative to the task directory of each packet in the experiment workspace, which is not part of this repository. The process lists in
 `results/2026-11-11_harm-drift-check/steps/*/ps.txt` show the copies running.
 
 ## Read before running
@@ -104,6 +103,33 @@ Paths are relative to the experiment workspace. The process lists in
   `/usr/lib/tmpfiles.d/tmp.conf`, `systemd-tmpfiles-clean.timer` active on the VM): records under
   the default `S` that nobody reads for 30 days are deleted. Copy what a result needs into
   `results/`.
+
+## HS1 run directory and the paired check
+
+Updated 2026-11-29. HS1 ran with the base directory that `hs1_series.sh` then had written into its
+source (a directory of the experiment workspace on the host), and with the sandbox runner of that
+workspace. The script now reads the base from `HS1_HOST_BASE` (default `$HOME/hs1_host`) and the
+sandbox runner from `HS1_SBX` (default empty: the probes run without a sandbox). The probes, the
+sampling and the evaluator are unchanged; the tests of the script in `tests/test_hs1_eval.py` read the
+same variable and default. No HS1 run was made after the change.
+
+`paired_check.py` is pinned by the registered re-calibration (`docs/RECALIBRATION_2026-11_PREREG.md`)
+and was not edited. It takes the sandbox runner from `HS1_SBX` too, but its default is the
+workspace path written in its own source, and it requires its output directory to lie under the
+directory named by the constant `WORKSPACE` in that source (there is no environment override). A
+paired check therefore needs its OUT_DIR under that directory, whatever `HS1_HOST_BASE` says.
+
+To reproduce HS1 with the current script, set the variables for the call:
+
+```
+HS1_HOST_BASE=<a writable directory> HS1_SBX=<the sandbox runner> HS1_STORAGE="internal SSD" \
+    bench/vm/hs1_series.sh <a new directory under HS1_HOST_BASE>
+```
+
+`HS1_SBX` must name the offline sandbox runner of HS1's series (`docs/HS1_PREREG.md`, section 4). The
+medians the series writes (`medians.json` in its run directory) go to the paired check through
+`--medians FILE`; the file may lie anywhere, while the paired check's own OUT_DIR must lie under its
+`WORKSPACE` directory.
 
 ## Helpers left out
 

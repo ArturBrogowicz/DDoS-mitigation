@@ -41,7 +41,7 @@ class FrozenFileTest(unittest.TestCase):
                                               "ref_present", "ref_known", "log_page_gap"])
         self.assertEqual(rl["groups"], ["timing", "completion", "status", "method", "connection", "uri",
                                         "ratelimit", "nav"])
-        self.assertNotIn("size", rl["groups"], "T038-03, re-registered under D-034: the ablation reads no sizes")
+        self.assertNotIn("size", rl["groups"], "re-registered 2026-10-31: the ablation reads no sizes")
         self.assertTrue(rl["groups_label"].startswith("re-registered 2026-10-31 under D-034"))
         self.assertIn("post hoc but before any capture", rl["groups_label"])
         self.assertEqual((rl["seq_len"], rl["stride"], rl["min_events"], rl["page_gap_clip_s"]), (64, 3, 5, 3600.0))
@@ -70,8 +70,8 @@ class FrozenFileTest(unittest.TestCase):
         self.assertEqual((m["fit_seed"], m["threads_max"]), (0, 2))
 
     def test_the_d034_re_registrations(self):
-        # T038-04 (one tuning rule), T038-05 (the shuffled variants' units), T038-06 (the engine's windows), each
-        # re-registered 2026-10-31 under D-034 before any capture
+        # One tuning rule, the shuffled variants' units and the engine's windows: each
+        # re-registered 2026-10-31 before any capture
         pre = P.load()
         m, s = pre["models"], pre["selection"]
         self.assertIn("fixed epochs", m["training"])

@@ -1,27 +1,27 @@
 """A fake host for eval/p1_runner.py, on tests/p4_fake_host.py's clock and processes. Nothing here touches the machine.
 
 What it models, as far as the runner's and the analysis's inputs need it:
-  * nginx: the run's own conf is read for its file sink and its socket sink (T050-01); every generator's requests, and each second a
+  * nginx: the run's own conf is read for its file sink and its socket sink; every generator's requests, and each second a
     monitoring line and one from the plan's first benign address, go to that sink, in completion order, when nginx stops (`quiet_from`
     silences the monitoring and the clients from then on);
   * a generator exits 0 at the end of its duration (`gen_code` for the addresses in `gen_fails`), and 1, as the real one does, if it
-    cannot write its --stats file (T050-02). A benign plan kind writes
+    cannot write its --stats file. A benign plan kind writes
     its client-side rows and its requests from its own plan (ml/l7_benign.plan_client with its seed); an attack family its
     requests (ml/l7_bots.plan_bot); a kind without a plan one line. A request is answered 200 in 30 ms, except a share
     `fail_share(run, block_dir, t)` of the benign ones, which fail (nginx logs a 503, so the server-side Q agrees, or, with `client_side`, a 200);
   * the daemon: `daemon_startup_s` after its start it prints its ready line and XDP's and writes its start event from its
     environment (`start_overrides` to make it lie), with L7_ENFORCE=1 an l7_enforce_arm event (`arm_overrides`), and then the events
     `acts(run, block_dir)` gives as (seconds after its start, event). With L7_SHADOW=1 an l7_shadow report every 5 s and none at its stop, as
-    control_plane.py does (T057-10), so the lines after its last report are in none: what it received and parsed by each report is what the
+    control_plane.py does, so the lines after its last report are in none: what it received and parsed by each report is what the
     socket sink had carried by then, every line if nginx's conf has the sink, `parsed_share` of them, and nothing if it has none;
-  * an address in `silent` sends nothing, whatever its generator says (T050-08);
-  * gunicorn (D-063): `gunicorn_refuses` and `gunicorn_dies` are tests/p4_fake_host.py's, here in the run named by `gunicorn_dies_in`, or in every
+  * an address in `silent` sends nothing, whatever its generator says;
+  * gunicorn: `gunicorn_refuses` and `gunicorn_dies` are tests/p4_fake_host.py's, here in the run named by `gunicorn_dies_in`, or in every
     run without it. From its death on, every request is answered 502, in the sink and in the client's rows: what a dead backend looks like in Q;
   * the timer probe of bench/executor.py answers with `timer_p99`, a value or a list taken in turn, the last one repeating;
-  * `interrupt_at`: seconds after a run's stack starts, one of the runner's own sleeps raises KeyboardInterrupt, as Ctrl-C does (T057-07);
+  * `interrupt_at`: seconds after a run's stack starts, one of the runner's own sleeps raises KeyboardInterrupt, as Ctrl-C does;
     `second_interrupt_on`, words of a command: when the runner runs it after that, a second one comes as it starts, unless the runner is
-    inside `shielded()`, where it is lost, as bench/executor.py RealHost ignores INT, TERM and HUP there (T063-02). The shield is the base
-    fake's (tests/p4_fake_host.py shielded, shield_depth), so its own `interrupt_again` sees the same one (review T-067 T067-02);
+    inside `shielded()`, where it is lost, as bench/executor.py RealHost ignores INT, TERM and HUP there. The shield is the base
+    fake's (tests/p4_fake_host.py shielded, shield_depth), so its own `interrupt_again` sees the same one;
   * a generator that exits with a code of its own writes a line to the stderr file it was started with, and the handles it was given are
     kept, so that a test can see they were closed.
 frozen_inputs() writes the frozen items a campaign checks: a frozen record with the placeholder's numbers, knees bound to it,
@@ -77,7 +77,7 @@ class P1FakeHost(F.FakeHost):
 
     @property
     def shield(self):
-        """Inside shielded(): the base fake's shield_depth, one shield state for both its interrupt_again and second_interrupt_on (T067-02)."""
+        """Inside shielded(): the base fake's shield_depth, one shield state for both its interrupt_again and second_interrupt_on."""
         return self.shield_depth > 0
 
     def _interrupt(self):
@@ -121,7 +121,7 @@ class P1FakeHost(F.FakeHost):
         self.lines, self.n_request, self.dead_at = [], 0, None
         launcher = super().popen(argv, ns, env, stdout, stderr, cwd)
         self.stack_t0 = self.t
-        if self.interrupt_at is not None:                      # T057-07: Ctrl-C, timed from the stack's start
+        if self.interrupt_at is not None:                      # Ctrl-C, timed from the stack's start
             self.at(self.t + self.interrupt_at, self._interrupt)
             self.interrupt_at = None
         self._monitor(self.world)
@@ -285,7 +285,7 @@ def _no_health_steps_sha256():
 
 
 def bound_health(frozen, root):
-    """`frozen` with the fixture's factor file bound to ROOT's health steps (D-080), as eval/p1_analysis.py --health would write it there."""
+    """`frozen` with the fixture's factor file bound to ROOT's health steps, as eval/p1_analysis.py --health would write it there."""
     import p1_runner
     with open(frozen["health"], encoding="utf-8") as fh:
         health = json.load(fh)

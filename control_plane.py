@@ -57,7 +57,7 @@ L7_ALLOWLIST = os.environ.get("L7_ALLOWLIST", "")
 # is emptied (one reload) and the arm's XDP bans are lifted. The default is SLOW_PC_KILL_FILE's, so one file stops both.
 L7_KILL_FILE = os.environ.get("L7_KILL_FILE", "/run/l7v2/kill")
 # With the arm on, a datagram on the L7 socket can drive a ban, so the socket is bound 0660 with nginx's group instead of
-# 0666 (T-042 E06). nginx's workers run as nobody:nogroup here: the installed nginx 1.28.3 was built without --user or
+# 0666. nginx's workers run as nobody:nogroup here: the installed nginx 1.28.3 was built without --user or
 # --group, and nginx.conf (and the runner's copy) sets no `user`. With another `user` directive, name its group here.
 L7_SOCKET_GROUP = os.environ.get("L7_SOCKET_GROUP", "nogroup")
 # One path for every arm (9.5; l7_arms.py): the arm's detector, any of the view GRU, the HGB, the LR or a rule, and its
@@ -68,7 +68,7 @@ L7_SELECTION_SHA256 = os.environ.get("L7_SELECTION_SHA256", "")
 L7_ARM = os.environ.get("L7_ARM", "")
 L7_ENFORCE_POLL_INTERVAL = 1.0
 # The status of the arm's level-1 deny (l7_conf.DENY_STATUS). With L7_ENFORCE=1 the access-log rule's error branch does not
-# count it (D-054, T-042's follow-up T048-07): a denied key's 429s would read as a client error, and the branch's XDP
+# count it: a denied key's 429s would read as a client error, and the branch's XDP
 # ban has no CGNAT guard, no 30-s wait, no rate cap and no kill-switch lift, so a deny could end in a ban of a shared address.
 L7_DENY_STATUS = 429
 if L7_ENFORCE and not (L7_SHADOW and L7_NGINX_CONF and L7_SELECTION and L7_SELECTION_SHA256 and L7_ARM):
@@ -288,7 +288,7 @@ last_established_seen = {}
 # Track ban timestamps for TTL-based expiry
 ban_timestamps = {}
 
-# Bans of this daemon per engine, ban_ip's count, for the enforcing arm's l7_enforce_poll (D-054)
+# Bans of this daemon per engine, ban_ip's count, for the enforcing arm's l7_enforce_poll
 bans_by_engine = defaultdict(int)
 
 # Track per-IP request metadata for rate/error heuristic (from Nginx logs)
@@ -469,7 +469,7 @@ def evict_idle_clients():
 
 def kill_zombie_connections(ip_str):
     # timeout: the per-connection rule's thread calls this after each of its bans, and a hung
-    # `ss -K` must not stall that thread (review T-039 V-08); the address is banned either way.
+    # `ss -K` must not stall that thread; the address is banned either way.
     try:
         subprocess.run(["ss", "-K", "dst", ip_str], check=True, capture_output=True, timeout=2)
         print(f"[OS] Killed hanging TCP sessions for address {ip_str}.")
@@ -958,7 +958,7 @@ def l7_shadow_monitor(socket_path):
     """
     try:
         if L7_ENFORCE:
-            # 0660 with nginx's group, not 0666: with the arm on a datagram here can drive a ban (T-042 E06)
+            # 0660 with nginx's group, not 0666: with the arm on a datagram here can drive a ban
             reader = l7_ingest.SyslogDatagramReader(socket_path, mode=0o660, group=l7_socket_gid)
         else:
             reader = l7_ingest.SyslogDatagramReader(socket_path)
@@ -1500,7 +1500,7 @@ try:
                     # 503 is the backend saying it's overloaded, so we don't count that as an attack from the client
                     is_error = status >= 400 and status != 503
                     if L7_ENFORCE and status == L7_DENY_STATUS:
-                        is_error = False    # the arm's own deny, not the client's error (D-054)
+                        is_error = False    # the arm's own deny, not the client's error
 
                     # request_tracker is shared with the telemetry thread's eviction, so
                     # every read/write happens under state_lock. We only DECIDE here; the

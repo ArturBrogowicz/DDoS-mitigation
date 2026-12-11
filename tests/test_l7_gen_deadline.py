@@ -1,4 +1,4 @@
-"""A generator's deadline (ml/l7_gen.py; ml/p1_prereg_3.json generator; review T-050 T050-03, -04, -16), on the real generator, every kind, as
+"""A generator's deadline (ml/l7_gen.py; ml/p1_prereg_3.json generator, -04, -16), on the real generator, every kind, as
 real processes, on a sink on loopback: one that answers, one that accepts and never answers, and one whose accept queue is full, where a SYN is dropped as
 an XDP ban drops it. The scope lock is widened in the child's process only; nothing leaves the sandbox. Offline: no VM, no nginx."""
 import csv
@@ -55,7 +55,7 @@ def table():
     for rows in block["attack"].values():
         for e in rows:
             specs[("attack", e["kind_or_family"])] = dict(e["params"])
-    specs[("benign", "downloader")] = {"think_s": [20.0, 22.0], "path": "/download/large"}    # T050-03: a last think time far past the end
+    specs[("benign", "downloader")] = {"think_s": [20.0, 22.0], "path": "/download/large"}    # a last think time far past the end
     specs[("benign", "slow_uploader")] = {"rate_Bps": 2000, "think_s": [1.0, 2.0], "body_bytes": [100000, 100000], "path": "/upload"}
     out = {}
     for (role, name), params in specs.items():
@@ -205,7 +205,7 @@ class DeadlineTest(unittest.TestCase):
             return list(csv.DictReader(fh))
 
     def test_on_an_answering_sink_every_kind_ends_at_its_end(self):
-        """A healthy run: every think time and pause is cut (T050-03, the downloader above all), and a recording kind has its rows."""
+        """A healthy run: every think time and pause is cut (the downloader above all), and a recording kind has its rows."""
         self.check(AnsweringSink, 3.0)
         self.assertTrue(any(self.rows.values()))
         for rows in self.rows.values():
@@ -213,13 +213,13 @@ class DeadlineTest(unittest.TestCase):
                 self.assertEqual(r["err"], "", r)
 
     def test_on_a_silent_sink_every_kind_ends_within_the_drain(self):
-        """T050-04: every request hangs after its connection. A device abandons its view, and its hung requests have their rows."""
+        """Every request hangs after its connection. A device abandons its view, and its hung requests have their rows."""
         self.check(SilentSink, L.DRAIN_S + 3.0)
         errs = [r["err"] for rows in self.rows.values() for r in rows]
         self.assertTrue(errs and set(errs) <= {"timeout", "conn", "error"}, set(errs))
 
     def test_on_a_dropping_sink_every_kind_ends_within_the_drain(self):
-        """T050-04: a SYN dropped, as an XDP ban drops it."""
+        """A SYN dropped, as an XDP ban drops it."""
         self.check(DroppingSink, L.DRAIN_S + 3.0)
 
 

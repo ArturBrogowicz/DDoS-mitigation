@@ -27,11 +27,11 @@ slowpost with `byte_every_s` given as a range, run the frozen P4 pacing from a s
 loris_schedule, post_schedule): every connection has its own gaps, a closed connection is re-opened at once and carries
 on with its slot's schedule, and --plan prints the schedule. With a number there, they run exactly as before.
 
---stats PATH (P4, review T-047 P-06): a generator of the P4 pacing writes what it did at its exit: the connections it opened,
+--stats PATH (P4): a generator of the P4 pacing writes what it did at its exit: the connections it opened,
 re-opened and failed to open, those that failed for a local reason (no such source address, no descriptors: not the
 server's doing), and the bytes it sent.
 
---group JSON (P4, D-075, 2026-11-07T08:33Z; memory, R-023): the Slowloris sources of one client namespace in one process, a thread per
+--group JSON (P4, 2026-11-07T08:33Z; memory): the Slowloris sources of one client namespace in one process, a thread per
 source. JSON is {"sources": [{"entity_id", "source", "port", "seed", "params", "stats"}, ...]}: each source runs exactly what a generator of
 its own would run with --source, --port, --seed, --params and --stats (its seeded schedule, from its own address, its statistics to its own
 file, at its exit or at the hard exit), and --plan prints each one's schedule. Only the P4 pacing of GROUP_FAMILIES may be grouped. Without
@@ -39,7 +39,7 @@ file, at its exit or at the hard exit), and --plan prints each one's schedule. O
 and keeps its own statistics through a thread-local (_LOCAL). The process exits 1 when a source's thread raised, after the others have
 written their statistics; that source writes none, as a generator of its own that raised would not.
 
-The deadline (ml/p1_prereg_3.json generator; review T-050 T050-03, -04, -16), for every kind: a generator's end is its start + --duration.
+The deadline (ml/p1_prereg_3.json generator, -04, -16), for every kind: a generator's end is its start + --duration.
 Every think time and pause is cut at it, so no draw moves. No new view starts after it. A view in flight may finish within DRAIN_S, so a
 healthy client's last view keeps its rows; no request starts, and no wait lasts, past the end + DRAIN_S, so a request hanging there (an
 XDP-banned address, a dead server) gets its row with its error and the rest of its view is abandoned. At the end + HARD_EXIT_S the process
@@ -86,8 +86,8 @@ RECORD_COLUMNS = ("t_intended", "t_sent", "t_done", "status", "err", "route_clas
 DRAIN_S = 5.0          # what a view or request in flight at a generator's end may still take (ml/p1_prereg_3.json generator)
 HARD_EXIT_S = 7.0      # past its end a generator exits whatever it is doing; under eval/p4_runner.py STOP_GRACE_S
 LIVE_STATS = None      # what a generator of the P4 pacing has done so far, for a hard exit (--stats)
-_LOCAL = threading.local()      # a grouped source's thread (--group, D-075): its own address and its box of live stats
-GROUP_FAMILIES = ("slowloris",)  # D-075: the families whose P4 sources may run grouped
+_LOCAL = threading.local()      # a grouped source's thread (--group): its own address and its box of live stats
+GROUP_FAMILIES = ("slowloris",)  # the families whose P4 sources may run grouped
 
 
 class Recorder:
@@ -279,7 +279,7 @@ class PacedBody:
     16 kbit/s link (ml/l7_benign.py upload kinds). A file-like object with a length, so `requests` sends it with a
     Content-Length like any body of known size, and reads it a piece at a time; each read returns at most CHUNK bytes,
     once the rate allows them. With a `deadline` (wall-clock seconds, the generator's end) a read that would have to wait
-    past it raises UploadDeadline at the deadline instead (review T-047 P-01)."""
+    past it raises UploadDeadline at the deadline instead."""
     CHUNK = 512
 
     def __init__(self, n, rate, clock=time.monotonic, sleep=time.sleep, deadline=None, wall=time.time):
@@ -312,7 +312,7 @@ class PacedBody:
 def benign_uploader(host, port, params, dur, rng):
     """Post a body to /upload, think, repeat (ml/l7_benign.upload_plan; the P5 uploader's draws). With `rate_Bps` (P4's
     slow_uploader) the body is paced at that rate (PacedBody); everything else is the same. The generator's deadline ends
-    everything (review T-047 P-01): a body of up to 2 MB at 16 kbit/s takes up to 1,000 s, and nothing on the server ends it
+    everything: a body of up to 2 MB at 16 kbit/s takes up to 1,000 s, and nothing on the server ends it
     in time. So each upload runs in a daemon thread that the generator waits for only until the deadline: a paced body stops
     there, any other upload in flight goes with the process, and a think time is cut at the deadline too."""
     import requests
@@ -563,7 +563,7 @@ LOCAL_ERRNOS = {errno.EADDRNOTAVAIL, errno.EADDRINUSE, errno.EMFILE, errno.ENFIL
 
 
 def _source():
-    """The address a connection is bound to: a grouped source's own (D-075), else SOURCE."""
+    """The address a connection is bound to: a grouped source's own, else SOURCE."""
     return getattr(_LOCAL, "source", SOURCE)
 
 
@@ -624,7 +624,7 @@ def run_slow_schedule(host, port, sched, dur):
     global LIVE_STATS
     stats = {"opened": 0, "reopened": 0, "sent_bytes": 0, "failed_opens": 0, "local_errors": 0}
     box = getattr(_LOCAL, "box", None)
-    if box is not None:                 # a grouped source's thread (D-075): its own live stats
+    if box is not None:                 # a grouped source's thread: its own live stats
         box["stats"] = stats
     else:
         LIVE_STATS = stats
@@ -816,7 +816,7 @@ def _hard_exit(stats_path):
     if RECORDER is not None:
         RECORDER.lock.acquire(timeout=1.0)
     if stats_path:
-        try:                                             # T078-11: a write that fails is named, never stops the exit
+        try:                                             # a write that fails is named, never stops the exit
             with open(stats_path, "w", encoding="utf-8") as fh:
                 json.dump(LIVE_STATS or {}, fh)
         except OSError as exc:
@@ -836,7 +836,7 @@ def _group_member(box, family, host, dur):
 
 def _write_group_stats(boxes):
     """Write each source's stats; a write that fails is collected and returned, not raised, so the rest of the group's stats, and os._exit,
-    still run (T078-11)."""
+    still run."""
     failed = []
     for box in boxes:
         if box["error"] is None and box["source"].get("stats"):
@@ -855,7 +855,7 @@ def _name_unwritten(failed):
 
 def _hard_exit_group(boxes):
     """The bound on a group, as _hard_exit on a generator of its own: each source's live stats, and exit 0 now; a write that fails is named
-    and never stops the exit (T078-11)."""
+    and never stops the exit."""
     _name_unwritten(_write_group_stats(boxes))
     os._exit(0)
 
@@ -884,7 +884,7 @@ def read_group(text, family):
 
 
 def run_group(sources, family, host, dur):
-    """D-075: every source of a --group in a thread of its own; their stats when they end. Returns the exit code."""
+    """Every source of a --group in a thread of its own; their stats when they end. Returns the exit code."""
     boxes = [{"source": s, "stats": None, "error": None} for s in sources]
     bound = threading.Timer(dur + HARD_EXIT_S, _hard_exit_group, args=(boxes,))
     bound.daemon = True
@@ -906,7 +906,7 @@ def run_group(sources, family, host, dur):
 def quiet_insecure_warning():
     """The testbed's certificate is self-signed and the requests are made with verify=False, so urllib3 warns on every one of them, under
     an "always" filter of its own. PYTHONWARNINGS in os.environ does nothing to a running interpreter, and the warnings filled the run's
-    gen_stderr files (T063-03). A filter in this process for that category alone; what is verified, and how, is not changed."""
+    gen_stderr files. A filter in this process for that category alone; what is verified, and how, is not changed."""
     import urllib3
     warnings.filterwarnings("ignore", category=urllib3.exceptions.InsecureRequestWarning)
 
@@ -976,7 +976,7 @@ def main(argv=None):
 
 
 def main_group(args):
-    """--group (D-075): the sources of one namespace, each as a generator of its own would run it."""
+    """--group: the sources of one namespace, each as a generator of its own would run it."""
     if args.role != "attack" or args.family is None:
         raise SystemExit("[-] --group is for an attack --family")
     alone = [name for name, value in (("--source", args.source), ("--stats", args.stats), ("--records", args.records),

@@ -21,6 +21,7 @@ for _p in (HERE, REPO, os.path.join(REPO, "eval"), os.path.join(REPO, "ml"), os.
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import executor as X
+import keepawake_fake as KF
 import l7v2_harm as LH
 import l7v2_verdict_prereg as VP
 import p1_fake_host as F
@@ -36,7 +37,7 @@ RUN_NAMES = ["C", "Cp", "M_default_rules_C3b", "M_gru_C2", "M_gru_C3a", "M_gru_C
              "M_rstar_C3b", "U_C2", "U_C3a", "U_C3b"]
 
 
-NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created (T078-10)
+NO_LIMIT_FILE = os.path.join(tempfile.gettempdir(), "t079-no-p1-address-limit", "p1_address_limit.json")   # never created
 
 
 def thin(frozen, root, seed=3001, **kw):
@@ -196,7 +197,7 @@ class PlanTest(Base):
 
     def test_the_plan_mode_starts_nothing(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE):      # 0 halvings: 218 addresses
             code = R.main(["--phase", "ladder", "--seed", "9001", "--class", "C3b", "--level", "50", "--plan",
                            "--calibration", self.frozen["calibration"], "--health", self.frozen["health"], "--root", self.root])
         self.assertEqual(code, 0)
@@ -213,7 +214,7 @@ FEEDS_ITS_SOCKET = {"C": False, "U_C3b": False, "M_default_rules_C3b": False, "M
 
 
 class AttackGeneratorTest(Base):
-    """T050-02: P1's attack generators, on the fake and on the real ml/l7_gen.py with P1's own argv, on a loopback sink."""
+    """P1's attack generators, on the fake and on the real ml/l7_gen.py with P1's own argv, on a loopback sink."""
 
     def block(self):
         return R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["U_C2"], label="stats",
@@ -246,7 +247,7 @@ class AttackGeneratorTest(Base):
 
 
 class WrittenConfTest(Base):
-    """T050-01: what execute_run writes, and nginx reads, not what the table's row renders. An enforcing arm's conf feeds its socket."""
+    """What execute_run writes, and nginx reads, not what the table's row renders. An enforcing arm's conf feeds its socket."""
 
     def written(self):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C3b": 3}, runs=list(FEEDS_ITS_SOCKET), label="conf",
@@ -305,7 +306,7 @@ class ConfTest(Base):
         self.assertIn("access_log /var/tmp/p1/run/access.log l7json;", text)
 
     def test_every_m_arm_has_one_conf_shape(self):
-        # T-025e's F8: one conf for every M arm, or R* alone pays the second map's lookup
+        # one conf for every M arm, or R* alone pays the second map's lookup
         for arm in ("default_rules", "hgb", "view_gru", "R*"):
             with self.subTest(arm):
                 self.assertEqual(R.ARM_TABLE[arm]["conf_kw"], {"key_map": True})
@@ -399,7 +400,7 @@ class ExecuteTest(Base):
         return " | ".join(res["reasons"])
 
     def test_nginx_starts_with_no_pipe_for_its_daemon_to_hold(self):
-        """Review T-057 T057-01: `host.run` of this start comes back only at the 120-s timeout on the real nginx, and now on the fake."""
+        """`host.run` of this start comes back only at the 120-s timeout on the real nginx, and now on the fake."""
         host = F.P1FakeHost()
         block = self.block(runs=("C",))
         ((_n, res),) = R.run_block(host, block)
@@ -413,14 +414,14 @@ class ExecuteTest(Base):
         self.assertRegex(self.invalid(F.P1FakeHost(nginx_fails=True)), r"nginx did not start: .* exited 1: nginx: \[emerg\]")
 
     def test_a_failed_alias_makes_the_run_invalid_and_names_the_step(self):
-        """Review T-057 T057-03, through P4's topology."""
+        """Through P4's topology."""
         host = F.P1FakeHost(ip_batch_fails=True)
         self.assertRegex(self.invalid(host), r"ip -batch in \S+ exited 2: RTNETLINK answers: File exists")
         self.assertEqual(host.kinds().get("gen", 0), 0)
         self.assertTrue(host.ran("ip", "netns", "del", "server_ns"))
 
     def test_the_fakes_share_one_shield(self):
-        """Review T-067 T067-02: P1's fake kept a shield of its own, which the base fake's interrupt_again never saw."""
+        """P1's fake kept a shield of its own, which the base fake's interrupt_again never saw."""
         host = F.P1FakeHost(interrupt_again=True)
         with host.shielded():
             self.assertTrue(host.shield)
@@ -504,7 +505,7 @@ class ExecuteTest(Base):
 
 
 class LadderRegisteredTest(Base):
-    """T057-05: the ladder runs what ml/l7v2_prereg.json harm.ladder registered, and a repeat that fell short stays where it fell."""
+    """The ladder runs what ml/l7v2_prereg.json harm.ladder registered, and a repeat that fell short stays where it fell."""
 
     def plan(self, seed=9001, cls="C2", level=1.0, label="C2_L1_r1", attempt=1):
         return R.plan_block("ladder", seed, self.root, frozen=self.frozen, levels={cls: level}, runs=["C", f"U_{cls}"], label=label, attempt=attempt,
@@ -537,7 +538,7 @@ class LadderRegisteredTest(Base):
         before = index(self.root)
         with self.assertRaisesRegex(R.PlanError, "C2_L1_r1 runs on pilot seed 9001, not 9002"):
             self.plan(9002)
-        with mock.patch.object(R.PT, "ladder_seed", return_value=9002):      # behind the map, the index still refuses it (T057-05)
+        with mock.patch.object(R.PT, "ladder_seed", return_value=9002):      # behind the map, the index still refuses it
             block = self.plan(9002)
             with self.assertRaisesRegex(R.PlanError, "C2_L1_r1 ran on seed 9001.*not rolled again on 9002"):
                 R.run_block(F.P1FakeHost(), block)
@@ -555,7 +556,7 @@ class LadderRegisteredTest(Base):
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.plan(9002, label="C2_L1_r2"))))
 
     def test_the_seed_map_refuses_a_repeat_on_another_seed(self):
-        """D-073: repeat r of the level at index i runs on 9001 + ((2 i + r - 1) mod 8), so a level's repeats never share one."""
+        """Repeat r of the level at index i runs on 9001 + ((2 i + r - 1) mod 8), so a level's repeats never share one."""
         for seed, level, label in ((9002, 1.0, "C2_L1_r1"), (9001, 1.0, "C2_L1_r2"), (9001, 2.0, "C2_L2_r1"), (9003, 16.0, "C2_L16_r1")):
             with self.subTest(label=label, seed=seed), self.assertRaisesRegex(R.PlanError, "ladder.seed_map"):
                 self.plan(seed=seed, level=level, label=label)
@@ -563,7 +564,7 @@ class LadderRegisteredTest(Base):
 
 
 class MemoryReadTest(Base):
-    """D-075: P1 keeps one process per client, so the smoke reads MemAvailable at the heaviest planned run; the runner samples it."""
+    """P1 keeps one process per client, so the smoke reads MemAvailable at the heaviest planned run; the runner samples it."""
 
     def test_meminfo_is_read_and_a_missing_line_is_none(self):
         text = "MemTotal:        9652224 kB\nMemFree:         1038336 kB\nMemAvailable:    7804928 kB\n"
@@ -583,7 +584,7 @@ class MemoryReadTest(Base):
 
 
 class ConditionalLevelTest(Base):
-    """D-079 (T078-02): a conditional level runs only when its condition holds, checked before the block runs."""
+    """A conditional level runs only when its condition holds, checked before the block runs."""
 
     def block(self, cls, level, repeat=1):
         return R.plan_block("ladder", R.PT.ladder_seed(cls, level, repeat), self.root, frozen=self.frozen, levels={cls: level},
@@ -611,12 +612,12 @@ class ConditionalLevelTest(Base):
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.block("C2", 16.0))))
 
     def test_a_level_that_is_not_conditional_is_not_checked(self):
-        """A guard: the ascending stop stays a procedure, as T-070's design said: no other level is refused here."""
+        """A guard: the ascending stop stays a procedure, as the design said: no other level is refused here."""
         self.assertTrue(all(res["ok"] for _n, res in R.run_block(F.P1FakeHost(), self.block("C2", 4.0))))
 
 
 class UnreachableRecordTest(Base):
-    """D-074: a registered ladder level the plan refuses as not reachable is recorded for the knees file, never read as no harm."""
+    """A registered ladder level the plan refuses as not reachable is recorded for the knees file, never read as no harm."""
 
     def main(self, *argv):
         orig = R.PT.build_block
@@ -653,7 +654,7 @@ class UnreachableRecordTest(Base):
 
 
 class OperationsTest(Base):
-    """T057-07, P1's side: a refusal is a reason and not a traceback, an interrupt goes through the teardown, and a generator's stderr stays."""
+    """P1's side: a refusal is a reason and not a traceback, an interrupt goes through the teardown, and a generator's stderr stays."""
 
     RUNS = ("C", "U_C2")
 
@@ -710,7 +711,7 @@ class OperationsTest(Base):
         self.assertEqual(daemon.returncode, 0, "SIGINT runs its finally")
 
     def test_a_second_interrupt_cannot_cut_the_stop_or_the_teardown_short(self):
-        """T063-02: Ctrl-C, then another as the runner quits nginx or deletes a namespace. The interrupted stop and teardown run inside
+        """Ctrl-C, then another as the runner quits nginx or deletes a namespace. The interrupted stop and teardown run inside
         host.shielded(), as HG's do, so the second one is lost and the testbed still goes down."""
         for words in (("-s", "quit"), ("netns", "del")):
             with self.subTest(words=words):
@@ -793,7 +794,7 @@ class OperationsTest(Base):
 
 
 class HostLogsTest(Base):
-    """T063-06: the daemon's heuristic feed and nginx's error log sit in /var/log/nginx, inside logrotate's glob. A rotation in a run would
+    """The daemon's heuristic feed and nginx's error log sit in /var/log/nginx, inside logrotate's glob. A rotation in a run would
     blind default_rules, whose feed it is, more than the learned arms, which read the socket sink: the run is invalid, in P4's words."""
 
     def run_with(self, host, run="M_default_rules_C3b"):
@@ -837,7 +838,7 @@ class HostLogsTest(Base):
 
 
 class BackendExitTest(Base):
-    """D-063: a gunicorn that exits by itself. On the fake's real path through execute_run; its requests get 502s from its death on."""
+    """A gunicorn that exits by itself. On the fake's real path through execute_run; its requests get 502s from its death on."""
 
     BOOT = "[ERROR] Worker (pid:7) exited with code 3.\n[ERROR] Reason: Worker failed to boot.\n"
 
@@ -876,6 +877,18 @@ class BackendExitTest(Base):
         self.assertFalse(got["classes"]["C2"]["valid"])
         self.assertIn("U_C2: gunicorn exited at 60 s (code 1)", got["classes"]["C2"]["reasons"])
         self.assertFalse(got["valid_all"])
+
+    def test_the_block_s_validity_follows_the_server_side_control_health(self):
+        """A control that is unhealthy on the client alone leaves the block valid (the figures are reported); one that is unhealthy on
+        nginx's own figures does not (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+        cal = l7_backend.load_record(self.frozen["calibration"])[0]
+        for client_side, valid in ((True, True), (False, False)):
+            block = self.block("C", "Cp", "U_C2")
+            R.run_block(F.P1FakeHost(fail_share=lambda run, _b, _t: 0.05 if run == "C" else 0.0, client_side=client_side), block)
+            got = LH.assess_block(block["dir"], cal)
+            with self.subTest(client_side=client_side):
+                self.assertEqual(got["valid_all"], valid, got["shared_reasons"])
+                self.assertLess(got["client_side_reported"]["C"]["Q"], 99.0)
 
     def test_gunicorn_dying_after_the_loop_s_last_look_is_seen_once(self):
         res, _meta = self.run_one("C", gunicorn_dies=(270.2, 1, ""))
@@ -919,10 +932,11 @@ class BackendExitTest(Base):
 
 
 class TimerGateTest(Base):
-    """T050-11: the harm benchmark's gate before a run, at the record's limit, with its probes in run.json."""
+    """The harm benchmark's gate before a run, at the record's limit, with its probes in run.json."""
 
-    def run_with(self, p99):
-        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{len(os.listdir(self.root))}", benign_specs=F.thin_benign())
+    def run_with(self, p99, **kw):
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{len(os.listdir(self.root))}", benign_specs=F.thin_benign(),
+                             **kw)
         host = F.P1FakeHost(timer_p99=p99)
         res = dict(R.run_block(host, block))["C"]
         return res, read_json(os.path.join(block["dir"], "C", "run.json")), host
@@ -955,6 +969,276 @@ class TimerGateTest(Base):
         self.assertEqual(meta["timer"]["timer_refused_probes"], 1)
 
 
+class TimerLimitFlagTest(Base):
+    """--timer-limit-ms (docs/TIMER_GATE_DEPARTURE_2026-12.md): the gate's limit, the record's unless the flag names another, which is
+    passed to the gate as an override and recorded."""
+
+    def run_with(self, p99, **kw):
+        self.n = getattr(self, "n", 0) + 1
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"t{self.n}", benign_specs=F.thin_benign(), **kw)
+        host = F.P1FakeHost(timer_p99=p99)
+        res = dict(R.run_block(host, block))["C"]
+        return res, read_json(os.path.join(block["dir"], "C", "run.json")), host, block
+
+    def test_a_probe_under_the_flag_s_limit_passes_where_the_record_s_would_refuse(self):
+        res, meta, _h, block = self.run_with(50.0, timer_limit_ms=100.0)
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual(block["runs"][0]["timer_limit_ms"], 100.0)
+        self.assertEqual(meta["timer"]["timer_refused_probes"], 0)
+
+    def test_a_probe_over_the_flag_s_limit_is_refused_and_the_refusal_names_it(self):
+        res, meta, host, _b = self.run_with(120.0, timer_limit_ms=100.0)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("the timer gate refused the run" in r and "needs below 100 ms" in r and "nothing was started" in r
+                            for r in res["reasons"]), res["reasons"])
+        self.assertEqual([c for c in host.commands if c[2] == "popen"], [], "no process was started")
+        self.assertGreater(meta["timer"]["timer_refused_probes"], 10)
+
+    def test_the_run_records_the_limit_and_that_it_was_set(self):
+        _res, meta, _h, block = self.run_with(50.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "plan.json"))["timer_limit_ms"], 100.0)
+
+    def test_a_refused_run_records_the_limit_too(self):
+        _res, meta, _h, _b = self.run_with(120.0, timer_limit_ms=100.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_without_the_flag_the_record_s_limit_stands_and_nothing_is_set(self):
+        for kw in ({}, {"timer_limit_ms": None}):
+            res, meta, _h, block = self.run_with(2.0, **kw)
+            self.assertTrue(res["ok"], res["reasons"])
+            self.assertEqual(block["timer_limit_ms"], 10.0)
+            self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (10.0, False))
+        res, meta, _h, _b = self.run_with(50.0)
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("needs below 10 ms" in r for r in res["reasons"]), res["reasons"])
+
+    def test_the_flag_at_the_record_s_own_limit_is_no_override(self):
+        _res, meta, _h, _b = self.run_with(2.0, timer_limit_ms=10.0)
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (10.0, False))
+
+    def test_the_gate_gets_the_override_only_when_the_limit_differs(self):
+        seen = []
+        real = X.timer_gate
+
+        def spy(host, gate, wait):
+            seen.append((gate.timer_limit_ms, dict(gate.overrides)))
+            return real(host, gate, wait)
+        with mock.patch.object(X, "timer_gate", spy):
+            self.run_with(2.0)
+            self.run_with(2.0, timer_limit_ms=100.0)
+        self.assertEqual(seen, [(10.0, {}), (100.0, {"timer_limit_ms": 100.0})])
+
+    def test_the_flag_must_be_positive(self):
+        for bad in (0, -1, -100.0, float("nan"), float("inf")):
+            with self.assertRaisesRegex(R.PlanError, "timer.limit.ms"):
+                R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="bad", benign_specs=F.thin_benign(), timer_limit_ms=bad)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--timer-limit-ms", "0", "--plan",
+                           "--calibration", self.frozen["calibration"], "--root", self.root])
+        self.assertEqual(code, 2)
+        self.assertIn("timer-limit-ms", err.getvalue())
+
+    def test_the_plan_shows_the_limit(self):
+        for argv, want in (([], "timer limit 10 ms"), (["--timer-limit-ms", "100"], "timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", *argv, "--plan",
+                               "--calibration", self.frozen["calibration"], "--root", self.root])
+            self.assertEqual(code, 0)
+            self.assertIn(want, out.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(self.root, "smoke")))
+
+    def test_the_command_line_flag_reaches_the_gate(self):
+        host = F.P1FakeHost(timer_p99=50.0)
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--timer-limit-ms", "100",
+                           "--calibration", self.frozen["calibration"], "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        meta = read_json(os.path.join(self.root, "smoke", "b9001_a1", "C", "run.json"))
+        self.assertEqual((meta["timer"]["timer_limit_ms"], meta["timer"]["timer_limit_is_override"]), (100.0, True))
+
+    def test_the_settings_carry_the_limit(self):
+        block = thin(self.frozen, self.root, cut=True, timer_limit_ms=100.0)
+        R.run_block(F.P1FakeHost(), block)
+        self.assertEqual(read_json(os.path.join(block["dir"], "block.json"))["settings"]["timer_limit_ms"], 100.0)
+        self.assertEqual(R.block_settings(thin(self.frozen, self.root, seed=3002, cut=True))["timer_limit_ms"], 10.0)
+
+    def test_a_campaign_block_at_another_limit_is_refused(self):
+        R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, cut=True, timer_limit_ms=100.0))
+        for kw in ({}, {"timer_limit_ms": 50.0}):
+            with self.assertRaisesRegex(R.PlanError, "timer_limit_ms.*differ from b3001_a1"):
+                R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, seed=3002, cut=True, **kw))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "campaign", "b3002_a1")), "nothing was started")
+        R.run_block(F.P1FakeHost(), thin(self.frozen, self.root, seed=3002, cut=True, timer_limit_ms=100.0))
+
+    def test_a_smoke_attempt_two_runs_after_an_attempt_made_before_the_flag(self):
+        """b9001_a1 of the first smoke has no limit in its settings and every run of it was refused at the record's 10 ms."""
+        kw = dict(frozen=self.frozen, runs=["C"], benign_specs=F.thin_benign())
+        first = R.plan_block("smoke", 9001, self.root, attempt=1, **kw)
+        res = dict(R.run_block(F.P1FakeHost(timer_p99=50.0), first))["C"]
+        self.assertFalse(res["ok"])
+        path = os.path.join(first["dir"], "block.json")
+        old = read_json(path)
+        del old["settings"]["timer_limit_ms"]                       # the block as the runner before the flag wrote it
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(old, fh)
+        second = R.plan_block("smoke", 9001, self.root, attempt=2, timer_limit_ms=100.0, **kw)
+        self.assertTrue(second["dir"].endswith("b9001_a2"))
+        res = dict(R.run_block(F.P1FakeHost(timer_p99=50.0), second))["C"]
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual([(x["attempt"], x["valid"]) for x in index(self.root)], [(1, False), (2, True)])
+        self.assertTrue(os.path.isfile(os.path.join(first["dir"], "C", "run.json")), "attempt 1 is kept")
+
+
+class KeepAwakeFlagTest(Base):
+    """--keep-awake (bench/keepawake.py): the loops of a run, up before its timer gate and down after its last process, recorded in
+    plan, block, block settings and run.json, and one setting for the blocks of a root. Without the option nothing changes."""
+
+    def host(self, ops=None, **kw):
+        host = F.P1FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def run_with(self, ops=None, keep_awake=True, **host_kw):
+        self.n = getattr(self, "n", 0) + 1
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label=f"k{self.n}", benign_specs=F.thin_benign(),
+                             keep_awake=keep_awake)
+        host = self.host(ops, **host_kw)
+        res = dict(R.run_block(host, block))["C"]
+        return res, read_json(os.path.join(block["dir"], "C", "run.json")), host, block
+
+    def test_the_loops_are_up_before_the_timer_gate_and_down_after_the_last_process(self):
+        ops = KF.FakeOps()
+        real_gate, real_teardown = R.timer_gate, R.P4.teardown
+
+        def gate(host, plan, ctx):
+            ops.events.append("gate")
+            return real_gate(host, plan, ctx)
+
+        def teardown(host, plan):
+            real_teardown(host, plan)
+            ops.events.append("teardown")
+        with mock.patch.object(R, "timer_gate", gate), mock.patch.object(R.P4, "teardown", teardown):
+            res, _meta, _h, _b = self.run_with(ops)
+        self.assertTrue(res["ok"], res["reasons"])
+        ev = ops.events
+        self.assertEqual(ev[0], "build")
+        self.assertLess(max(i for i, e in enumerate(ev) if e.startswith("spawn")), ev.index("gate"))
+        self.assertLess(ev.index("teardown"), min(i for i, e in enumerate(ev) if e.startswith("stop")))
+        self.assertEqual(len(ops.stopped), 8)
+
+    def test_the_run_records_its_loops_and_the_plan_says_so(self):
+        res, meta, _h, block = self.run_with()
+        self.assertTrue(res["ok"], res["reasons"])
+        rec = meta["keep_awake"]
+        self.assertEqual((rec["cpus"], len(rec["pids"]), rec["all_alive_at_stop"], rec["dead_at_stop"]), (list(range(8)), 8, True, []))
+        self.assertTrue(block["keep_awake"] and block["runs"][0]["keep_awake"])
+        self.assertTrue(read_json(os.path.join(block["dir"], "C", "plan.json"))["keep_awake"])
+        self.assertTrue(read_json(os.path.join(block["dir"], "block.json"))["settings"]["keep_awake"])
+
+    def test_a_loop_that_was_not_running_at_the_end_makes_the_run_invalid_by_an_ordinary_reason(self):
+        res, meta, _h, _b = self.run_with(KF.FakeOps(dies_after_spawn=(2,)))
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["reasons"], meta["checks"]["reasons"])
+        self.assertEqual(len(res["reasons"]), 1)
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops: 1 of 8 were not running at the run's end")
+        self.assertEqual([(x["valid"], x["reasons"]) for x in index(self.root)][-1], (False, res["reasons"]))
+
+    def test_loops_that_do_not_start_refuse_the_run_before_anything_starts(self):
+        res, meta, host, _b = self.run_with(KF.FakeOps(build_fails=True))
+        self.assertFalse(res["ok"])
+        self.assertRegex(res["reasons"][0], r"^keep-awake loops did not start: .*: nothing was started$")
+        self.assertEqual([c for c in host.commands if c[2] == "popen"], [])
+        self.assertIsNone(meta["timer"], "the gate was not reached")
+
+    def test_a_refused_timer_gate_still_stops_the_loops_and_records_them(self):
+        res, meta, _h, _b = self.run_with(timer_p99=500.0)
+        self.assertRegex(res["reasons"][0], "the timer gate refused the run")
+        self.assertTrue(meta["keep_awake"]["all_alive_at_stop"])
+
+    def test_an_exception_outside_the_run_s_handler_stops_the_loops(self):
+        ops = KF.FakeOps()
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="boom", benign_specs=F.thin_benign(), keep_awake=True)
+        with mock.patch.object(R, "timer_gate", side_effect=RuntimeError("boom")), self.assertRaises(RuntimeError):
+            R.run_block(self.host(ops), block)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+
+    def test_ctrl_c_stops_the_loops_and_the_run_keeps_their_record(self):
+        ops = KF.FakeOps()
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="ctrlc", benign_specs=F.thin_benign(), keep_awake=True)
+        with self.assertRaises(KeyboardInterrupt):
+            R.run_block(self.host(ops, interrupt_at=60.0), block)
+        self.assertEqual((len(ops.stopped), ops.running), (8, set()))
+        self.assertEqual(len(read_json(os.path.join(block["dir"], "C", "run.json"))["keep_awake"]["pids"]), 8)
+
+    def test_without_the_option_nothing_is_started_and_nothing_new_is_recorded(self):
+        ops = KF.FakeOps()
+        res, meta, _h, block = self.run_with(ops, keep_awake=False)
+        self.assertTrue(res["ok"], res["reasons"])
+        self.assertEqual(ops.events, [])
+        self.assertNotIn("keep_awake", meta)
+        self.assertNotIn("keep_awake", block["runs"][0])
+        self.assertIs(block["keep_awake"], False)
+        self.assertNotIn("keep_awake", R.block_settings(block))
+        self.assertNotIn("keep_awake", read_json(os.path.join(block["dir"], "block.json"))["settings"])
+
+    def test_a_simulated_host_with_no_operations_of_its_own_gets_no_real_loops(self):
+        block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="real", benign_specs=F.thin_benign(), keep_awake=True)
+        res = dict(R.run_block(F.P1FakeHost(), block))["C"]
+        self.assertRegex(res["reasons"][0], r"keep-awake loops did not start: a simulated host")
+
+    def test_the_plan_text_and_the_command_line(self):
+        def text(*extra):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", *extra, "--plan",
+                               "--calibration", self.frozen["calibration"], "--root", self.root])
+            self.assertEqual(code, 0)
+            return out.getvalue()
+        self.assertNotIn("keep-awake", text())
+        self.assertIn("keep-awake loops on every CPU", text("--keep-awake"))
+        host = self.host()
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            code = R.main(["--phase", "smoke", "--seed", "9001", "--runs", "C", "--keep-awake", "--calibration", self.frozen["calibration"],
+                           "--root", self.root], host=host)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(read_json(os.path.join(self.root, "smoke", "b9001_a1", "C", "run.json"))["keep_awake"]["pids"]), 8)
+
+    def test_a_campaign_is_refused_both_ways_and_nothing_is_started(self):
+        R.run_block(self.host(), thin(self.frozen, self.root, cut=True, keep_awake=True))
+        ops = KF.FakeOps()
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(self.host(ops), thin(self.frozen, self.root, seed=3002, cut=True))
+        self.assertEqual(ops.events, [])
+        self.assertFalse(os.path.exists(os.path.join(self.root, "campaign", "b3002_a1")), "nothing was started")
+        R.run_block(self.host(), thin(self.frozen, self.root, seed=3002, cut=True, keep_awake=True))
+        other = tempfile.mkdtemp(dir=self.tmp.name)
+        R.run_block(F.P1FakeHost(), thin(self.frozen, other, cut=True))
+        with self.assertRaisesRegex(R.PlanError, "keep_awake"):
+            R.run_block(self.host(), thin(self.frozen, other, seed=3002, cut=True, keep_awake=True))
+
+    def test_a_health_step_and_a_ladder_block_of_one_root_share_the_setting(self):
+        base = os.path.join(self.root, "health", "b9001_a1_h0")
+        os.makedirs(base)
+        with open(os.path.join(base, "block.json"), "w", encoding="utf-8") as fh:
+            json.dump({"settings": {"keep_awake": True}}, fh)
+        ladder = {"phase": "ladder", "seed": 9101, "root": self.root}
+        with self.assertRaisesRegex(R.PlanError, r"keep_awake is off, but health/b9001_a1_h0 ran with the loops"):
+            R.check_keep_awake({**ladder, "keep_awake": False})
+        R.check_keep_awake({**ladder, "keep_awake": True})
+        R.check_keep_awake({**ladder, "phase": "smoke", "keep_awake": False})
+
+
 class RunnerReportTest(Base):
     def test_the_runner_s_lateness_is_reported(self):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, runs=["C"], label="r", benign_specs=F.thin_benign())
@@ -970,7 +1254,7 @@ class RunnerReportTest(Base):
 
 
 class OneSettingTest(Base):
-    """T050-12, -17: a campaign at one setting; the order; the index before and after a run; the executor's CPU."""
+    """A campaign at one setting; the order; the index before and after a run; the executor's CPU."""
 
     def knees(self, **fields):
         path = os.path.join(tempfile.mkdtemp(dir=self.tmp.name), "knees.json")
@@ -1045,7 +1329,7 @@ class OneSettingTest(Base):
 
 
 class ArmCouldActTest(Base):
-    """T050-07: no M run with an empty feed, failing reloads or a failing step passes as valid."""
+    """No M run with an empty feed, failing reloads or a failing step passes as valid."""
 
     def run_with(self, acts=(), **host):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_gru_C2"], label=f"a{len(os.listdir(self.root))}",
@@ -1056,7 +1340,7 @@ class ArmCouldActTest(Base):
     def test_a_healthy_feed_passes_and_its_loss_is_reported(self):
         res, meta = self.run_with()
         self.assertTrue(res["ok"], res["reasons"])
-        self.assertLess(meta["shadow"]["parsed"], meta["sink"]["lines"], "nothing reports the lines after the daemon's last 5-s report (T057-10)")
+        self.assertLess(meta["shadow"]["parsed"], meta["sink"]["lines"], "nothing reports the lines after the daemon's last 5-s report")
         self.assertGreater(meta["shadow"]["socket_loss"], 0.0)
         self.assertLess(meta["shadow"]["socket_loss"], 0.05)
         last_s = meta["shadow"]["socket_loss"]
@@ -1065,7 +1349,7 @@ class ArmCouldActTest(Base):
         self.assertAlmostEqual(meta["shadow"]["socket_loss"], 1.0 - 0.8 * (1.0 - last_s), delta=0.005)
 
     def test_the_fake_reports_as_the_real_daemon_does(self):
-        """T057-10: control_plane.py reports l7_shadow every 5 s, and at its end only l7_gru_poll. No report comes at the daemon's stop."""
+        """Control_plane.py reports l7_shadow every 5 s, and at its end only l7_gru_poll. No report comes at the daemon's stop."""
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_gru_C2"], label="reports",
                              benign_specs=F.thin_benign(), max_sources=3)
         host = F.P1FakeHost()
@@ -1078,7 +1362,7 @@ class ArmCouldActTest(Base):
         self.assertGreater(daemon.exit_time, times[-1], "the last one comes before the stop, not at it")
 
     def test_a_conf_without_the_socket_sink_invalidates_the_run(self):
-        """T050-01's failure itself: armed, sha256s right, no error anywhere, and nothing received."""
+        """The failure itself: armed, sha256s right, no error anywhere, and nothing received."""
         real = R.render_conf
         with mock.patch.object(R, "render_conf", lambda spec, out, deny: real({**spec, "daemon": {"L7_SHADOW": "0"}}, out, deny)):
             res, meta = self.run_with()
@@ -1124,7 +1408,7 @@ class ArmCouldActTest(Base):
 
 
 class AttackRanTest(Base):
-    """T050-08: a U whose bots send nothing is not 'no harm', an M whose bots send nothing is not 'mitigated'."""
+    """A U whose bots send nothing is not 'no harm', an M whose bots send nothing is not 'mitigated'."""
 
     def run_with(self, silent_count, sources=10):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["U_C2"], label=f"b{silent_count}",
@@ -1150,7 +1434,7 @@ class AttackRanTest(Base):
 
 
 class BenignSilenceTest(Base):
-    """T050-11: an attack's lines must not hide a silent benign side."""
+    """An attack's lines must not hide a silent benign side."""
 
     def test_a_silence_of_the_benign_addresses_under_an_attack_s_lines(self):
         sink = os.path.join(self.root, "access.log")
@@ -1178,7 +1462,7 @@ class BenignSilenceTest(Base):
 
 
 class ShadowValidityTest(Base):
-    """D-054, T048-14: the conditions the parity claim names, per M run; what makes a run invalid, and what is only recorded."""
+    """The conditions the parity claim names, per M run; what makes a run invalid, and what is only recorded."""
 
     def run_with(self, acts):
         block = R.plan_block("smoke", 9001, self.root, frozen=self.frozen, levels={"C2": 1.0}, runs=["M_rstar_C2"], label=f"s{len(os.listdir(self.root))}",
@@ -1234,7 +1518,7 @@ class ShadowValidityTest(Base):
 
 
 class PointsTest(Base):
-    """D-052: a campaign takes the pilot's check of the frozen points, bound to what it runs, and an arm over the budget stops it."""
+    """A campaign takes the pilot's check of the frozen points, bound to what it runs, and an arm over the budget stops it."""
 
     def points(self, **fields):
         path = os.path.join(tempfile.mkdtemp(dir=self.tmp.name), "points.json")
@@ -1261,14 +1545,14 @@ class PointsTest(Base):
             thin(over, self.root)
         with self.assertRaisesRegex(R.PlanError, "must name a dated decision"):
             thin({**over, "points_decision": "the user said so"}, self.root)
-        frozen = {**over, "points_decision": "D-099, 2026-11-05: R* stays at its frozen point"}
+        frozen = {**over, "points_decision": "decision of 2026-11-05: R* stays at its frozen point"}
         block = thin(frozen, self.root)
         got = block["frozen"]["points"]
         self.assertEqual((got["status"], got["over_budget"], got["decision"]), ("over_budget", ["R*"], frozen["points_decision"]))
         self.assertEqual(got["sha256"], R.sha256_file(frozen["points"]))
 
     def test_an_incomplete_check_is_refused_whatever_is_named(self):
-        frozen = {**self.points(status="incomplete", missing_seeds=[9008]), "points_decision": "D-099, 2026-11-05"}
+        frozen = {**self.points(status="incomplete", missing_seeds=[9008]), "points_decision": "decision of 2026-11-05"}
         with self.assertRaisesRegex(R.PlanError, r"incomplete.*\[9008\]"):
             thin(frozen, self.root)
 
@@ -1279,11 +1563,11 @@ class PointsTest(Base):
 
 
 class SmokeReadsTest(Base):
-    """What a smoke reads (D-049, E-2, E-4): a level above the verified address limit, in a smoke only; the load against rho."""
+    """What a smoke reads: a level above the verified address limit, in a smoke only; the load against rho."""
 
     def setUp(self):
         super().setUp()
-        patcher = mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE)      # the verified 300, whatever the read decided (T078-10)
+        patcher = mock.patch.object(R.PT, "ADDRESS_LIMIT_FILE", NO_LIMIT_FILE)      # the verified 300, whatever the read decided
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -1319,7 +1603,7 @@ class SmokeReadsTest(Base):
 
 
 class AgeCheckTest(Base):
-    """arrivals.age_check on P1's runs (D-049): recorded per run, not applied."""
+    """arrivals.age_check on P1's runs: recorded per run, not applied."""
 
     def test_every_run_records_its_class_s_report_and_a_control_none(self):
         block = thin(self.frozen, self.root)
@@ -1347,7 +1631,7 @@ class AgeCheckTest(Base):
 
 
 class HalvingTest(Base):
-    """The halving rule of ml/p1_prereg.json in the runner (D-049): a health step's two controls, a factor frozen before the ladder."""
+    """The halving rule of ml/p1_prereg.json in the runner: a health step's two controls, a factor frozen before the ladder."""
 
     def health_file(self, **fields):
         """A health file on the fixture's record, in a directory of its own."""
@@ -1442,6 +1726,262 @@ class HalvingTest(Base):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(R.main(["--phase", "smoke", "--seed", "9001", "--halvings", "3", "--runs", "C", "--plan",
                                      "--calibration", self.frozen["calibration"], "--root", self.root]), 2)
+
+
+class PointControlRunnerTest(Base):
+    """The control-only phase of the point check (docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md): one control C at a pilot seed that has no
+    counted control, at the frozen factor, in the root of the health step and the ladder, under their keep-awake and timer settings; at most
+    two re-runs per seed, each with a reason. The root holds controls at 9001-9006 (written here as the health step and the ladder leave them)."""
+
+    SEEDS = (9001, 9002, 9003, 9004, 9005, 9006)
+
+    def setUp(self):
+        super().setUp()
+        self.cal = l7_backend.load_record(self.frozen["calibration"])[0]
+        self.record_timer = self.cal["validity"]["timer_p99_ms"]
+        self.fabricate(self.root)
+
+    def fabricate(self, root, seeds=SEEDS, *, timer=None, keep_awake=False, halvings=0, valid=True):
+        """The index lines and block.json of a health step at 9001 and of ladder blocks at the other seeds, as a finished root leaves them."""
+        os.makedirs(root, exist_ok=True)
+        settings = {"timer_limit_ms": self.record_timer if timer is None else timer, **({"keep_awake": True} if keep_awake else {})}
+        with open(os.path.join(root, "index.jsonl"), "a", encoding="utf-8") as fh:
+            for seed in seeds:
+                phase, label = ("health", "h0") if seed == 9001 else ("ladder", f"C2_L1_r{seed - 9000}")
+                block_dir = f"{phase}/b{seed}_a1_{label}"
+                os.makedirs(os.path.join(root, block_dir))
+                with open(os.path.join(root, block_dir, "block.json"), "w", encoding="utf-8") as bj:
+                    json.dump({"halvings": halvings, "settings": settings}, bj)
+                for run in (("C", "Cp") if phase == "health" else ("C", "U_C2")):
+                    head = {"phase": phase, "block": seed, "attempt": 1, "label": label, "run": run, "arm": run, "class": None,
+                            "dir": f"{block_dir}/{run}", "block_dir": block_dir}
+                    fh.write(json.dumps({**head, "event": "started", "started_utc": "2026-12-07T13:00:00Z"}) + "\n")
+                    fh.write(json.dumps({**head, "event": "ended", "valid": valid, "reasons": [], "ended_utc": "2026-12-07T13:05:00Z"}) + "\n")
+
+    def inputs(self, root=None, **health):
+        """The fixture's frozen items, without what the phase does not take, and a health file bound to the root's health steps."""
+        frozen = F.bound_health(self.frozen, root or self.root)
+        if health:
+            with open(frozen["health"], encoding="utf-8") as fh:
+                data = {**json.load(fh), **health}
+            with open(frozen["health"], "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+        return {**frozen, **dict.fromkeys(R.POINT_NOT_TAKEN)}
+
+    def plan(self, seed=9007, root=None, frozen=None, **kw):
+        root = root or self.root
+        return R.plan_block("point_control", seed, root, frozen=frozen or self.inputs(root), benign_specs=F.thin_benign(), **kw)
+
+    def execute(self, seed=9007, root=None, host=None, **kw):
+        return R.run_block(host or F.P1FakeHost(), self.plan(seed, root, **kw))
+
+    def host(self, ops=None, **kw):
+        host = F.P1FakeHost(**kw)
+        host.keepawake_ops = ops or KF.FakeOps(clock=host.time)
+        return host
+
+    def test_a_block_is_one_control_run_at_the_frozen_factor(self):
+        for seed in (9007, 9008):
+            block = self.plan(seed)
+            self.assertEqual((block["phase"], block["seed"], block["attempt"], block["label"], block["order"], block["levels"]),
+                             ("point_control", seed, 1, "point_C", ["C"], {}))
+            self.assertEqual(block["dir"], os.path.join(self.root, "point_control", f"b{seed}_a1_point_C"))
+            self.assertEqual((block["halvings"], block["live_classes"], block["no_knee"], block["cut"]), (0, [], [], False))
+            (run,) = block["runs"]
+            self.assertEqual((run["name"], run["arm"], run["role"], run["seed_role"]), ("C", "C", "control", "pilot"))
+            self.assertIsNone(run["daemon"])
+            self.assertEqual(run["spec"]["conf"], "unprotected")
+            self.assertEqual({x["role"] for x in run["launches"]}, {"benign"})
+            self.assertEqual(set(block["frozen"]), {"calibration", "health"})
+        factor = self.plan(9007, frozen=self.inputs(benign_halvings=1, min_halvings=1))
+        self.assertEqual((factor["halvings"], factor["min_halvings"]), (1, 1))
+        plain = R.PT.build_block(9007, "pilot", {}, record_path=self.frozen["calibration"], halvings=1, benign_specs=F.thin_benign())
+        self.assertEqual([e["entity_id"] for e in R.PT.run_entities(plain, None)], [e["entity_id"] for e in factor["runs"][0]["entities"]],
+                         "the benign mix of the block is the health step's, at the factor")
+
+    def test_a_seed_outside_the_registered_eight_is_refused(self):
+        for seed in (3001, 9009, 9000, 0):
+            with self.subTest(seed=seed), self.assertRaisesRegex(R.PlanError, "point_check.seeds"):
+                self.plan(seed)
+
+    def test_anything_but_the_control_alone_is_refused(self):
+        for kw in ({"runs": ["C"]}, {"runs": ["C", "Cp"]}, {"runs": ["U_C2"]}, {"runs": ["Cp"]}, {"levels": {"C2": 1.0}}, {"cut": True},
+                   {"label": "x"}, {"label": "point_C"}, {"label": "h1"}):
+            with self.subTest(**kw), self.assertRaisesRegex(R.PlanError, "one control run C"):
+                self.plan(**kw)
+        for key in ("knees", "points", "points_decision", "selection", "selection_sha256", "rules", "rules_sha256"):
+            with self.subTest(key=key), self.assertRaisesRegex(R.PlanError, f"one control run C.*{key}"):
+                self.plan(frozen={**self.inputs(), key: "x"})
+        with self.assertRaisesRegex(R.PlanError, "only a smoke reads above"):
+            self.plan(address_limit=200)
+
+    def test_it_runs_at_the_frozen_factor_alone(self):
+        with self.assertRaisesRegex(R.PlanError, "frozen factor"):
+            self.plan(frozen={**self.inputs(), "health": None})
+        with self.assertRaisesRegex(R.PlanError, "not at --halvings"):
+            self.plan(halvings=1)
+        with self.assertRaisesRegex(R.PlanError, "takes the minimum from the health file"):
+            self.plan(min_halvings=1)
+        other = os.path.join(self.tmp.name, "elsewhere")
+        self.fabricate(other, seeds=(9001,))
+        with self.assertRaisesRegex(R.PlanError, "health file"):                       # a factor bound to a root with no health step
+            self.plan(root=other, frozen=self.inputs(self.root))
+        with self.assertRaisesRegex(R.PlanError, "calibration record"):
+            self.plan(frozen=self.inputs(record_sha256="f" * 64))
+
+    def test_a_seed_with_a_counted_control_is_refused_before_anything_starts(self):
+        before = index(self.root)
+        for seed in self.SEEDS:
+            block = self.plan(seed)
+            with self.subTest(seed=seed), self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+                R.run_block(F.P1FakeHost(), block)
+            self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(self.root), before)
+
+    def test_a_control_at_another_factor_or_an_invalid_one_does_not_count(self):
+        root = os.path.join(self.tmp.name, "other_factor")
+        self.fabricate(root, halvings=1)                      # the root's controls were made at another factor than the file's
+        block = self.plan(9003, root)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), block)], ["C"])
+        root = os.path.join(self.tmp.name, "invalid")
+        self.fabricate(root, valid=False)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), self.plan(9002, root))], ["C"])
+
+    def test_a_run_writes_its_block_and_its_index_lines_under_the_phase(self):
+        block = self.plan(9007)
+        res = R.run_block(F.P1FakeHost(), block)
+        self.assertEqual([(n, x["ok"]) for n, x in res], [("C", True)])
+        meta = read_json(os.path.join(block["dir"], "block.json"))
+        self.assertEqual((meta["phase"], meta["seed"], meta["attempt"], meta["order"], meta["halvings"]), ("point_control", 9007, 1, ["C"], 0))
+        self.assertEqual(meta["settings"]["timer_limit_ms"], self.record_timer)
+        rows = [x for x in index(self.root) if x["phase"] == "point_control"]
+        self.assertEqual([(x["block"], x["attempt"], x["label"], x["run"], x["valid"]) for x in rows], [(9007, 1, "point_C", "C", True)])
+        self.assertEqual(rows[0]["dir"], "point_control/b9007_a1_point_C/C")
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "run.json"))["phase"], "point_control")
+
+    def test_a_second_valid_control_at_a_seed_is_refused(self):
+        self.execute(9007)
+        before = index(self.root)
+        for attempt in (1, 2):
+            block = self.plan(9007, attempt=attempt)
+            with self.subTest(attempt=attempt), self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+                R.run_block(F.P1FakeHost(), block)
+        self.assertEqual(index(self.root), before)
+        self.assertEqual([x[0] for x in R.run_block(F.P1FakeHost(), self.plan(9008))], ["C"], "the other seed is its own")
+
+    def test_a_re_run_needs_the_attempt_before_it_to_have_failed(self):
+        res = self.execute(9007, host=F.P1FakeHost(quiet_from=30.0))
+        self.assertFalse(res[0][1]["ok"])
+        with self.assertRaisesRegex(R.PlanError, "attempt 1, and the index says the next is 2"):
+            R.run_block(F.P1FakeHost(), self.plan(9007))
+        with self.assertRaisesRegex(R.PlanError, "attempt 3, and the index says the next is 2"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=3))
+        self.assertTrue(self.execute(9007, attempt=2)[0][1]["ok"])
+
+    def test_an_unhealthy_control_is_a_reason_for_a_re_run_and_health_is_the_server_s(self):
+        sick = F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05)
+        self.assertTrue(self.execute(9007, host=sick)[0][1]["ok"], "its run checks passed")
+        self.assertTrue(self.execute(9007, attempt=2)[0][1]["ok"], "a re-run after an unhealthy control")
+        with self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=3))
+        client = F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05, client_side=True)         # unhealthy on the client only
+        self.assertTrue(self.execute(9008, host=client)[0][1]["ok"])
+        with self.assertRaisesRegex(R.PlanError, "already has a counted control"):
+            R.run_block(F.P1FakeHost(), self.plan(9008, attempt=2))
+
+    def test_at_most_two_re_runs_per_seed(self):
+        for attempt in (1, 2, 3):
+            res = self.execute(9007, attempt=attempt, host=F.P1FakeHost(quiet_from=30.0))
+            self.assertFalse(res[0][1]["ok"])
+        block = self.plan(9007, attempt=4)
+        before = index(self.root)
+        with self.assertRaisesRegex(R.PlanError, "at most 2 re-runs"):
+            R.run_block(F.P1FakeHost(), block)
+        self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(self.root), before)
+        self.assertEqual(len([x for x in before if x["phase"] == "point_control"]), 3)
+        self.assertTrue(self.execute(9008)[0][1]["ok"], "the limit is per seed")
+
+    def test_an_unhealthy_last_attempt_after_two_re_runs_still_ends_the_seed(self):
+        sick = lambda: F.P1FakeHost(fail_share=lambda _run, _b, _t: 0.05)           # noqa: E731
+        for attempt in (1, 2, 3):
+            self.execute(9007, attempt=attempt, host=sick())
+        with self.assertRaisesRegex(R.PlanError, "at most 2 re-runs"):
+            R.run_block(F.P1FakeHost(), self.plan(9007, attempt=4))
+
+    def test_the_timer_limit_and_the_loops_are_those_of_the_roots_health_step_and_ladder(self):
+        root = os.path.join(self.tmp.name, "ka")
+        self.fabricate(root, timer=100.0, keep_awake=True)
+        before = index(root)
+        for kw, why in (({}, "timer_limit_ms"), ({"timer_limit_ms": 50.0, "keep_awake": True}, "timer_limit_ms"),
+                        ({"timer_limit_ms": 100.0}, "keep_awake")):
+            block = self.plan(9007, root, **kw)
+            with self.subTest(kw=kw), self.assertRaisesRegex(R.PlanError, why):
+                R.run_block(self.host(), block)
+            self.assertFalse(os.path.exists(block["dir"]))
+        self.assertEqual(index(root), before)
+        block = self.plan(9007, root, timer_limit_ms=100.0, keep_awake=True)
+        ops = KF.FakeOps()
+        res = R.run_block(self.host(ops), block)
+        self.assertTrue(res[0][1]["ok"], res[0][1]["reasons"])
+        self.assertEqual(len(ops.stopped), 8)
+        settings = read_json(os.path.join(block["dir"], "block.json"))["settings"]
+        self.assertEqual((settings["timer_limit_ms"], settings["keep_awake"]), (100.0, True))
+        self.assertEqual(read_json(os.path.join(block["dir"], "C", "run.json"))["timer"]["timer_limit_ms"], 100.0)
+
+    def test_a_root_without_the_loops_refuses_them(self):
+        with self.assertRaisesRegex(R.PlanError, "keep_awake is on"):
+            R.run_block(self.host(), self.plan(9007, keep_awake=True))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "point_control")))
+
+    def test_the_phase_is_one_of_the_runners_and_of_the_records(self):
+        self.assertIn("point_control", R.PHASES)
+        with self.assertRaisesRegex(R.PlanError, "unknown phase"):
+            R.plan_block("point_controls", 9007, self.root, frozen=self.inputs())
+
+    def test_the_command_line_takes_the_seed_the_attempt_and_the_common_options_only(self):
+        base = ["--phase", "point_control", "--seed", "9007", "--plan", "--calibration", self.frozen["calibration"], "--root", self.root,
+                "--health", self.inputs()["health"]]
+
+        def go(*extra, argv=None):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = R.main([*(argv or base), *extra])
+            return code, out.getvalue(), err.getvalue()
+        code, out, err = go()
+        self.assertEqual((code, err), (0, ""), err)
+        self.assertIn("P1 point_control block 9007 attempt 1", out)
+        self.assertIn("order ['C']", out)
+        self.assertIn("no attack", out)
+        self.assertIn("at most 2 re-runs", out)
+        self.assertIn("9001", out)
+        self.assertIn("counted control", out)
+        self.assertEqual(go("--attempt", "1", "--keep-awake", "--timer-limit-ms", "100")[0], 2, "the root's blocks ran without them")
+        for extra in (["--class", "C2"], ["--level", "1"], ["--repeat", "2"], ["--levels", "C2=1"], ["--runs", "C,Cp"], ["--label", "x"],
+                      ["--cut"], ["--knees", self.frozen["knees"]], ["--halvings", "1"], ["--min-halvings", "1"],
+                      ["--address-limit", "200"], ["--points", "p.json"], ["--points-decision", "2026-12-08"], ["--selection", "s"],
+                      ["--selection-sha256", "0" * 64], ["--rules", "r"], ["--rules-sha256", "0" * 64]):
+            with self.subTest(extra=extra):
+                code, _out, err = go(*extra)
+                self.assertEqual(code, 2)
+                self.assertRegex(err, "one control run C|not at --halvings|takes the minimum|only a smoke")
+        code, _out, err = go(argv=[*base[:3], "9003", *base[4:]])
+        self.assertEqual(code, 2)
+        self.assertIn("already has a counted control", err)
+        self.assertEqual(go(argv=[*base[:3], "3001", *base[4:]])[0], 2)
+
+    def test_the_command_line_runs_the_block(self):
+        argv = ["--phase", "point_control", "--seed", "9007", "--calibration", self.frozen["calibration"], "--root", self.root,
+                "--health", self.inputs()["health"]]
+        orig = R.PT.build_block
+
+        def thinned(*a, **kw):
+            return orig(*a, **{**kw, "benign_specs": F.thin_benign()})
+        with mock.patch.object(R.PT, "build_block", side_effect=thinned), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(R.main(argv, host=F.P1FakeHost()), 0)
+            self.assertEqual(R.main([*argv, "--attempt", "2"], host=F.P1FakeHost()), 2)
+        self.assertEqual([(x["phase"], x["block"], x["valid"]) for x in index(self.root) if x["phase"] == "point_control"],
+                         [("point_control", 9007, True)])
 
 
 if __name__ == "__main__":

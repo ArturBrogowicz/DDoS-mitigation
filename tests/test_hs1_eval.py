@@ -454,7 +454,7 @@ class Synthetic(Base):
 
 
 class ReviewT105(Base):
-    """Fixes after the independent review T-105 (docs/HS1_PREREG.md, 'Changes after review T-105'); each failed before."""
+    """Fixes after the independent review (docs/HS1_PREREG.md, 'Changes after review'); each failed before."""
     THREE = ((600, "rcu: INFO: rcu_preempt detected stalls on CPUs/tasks:"),
              (3000, "INFO: task jbd2/dm-0-8:401 blocked for more than 122 seconds."),
              (6000, "clocksource: Long readout interval, skipping watchdog check: cs_nsec: 28000000000 wd_nsec: 1"))
@@ -612,6 +612,11 @@ def dataclass_like(cls):
     return dataclasses.dataclass(cls)
 
 
+def host_base():
+    """The directory under which hs1_series.sh accepts a run directory: HS1_HOST_BASE, else the script's default."""
+    return os.path.realpath(os.environ.get("HS1_HOST_BASE") or os.path.join(os.path.expanduser("~"), "hs1_host"))
+
+
 class SeriesScript(unittest.TestCase):
     SCRIPT = os.path.join(REPO, "bench", "vm", "hs1_series.sh")
 
@@ -619,7 +624,7 @@ class SeriesScript(unittest.TestCase):
         self.assertEqual(subprocess.run(["bash", "-n", self.SCRIPT], check=False).returncode, 0)
 
     def host_tmp(self):
-        base = "/home/artur/agent_workspace/host"
+        base = host_base()
         if not os.access(base, os.W_OK):
             self.skipTest(f"{base} not writable here")
         d = tempfile.mkdtemp(prefix=".hs1test_", dir=base)
@@ -696,7 +701,8 @@ class SeriesScript(unittest.TestCase):
         self.assertFalse(os.path.exists(run))
 
     def test_refuses_a_run_dir_outside_host(self):
-        for arg in ("/tmp/hs1_test_run", "/home/artur/agent_workspace/host", "/home/artur/agent_workspace/hostx/r"):
+        base = host_base()
+        for arg in ("/tmp/hs1_test_run", base, base + "x/r"):
             with self.subTest(arg=arg):
                 p = subprocess.run(["bash", self.SCRIPT, arg], check=False, capture_output=True, text=True, timeout=30)
                 self.assertEqual(p.returncode, 2, p.stderr)
@@ -709,7 +715,7 @@ if __name__ == "__main__":
 
 
 class MemTotalAmendmentD102(Base):
-    """D-102 (2026-11-14, before any HS1 data): MemTotal within 1 % of 7,600,852 kB; start and end of one boot still equal."""
+    """Amendment of 2026-11-14, before any HS1 data: MemTotal within 1 % of 7,600,852 kB; start and end of one boot still equal."""
 
     def test_the_constant_is_pinned(self):
         self.assertEqual(H.MEMTOTAL_TOL, 0.01)

@@ -1,6 +1,6 @@
-"""D-073 (1), D-073 (5) and D-074 (2026-11-07T08:33Z): the extended loris ladder runs a level above its first three only once no lower level
+"""Re-registration of 2026-11-07T08:33Z: the extended loris ladder runs a level above its first three only once no lower level
 is a knee; each family's reading has a status; no knee up to the reachable top is a reported result (rule A), a level not reachable is named
-and never read as no harm, and an incomplete ladder gives no reading (T-074). Nothing touches the machine."""
+and never read as no harm, and an incomplete ladder gives no reading. Nothing touches the machine."""
 import contextlib
 import io
 import json
@@ -74,7 +74,7 @@ class UnreachableTest(unittest.TestCase):
             L.check_unreachable({"post": self.spec(levels=[20])}, OUT.FAMILIES, {"post": {}}, {"post": {}})
 
     def test_the_s2_run_and_its_date_are_required_D080(self):
-        # D-080 (T078-06): --unreachable names the s2 run, and its reading must precede the ladder's first run.
+        # --unreachable names the s2 run, and its reading must precede the ladder's first run.
         harms = {"loris": ladder((n, CLEAN) for n in LEVELS[:5])}
         with self.assertRaisesRegex(ValueError, "needs --s2 naming the P4-S s2 run directory"):
             L.check_unreachable({"loris": {"levels": [500], "why": "2026-11-09: x"}}, LORIS, harms, {"loris": {}})
@@ -86,7 +86,7 @@ class UnreachableTest(unittest.TestCase):
 
 
 class S2DatingTest(unittest.TestCase):
-    """D-080 (T078-06): knees reads the s2 run's run.json and the ladder's first-run time, and refuses an s2 reading dated after it."""
+    """`knees` reads the s2 run's run.json and the ladder's first-run time, and refuses an s2 reading dated after it."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -236,7 +236,7 @@ class ReadingTest(unittest.TestCase):
             R.check_knees(R.plan_block("validation", 4001, self.root, sources={"loris": 100}, families=LORIS, knees=path), TR.HostThatMeasures())
 
     def test_a_mixed_ladder_reads_no_campaign_as_the_runner_refuses_it_D080(self):
-        # T078-09: loris has a knee, post has none; check_knees refuses the campaign, so M7 does not promise one.
+        # Loris has a knee, post has none; check_knees refuses the campaign, so M7 does not promise one.
         _path, rec = self.record({"loris": {"status": "knee", "level": 250, "top": None, "next_level": None, "not_reachable": []},
                                   "post": {"status": "no knee", "level": None, "top": 40, "next_level": None, "not_reachable": []}})
         verdict = OUT.no_knee_verdict(rec)

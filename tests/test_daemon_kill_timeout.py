@@ -1,4 +1,4 @@
-"""kill_zombie_connections has a timeout (review T-039 V-08): the per-connection rule's thread calls it after each
+"""kill_zombie_connections has a timeout: the per-connection rule's thread calls it after each
 ban, so a hung `ss -K dst <ip>` must neither block nor raise. On the fakes of tests/daemon_harness.py; nothing is
 imported from control_plane.py and no `ss` runs."""
 import os

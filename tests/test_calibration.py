@@ -258,7 +258,7 @@ class ReferenceV2Test(unittest.TestCase):
         self.assertTrue(any("(schema 2)" in line for line in old_shape), "a single-run reference is not schema 2's")
 
     def test_a_schema_2_reference_with_no_family_is_refused(self):
-        """T-105 F7: a check on means with no family would confirm nothing and pass; such a reference is never a record's."""
+        """A check on means with no family would confirm nothing and pass; such a reference is never a record's."""
         ref = C.drift_reference_of(100.0, F.SAMPLE_ROUNDS_LEGIT, {}, placeholder()["gate"])
         self.assertEqual(C._drift_v2_problems(ref, placeholder()["gate"]),
                          ["drift_reference.attack: at least one family (a session in which no family has a knee is not frozen)"])
@@ -487,7 +487,7 @@ DRIFT_GATE = {"floor_pp": 10.0, "floor_log2_p95": 1.0}
 
 
 class DriftAttackTest(unittest.TestCase):
-    """D-062, docs/HG1C_DESIGN.md departure 33: an attack run's tolerance is the record's gate floors."""
+    """Departure 33 of docs/HG1C_DESIGN.md (2026-11-04): an attack run's tolerance is the record's gate floors."""
 
     def test_q_off_by_10_passes_and_10_1_fails_in_both_directions(self):
         for q in (80.0, 60.0):

@@ -191,7 +191,7 @@ class EndToEndTest(L7Case):
         self.assertEqual((guard["ip"], guard["sid_keys"]), (POOL, 3))
 
     def test_a_key_past_the_engines_per_poll_cap_is_acted_on_as_the_engine_decides(self):
-        # T038-06 (review of the model side): L7ViewEngine scores at most MAX_NEW_WINDOWS new windows of a key per
+        # L7ViewEngine scores at most MAX_NEW_WINDOWS new windows of a key per
         # poll, so a key that completes more (pageless API keys, here 10 requests in one second) has its k
         # consecutive windows span non-adjacent ones. The arm does not look at the streak: it acts on the would-ban
         # the engine emits, as for any key. Pinned here as the current behaviour, not endorsed.
@@ -212,7 +212,7 @@ class EndToEndTest(L7Case):
 
 
 class SocketTest(L7Case):
-    """T-042 E06: with the arm on, the L7 socket can drive bans, so only nginx's group may send to it."""
+    """With the arm on, the L7 socket can drive bans, so only nginx's group may send to it."""
 
     def test_the_socket_is_0660_with_nginxs_group_only_when_enforcing(self):
         off = self.daemon(L7_SHADOW="1")

@@ -1,4 +1,4 @@
-"""R1's speed hold on the PC that runs the programme (K11, a proposal the user approves before it is committed; D-096): on the laptop the
+"""R1's speed hold on the PC that runs the programme (K11, a proposal the user approves before it is committed): on the laptop the
 costs of 2026-11-04 were measured on another CPU, so R1 holds against the medians of HS1's series on this PC (per CPU and route), with
 H1's band of +-10 %, two pairs in a row agreeing within 5 %, at most 45 min. The medians file's sha256 is printed and kept in the
 session; a file that names another PC, or other knobs, is refused; a record that names no PC (schema 1, the record of 2026-11-04) is
@@ -48,7 +48,7 @@ def medians_doc(pc=None, scale=None, cpus=("0", "1"), verdict="PASS", **estimato
            "knobs_from": "bench/calibration/ddos-mitigation-2026-11-04.json", "record_sha256": sha256_file(RECORD), **estimator}
     med = {cpu: {k: {"median_ms": v * (scale or {}).get(cpu, 1.0), "n": 36, "min_ms": v, "max_ms": v} for k, v in COSTS.items()}
            for cpu in cpus}
-    return {"schema": "hs1-medians/1", "run_dir": "/home/artur/agent_workspace/host/hs1_x", "verdict": verdict,
+    return {"schema": "hs1-medians/1", "run_dir": "/var/tmp/hs1_host/hs1_x", "verdict": verdict,
             "usable_as_reference": verdict == "PASS", "host": {**(pc or LAPTOP), "kernel": "7.0.0-42-generic", "memtotal_kb": "7600852",
                                                                "tsc_mhz": "1996.250", "boot_id": "b" * 32},
             "estimator": est, "window": {"start_utc": "2026-11-15T09:00:00+00:00", "end_utc": "2026-11-15T12:00:00+00:00",
@@ -235,7 +235,7 @@ class HoldTest(Case):
         self.assertEqual(self.stored()["sha256"], sha)
 
     def test_a_hold_stopped_by_term_keeps_the_pairs_it_made_in_the_session(self):
-        """T-115 LOW 10: TERM (which the hold's main turns into the interrupt, as the executor's does) or INT stops the hold; the probe
+        """TERM (which the hold's main turns into the interrupt, as the executor's does) or INT stops the hold; the probe
         pairs it made are kept in speed_reference.json with the stop, and it exits 130. Before, they were only in the log."""
         path, sha = self.write(medians_doc())
 
@@ -264,7 +264,7 @@ class HoldTest(Case):
         self.assertIn("host = X.RealHost()\n        X._install_signal_handlers()", body)
 
     def test_a_file_that_is_not_there_or_not_a_reference_is_refused_before_any_probe(self):
-        """T-116 (from T-115's list of speed-hold's exits): a --medians, --reference or --calibration that is not there, or a --reference
+        """A --medians, --reference or --calibration that is not there, or a --reference
         with no route costs, is a refusal (exit 2, a line naming the file) before any probe. It was a traceback (exit 1); and under
         --reference a missing --calibration was not read at all: the probes failed on it and the hold waited out its 30 min."""
         path, _ = self.write(medians_doc())

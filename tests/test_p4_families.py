@@ -79,7 +79,7 @@ def run(sched, dur, net=None, before=None):
 class FrozenScaleTest(unittest.TestCase):
     def test_the_parameters_of_section_5(self):
         lo, po = P.FAMILIES["loris"], P.FAMILIES["post"]
-        self.assertEqual((lo["family"], lo["levels"], lo["ports"]), ("slowloris", (100, 175, 250, 300, 400, 500), [80]))   # D-073 (1)
+        self.assertEqual((lo["family"], lo["levels"], lo["ports"]), ("slowloris", (100, 175, 250, 300, 400, 500), [80]))
         self.assertEqual(lo["params"], {"conns": 6, "header_every_s": [10.0, 40.0], "line_max_bytes": 32})
         self.assertEqual((po["family"], po["levels"], po["ports"]), ("slowpost", (5, 10, 20, 40), [80]))
         self.assertEqual(po["params"], {"conns": 1, "byte_every_s": [5.0, 30.0], "chunk_bytes": [1, 16],
@@ -96,7 +96,7 @@ class FrozenScaleTest(unittest.TestCase):
         post = [e for e in plan["entities"] if e["kind_or_family"] == "slowpost"]
         self.assertEqual({e["params"]["conns"] for e in loris}, {6})
         self.assertEqual({e["params"]["conns"] for e in post}, {1, 2})
-        self.assertEqual(sum(e["params"]["conns"] for e in loris), 3000)          # 3,000 planned at the top level (D-073 (1))
+        self.assertEqual(sum(e["params"]["conns"] for e in loris), 3000)          # 3,000 planned at the top level
         self.assertLessEqual(sum(e["params"]["conns"] for e in post), 80)
         self.assertTrue(all(e["p4_role"] == "attack" and e["port"] == 80 and e["params"]["port"] == 80
                             for e in loris + post))
@@ -245,7 +245,7 @@ class GeneratorTest(unittest.TestCase):
 
     def test_the_generator_states_what_it_opened(self):
         # The real generator, in the sandbox: its source address is not on this machine, so every open fails for a local
-        # reason, and that must reach the runner (review T-047 P-06: the stats were dropped). Its hard exit stays inert (T-074b): armed, it
+        # reason, and that must reach the runner (the stats were dropped). Its hard exit stays inert: armed, it
         # would os._exit this process 7.2 s later (tests/l7_gen_timer.py).
         params = dict(P.FAMILIES["loris"]["params"], conns=2, port=80)
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(l7_gen, "SOURCE", None), l7_gen_timer.inert():

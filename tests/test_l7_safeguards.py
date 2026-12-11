@@ -76,7 +76,7 @@ class KillSwitchTest(T.ArmCase):
                          [(True, 1), (False, 0), (True, 0)])
 
     def test_a_flapping_kill_file_reloads_at_most_once_per_10_s(self):
-        # T-042 E04: the file toggled every second for a minute, new decisions in between
+        # the file toggled every second for a minute, new decisions in between
         for n in range(60):
             self.see(ip=f"10.0.60.{n + 1}", start=900.0)
         for n in range(60):
@@ -202,7 +202,7 @@ class DaemonKillTest(DE.L7Case):
 
 
 class StopRaceTest(T.ArmCase):
-    """T-042 E03: the daemon's stop runs while the arm's thread may be in a step; after stop() returns the map must be
+    """The daemon's stop runs while the arm's thread may be in a step; after stop() returns the map must be
     empty. The review's probe found 65 of 300 trials with a non-empty map; the same shape, seeded."""
 
     def test_after_stop_returns_the_map_is_empty_300_trials(self):

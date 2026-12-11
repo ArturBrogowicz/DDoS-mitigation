@@ -6,9 +6,9 @@
     requests served, server CPU, the legit and attack CPUs' load, the addresses the server saw against the plan's, the bans and
     denies, and the benign users wrongly acted on;
   * acted_on(): the primary outcome "benign users wrongly acted on, at level 1 or level 2, per run, attributed from the
-    manifest", in the budget's units. An XDP ban, of any engine (D-037: the arm's L7V2_ENGINE counts, though it sits
+    manifest", in the budget's units. An XDP ban, of any engine (the arm's L7V2_ENGINE counts, though it sits
     outside ban_events.ENGINES), costs everyone behind the address: the entity's units. A deny costs per the run's arm: a
-    view-level key one user (D-031), an (IP, UA) key every benign user behind it (D-043, E-4). An entity's cost is at most
+    view-level key one user, an (IP, UA) key every benign user behind it. An entity's cost is at most
     its units;
   * recording(): a U run's engine input for the replay. The file sink is lossless where the daemon's socket is not (design
     15), and a U run has no daemon, so its "recording" is the sink, with poll ticks at whole seconds of the log clock, the
@@ -161,6 +161,18 @@ def cpu_load(run_dir, window_rel):
             "attack": share(_cpus(RUN.PINS["attack"]))}
 
 
+def cpu_condition(run_dir):
+    """Beside a run's CPU share: {"cpu_comparable": False} when the run recorded keep-awake loops (run.json keep_awake), whose time counts
+    as busy in /proc/stat, so that the share cannot be compared with a run without them; {} otherwise. The share's value is not changed,
+    and no rule judges it."""
+    try:
+        with open(os.path.join(run_dir, "run.json"), encoding="utf-8") as fh:
+            kept = json.load(fh).get("keep_awake")
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {"cpu_comparable": False} if kept else {}
+
+
 def _cpus(text):
     out = []
     for part in text.split(","):
@@ -211,6 +223,7 @@ def run_record(run_dir, cal, block=None, attempt=1):
             "time_to_mitigate_s": time_to_mitigate(m.get("q_per_s"), window[0]),
             "server_q": a["server"] and a["server"]["Q"], "unrecorded": m.get("unrecorded"),
             "attacker_served": attacker_served(log, man, window) if log else None, "cpu": cpu_load(run_dir, window),
+            **cpu_condition(run_dir),
             "addresses": addresses_seen(log, man) if log else None,
             "acted_on": acted_on(man, events, meta.get("budget"))}
 

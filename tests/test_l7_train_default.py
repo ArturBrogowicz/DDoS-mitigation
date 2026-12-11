@@ -1,4 +1,4 @@
-"""The trainer's default selection rule depends on its input (review T-029 P3-01): the commands documented in the
+"""The trainer's default selection rule depends on its input: the commands documented in the
 published READMEs pass no --selection and must still reproduce the published reports, while P3 (schema-2) captures
 select on validation only. The reproduction test runs the documented P5c.3 command (seed 0, 25 epochs) for the
 variant the published run chose, and compares the GRU report with results/2026-10-16_l7-p5c3-train/l7_metrics.json.

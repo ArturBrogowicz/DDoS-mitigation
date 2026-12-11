@@ -1,5 +1,5 @@
 """The L7 v2 rule arms at their own level (ml/l7v2_rules.py, ml/l7v2_rules_prereg_v3.json; docs/L7V2_DESIGN.md 9.5,
-10; review finding T042-E08, the user's D-043): the causal statistics per (IP, UA) key and address over wall-clock
+10; the user's decision): the causal statistics per (IP, UA) key and address over wall-clock
 windows, the rows per key and poll, the vectorised policy against train_l7v2's, the threshold levels (multiples and
 benign quantiles), the users behind a flagged key, tuning at the common budget on validation only, the (IP, UA) age-only
 arm beside the rules, R*, and the packages behind score(batch) -> p. Offline and pure (synthetic records)."""
@@ -171,7 +171,7 @@ class StatisticsTest(unittest.TestCase):
         self.assertEqual(rs.poll(), [])
 
     def test_wall_clock_windows_reach_past_a_view_window_and_sid_rotation(self):
-        # T042-E08: 120 requests in 60 s, each with a new session id, are one (IP, UA) key whose 60-s rate is 2 req/s;
+        # 120 requests in 60 s, each with a new session id, are one (IP, UA) key whose 60-s rate is 2 req/s;
         # 32 tokens of one sid would span 16 s, and each sid here has one request
         recs = []
         for i in range(120):
@@ -406,7 +406,7 @@ class UsersBehindTest(unittest.TestCase):
         p = np.array([1.0 if r["ip"] == ent else 0.0 for r in rows])
         self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1)
         split.units[ent] = 24
-        self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1, "D-031's rule without key costs")
+        self.assertEqual(R.Runs(rows, split).evaluate(p, 1)["benign_units_flagged"], 1, "the rule without key costs")
         runs = R.Runs(rows, split, {("val2001", key): 7})
         self.assertEqual(runs.evaluate(p, 1)["benign_units_flagged"], 7)
         split.units[ent] = 5

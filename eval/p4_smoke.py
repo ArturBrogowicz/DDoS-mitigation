@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The P4 smoke run's fixtures (docs/P4_SLOW_DESIGN.md §9 "a parser fixture", §7.1; T-023 report §6), offline.
+"""The P4 smoke run's fixtures (docs/P4_SLOW_DESIGN.md §9 "a parser fixture", §7.1), offline.
 
 Two things only the VM can show, prepared here so that the smoke run's recordings become tests the moment they are
 committed (tests/test_p4_smoke_fixtures.py; tests/fixtures/p4_smoke/):
@@ -8,13 +8,13 @@ committed (tests/test_p4_smoke_fixtures.py; tests/fixtures/p4_smoke/):
     labels.json names four of its sockets by "ip:port": "keepalive" (a benign connection that has been answered),
     "backlog" (a connection still in the listen backlog, no nginx owner), "tls" (a :443 connection) and "slowloris"
     (an attack connection, unanswered, that has dribbled). fixture_problems() checks the parser reads each as the
-    rule needs it, and reports which tcp_info tokens ss left out (whether ss omits a zero counter is [CLAIMED]);
+    rule needs it, and reports which tcp_info tokens ss left out (whether ss omits a zero counter is claimed, not measured);
   * the per-connection close (§7.1): the daemon kills a connection with `ss -K` and a filter
     `( dst <ip> and dport = :<port> and sport = :<sport> )`. kill_filter_keys() reads such a filter, filter_matches()
     finds the sockets of a snapshot it names, and kill_problems() checks a recorded before / after pair
     (ss_before_kill.txt, ss_after_kill.txt, kill_filter.txt): exactly one socket gone, and it is the one named.
 
-Two more readings the smoke hands to the user before the ladder (review T-047 P-10, P-14), from what a run leaves:
+Two more readings the smoke hands to the user before the ladder, from what a run leaves:
 worker_kills() counts gunicorn's WORKER TIMEOUT lines (do the benign uploads alone hold R's five workers in a control?), and
 connection_summary() gives, per family and benign label, the connections a shadow run's record saw: their lifetimes, who ended
 them and how many had been answered (bytes_acked above 64 B): do the server's own timeouts cut them before the rule's floor?

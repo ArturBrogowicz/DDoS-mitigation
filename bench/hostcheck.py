@@ -11,10 +11,10 @@ and judged by nothing.
 
 H3-H7 (K4): the runner starts `mpstat -P ALL 5`, `pidstat -u -l 10`, a 30-s chrony sampler (`hostcheck.py chrony-sampler`) and a
 journal follower on the executor's CPU, keeps their records in the session, and after each run judges over the run's window (from the
-first speed probe to the end of the second): H3 the legit streams' pooled slip p99 (not on a staged capacity run, D-099), H4 the
+first speed probe to the end of the second): H3 the legit streams' pooled slip p99 (not on a staged capacity run), H4 the
 clock (chrony and the journal), H5 the gaps between mpstat's samples, H6 the CPU of the processes that are not the testbed's, H7 that
 the monitors were alive and their records cover the window (fails closed). The judge reads the records JUDGE_WAIT_S (2 s) after the
-window's end, not at it (D-108, 2026-11-15, post hoc: C-156). A host-invalid run is set aside as `<run>.hostinvalid<k>` with its reasons and made again with the
+window's end, not at it (2026-11-15, post hoc). A host-invalid run is set aside as `<run>.hostinvalid<k>` with its reasons and made again with the
 same seed after a speed hold; three in a row, or the fourth of a packet, pause the packet ("host unfit").
 
     python3 bench/hostcheck.py chrony-sampler --every 30          # the sampler the runner starts (chronyc -c tracking and sources)
@@ -46,8 +46,8 @@ SPEED_CPUS = ("0", "1")              # the server's CPUs (population.PIN_PLAN an
 SPEED_REPEATS = 21                   # as a session of the origin step
 PROBE_TIMEOUT_S = 600
 EXIT_REFUSED = 2                     # speed-hold: a reference it does not take (another PC, another estimator, a record that names no PC)
-EXIT_INTERRUPTED = 130               # speed-hold: stopped by TERM, HUP or INT; the pairs it had are kept (T-115 LOW 10), as calibrate.py's 130
-# R1's speed hold (K11; a proposal the user approves before it is committed; D-096): the costs of 2026-11-04 were measured on another
+EXIT_INTERRUPTED = 130               # speed-hold: stopped by TERM, HUP or INT; the pairs it had are kept, as calibrate.py's 130
+# R1's speed hold (K11; a proposal the user approves before it is committed): the costs of 2026-11-04 were measured on another
 # PC than the one that runs the programme, so R1 holds against the medians of HS1's series on this PC instead (docs/HS1_PREREG.md 7),
 # each CPU against its own, with H1's band, two pairs in a row agreeing within 5 % (as the hold of 5.2 asked) and at most 45 min. The
 # old record is never a speed reference. The medians file is HS1's medians.json (schema hs1-medians/1); what the hold reads of it:
@@ -180,8 +180,8 @@ class SpeedBracket:
 # --- H3-H7: the monitors and their rules (K4) ----------------------------------------------------------------------------------------
 
 MPSTAT_S, PIDSTAT_S, CHRONY_S = 5.0, 10.0, 30.0
-MPSTAT_GAP_S = 10.0                  # H5: no gap above this between consecutive mpstat samples (D-099 2, 2026-11-14, pre-data; was 6)
-# The sampling monitors run at real-time priority (D-099 2): SCHED_FIFO at the lowest real-time priority, 1, which is above every
+MPSTAT_GAP_S = 10.0                  # H5: no gap above this between consecutive mpstat samples (amended 2026-11-14, pre-data; was 6)
+# The sampling monitors run at real-time priority: SCHED_FIFO at the lowest real-time priority, 1, which is above every
 # SCHED_OTHER task (all of the testbed's load: nothing in it asks for another policy) and below the kernel's own real-time threads (the
 # interrupt threads and watchdogd at 50, migration at 99), so testbed load cannot delay a sample and a sample cannot delay an
 # interrupt. The step runs as root (the packet's sudo), which may set it. A sample of mpstat or pidstat takes a few ms of CPU and then
@@ -194,23 +194,23 @@ OTHER_CPU_PEAK_PCT = 50.0            # and in any 10-s sample
 CLOCK_OFFSET_S = 0.1                 # H4: |System time| below this in every chrony sample overlapping the run
 SOURCE_OFFSET_S = 1.0                # and no selected source (state * or +) more than this off
 CLOCK_LINES = ("Forward time jump", "Can't synchronise", "Long readout interval")      # H4: none in the journal in the run's window
-# H3 does not judge the staged capacity runs (D-099 1, the user's amendment of 2026-11-14, before any calibration data): the scenario of
+# H3 does not judge the staged capacity runs (the user's amendment of 2026-11-14, before any calibration data): the scenario of
 # calibrate.py's capacity plan. They keep H1 and H4-H7; every ladder, reference, confirmation and P2 run keeps H3. Their slip is still
-# recorded beside the verdict. (T-105 F1: the three staged runs of 2026-11-03 gave a pooled legit slip p99 of 255, 179 and 291 ms, the
+# recorded beside the verdict. (The three staged runs of 2026-11-03 gave a pooled legit slip p99 of 255, 179 and 291 ms, the
 # ladder runs of the same session 25-51 ms.)
 STAGED_SCENARIO = "capacity"
 H3_EXEMPT = "H3 does not judge a staged capacity run (D-099, 2026-11-14, pre-data); its slip is recorded, not judged"
 INVALID_IN_A_ROW, INVALID_IN_PACKET = 3, 4      # a packet pauses ("host unfit") at the third host-invalid run in a row or the fourth
 COVER_SLACK_S = 5.0                 # H7: a monitor's first sample in a run's window at most one interval plus this after its start
-                                    # (T-105 F6; the lateness H5's 10-s line allows mpstat, one 5-s interval)
-JUDGE_WAIT_S = 2.0                  # H7: the judge reads the monitors' records no earlier than this after the window's end. D-108,
+                                    # (the lateness H5's 10-s line allows mpstat, one 5-s interval)
+JUDGE_WAIT_S = 2.0                  # H7: the judge reads the monitors' records no earlier than this after the window's end. Made
                                     # 2026-11-15, a departure labelled POST HOC: made after R1 and R2a's first 11 runs, which were
                                     # judged at the end itself. The records stamp whole seconds, so when a monitor's next sample is
                                     # due in the second after the end, that sample is the one the end needs, and it was not written
                                     # yet: R2a set aside 4 of 15 runs by H7 alone (C-156). The rules' text and bounds are unchanged.
                                     # H4-H6 read the same records, so they too see a sample written in those 2 s, as their text
                                     # already asks: H4 the chrony samples within one interval of the run, H5 the mpstat sample after
-                                    # its end, H6 the pidstat samples that overlap it (T-120 review). The wait is at most this long,
+                                    # its end, H6 the pidstat samples that overlap it. The wait is at most this long,
                                     # even when the wall clock has gone back since the window ended
 HOLD_EVERY_S, HOLD_MAX_MIN = 300.0, 30.0        # the speed hold after a host-invalid run: a probe pair every 5 min, at most 30 min
 ASIDE = ".hostinvalid"
@@ -226,8 +226,8 @@ class HostUnfit(RuntimeError):
 def monitor_commands(python=sys.executable):
     """The four monitors: name -> argv (each started under `taskset -c <the executor's CPU>`). sysstat's tools buffer their output when
     it is a file, so they run under `stdbuf -oL`: a sample reaches the record when it is taken, and a run is judged JUDGE_WAIT_S after
-    its window ends (D-108: right after it was too early by up to a second, C-156). The
-    three sampling ones run at real-time priority (REALTIME, D-099); a monitor that cannot get it exits, and H7 voids the run."""
+    its window ends (right after it was too early by up to a second). The
+    three sampling ones run at real-time priority (REALTIME); a monitor that cannot get it exits, and H7 voids the run."""
     return {"mpstat": [*REALTIME, "stdbuf", "-oL", "mpstat", "-P", "ALL", f"{MPSTAT_S:g}"],
             "pidstat": [*REALTIME, "stdbuf", "-oL", "pidstat", "-u", "-l", f"{PIDSTAT_S:g}"],
             "chrony": [*REALTIME, python, os.path.abspath(__file__), "chrony-sampler", "--every", f"{CHRONY_S:g}"],
@@ -384,7 +384,7 @@ KERNEL_THREAD = re.compile(r"^\[?(kworker|ksoftirqd|migration|rcu_|rcuog|rcuop|r
 def is_testbed(command, uid):
     """Whether a pidstat row is the testbed's: by its program (with -l the first word of its command line, a path's base name),
     a Python process by its script (`python bench/loadgen.py ...`, `python -m gunicorn`), a kernel thread by its name. A bare `python`
-    (pidstat without -l, as AP-7's record) is the testbed's when it runs as root, as the testbed does; the remote client's server, sshd and other
+    (pidstat without -l, as the drift check's record) is the testbed's when it runs as root, as the testbed does; the remote client's server, sshd and other
     sessions' processes are not."""
     words = command.split()
     if not words:
@@ -457,7 +457,7 @@ def rule_clock(chrony, journal, t_start, t_end):
 
 
 def rule_pause(mpstat, t_start, t_end):
-    """H5: no gap above MPSTAT_GAP_S (10 s, D-099) between consecutive mpstat samples over the run's window (the samples in it and the
+    """H5: no gap above MPSTAT_GAP_S (10 s) between consecutive mpstat samples over the run's window (the samples in it and the
     one on either side)."""
     times = sorted(mpstat)
     before = [t for t in times if t < t_start][-1:]
@@ -498,7 +498,7 @@ def rule_other_cpu(pidstat, t_start, t_end):
 def rule_evidence(records, alive, t_start, t_end):
     """H7: every monitor alive when the run is judged, and the records of the sampling ones cover the window to their resolution: a
     sample at or after its start and no later than one interval plus COVER_SLACK_S after it (an earlier sample, of a run before, does
-    not do: T-105 F6), and one no earlier than one interval before its end. A window shorter than one interval plus the slack (a smoke
+    not do), and one no earlier than one interval before its end. A window shorter than one interval plus the slack (a smoke
     test's; a run of the programme lasts about two minutes) may have no sample of its own: there the first needs one no earlier than
     one interval plus the slack before its end. Fails closed."""
     reasons = []
@@ -532,7 +532,7 @@ def read_monitors(directory):
 
 def judge_host(speed, slip_p99_s, slip_limit_s, records, alive, t_start, t_end, staged=False):
     """A run's host validity from what the host recorded (5.1): H1 from its speed bracket (judge_speed's result, or None), H3 from its
-    legit streams' pooled slip (not for a staged capacity run, `staged`: D-099), H4-H6 from the monitors' records, H7 from their
+    legit streams' pooled slip (not for a staged capacity run, `staged`), H4-H6 from the monitors' records, H7 from their
     presence. Reads no Q, p95 or harm. Returns ok, the reasons and each rule's own verdict."""
     pid = records.get("pidstat") or []
     rules = {"H1": _rule(list(speed["reasons"])) if speed else _rule(["H1: no speed bracket"]),
@@ -585,8 +585,8 @@ class HostCheck:
             self.started = True
 
     def judge(self, run_dir, speed, staged=False):
-        """H1 and H3-H7 on a finished run; `staged`: a staged capacity run, which H3 does not judge (D-099). Reads the monitors' records
-        no earlier than JUDGE_WAIT_S after the window's end (D-108, post hoc; C-156), so that a sample due in the second after it is
+        """H1 and H3-H7 on a finished run; `staged`: a staged capacity run, which H3 does not judge. Reads the monitors' records
+        no earlier than JUDGE_WAIT_S after the window's end (post hoc, 2026-11-15), so that a sample due in the second after it is
         in them; a judge that comes later does not wait, and none waits longer than JUDGE_WAIT_S."""
         w = speed["window"]
         wait = min(JUDGE_WAIT_S, w["t_end"] + JUDGE_WAIT_S - self.host.time())
@@ -687,7 +687,7 @@ def load_medians(path):
     try:
         with open(path, "rb") as fh:
             raw = fh.read()
-    except OSError as exc:                      # a refusal, not a traceback (T-116)
+    except OSError as exc:                      # a refusal, not a traceback
         raise SpeedReferenceError(f"{path}: cannot be read ({type(exc).__name__}: {exc.strerror or exc})") from exc
     try:
         doc = json.loads(raw)
@@ -765,7 +765,7 @@ def record_reference_problems(doc, facts):
 
 def _read_json(path, what):
     """A JSON file the hold is given (--calibration, --reference): SpeedReferenceError naming it when it is not there or is not JSON,
-    rather than a traceback (T-116)."""
+    rather than a traceback."""
     try:
         with open(path, encoding="utf-8") as fh:
             return json.load(fh)
@@ -795,9 +795,9 @@ def _session_reference(session, ref, rule, calibration):
 
 def speed_hold_main(args, host=None):
     """The speed hold of a packet on this host (executor.RealHost): exit 0 when it held, EXIT_HOST_UNFIT when it did not, EXIT_REFUSED
-    for a reference it does not take or a file it cannot read (T-116), EXIT_INTERRUPTED when TERM, HUP or INT stopped it. With --medians (R1, K11) the reference is HS1's
+    for a reference it does not take or a file it cannot read, EXIT_INTERRUPTED when TERM, HUP or INT stopped it. With --medians (R1, K11) the reference is HS1's
     medians on this PC, each CPU against its own; their sha256 is printed and, with --session, kept with every hold in the session's
-    speed_reference.json, a stopped one with the pairs it made (T-115 LOW 10)."""
+    speed_reference.json, a stopped one with the pairs it made."""
     if host is None:
         import executor as X
         host = X.RealHost()
@@ -893,5 +893,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored (T-105 F3)
+    signal.signal(signal.SIGINT, signal.default_int_handler)  # a step started by packet.sh (`cmd &`) inherits SIGINT ignored
     sys.exit(main())

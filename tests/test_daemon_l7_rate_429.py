@@ -1,4 +1,4 @@
-"""D-054 (review T-048, T048-07): the daemon's access-log rule beside the enforcing arm. Its error branch bans an address with
+"""The daemon's access-log rule beside the enforcing arm. Its error branch bans an address with
 no CGNAT guard, no 30-s wait, no rate cap and no kill-switch lift, so with L7_ENFORCE=1 it must not count the arm's own 429s,
 or a level-1 deny turns into such a ban. The real main-loop body through tests/daemon_harness.py, as the review's probe
 P8; bans_by_engine, for every arm. Offline: fakes only.

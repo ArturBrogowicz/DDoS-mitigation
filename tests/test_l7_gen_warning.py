@@ -1,4 +1,4 @@
-"""ml/l7_gen.py on port 443 (T063-03): urllib3 warns on every unverified HTTPS request, and the testbed's certificate is self-signed.
+"""ml/l7_gen.py on port 443: urllib3 warns on every unverified HTTPS request, and the testbed's certificate is self-signed.
 PYTHONWARNINGS set in os.environ does nothing to a running interpreter, so the generator installs a filter for that one category. Each check
 runs in a fresh interpreter, as a generator does; nothing is sent anywhere, the traffic function is a stub."""
 import os

@@ -1,5 +1,5 @@
-"""D-069 (2026-11-06T16:30Z): P4 runs Slowloris only, and slow POST is fenced by a recorded families setting, its code kept and still
-tested (T-074). The runner, the ladder's reader, the validation's scorer and the outcome follow the block's families: none of them
+"""Decision of 2026-11-06T16:30Z: P4 runs Slowloris only, and slow POST is fenced by a recorded families setting, its code kept and still
+tested. The runner, the ladder's reader, the validation's scorer and the outcome follow the block's families: none of them
 asks for a slow-POST run in a block that runs ("loris",). Nothing touches the machine."""
 import contextlib
 import io

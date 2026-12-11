@@ -114,7 +114,7 @@ class KillFilterTest(DS.SlowPcCase):
 
 
 class SmokeReadingsTest(unittest.TestCase):
-    """Review T-047 P-10, P-14: the worker kills of a control, and who ended which connections."""
+    """The worker kills of a control, and who ended which connections."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

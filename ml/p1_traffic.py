@@ -11,14 +11,14 @@ What a block holds:
     benign gate under the tolerant profile, as a P3 plan;
   * C2: classes.C2.sources_p1 sources, each at L x S / (n x cost(route)) (l7_pools.c2_rps at m = 1);
   * C3a: n = ceil(L x S / ((cost_C1 + cost_route) / mean(page_gap_s))) sources, refused outside ml/p1_prereg_5.json c3a.sources_bounds
-    ("not reachable", D-073); sources 101-320 take an index range of their own after the last family, so no lower level's entity moves;
-  * C3b: `level` bots at M2, the primary family (D-043), and SIDE_FAMILIES, a fixed number of bots at M1, M3 and M2exp,
+    ("not reachable"); sources 101-320 take an index range of their own after the last family, so no lower level's entity moves;
+  * C3b: `level` bots at M2, the primary family, and SIDE_FAMILIES, a fixed number of bots at M1, M3 and M2exp,
     which only the ladder's level does not move. All of ml/l7_bots.FAMILIES' C3b levels run here: M2exp is in the frozen
     class table (ml/l7v2_prereg.json mimicry, design 12.4), so it has its entity labels here, and l7_pools's P3 population
     stays without it;
-  * D-053's timeline: 30 s of baseline, 210 s of attack, 30 s of recovery; level_window() is what the verdict's harm contrasts read, from
+  * the timeline: 30 s of baseline, 210 s of attack, 30 s of recovery; level_window() is what the verdict's harm contrasts read, from
     the attack's start + 90 s to its end;
-  * the halving rule of ml/p1_prereg.json (D-049): `halvings` is how often it has fired. Every benign spec of count > 1 keeps
+  * the halving rule of ml/p1_prereg.json: `halvings` is how often it has fired. Every benign spec of count > 1 keeps
     count >> halvings entities, at least 1, the first of its list; a spec of count 1, the CGNAT pools among them, is never
     removed. An entity keeps its index, sub-seed, address and parameters whatever the halvings, so a halved plan is the full
     plan without the dropped entities. next_step() is the rule over its steps, up to the frozen factor or a refusal.
@@ -30,7 +30,7 @@ design's As-built section):
   * an attack entity arrives at a uniform time over [the attack's start, its end - min_active_s], [30, 180] s, and runs one lifetime,
     capped at the attack's end: the recovery is attack-free, so the run's time to mitigate means what it says;
   * the flash crowd's minute starts at a uniform time over the benign arrival span, at least flash_gap_s from the attack's start: [90, 120] s;
-  * arrivals.age_check is computed and recorded per class (age_report), not applied (D-049). See the design's As-built section.
+  * arrivals.age_check is computed and recorded per class (age_report), not applied. See the design's As-built section.
 
 This module stays light: no numpy, no eval/ imports.
 """
@@ -49,13 +49,13 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 VERSION = "2026-11-p1"           # the stream name under which l7_pools draws a P1 plan's pool and sub-seeds
 PLAN_FORMAT = "p1-plan/1"
-TIMELINE = {"baseline_s": 30, "attack_s": 210, "recovery_s": 30}     # D-053, ml/p1_prereg_2.json timeline
+TIMELINE = {"baseline_s": 30, "attack_s": 210, "recovery_s": 30}     # ml/p1_prereg_2.json timeline
 ROLES = {"eval": "p1_live_eval", "pilot": "p1_pilot"}               # ml/p3_prereg.json seeds
 PRIMARY = {"C2": "C2", "C3a": "C3a", "C3b": "C3b@M2"}
 SIDE_FAMILIES = {"C3b": {"C3b@M1": 10, "C3b@M3": 10, "C3b@M2exp": 10}}   # [ASSUMPTION] reported separately, judge nothing
 MAX_SOURCES = {"C2": 100, "C3a": 100, "C3b": 300}                   # each family's index range, its ladder's top
-EXTENDED = {"C3a": ("C3a+", 220)}       # D-073: C3a's sources 101-320, after the last family, so that no index of today moves
-ADDRESS_LIMIT_FILE = os.path.join(HERE, "p1_address_limit.json")      # the dated decision on the smoke's read (D-075), when it exists
+EXTENDED = {"C3a": ("C3a+", 220)}       # C3a's sources 101-320, after the last family, so that no index of today moves
+ADDRESS_LIMIT_FILE = os.path.join(HERE, "p1_address_limit.json")      # the dated decision on the smoke's read, when it exists
 FAMILY_ORDER = ("C2", "C3a", "C3b@M2", "C3b@M1", "C3b@M3", "C3b@M2exp")
 
 
@@ -77,31 +77,31 @@ def check_seed(seed, seed_role):
 
 
 def prereg():
-    """ml/p1_prereg.json, the dated record of D-049."""
+    """ml/p1_prereg.json, the dated record of its first registration."""
     with open(os.path.join(HERE, "p1_prereg.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def prereg_2():
-    """ml/p1_prereg_2.json, the dated record of D-052, D-053 and D-054."""
+    """ml/p1_prereg_2.json, the dated record of its second registration."""
     with open(os.path.join(HERE, "p1_prereg_2.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def prereg_3():
-    """ml/p1_prereg_3.json, the dated record of T-051's fix round on T-050."""
+    """ml/p1_prereg_3.json, the dated record of the fix round after the offline review."""
     with open(os.path.join(HERE, "p1_prereg_3.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def prereg_4():
-    """ml/p1_prereg_4.json, the dated record of D-058."""
+    """ml/p1_prereg_4.json, the dated record of its fourth registration."""
     with open(os.path.join(HERE, "p1_prereg_4.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def prereg_5():
-    """ml/p1_prereg_5.json, the dated record of D-073, D-074 and D-075."""
+    """ml/p1_prereg_5.json, the dated record of its fifth registration."""
     with open(os.path.join(HERE, "p1_prereg_5.json"), encoding="utf-8") as fh:
         return json.load(fh)
 
@@ -112,6 +112,15 @@ def check_halvings(halvings):
     if not (isinstance(halvings, int) and not isinstance(halvings, bool) and 0 <= halvings <= floor):
         raise PlanError(f"halvings must be an int in 0..{floor}, the rule's floor (ml/p1_prereg.json), got {halvings!r}")
     return halvings
+
+
+def check_min_halvings(minimum):
+    """`minimum` (--min-halvings, the halvings below which no step runs) if it is an int from 0 up to the rule's floor, or a refusal
+    (docs/P1_MEMORY_DEPARTURE_2026-12.md)."""
+    floor = prereg()["halving"]["floor"]["max_halvings"]
+    if not (isinstance(minimum, int) and not isinstance(minimum, bool) and 0 <= minimum <= floor):
+        raise PlanError(f"min_halvings (--min-halvings) must be an int in 0..{floor}, the rule's floor (ml/p1_prereg.json), got {minimum!r}")
+    return minimum
 
 
 def kept_entities(count, halvings):
@@ -137,12 +146,14 @@ def halve(control_reasons):
     return any(bool(r) for r in control_reasons)
 
 
-def next_step(steps, decisions=None):
+def next_step(steps, decisions=None, minimum=0):
     """The rule of ml/p1_prereg.json over its steps in the order they ran, each {"dir", "halvings", "sound", "reasons": [C's, C''s], "server_q":
     [C's, C''s]}: {"decision", "benign_halvings", "next_halvings", "why"}, the decision one of "run" (the next step's halvings), "frozen" (the
-    factor), "refused" (there is no factor, and the ladder and the campaign refuse) and "stopped" (D-058, ml/p1_prereg_4.json halving): a control
+    factor), "refused" (there is no factor, and the ladder and the campaign refuse) and "stopped" (ml/p1_prereg_4.json halving): a control
     unhealthy with a server-side Q of at least server_q_min does not fire the rule, whose limit is the client's or a timer's. It waits for a dated
-    decision, `decisions` {step's dir: {"action": "fire" | "repeat", "text"}}: to fire the rule at that step, or to take it as no reading."""
+    decision, `decisions` {step's dir: {"action": "fire" | "repeat", "text"}}: to fire the rule at that step, or to take it as no reading.
+    A step whose "judged_on" is "server_side" (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md) has no such stop: its reasons are the server's own.
+    `minimum` is the halvings of its first step, 0 as registered (1 for memory, docs/P1_MEMORY_DEPARTURE_2026-12.md): no step runs below it."""
     rule = prereg()["halving"]
     floor, max_reruns = rule["floor"]["max_halvings"], rule["max_reruns"]
     server_q_min = prereg_4()["halving"]["server_q_min"]
@@ -151,7 +162,7 @@ def next_step(steps, decisions=None):
     def refused(why):
         return {"decision": "refused", "benign_halvings": None, "next_halvings": None, "why": why}
 
-    h, reruns = 0, 0
+    h, reruns = check_min_halvings(minimum), 0
     for i, step in enumerate(steps):
         if step["halvings"] != h:
             return refused(f"step {i + 1} ran at {step['halvings']} halvings while the rule stood at {h}")
@@ -166,7 +177,7 @@ def next_step(steps, decisions=None):
             return {"decision": "frozen", "benign_halvings": h, "next_halvings": None,
                     "why": f"both controls healthy at {h} halvings"}
         client_side = [q for r, q in zip(step["reasons"], step.get("server_q") or (None, None), strict=False)
-                       if r and q is not None and q >= server_q_min]
+                       if r and q is not None and q >= server_q_min and step.get("judged_on") != "server_side"]
         if client_side:
             action = (decisions.get(step.get("dir")) or {}).get("action")
             if action is None:
@@ -194,7 +205,7 @@ def attack_window():
 
 
 def level_window(timeline=None):
-    """What the verdict's harm contrasts read (D-053, ml/l7v2_verdict_prereg_v4.json level_window), seconds from the run's start."""
+    """What the verdict's harm contrasts read (ml/l7v2_verdict_prereg_v4.json level_window), seconds from the run's start."""
     import l7v2_verdict_prereg
     t = timeline or TIMELINE
     lo = float(t["baseline_s"])
@@ -203,14 +214,14 @@ def level_window(timeline=None):
 
 def late_window(timeline=None):
     """The descriptive window of ml/p1_prereg_3.json reported.late_window, seconds from the run's start: arrivals have ended and no source is
-    younger than 30 s, so that a speed effect can be told from a removal effect (T050-15)."""
+    younger than 30 s, so that a speed effect can be told from a removal effect."""
     t = timeline or TIMELINE
     lo = float(t["baseline_s"])
     return lo + prereg_3()["reported"]["late_window"]["from_attack_start_s"], lo + float(t["attack_s"])
 
 
 def ladder_levels(cls):
-    """A class's ladder (ml/p1_prereg_5.json ladder.levels, D-073; C3b's is its number of bots)."""
+    """A class's ladder (ml/p1_prereg_5.json ladder.levels; C3b's is its number of bots)."""
     levels = prereg_5()["ladder"]["levels"]
     if cls not in levels:
         raise PlanError(f"no ladder for class {cls!r} (have {sorted(levels)})")
@@ -222,7 +233,7 @@ def ladder_repeats():
     return int(prereg_5()["ladder"]["repeats"])
 
 
-CONDITIONAL = {     # ml/p1_prereg_5.json ladder.conditional (D-073), enforced since D-079: (class, level) -> what the other level must show
+CONDITIONAL = {     # ml/p1_prereg_5.json ladder.conditional, enforced since the statuses were added: (class, level) -> what the other level must show
     ("C2", 16.0): {"record": "C2 16", "kind": "ran_and_failed", "level": 8},
     ("C3a", 6.0): {"record": "C3a 6", "kind": "not_reachable", "level": 8},
     ("C3b", 150.0): {"record": "C3b 150", "kind": "not_reachable", "level": 200},
@@ -281,7 +292,7 @@ def _bases(n_benign):
 
 
 def _indices(bases, cls, fam, n):
-    """A family's first `n` entity indices: its own range, then, for C3a past 100 sources, its extended range (D-073)."""
+    """A family's first `n` entity indices: its own range, then, for C3a past 100 sources, its extended range."""
     own = list(range(bases[fam], bases[fam] + min(n, MAX_SOURCES.get(cls, n) if fam == PRIMARY.get(cls) else n)))
     if fam == PRIMARY.get(cls) and cls in EXTENDED and n > len(own):
         name, size = EXTENDED[cls]
@@ -367,7 +378,7 @@ def _netem(LP, seed, group, name):
 def build_block(seed, seed_role, levels, *, record_path=None, knees=None, check_role=True, heuristics="tolerant",
                 gate_seeds=(0, 1), benign_specs=None, max_sources=None, halvings=0):
     """One block's population as data. `levels` {class: level}: C2's and C3a's a level of S, C3b's a number of bots; a class
-    left out has no sources. An evaluation block needs frozen knees bound to a frozen record (l7_pools._knees, L7V2-08),
+    left out has no sources. An evaluation block needs frozen knees bound to a frozen record (l7_pools._knees),
     and its levels must be the knees. `halvings` is how often the halving rule has fired (ml/p1_prereg.json). `benign_specs` and
     `max_sources` thin a plan for tests, never the rates."""
     import calibration as CAL
@@ -383,7 +394,7 @@ def build_block(seed, seed_role, levels, *, record_path=None, knees=None, check_
     if status == "measured":
         rec = l7_backend.arithmetic_record(rec, l7_backend.load_record()[0])
     try:
-        bound = LP._knees(knees, seed_role, rec, need=("C2",) if "C2" in levels else ())      # D-074: a campaign may run without C2
+        bound = LP._knees(knees, seed_role, rec, need=("C2",) if "C2" in levels else ())      # a campaign may run without C2
     except LP.PlanError as exc:
         raise PlanError(str(exc)) from exc
     if seed_role == "eval":
@@ -454,7 +465,7 @@ def _address_limit():
 
 
 def address_limit():
-    """P1's address limit (ml/p1_prereg_5.json address_limit, D-075): the dated decision on the smoke's read in ADDRESS_LIMIT_FILE, at most the
+    """P1's address limit (ml/p1_prereg_5.json address_limit): the dated decision on the smoke's read in ADDRESS_LIMIT_FILE, at most the
     ceiling; until that file exists, the verified limit of ml/p3_prereg.json."""
     import p3_prereg
     rule = prereg_5()["address_limit"]
@@ -529,7 +540,7 @@ def benign_load(block, rec):
 
 def age_report(block):
     """The frozen key-age check (ml/l7v2_prereg.json arrivals.age_check, l7_pools.age_check) per class, recorded per run and not
-    applied on P1's one-slot timeline (D-049, ml/p1_prereg.json age_check; see the module docstring)."""
+    applied on P1's one-slot timeline (ml/p1_prereg.json age_check; see the module docstring)."""
     import l7_pools as LP
     import l7v2_prereg
     rule = l7v2_prereg.load()["arrivals"]["age_check"]

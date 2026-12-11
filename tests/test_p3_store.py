@@ -140,7 +140,7 @@ class StoreFilesTest(unittest.TestCase):
 
 
 class ResealTest(unittest.TestCase):
-    """Review T-029 P3-06: a new capture is added to SHA256SUMS only if the existing sums still hold."""
+    """A new capture is added to SHA256SUMS only if the existing sums still hold."""
 
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="p3reseal_")

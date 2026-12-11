@@ -1,4 +1,4 @@
-"""Packets and crash safety (docs/RECALIBRATION_2026-11_DESIGN.md 6.2 and K6; T-092 finding 2): --stop-after for the calibration's
+"""Packets and crash safety (docs/RECALIBRATION_2026-11_DESIGN.md 6.2 and K6): --stop-after for the calibration's
 steps, the drift check and a gate campaign, files synced before they replace the old ones, and an empty or unreadable DONE, block.json
 or campaign.json after a host reset read as what it is. On the simulated host only."""
 import contextlib

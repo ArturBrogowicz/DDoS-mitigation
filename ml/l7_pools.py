@@ -26,14 +26,14 @@ crowd, api_bulk). The M3 bots reuse the C2 phase's addresses with new entity ids
 (l7_dataset: the time-indexed address map). Held-out kinds and families are left out of training and validation
 captures by construction.
 
-L7 v2 arrivals (re-registered 2026-10-31, T-030 L7V2-03; ml/l7v2_prereg.json "arrivals"): every benign entity, in every
+L7 v2 arrivals (re-registered 2026-10-31; ml/l7v2_prereg.json "arrivals"): every benign entity, in every
 role, arrives at a uniform time over [0, the last attack slot's end - 60 s] and runs to the end (a CGNAT pool runs from 0,
 its users arriving over that span; held-out kinds arrive like the trained ones); every attack entity arrives at a uniform
 time over [its slot's start, its slot's end - 60 s]; the flash crowd's minute starts at least 60 s from every slot start.
 build_plan records the key-age check (the first-seen times of benign and attack units: KS distance, AUC) and refuses an
 l7v2 plan whose key ages would carry its roles.
 
-L7 v2 lifetimes (re-registered 2026-10-31 under D-034, T-038 finding T038-01; ml/l7v2_prereg.json arrivals.lifetimes):
+L7 v2 lifetimes (re-registered 2026-10-31; ml/l7v2_prereg.json arrivals.lifetimes):
 every key lives one lifetime from one law, whatever its role. A browser-like benign kind runs sessions ("sessions": true in
 its params; ml/l7_benign.session_users), each a new key; a machine client (the crawler, api_bulk, the P5 kinds) and every
 attack entity run one lifetime from their arrival, capped at the capture's end, so an attack key may stay active past its
@@ -41,7 +41,7 @@ slot. An evaluation or pilot plan ends with the same 120 s benign tail after the
 slot (1,140 s), and an M3 bot takes the address of a trained attack entity that has stopped (C2 first). The age check is
 extended (rule_v2) to the key units' lifetimes and to window age at nominal times (key_units, nominal_tokens).
 
-L7 v2 intensity (ml/p3_sizing_prereg.json, D-076): each core phase draws a multiplier m from {0.5, 1, 2} (ml/p3_prereg.json) on its
+L7 v2 intensity (ml/p3_sizing_prereg.json): each core phase draws a multiplier m from {0.5, 1, 2} (ml/p3_prereg.json) on its
 own family's knee from the P1 ladder, or, for a family without one, on its top tested level, marked. C2's per-entity rate is
 m x K x S / (n x cost(route)), S and the cost from the calibration record in use; C3a fills its registered entities and then its pace,
 page gaps divided by (m x K x S / per-source cost) / n, at most 2 x P1's pace; C3b is carried by count only, its registered bots. Target,
@@ -49,7 +49,7 @@ realized, shortfall and excess are recorded per phase in the plan's intensity an
 keeps the placeholder sizing (C2 at L = 1, C3a's gaps divided by m, C3b's m recorded) and says so. A
 training, validation or evaluation plan needs frozen knees (`knees`) bound to a frozen calibration record: the knees
 carry the sha256 of the record they were measured on (`record_sha256`, the record's own digest), and the plan's record
-must be that record (T-030 L7V2-08); a pilot plan without knees uses the placeholder knee L = 1 and says so.
+must be that record; a pilot plan without knees uses the placeholder knee L = 1 and says so.
 """
 import bisect
 import copy
@@ -59,6 +59,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,10 +77,49 @@ LEGACY_NETS = tuple(ipaddress.ip_network(n) for n in ("10.0.0.0/24", "10.0.1.0/2
 NETEM_PROFILES = ("perfect", "broadband", "mobile_3g", "mobile_bad")
 MAX_ALIASES = 80
 NS_PREFIX = "l7n"
+MEMORY_CAP_FILE = os.path.join(HERE, "p3_memory_cap.json")       # the dated decision on the benign mix's memory, when it exists
+MEMORY_CAP_ROLES = ("eval", "pilot")                             # training and validation plans never carry the cap
 
 
 class PlanError(ValueError):
     """A P3 plan cannot be built as asked (seed, role, population or limits)."""
+
+
+def memory_cap():
+    """The memory cap of ml/p3_memory_cap.json, or None while the file does not exist. A plan of a listed role keeps `keep_percent`
+    of every benign spec of count above 1 (kept_benign); training and validation cannot be listed. A file that is not a
+    well-formed decision is refused."""
+    if not os.path.isfile(MEMORY_CAP_FILE):
+        return None
+    try:
+        with open(MEMORY_CAP_FILE, "rb") as fh:
+            raw = fh.read()
+        got = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PlanError(f"{MEMORY_CAP_FILE}: not readable as JSON: {exc}") from exc
+    if not isinstance(got, dict):
+        raise PlanError(f"{MEMORY_CAP_FILE} must hold one JSON object")
+    percent, roles, cap, decision = got.get("keep_percent"), got.get("roles"), got.get("cap"), got.get("decision")
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 1 <= percent <= 100:
+        raise PlanError(f"{MEMORY_CAP_FILE}: keep_percent {percent!r} is not an int from 1 to 100")
+    if (not isinstance(roles, list) or not roles or len(set(map(str, roles))) != len(roles)
+            or any(r not in MEMORY_CAP_ROLES for r in roles)):
+        raise PlanError(f"{MEMORY_CAP_FILE}: roles {roles!r} is not a non-empty list without repeats from {MEMORY_CAP_ROLES}")
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+        raise PlanError(f"{MEMORY_CAP_FILE}: cap {cap!r} is not a positive int")
+    if not isinstance(decision, str) or not re.search(r"\d{4}-\d{2}-\d{2}", decision):
+        raise PlanError(f"{MEMORY_CAP_FILE} must name the dated decision, got {decision!r}")
+    return {"keep_percent": percent, "roles": list(roles), "cap": cap, "decision": decision,
+            "file_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def kept_benign(count, percent):
+    """How many entities of a benign spec of `count` entities a plan keeps at `percent`: max(1, count * percent // 100)."""
+    if isinstance(percent, bool) or not isinstance(percent, int) or not 1 <= percent <= 100:
+        raise PlanError(f"keep_percent {percent!r} is not an int from 1 to 100")
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise PlanError(f"a spec count {count!r} is not a positive int")
+    return max(1, count * percent // 100)
 
 
 def subseed(version, seed, index):
@@ -181,7 +221,7 @@ def _l7v2_benign():
     Referer and keeps cookies; TPC-W's think mean is drawn per device within the specification's 7-8 s."""
     tp, draws = {"level": 30, "first_visit_s": [0.0, 10.0]}, {"level": ["choice", [30, 60]],
                                                                "think_mean_s": ["uniform", 7.0, 8.0]}
-    tail = {"held_out": True}                        # held-out kinds arrive across the timeline too (L7V2-03)
+    tail = {"held_out": True}                        # held-out kinds arrive across the timeline too
     return [
         {"kind": "tpcw_browsing", "count": 52, "ports": [80, 443], "gate": True, "params": dict(tp), "draws": dict(draws)},
         {"kind": "cgnat_browsers", "count": 1, "ports": [443], "gate": True, "arrival": "users",
@@ -265,7 +305,7 @@ def _gate(kind, params, duration_s, gate_seeds, heuristics, cache):
 def _timeline(pop, version, seed, eval_slot=False):
     """Lead-in, the phases in a seeded order, then the tail; with eval_slot (L7 v2 evaluation and pilot captures) the
     eval slot of eval_tail_s seconds, its phase at intensity 1, follows the phases: in the l7v2 population (spread
-    arrivals) the tail comes after it (D-034), in any other it is the tail."""
+    arrivals) the tail comes after it, in any other it is the tail."""
     t = pop["timeline"]
     phases = [dict(p) for p in pop["phases"]]
     random.Random(subseed(version, seed, "phases")).shuffle(phases)
@@ -279,7 +319,7 @@ def _timeline(pop, version, seed, eval_slot=False):
     if eval_slot and pop.get("eval_slot"):
         slot = t["eval_tail_s"]
         phases.append(dict(pop["eval_slot"], start_s=start, stop_s=start + slot, intensity=1.0, slot="tail"))
-        if pop.get("arrivals") == "spread":        # D-034: the benign tail follows the eval slot, as it follows the
+        if pop.get("arrivals") == "spread":        # the benign tail follows the eval slot, as it follows the
             start += slot                          # last core slot in every plan, so M3's lifetimes are cut alike
         else:
             tail = slot
@@ -334,7 +374,7 @@ def first_seen(rows):
             continue
         if kind == "cgnat_browsers":
             plan = l7_benign.plan_client(kind, e["params"], e["schedule"]["stop_s"] - start, random.Random(e["client_seed"]))
-            first = {}                                # a user's first view (its first session's, D-034)
+            first = {}                                # a user's first view (its first session's)
             for k, u in enumerate(plan["users"]):
                 if u["views"]:
                     d = u.get("device", k)
@@ -387,7 +427,7 @@ def nominal_tokens(reqs):
 
 
 def _unit_rows(rows):
-    """Every key unit of a plan's entity rows (D-034, ml/l7v2_prereg.json arrivals.age_check.key_units_v2): (role,
+    """Every key unit of a plan's entity rows (ml/l7v2_prereg.json arrivals.age_check.key_units_v2): (role,
     held_out, kind or family, first seen, last seen, token starts or None, address, UA or None), absolute seconds."""
     out = []
     for e in rows:
@@ -418,7 +458,7 @@ def window_ages(toks, min_views, origin=None):
 
 
 def age_report_v3(units, min_views):
-    """The report-only age readings of a plan (ml/l7v2_prereg.json arrivals.age_check.report_v3, D-040, T042-F01), never
+    """The report-only age readings of a plan (ml/l7v2_prereg.json arrivals.age_check.report_v3), never
     a refusal: `units` are _unit_rows; each window's age from the first request of its address (any entity's, so a
     reused address counts from its donor's) and of its (IP, UA) key; the AUC of each as a score for the attack role,
     pooled over the trained attack windows and per attack family (held-out ones too), against the trained benign
@@ -447,7 +487,7 @@ def age_report_v3(units, min_views):
 
 def age_check(rows, rule):
     """The pre-registered key-age check (ml/l7v2_prereg.json arrivals.age_check) of a plan's entity rows: first-seen
-    times; with the D-034 extension (rule_v2), key lifetimes and window age too."""
+    times; with the lifetimes extension (rule_v2), key lifetimes and window age too."""
     fs = first_seen(rows)
     ben = [t for r, _h, _k, t in fs if r == "benign"]
     atk = [t for r, _h, _k, t in fs if r == "attack"]
@@ -466,7 +506,7 @@ def age_check(rows, rule):
 
 def small_family_aucs(benign_windows, small, wins):
     """The window-age AUC of each attack family below family_min_units (C3b@M1), against the trained benign windows, and
-    of C3b@M1 pooled with C3b@M2 (report_v3.small_families, D-040, T042-F03): report-only, the per-family check of rule_v2
+    of C3b@M1 pooled with C3b@M2 (report_v3.small_families): report-only, the per-family check of rule_v2
     exempts them."""
     out = {fam: round(auc(benign_windows, v), 4) if benign_windows and v else None for fam, v in sorted(small.items())}
     if "C3b@M1" in small:
@@ -476,7 +516,7 @@ def small_family_aucs(benign_windows, small, wins):
 
 
 def _age_check_v2(rows, rule, out):
-    """rule_v2 of the age check (D-034, T038-01): lifetimes, window age pooled and per family, held-out lifetimes."""
+    """rule_v2 of the age check: lifetimes, window age pooled and per family, held-out lifetimes."""
     units = _unit_rows(rows)
     life = {(r, h): [] for r in ("benign", "attack") for h in (False, True)}
     wins, fam_units = {}, {}
@@ -503,7 +543,7 @@ def _age_check_v2(rows, rule, out):
     if hb:
         out["held_out_lifetime_ks"] = round(ks_distance(hb, lb), 4)
         ok = ok and out["held_out_lifetime_ks"] <= rule["held_out_lifetime_ks_max"]
-    if "report_v3" in rule:                        # D-040: report-only, it never changes ok
+    if "report_v3" in rule:                        # report-only, it never changes ok
         out["report_v3"] = age_report_v3(units, rule["min_views"])
         small = {fam: [a for (r, _h, k), v in wins.items() if r == "attack" and k == fam for a in v]
                  for fam, n in fam_units.items() if n < rule["family_min_units"]}
@@ -512,7 +552,7 @@ def _age_check_v2(rows, rule, out):
 
 
 def _lifetime_stop(version, seed, index, start, duration):
-    """The stop of an entity that runs one lifetime (ml/l7v2_prereg.json arrivals.lifetimes, D-034) from `start`, capped
+    """The stop of an entity that runs one lifetime (ml/l7v2_prereg.json arrivals.lifetimes) from `start`, capped
     at the capture's end; its own seeded stream, so no other draw of the plan moves."""
     import l7v2_prereg
     life = l7v2_prereg.lifetime(random.Random(subseed(version, seed, f"life|{index}")))
@@ -520,7 +560,7 @@ def _lifetime_stop(version, seed, index, start, duration):
 
 
 def _donor(reuser, family, rows, taken):
-    """The trained attack entity whose address `reuser` takes (D-034, ml/l7v2_prereg.json arrivals.lifetimes.reuse): one
+    """The trained attack entity whose address `reuser` takes (ml/l7v2_prereg.json arrivals.lifetimes.reuse): one
     that stopped before the reuser starts and whose address no other reuser holds, `family` first, then the other
     trained families, in plan order; None when there is none."""
     trained = [d for d in rows if d["role"] == "attack" and not d["held_out"]]
@@ -545,30 +585,49 @@ def _positive(v):
 
 
 def knee_status(knees, cls):
-    """D-079: a class's status in P1's knees file (knee, no_knee, incomplete, not_tested, no_sound_level). A file without statuses, one written
-    before D-079 or a fixture, gives 'knee' to a positive value and 'unknown' to anything else, which nothing takes."""
+    """A class's status in P1's knees file (knee, no_knee, incomplete, not_tested, no_sound_level). A file without statuses, one written
+    before statuses existed or a fixture, gives 'knee' to a positive value and 'unknown' to anything else, which nothing takes."""
     statuses = knees.get("statuses")
     if statuses is not None:
         return statuses.get(cls, "not_tested")
     return "knee" if _positive(knees.get(cls)) else "unknown"
 
 
+LADDER_PREREG = os.path.join(HERE, "p1_prereg_5.json")
+RUNG_STATUSES = ("incomplete", "not_tested", "no_sound_level")      # the statuses at which a family takes its ladder's middle rung
+KNEE, NO_KNEE, REGISTERED_RUNG = "knee", "no_knee", "registered_rung"     # where a family's level came from
+
+
+def registered_rung(cls):
+    """The middle rung of a class's registered ladder (ml/p1_prereg_5.json ladder.levels; the lower middle of an even list), read from
+    the record: C2 4, C3a 4, C3b 150 (docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md)."""
+    with open(LADDER_PREREG, encoding="utf-8") as fh:
+        levels = json.load(fh)["ladder"]["levels"][cls]
+    level = levels[(len(levels) - 1) // 2]
+    return int(level) if cls == "C3b" else float(level)
+
+
 def family_knee(knees, cls):
-    """D-076 and D-079 (ml/p3_sizing_prereg.json knees and its dated note): a core family's knee at status knee, or its top tested level,
-    marked, at status no_knee: (level, no_knee). Every other status, or a value missing, is a refusal naming the family and its status."""
+    """(ml/p3_sizing_prereg.json knees and its dated note; docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): a core family's level and where it
+    came from, (level, source): its knee at status knee, its top tested level at no_knee, and at status incomplete, not_tested or
+    no_sound_level the middle rung of its registered ladder (registered_rung). Any other status, or a value missing, is a refusal naming
+    the family and its status."""
     status, value = knee_status(knees, cls), knees.get(cls)
     if status == "knee" and _positive(value):
-        return value, False
+        return value, KNEE
     top = (knees.get("top_tested") or {}).get(cls)
     if status == "no_knee" and _positive(top):
-        return top, True
+        return top, NO_KNEE
+    if status in RUNG_STATUSES:
+        return registered_rung(cls), REGISTERED_RUNG
     what = f"have {cls} = {value!r}" if cls in knees else f"have no {cls}"
-    raise PlanError(f"the knees {what} at status {status!r}, top tested {top!r}: a plan takes a family's knee only at status knee and its top "
-                    f"tested level only at no_knee (D-079, ml/p3_sizing_prereg.json knees); they name {sorted(knees)}")
+    raise PlanError(f"the knees {what} at status {status!r}, top tested {top!r}: a plan takes a family's knee only at status knee, its top "
+                    f"tested level only at no_knee and its ladder's middle rung only at status {', '.join(RUNG_STATUSES)} "
+                    f"(ml/p3_sizing_prereg.json knees); they name {sorted(knees)}")
 
 
 def phase_sizing(knees, phases, specs, scale, rates):
-    """D-076 (ml/p3_sizing_prereg.json): each core phase's target m x K, its carrier and what it reaches, {family: record}."""
+    """(ml/p3_sizing_prereg.json) Each core phase's target m x K, its carrier and what it reaches, {family: record}."""
     with open(SIZING_PREREG, encoding="utf-8") as fh:
         rule = json.load(fh)
     placeholder = knees.get("status") == "placeholder"
@@ -585,9 +644,12 @@ def phase_sizing(knees, phases, specs, scale, rates):
             if placeholder:
                 knee, marked = (knees.get("C2"), False) if cls == "C2" else (None, False)
             else:
-                knee, marked = family_knee(knees, cls)
+                knee, source = family_knee(knees, cls)
+                marked = source == NO_KNEE
             rec = {"family": fam, "m": m, "knee": knee, "no_knee": marked, "unit": unit, "entities": n, "pace_factor": None,
                    "rule": "placeholder" if placeholder else "D-076"}
+            if not placeholder and source == REGISTERED_RUNG:     # sized at a registered rung, not at a knee
+                rec.update(level_source=REGISTERED_RUNG, knees_status=knee_status(knees, cls))
             target = None if knee is None else m * knee
             if cls == "C2":
                 realized = target
@@ -606,7 +668,7 @@ def phase_sizing(knees, phases, specs, scale, rates):
 
 
 def _knees(knees, seed_role, rec, need=("C2",)):
-    """The knees a plan uses (T-030 L7V2-08): for training, validation and evaluation, frozen knees measured on the
+    """The knees a plan uses: for training, validation and evaluation, frozen knees measured on the
     plan's own calibration record, which must be frozen; the placeholder for a pilot without knees. Knees that name
     their record (`record_sha256`, the record's digest) are refused on any other record, whatever the role."""
     bound = knees.get("record_sha256") if knees else None
@@ -688,7 +750,8 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
     specs = [("benign", s) for s in pop["benign"]] + [("attack", s) for s in pop["attack"]]
     rows, dropped, gate_cache, held_report = [], [], {}, []
     index = 0
-    for role, spec in specs:
+    spec_of = {}                                      # a row's index -> the position of its spec in `specs`
+    for position, (role, spec) in enumerate(specs):
         name = spec["kind"] if role == "benign" else spec["family"]
         for _ in range(spec["count"] * scale):
             i, index = index, index + 1
@@ -728,7 +791,7 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
                 j = timeline["edge_jitter_s"]
                 late = ph["stop_s"] - ph["start_s"] - spread["rule"]["min_active_s"] if spread else j
                 start = round(ph["start_s"] + erng.uniform(0.0, late), 3)
-                if spread:                                # D-034: one lifetime from the frozen law, past the slot
+                if spread:                                # one lifetime from the frozen law, past the slot
                     stop = _lifetime_stop(version, seed, i, start, duration)
                 else:
                     stop = round(ph["stop_s"] - erng.uniform(0.0, j), 3)
@@ -741,7 +804,7 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
                 else:
                     start = round(random.Random(subseed(version, seed, f"arrive|{i}")).uniform(0.0, spread["span"]), 3)
                 stop = duration
-                if name in l7_benign.SESSION_KINDS:        # D-034: sessions, each a new key
+                if name in l7_benign.SESSION_KINDS:        # sessions, each a new key
                     params["sessions"] = True
                 else:                                      # a machine client: one lifetime
                     stop = _lifetime_stop(version, seed, i, start, duration)
@@ -759,6 +822,7 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
                                     "trips": verdict["trips"]})
                     continue
             rows.append(row)
+            spec_of[i] = position
 
     reusers = [r for r in rows if r.get("reuse")]
     rows = [r for r in rows if not r.get("reuse")]
@@ -774,6 +838,17 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
         random.Random(subseed(version, seed, f"netem|{role}")).shuffle(order)
         for rank, k in enumerate(order):
             group[k]["netem"] = NETEM_PROFILES[rank % len(NETEM_PROFILES)]
+    cap = memory_cap()                                    # P3 memory cap: thin the benign mix after the addresses are drawn
+    capped = cap is not None and population == "l7v2" and seed_role in cap["roles"]     # the smoke population keeps its plan
+    if capped:
+        members = {}
+        for r in rows:
+            if r["role"] == "benign":
+                members.setdefault(spec_of[r["index"]], []).append(r["index"])
+        gone = sorted(i for m in members.values() for i in m[kept_benign(len(m), cap["keep_percent"]):])
+        rows = [r for r in rows if r["index"] not in set(gone)]
+        timeline["benign_cap"] = {"applied": True, "keep_percent": cap["keep_percent"], "cap": cap["cap"],
+                                  "file_sha256": cap["file_sha256"], "dropped": gone}
     namespaces, n_ns = [], 0
     for prof in NETEM_PROFILES:
         members = [r for r in rows if r["netem"] == prof]
@@ -790,7 +865,7 @@ def build_plan(version, seed, seed_role, population="smoke", *, heuristics="tole
         donors = [d for d in rows if d["kind_or_family"] == family]
         if not donors:
             raise PlanError(f"{r['entity_id']}: no entity of the phase whose addresses it reuses")
-        if spread:                                         # D-034: lifetimes outlive slots, so pick a stopped donor
+        if spread:                                         # lifetimes outlive slots, so pick a stopped donor
             donor = _donor(r, family, rows, taken)
             if donor is None:
                 raise PlanError(f"{r['entity_id']}: no trained attack entity has stopped before it starts")

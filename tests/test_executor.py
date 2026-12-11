@@ -573,7 +573,7 @@ class MitigatedPlanTest(unittest.TestCase):
         self.assertIn(EX.Mkdir((f"{p.out}/feed_before",), "the host's Nginx logs as they were before this run"), p.stack)
         nginx = next(i for i, s in enumerate(cmds) if "nginx" in s.argv)
         self.assertLess(max(cmds.index(s) for s in moves), nginx)
-        self.assertFalse([s for s in cmds if s.argv[0] == "truncate"], "nothing of the host's logs is erased (T-028 F-06)")
+        self.assertFalse([s for s in cmds if s.argv[0] == "truncate"], "nothing of the host's logs is erased")
         for kind in ("U", "M_limits"):
             self.assertFalse([s for s in plan(kind).stack if isinstance(s, EX.Cmd) and s.argv[0] in ("mv", "truncate")], kind)
 

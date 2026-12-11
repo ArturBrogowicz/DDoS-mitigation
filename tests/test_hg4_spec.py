@@ -1,6 +1,6 @@
 """HG4's spec at twice the new knee (bench/hg4_spec.py; docs/RECALIBRATION_2026-11_DESIGN.md K8, docs/HG1C_DESIGN.md departures 39 and
-40). The shipped spec is what K8 wrote on the record of 2026-11-16 (cheap knee 4, level 8; T-122). The tool itself is tested on the spec
-as AP-8 pinned it before K8 (level 4, twice the knee of 2), rebuilt here byte for byte: unchanged while the knee is 2, at 2 x any other
+40). The shipped spec is what K8 wrote on the record of 2026-11-16 (cheap knee 4, level 8). The tool itself is tested on the spec
+as the smoke packet pinned it before K8 (level 4, twice the knee of 2), rebuilt here byte for byte: unchanged while the knee is 2, at 2 x any other
 knee with a description of the plan's numbers, and refused where the protected arm would ban nothing. No test writes the shipped spec.
 Offline."""
 import contextlib
@@ -24,16 +24,16 @@ import hg4_spec as G
 import scenario as SC
 
 RECORD = os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-04.json")         # cheap knee 2: the pre-K8 spec's record
-NEW_RECORD = os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-16.json")     # cheap knee 4: K8 ran on it (T-122)
-PRE_K8_SHA256 = "f343364accc8a27d31da3233212142eb6aa7f5d577ea01e03744b392d10d4f4d"    # as AP-8 pinned it (T-092), before K8
-SPEC_SHA256 = "aa43c8444ea6097681cb8da1d3174c070ccaf74b141cb989e636dd2a602e644c"      # as K8 wrote it on NEW_RECORD (T-122)
+NEW_RECORD = os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-16.json")     # cheap knee 4: K8 ran on it
+PRE_K8_SHA256 = "f343364accc8a27d31da3233212142eb6aa7f5d577ea01e03744b392d10d4f4d"    # as the smoke packet pinned it, before K8
+SPEC_SHA256 = "aa43c8444ea6097681cb8da1d3174c070ccaf74b141cb989e636dd2a602e644c"      # as K8 wrote it on NEW_RECORD
 PRE_K8_DESCRIPTION = ("HG4's control where the rules win (D-071, R-020): the plain flood of the cheap dynamic route from 5 sources at "
                       "level 4, twice the frozen knee of 2, so that each source is well above limit_req's 30 r/s and the L7 rule's 50 r/s. "
                       "HG3 confirms the family at its knee with cheap_static_flood.")
 
 
 def pre_k8(shipped):
-    """The spec before K8: the shipped one at level 4 with AP-8's description (its sha256 is PRE_K8_SHA256, checked below)."""
+    """The spec before K8: the shipped one at level 4 with that packet's description (its sha256 is PRE_K8_SHA256, checked below)."""
     spec = copy.deepcopy(shipped)
     spec["description"] = PRE_K8_DESCRIPTION
     spec["intensity"]["level"] = 4

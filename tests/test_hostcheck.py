@@ -264,7 +264,7 @@ class RuleTest(unittest.TestCase):
         self.assertEqual(TEMPLATE["validity"]["slip_pooled_s"], 0.1)
 
     def test_h3_does_not_judge_a_staged_capacity_run_and_judges_every_other(self):
-        """D-099 1 (2026-11-14, pre-data; T-105 F1): a staged capacity run keeps H1 and H4-H7, and its slip is recorded, not judged."""
+        """Amendment of 2026-11-14, pre-data: a staged capacity run keeps H1 and H4-H7, and its slip is recorded, not judged."""
         speed = {"reasons": []}
         cover = {"mpstat": [at(k * 5) for k in range(-1, 22)], "pidstat": [{"t": at(k * 10), "rows": []} for k in range(1, 11)],
                  "chrony": [{"t": at(k * 30), "tracking": {"system_time_s": 0.0, "leap": "Normal"}, "sources": []} for k in range(4)],
@@ -302,10 +302,10 @@ class RuleTest(unittest.TestCase):
         self.assertTrue(HC.rule_clock([], [(at(101), "kernel: Long readout interval")], at(0), at(100))["ok"], "after the run")
 
     def test_h5_no_gap_above_10_s(self):
-        """D-099 2 (2026-11-14, pre-data): the line is 10 s (was 6 s), the monitors at real-time priority."""
+        """Amendment of 2026-11-14, pre-data: the line is 10 s (was 6 s), the monitors at real-time priority."""
         self.assertTrue(HC.rule_pause([at(k * 5) for k in range(-1, 22)], at(0), at(100))["ok"])
         self.assertTrue(HC.rule_pause([at(0), at(10), at(20)], at(1), at(19))["ok"], "10 s is not above 10 s")
-        self.assertTrue(HC.rule_pause([at(0), at(9), at(18)], at(1), at(17))["ok"], "AP-7's longest gaps under load, 9 s")
+        self.assertTrue(HC.rule_pause([at(0), at(9), at(18)], at(1), at(17))["ok"], "the longest gaps under load, 9 s")
         r = HC.rule_pause([at(0), at(10.6), at(20)], at(1), at(19))
         self.assertEqual(r["reasons"], ["H5: no mpstat sample for 11 s from 2026-11-13T10:00:00+00:00"])
         self.assertFalse(HC.rule_pause([at(-5), at(30), at(35)], at(0), at(20))["ok"], "a pause across the start")
@@ -337,7 +337,7 @@ class RuleTest(unittest.TestCase):
                          "a record that ends 55 s before the run does")
 
     def test_h7_needs_each_monitors_first_sample_within_an_interval_and_the_slack_of_the_start(self):
-        """T-105 F6: a sample from before the window (an earlier run's) does not cover its start; one at or after the start, no later
+        """A sample from before the window (an earlier run's) does not cover its start; one at or after the start, no later
         than one interval plus COVER_SLACK_S (5 s) after it, does."""
         self.assertEqual(HC.COVER_SLACK_S, 5.0)
         t0, t1 = at(0), at(150)
@@ -357,7 +357,7 @@ class RuleTest(unittest.TestCase):
                                                                    "sources": []}, {"t": t1 - 5, "tracking": {"system_time_s": 0.0,
                                                                                                              "leap": "Normal"}, "sources": []}]},
                           {"mpstat": True, "pidstat": True, "chrony": True, "journal": True}, t0, t1)
-        self.assertFalse(v["ok"], "T-105's demonstration (D): two monitors silent for 145 s of a 150-s window")
+        self.assertFalse(v["ok"], "the demonstration (D): two monitors silent for 145 s of a 150-s window")
         t1 = at(12.5)                                   # a smoke test's window, shorter than the chrony sampler's interval
         short = {"mpstat": [at(-3), at(2), at(7), at(12)], "pidstat": [at(-7.5), at(2.5), at(12.5)], "journal": []}
         self.assertTrue(HC.rule_evidence({**short, "chrony": [at(-17.5)]}, {}, t0, t1)["ok"], "one interval before its end")
@@ -368,7 +368,7 @@ class RuleTest(unittest.TestCase):
 
 
 class JudgeWaitTest(unittest.TestCase):
-    """D-108 (2026-11-15, a departure labelled post hoc; C-156): the judge reads the monitors' records JUDGE_WAIT_S after the window's
+    """Departure of 2026-11-15, labelled post hoc: the judge reads the monitors' records JUDGE_WAIT_S after the window's
     end. The records stamp whole seconds, so when a monitor's next sample is due in the second after the end, that sample is the one
     H7's end needs. Read at the end itself, it was not yet written, and R2a set aside 4 of 15 runs by H7 alone. The case here is the
     first of them: the window ends at .398 of a second, and mpstat samples at .6 of every fifth second."""
@@ -431,7 +431,7 @@ class JudgeWaitTest(unittest.TestCase):
         self.assertTrue(v["ok"], v["reasons"])
 
     def test_it_waits_only_what_is_left_of_the_two_seconds_and_never_more(self):
-        """T-120 review: half a second after the end, it sleeps the other 1.5 s; with the wall clock gone back 100 s since the window
+        """Half a second after the end, it sleeps the other 1.5 s; with the wall clock gone back 100 s since the window
         ended, it still sleeps 2 s, not 102."""
         v, host = self.judge(self.t1 + 0.5)
         self.assertEqual(len(host.sleeps), 1)
@@ -477,7 +477,7 @@ AFTER_PAIR_S = 15.0         # the speed bracket's time (design 6.1: about 15 s a
 def window(run_dir):
     """The window the runner judges (from its first speed probe's start to its second's end), on a published run that had no speed
     bracket: from when its environment gate passed (environment.json; the first probe starts then, before the stack) to its DONE plus
-    the after-probe pair, which the runner makes after the teardown (T-105 F2: a window that ends at DONE is narrower than the
+    the after-probe pair, which the runner makes after the teardown (a window that ends at DONE is narrower than the
     runner's)."""
     def ts(x):
         return datetime.datetime.fromisoformat(x).timestamp()
@@ -490,9 +490,9 @@ RUNS = ("legit/C", "attack_cheap_static_flood/U", "attack_costly_export_flood/U"
 
 class PublishedMonitorsTest(unittest.TestCase):
     """The rules on the records of real steps, which ran before H1 and without a journal record, so the test reads H3 to H6 (H4 where
-    chrony was recorded). AP-7's are published with the drift check (results/2026-11-11_harm-drift-check/ap7_monitors); AP-5's are
-    tests/fixtures/ap5_monitors, gzip copies (NUL tail removed) of the experiment workspace's tasks/T-081/ap5/mpstat.txt (sha256 7eeeff14...)
-    and pidstat.txt (972eff3c...), taken with `pidstat -u 10` and `mpstat -P ALL 5` as AP-7's."""
+    chrony was recorded). the drift check's are published (results/2026-11-11_harm-drift-check/ap7_monitors); the earlier smoke run's are
+    tests/fixtures/ap5_monitors, gzip copies (NUL tail removed) of that run's mpstat.txt (sha256 7eeeff14...)
+    and pidstat.txt (972eff3c...), taken with `pidstat -u 10` and `mpstat -P ALL 5` as the drift check's."""
 
     @classmethod
     def setUpClass(cls):
@@ -528,7 +528,7 @@ class PublishedMonitorsTest(unittest.TestCase):
                 self.assertTrue(self.rules(self.ap7, os.path.join(DRIFT, "drift_20261111c_q1", "drift", run))["H6"]["ok"])
 
     def test_ap7_the_runs_of_the_second_attempt_are_valid(self):
-        """Over the runner's window (T-105 F2) and with H5's line at 10 s (D-099 2): AP-7's mpstat, under the testbed's load, had 21
+        """Over the runner's window and with H5's line at 10 s: the drift check's mpstat, under the testbed's load, had 21
         gaps of 7-9 s in 38 min."""
         self.assertEqual(window(os.path.join(DRIFT, "drift_20261111c_q1.second", "drift", RUNS[1]))[1]
                          - datetime.datetime.fromisoformat(K.read_json(os.path.join(DRIFT, "drift_20261111c_q1.second", "drift", RUNS[1],
@@ -577,7 +577,7 @@ class HostCheckOnSimTest(unittest.TestCase):
         self.assertEqual([a[3:] for a in started], [tuple(argv) for argv in HC.monitor_commands().values()],
                          "four monitors on the executor's CPU")
         self.assertEqual([a[3:6] == HC.REALTIME for a in started], [True, True, True, False],
-                         "mpstat, pidstat and the chrony sampler at real-time priority, still pinned (D-099 2)")
+                         "mpstat, pidstat and the chrony sampler at real-time priority, still pinned")
 
     def test_load_of_another_process_makes_the_run_host_invalid_and_it_is_made_again_after_a_hold(self):
         app = [(1000, 1874, 60.0, "/home/artur/.remote-client/srv/x/server --serve")]
@@ -636,7 +636,7 @@ class HostCheckOnSimTest(unittest.TestCase):
                 runner.run(self.plan("d"), lambda m: None)
 
     def test_the_runner_exempts_its_staged_capacity_runs_from_h3_and_no_other(self):
-        """D-099 1 (2026-11-14, pre-data; T-105 F1): with a pooled legit slip p99 of 291 ms (hg2_3's capacity run r3), the staged run
+        """Amendment of 2026-11-14, pre-data: with a pooled legit slip p99 of 291 ms (hg2_3's capacity run r3), the staged run
         of the capacity step is valid and a legit probe, as a reference's or a confirmation's, is host-invalid by H3."""
         with mock.patch.object(HC, "pooled_legit_slip_p99", return_value=0.291):
             staged = K.capacity_plan(TEMPLATE, C.PLACEHOLDER, 0, os.path.join(self.tmp.name, "capacity", "r1", "C"), [80.0, 160.0],

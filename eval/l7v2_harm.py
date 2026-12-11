@@ -9,7 +9,7 @@ applied to closed-loop benign clients:
   * every benign client writes one row per request (ml/l7_gen.py --records): t_intended, t_sent, t_done, status, err,
     route_class, user, view, wave, t_nominal, t_origin (wall-clock seconds). A closed-loop client has no schedule
     within a view, so a sent request has t_intended = t_sent;
-  * the never-sent guard, on each device's own closed-loop schedule (re-registered 2026-10-31, T-030 L7V2-01/02): a
+  * the never-sent guard, on each device's own closed-loop schedule (re-registered 2026-10-31): a
     view's intended start is the completion of the device's previous view plus that one's pause, so one stall fails
     only the views that were slow and a paced kind's latency books no failure; a view whose intended start falls in the
     attack window and that has not started `never_sent_after_s` (10 s) after it counts every request it planned as
@@ -62,7 +62,7 @@ RECORD_COLUMNS = ("t_intended", "t_sent", "t_done", "status", "err", "route_clas
                   "t_nominal", "t_origin")
 NEVER_SENT = "never_sent"
 PLAN_KINDS = tuple(l7_benign.KINDS) + tuple(l7_benign.L7V2_KINDS)   # the kinds whose generators record and whose plans
-                                                                    # the guard recomputes (T-030 L7V2-05)
+                                                                    # the guard recomputes
 CONTROL, PLACEBO, ATTACK_PREFIX, MITIGATED_PREFIX = "C", "Cp", "U_", "M_"
 
 
@@ -70,7 +70,14 @@ class HarmError(ValueError):
     """The run or block does not follow the contract above."""
 
 
-CONTROL_CLASS_MIN_N = 20        # D-058: the class floor of a control applies from this many judged requests (ml/p1_prereg_4.json)
+CONTROL_CLASS_MIN_N = 20        # the class floor of a control applies from this many judged requests (ml/p1_prereg_4.json)
+CONTROL_CLASS_Q_MIN = 95.0      # the class floor, in per cent (ml/p1_prereg.json halving.health.class_q_min)
+
+
+def server_q_min():
+    """The server-side Q that a P1 control must reach, in per cent: ml/p1_prereg_4.json halving.server_q_min."""
+    import p1_traffic
+    return p1_traffic.prereg_4()["halving"]["server_q_min"]
 
 
 def _rule():
@@ -127,7 +134,7 @@ def with_never_sent(rows, planned, origin, window_abs, after_s=None, slips=None)
     view's is its nominal start, origin + t; a view that never completed hands its intended start on). A view whose
     intended start is in window_abs and that did not start within `after_s` of it fails every request it planned, at that
     start; a started view's planned requests that have no row fail the same way. A paced request is a one-request view. With a list
-    `slips`, each started view adds (actual start - intended start, intended start): a stall in mid-life shows there (T050-11)."""
+    `slips`, each started view adds (actual start - intended start, intended start): a stall in mid-life shows there."""
     after_s = _rule()["never_sent_after_s"] if after_s is None else after_s
     lo, hi = window_abs
     by_view = {}
@@ -162,7 +169,7 @@ def run_rows(run_dir, manifest, window_rel, duration_s=None):
     """Every benign row of a run, with its entity's netem, after the never-sent guard, and which entities it covers:
     (rows, t0, {"recorded": [entity ids], "unrecorded": {kind: count}, "view_slip": the largest gap between a device's intended view
     start and its actual one, over the whole run, with its entity and its time from the run's start}). A kind without a plan (the P5
-    kinds) writes no records and is left out, by name, here and in the server-side cross-check (T-030 L7V2-05, L7V2-10)."""
+    kinds) writes no records and is left out, by name, here and in the server-side cross-check."""
     t0 = l7_dataset.time_origin(manifest)
     if t0 is None:
         raise HarmError(f"{run_dir}: manifest timeline.t0_wall missing")
@@ -242,14 +249,15 @@ def metrics(rows, cal, window_abs, t0, total_s):
 
 
 def server_q(access_log, manifest, cal, window_rel, entities=None):
-    """Q from nginx's $request_time for the benign entities on judged links, labelled by the manifest in time; with
-    `entities`, only those (the client side's recorded entities, so both sides judge the same requests)."""
+    """Q from nginx's $request_time for the benign entities on judged links, labelled by the manifest in time, and per route
+    class {class: {n, ok, Q}}; with `entities`, only those (the client side's recorded entities, so both sides judge the same requests)."""
     t0 = l7_dataset.time_origin(manifest)
     label = l7_dataset.labeler(manifest)
     netem = {e["entity_id"]: e["netem"] for e in manifest["entities"]}
     slo = {k: v / 1000.0 for k, v in cal["slo_ms"].items()}
     judged = set(cal["judged_profiles"])
     n = ok = 0
+    per_class = {}
     with l7_dataset.open_log(access_log) as fh:
         for line in fh:
             obj = l7_ingest.parse_l7_line(line)
@@ -266,9 +274,14 @@ def server_q(access_log, manifest, cal, window_rel, entities=None):
             if entities is not None and entity not in entities:
                 continue
             status = int(l7_ingest._num(obj.get("status")))
+            good = 200 <= status < 300 and rt <= slo[klass]
             n += 1
-            ok += 200 <= status < 300 and rt <= slo[klass]
-    return {"requests": n, "ok": ok, "Q": 100.0 * ok / n if n else None}
+            ok += good
+            counts = per_class.setdefault(klass, [0, 0])
+            counts[0] += 1
+            counts[1] += good
+    return {"requests": n, "ok": ok, "Q": 100.0 * ok / n if n else None,
+            "by_class": {k: {"n": c[0], "ok": c[1], "Q": 100.0 * c[1] / c[0]} for k, c in sorted(per_class.items())}}
 
 
 # --- runs, blocks and admission --------------------------------------------------------------------------------------
@@ -299,7 +312,7 @@ def assess_run(run_dir, cal, timeline):
 
 
 def window_figures(run_dir, cal, timeline, window_rel):
-    """One run's client-side figures over a window of its own, in seconds from its start (P1's level window, D-053): the rows, the never-sent
+    """One run's client-side figures over a window of its own, in seconds from its start (P1's level window): the rows, the never-sent
     guard and the definitions of assess_run, which reads the attack window."""
     manifest = _json(os.path.join(run_dir, l7_dataset.MANIFEST_FILE))
     total = sum(float(timeline[k]) for k in ("baseline_s", "attack_s", "recovery_s"))
@@ -307,14 +320,49 @@ def window_figures(run_dir, cal, timeline, window_rel):
     return metrics(rows, cal, (t0 + window_rel[0], t0 + window_rel[1]), t0, total)
 
 
-def control_health(metrics, cal):
-    """P1's control health (D-058, T050-10; ml/p1_prereg_4.json control_health): (reasons, small classes). eval/harm_gate.control_health,
-    unchanged, on Q(C) and on the route classes with at least CONTROL_CLASS_MIN_N judged requests; a smaller class, where one slow export would
-    decide the block (C5 holds 1-8 judged requests in a control), is reported, not judged."""
+def client_control_health(metrics, cal):
+    """The client-side reading of a control, reported and not judged in P1: (reasons, small classes). eval/harm_gate.control_health,
+    unchanged, on Q(C) and on the route classes with at least CONTROL_CLASS_MIN_N judged requests; a smaller class, where one slow export
+    would decide the block (C5 holds 1-8 judged requests in a control), is reported, not judged."""
     classes = metrics["by_class"]
     judged = {k: c for k, c in classes.items() if c["n"] >= CONTROL_CLASS_MIN_N}
     small = {k: {f: c[f] for f in ("n", "ok", "Q")} for k, c in classes.items() if c["n"] < CONTROL_CLASS_MIN_N}
     return HG.control_health({**metrics, "by_class": judged}, cal), small
+
+
+def has_server_figure(server):
+    """Whether a run has a server-side figure to judge: an access log was read and held at least one judged request."""
+    return bool(server) and server.get("Q") is not None
+
+
+def control_health(server, cal):
+    """P1's control health, judged on the server side (ml/p1_prereg_4.json halving.server_q_min and control_health, ml/p1_prereg.json
+    halving.health.class_q_min; docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md): (reasons, small classes), the reasons empty when the control
+    is healthy. `server` is the run's server_q figure: its Q must reach server_q_min, and every route class with at least
+    CONTROL_CLASS_MIN_N server-side requests must reach CONTROL_CLASS_Q_MIN; a smaller class is reported, not judged. A control with
+    no server-side figure is not healthy. The client-side reading is client_control_health, which judges nothing here."""
+    if not has_server_figure(server):
+        return ["no server-side figure (no access log, or no judged request in it): the control is not judged healthy"], {}
+    reasons = []
+    q_min = server_q_min()
+    if server["Q"] < q_min:
+        reasons.append(f"server-side Q(C) is {server['Q']:.2f} %, below {q_min:g} %")
+    classes = server.get("by_class") or {}
+    for k in sorted(classes):
+        c = classes[k]
+        if c["n"] >= CONTROL_CLASS_MIN_N and c["Q"] < CONTROL_CLASS_Q_MIN:
+            reasons.append(f"server-side class {k}: {c['Q']:.2f} % of {c['n']} requests within the SLO, below {CONTROL_CLASS_Q_MIN:g} %")
+    small = {k: dict(c) for k, c in classes.items() if c["n"] < CONTROL_CLASS_MIN_N}
+    return reasons, small
+
+
+def client_side_reported(run, cal):
+    """What a control's client side reads, kept in the records beside the judgement and judging nothing: Q, the route classes, the
+    client-side reasons (client_control_health) and the classes too small to judge."""
+    m = run["metrics"]
+    reasons, small = client_control_health(m, cal)
+    return {"reported_only": True, "Q": m["Q"], "by_class": {k: {f: c[f] for f in ("n", "ok", "Q")} for k, c in m["by_class"].items()},
+            "reasons": reasons, "small_classes": small}
 
 
 def assess_block(block_dir, cal):
@@ -327,7 +375,7 @@ def assess_block(block_dir, cal):
             if os.path.isfile(os.path.join(block_dir, n, "run.json"))}
     shared = [f"run {n} is missing" for n in (CONTROL, PLACEBO) if n not in runs]
     if CONTROL in runs:
-        shared += [f"control: {r}" for r in control_health(runs[CONTROL]["metrics"], cal)[0]]
+        shared += [f"control: {r}" for r in control_health(runs[CONTROL]["server"], cal)[0]]
     for n in (CONTROL, PLACEBO):
         if n in runs and not runs[n]["checks"].get("ok"):
             shared += [f"{n}: {r}" for r in runs[n]["checks"].get("reasons", [])] or [f"{n}: not sound"]
@@ -357,7 +405,8 @@ def assess_block(block_dir, cal):
     valid_all = not shared and not missing and all(r["checks"].get("ok") for r in runs.values()) and all(c["valid"] for c in classes.values())
     return {"dir": os.path.basename(block_dir), "block": meta["block"], "attempt": meta["attempt"],
             "seed": meta["seed"], "calibration_sha256": meta["calibration_sha256"], "runs": runs, "classes": classes,
-            "valid_all": valid_all, "shared_reasons": shared}
+            "valid_all": valid_all, "shared_reasons": shared,
+            "client_side_reported": {n: client_side_reported(runs[n], cal) for n in (CONTROL, PLACEBO) if n in runs}}
 
 
 def admission(blocks, cal, klass, dry_run=False):

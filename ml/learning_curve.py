@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The P3 learning-curve runner (docs/P3_DATASET_DESIGN.md §6, T-005's protocol refined). Offline, CPU. Two steps, so that
-evaluation is scored only with a selection frozen before (§4.8, §8 row 5; review T-029 P3-03):
+"""The P3 learning-curve runner (docs/P3_DATASET_DESIGN.md §6, protocol refined). Offline, CPU. Two steps, so that
+evaluation is scored only with a selection frozen before (§4.8, §8 row 5):
 
     # select: fits on the training entities, operating points on the validation entities; writes the frozen
     # selection (selection.json, its sha256 in selection.sha256, the fitted models under fits/) and split.json.
@@ -81,7 +81,7 @@ def _tag(windows, capture, meta):
 
 
 def ip_ua_ages(recs, windows):
-    """Each request-level window's (IP, UA)-key age (ml/p3_prereg.json learning_curve.age_only_ip_ua, D-040, T042-F01):
+    """Each request-level window's (IP, UA)-key age (ml/p3_prereg.json learning_curve.age_only_ip_ua):
     its last request start minus the start of its (IP, UA) key's first request in the capture."""
     import l7_ingest
     first = {}
@@ -94,7 +94,7 @@ def ip_ua_ages(recs, windows):
 
 
 def age_only_ip_ua(train, val, rules):
-    """The request level's (IP, UA)-key age-only baseline on validation (D-040): the training benign windows' ages,
+    """The request level's (IP, UA)-key age-only baseline on validation: the training benign windows' ages,
     p = the share of them older than a window (train_l7v2.age_scores), its AUC pooled and per family, its reading
     ('near chance' or 'age-assisted') and its operating point by the curves' own rule. Returns (ages, report)."""
     import train_l7v2 as V
@@ -402,7 +402,7 @@ def select(sets, out_dir, *, fractions, draws, inits, full_inits, epochs, hidden
                       "epochs": epochs, "hidden": hidden, "layers": layers, "bootstrap_b": B, "threads": threads},
            "counts": {"train": len(sets["train"]), "val": len(val)}, "fits": fits,
            "select_wall_s": round(time.time() - t0, 1)}
-    ages, age = age_only_ip_ua(sets["train"], val, rules)         # D-040, T042-F01
+    ages, age = age_only_ip_ua(sets["train"], val, rules)
     with open(os.path.join(out_dir, "fits", "age_only_ip_ua.json"), "w", encoding="utf-8") as fh:
         json.dump({"format": "p3-age-only-ip-ua/1", "benign_train_ages": ages}, fh)
         fh.write("\n")
@@ -517,7 +517,7 @@ def score(eval_windows, sel, sel_path, out_dir, *, threads, seed=0):
             row["benign"] = benign_rate(ev, det)
         fits.append(row)
     extra = None
-    if sel.get("age_only_ip_ua"):                                  # D-040: beside the curves, at its frozen point
+    if sel.get("age_only_ip_ua"):                                  # beside the curves, at its frozen point
         import train_l7v2 as V
         b = sel["age_only_ip_ua"]
         with open(os.path.join(os.path.dirname(os.path.abspath(sel_path)), b["artifact"]), encoding="utf-8") as fh:
@@ -563,7 +563,7 @@ def _curve_result(fits, units, sel, sel_path, out_dir, rules, n_eval, t0, seed, 
         per_family[fam] = {f"{m}@{f}": round(float(curves[(m, f)][:, idx].mean()), 4) if curves[(m, f)].size else None
                            for m in MODELS for f in fractions}
     verdict = decide(stats, MODELS, fractions, rules) if units else {"verdict": "no evaluation attack entities"}
-    if sel.get("label") == "age-assisted":                         # D-040, T042-F01
+    if sel.get("label") == "age-assisted":
         verdict["verdict"] = ("AGE-ASSISTED (the (IP, UA)-key age-only baseline's validation AUC is "
                               f"{sel['age_only_ip_ua']['val_auc']}, outside 0.5 +- "
                               f"{rules['age_only_ip_ua']['auc_band']}): " + verdict["verdict"])
@@ -654,6 +654,7 @@ def select_view(sets, out_dir, *, fractions, draws, inits, full_inits, epochs, h
         keep = nested_subsets(sets["train"].view, fractions, 1000 * seed + d)[f]
         train = V.thin([w for w in sets["train"].view if w["ip"] in keep])
         mean, std = T.fit_scaling(train, len(cols))
+        torch.manual_seed(1000 * d + i)                # the initial weights come from the fit's seed (not the process's)
         model, vloss = V.fit_torch(ViewGRU(len(cols), vg["embed"], hidden, layers, vg["dropout"]), train, val.view,
                                    mean, std, seed=1000 * d + i, epochs=epochs, lr=vg["lr"], batch=vg["batch"],
                                    threads=threads)

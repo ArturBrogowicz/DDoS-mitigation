@@ -24,7 +24,7 @@ Each row compares one line of an addendum table or one sentence with the recompu
 says match, differs or cannot be checked (the data it rests on is not in the repository). A
 number matches when the recomputed value rounds to the quoted one at the quoted precision, or,
 for a sentence that says "about", lies within the tolerance written in the row. The addendum's
-[INFERENCE] statements are not rated.
+Statements tagged as inferences are not rated.
 """
 import argparse
 import csv

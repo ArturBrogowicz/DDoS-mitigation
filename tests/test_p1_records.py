@@ -3,6 +3,7 @@ users wrongly acted on, the U run's recording for the replay, and the labels fro
 fake host of tests/p1_fake_host.py."""
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ for _p in (HERE, REPO, os.path.join(REPO, "eval"), os.path.join(REPO, "ml"), os.
         sys.path.insert(0, _p)
 import l7v2_harm as LH
 import l7v2_replay as RP
+import p1_analysis as A
 import p1_fake_host as F
 import p1_records as REC
 import p1_runner as R
@@ -180,6 +182,48 @@ class ActedOnTest(Base):
     def test_the_budget_is_capped_at_the_entitys_units(self):
         got = REC.acted_on(self.man, [self.ev("l7_deny", self.browser, ua_h=1, sid_h=i) for i in range(4)], "view_key")
         self.assertEqual(got["benign_users"], 1)
+
+
+class CpuConditionTest(Base):
+    """A run that recorded keep-awake loops marks its CPU share as not comparable, beside the share; the share's value is not changed."""
+
+    def with_loops(self, name):
+        copy = os.path.join(tempfile.mkdtemp(dir=self.tmp.name), name)
+        shutil.copytree(self.runs[name]["out"], copy)
+        meta = REC.read_json(os.path.join(copy, "run.json"))
+        meta["keep_awake"] = {"cpus": list(range(8)), "pids": list(range(8)), "all_alive_at_stop": True, "dead_at_stop": []}
+        with open(os.path.join(copy, "run.json"), "w", encoding="utf-8") as fh:
+            json.dump(meta, fh)
+        return copy
+
+    def test_a_run_without_loops_reads_as_before(self):
+        rec = REC.run_record(self.runs["C"]["out"], self.cal)
+        self.assertNotIn("cpu_comparable", rec)
+        self.assertEqual(REC.cpu_condition(self.runs["C"]["out"]), {})
+
+    def test_a_run_with_loops_says_its_share_is_not_comparable_and_keeps_the_share(self):
+        before = REC.run_record(self.runs["C"]["out"], self.cal)
+        after = REC.run_record(self.with_loops("C"), self.cal)
+        self.assertIs(after["cpu_comparable"], False)
+        self.assertEqual(after["cpu"], before["cpu"])
+
+    def test_the_health_step_marks_a_control_s_share_the_same_way(self):
+        rel = os.path.relpath(self.block["dir"], self.root)
+        plain = A.health_step(self.root, rel, self.cal)["controls"]["C"]
+        self.assertNotIn("cpu_comparable", plain)
+        copy_root = tempfile.mkdtemp(dir=self.tmp.name)
+        shutil.copytree(self.block["dir"], os.path.join(copy_root, rel))
+        run_json = os.path.join(copy_root, rel, "C", "run.json")
+        meta = REC.read_json(run_json)
+        meta["keep_awake"] = {"all_alive_at_stop": True}
+        with open(run_json, "w", encoding="utf-8") as fh:
+            json.dump(meta, fh)
+        marked = A.health_step(copy_root, rel, self.cal)["controls"]["C"]
+        self.assertIs(marked["cpu_comparable"], False)
+        self.assertEqual(marked["cpu"], plain["cpu"])
+
+    def test_a_directory_without_run_json_says_nothing(self):
+        self.assertEqual(REC.cpu_condition(os.path.join(self.tmp.name, "nowhere")), {})
 
 
 if __name__ == "__main__":

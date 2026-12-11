@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disjointness checks that fail closed (docs/P3_DATASET_DESIGN.md §4.7, T-005's protocol §1).
+"""Disjointness checks that fail closed (docs/P3_DATASET_DESIGN.md §4.7, protocol §1).
 
 One checker, two uses: the unit tests run it on fixture manifests, and `--check` (this script, the trainer and
 the learning-curve tool) runs it before every fit; they refuse to fit unless it passes. Unknown means fail: a
@@ -24,11 +24,11 @@ Each failure starts with its rule number:
   12  the training or the validation split is empty
   13  an entity puts several users on one address (a CGNAT pool, a NAT gateway): address reuse needs schema 3, where
       each user is an entity and the pool their cluster; schema 2 would count the pool as one entity in the benign
-      budget (review T-029 P3-09). Two entities on one address already fail rule 1 with the same reason.
+      budget. Two entities on one address already fail rule 1 with the same reason.
       Schema 3 replaces this guard: a pool lists its users as entities (l7_dataset.pool_users, checked by rule 1) and
       passes; entities that share an address in time pass rule 1 when their schedules do not overlap.
   14  a capture is not valid: its origin was never ready, it did not complete, or its access log has no line
-      (review T-029 P3-05; the capture still writes a manifest so that the attempt is recorded)
+      (the capture still writes a manifest so that the attempt is recorded)
 
     ./venv/bin/python ml/l7_disjoint.py --check --train D1 D2 --val D3 [--eval D4 ...] [--split F --selection F]
 

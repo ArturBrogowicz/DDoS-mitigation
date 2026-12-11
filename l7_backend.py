@@ -35,7 +35,7 @@ R's sync workers for as long as it lasts: the worker-slot harm of the slow-POST 
 record holds; no record holds a C6 cost (bench/calibration.py lists C6 for its SLO only, and route_costs_ms is C0-C5),
 so once the body is in, the route does C2's work (an indexed write acknowledged like an API call, ident = crc32 of the
 byte count): the per-class cost the record sets and, with a frozen record, the 25 % start-up self-check covers; the
-user accepted that reading until a measured C6 cost exists (D-041, docs/P4_SLOW_DESIGN.md). It
+user accepted that reading until a measured C6 cost exists (docs/P4_SLOW_DESIGN.md). It
 answers {"received": n} with X-Route-Class C6, X-Work (C2's units) and the record's X-Origin-Calibration. A body that
 ends before its Content-Length (the client went away) is a 400 and costs no work.
 """
@@ -158,7 +158,7 @@ def _env_seed(environ):
 
 
 def check_at_server_start(environ=None):
-    """Profile R's master (gunicorn_profile_r.py, D-063): the frozen record's self-check, once per server start and exactly as a worker
+    """Profile R's master (gunicorn_profile_r.py): the frozen record's self-check, once per server start and exactly as a worker
     would run it, or origin.CalibrationError; then the marker its workers inherit, bound to the record's hash, so that they keep
     the tag and do not measure. An earlier server's marker counts for nothing. A record that is not frozen has no check. Without
     the marker (P1, the harm benchmark) a CostedApp checks itself as before. It builds no CostedApp: that imports l7_webapp, which

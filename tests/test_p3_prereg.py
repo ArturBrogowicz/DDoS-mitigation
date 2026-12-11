@@ -74,7 +74,7 @@ class PinnedVolumeAndCurveTest(unittest.TestCase):
         v = P.load()["volume"]
         self.assertEqual((v["capture_s"], v["eval_capture_s"]), (900, 1140))
         self.assertEqual(v["lead_in_s"] + 3 * v["phase_s"] + v["tail_s"], v["capture_s"])
-        # The C3b@M3 slot is one 240 s slot after the core phases, and (D-036, 2026-10-31) the 120 s benign tail
+        # The C3b@M3 slot is one 240 s slot after the core phases, and (2026-10-31) the 120 s benign tail
         # follows it as in every capture: 60 + 3 x 240 + 240 + 120 = 1,140 s (it was 1,020 s, the slot as the tail).
         self.assertEqual(v["lead_in_s"] + 3 * v["phase_s"] + v["eval_tail_s"] + v["tail_s"], v["eval_capture_s"])
         self.assertTrue(v["eval_tail_label"].startswith("re-registered 2026-10-31, before any capture"))
@@ -108,7 +108,7 @@ class PinnedVolumeAndCurveTest(unittest.TestCase):
                           lc["sequence_pp"]), (5.0, 5.0, 10.0, 10.0))
 
     def test_the_ip_ua_age_only_baseline_d040(self):
-        # T042-F01, registered 2026-10-31 under D-040 before any capture: the request level's (IP, UA)-key age-only
+        # registered 2026-10-31 before any capture: the request level's (IP, UA)-key age-only
         # baseline and the 'age-assisted' label
         b = P.load()["learning_curve"]["age_only_ip_ua"]
         self.assertTrue(b["label"].startswith("registered 2026-10-31 under D-040"))
@@ -119,9 +119,9 @@ class PinnedVolumeAndCurveTest(unittest.TestCase):
 
 
 class SizingRecordTest(unittest.TestCase):
-    """ml/p3_sizing_prereg.json: the user's D-076, before any P3 capture."""
+    """ml/p3_sizing_prereg.json: the user's sizing record, before any P3 capture."""
     PATH = os.path.join(REPO, "ml", "p3_sizing_prereg.json")
-    SHA256 = "bec5ab2f0eb4aa0fc2ce65f74de5a3303e3f7d3205545ed7eedb95a2bffb83ba"      # 2026-11-08: D-079's dated note added (T-079)
+    SHA256 = "bec5ab2f0eb4aa0fc2ce65f74de5a3303e3f7d3205545ed7eedb95a2bffb83ba"      # 2026-11-08: the dated note added
 
     def test_the_file_is_the_frozen_version(self):
         with open(self.PATH, "rb") as fh:
@@ -134,6 +134,16 @@ class SizingRecordTest(unittest.TestCase):
         self.assertIn("count only", rec["carrier"]["C3b"])
         self.assertEqual((rec["dated_notes"][0]["date"], "D-079" in rec["dated_notes"][0]["decision"]), ("2026-11-08", True))
         self.assertIn("only at status knee", rec["dated_notes"][0]["note"])
+
+    def test_the_middle_rungs_are_read_from_the_registered_ladders_and_pinned(self):
+        """docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md: C2 4 (of 1, 2, 4, 8, 16), C3a 4 (of 2, 4, 6, 8, the lower middle), C3b 150
+        (of 50, 100, 150, 200, 300); the sizing record itself is not edited."""
+        import l7_pools
+        with open(os.path.join(REPO, "ml", "p1_prereg_5.json"), encoding="utf-8") as fh:
+            levels = json.load(fh)["ladder"]["levels"]
+        self.assertEqual(levels, {"C2": [1, 2, 4, 8, 16], "C3a": [2, 4, 6, 8], "C3b": [50, 100, 150, 200, 300]})
+        self.assertEqual({c: l7_pools.registered_rung(c) for c in levels}, {"C2": 4, "C3a": 4, "C3b": 150})
+        self.assertEqual(l7_pools.RUNG_STATUSES, ("incomplete", "not_tested", "no_sound_level"))
 
 
 if __name__ == "__main__":

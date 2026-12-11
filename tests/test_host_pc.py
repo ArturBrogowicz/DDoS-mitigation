@@ -1,4 +1,4 @@
-"""The record names its PC (K10, the user's D-096 of 2026-11-14): the VM has run on two PCs with the same kernel and MemTotal, the desktop
+"""The record names its PC (K10, the user's decision of 2026-11-14): the VM has run on two PCs with the same kernel and MemTotal, the desktop
 (Intel i7-10700F, VirtualBox 7.2.4) the record of 2026-11-04 was measured on and the laptop (AMD Ryzen 7 7730U, VirtualBox 7.2.10) that
 runs every measurement until 2026-12-03. A record of schema 2 carries the CPU model and VirtualBox's host version in its `host`, the
 freeze writes them from the session's runs, and K5's checks refuse another PC against a frozen record and within a calibration session,
@@ -122,7 +122,7 @@ class ReadTest(unittest.TestCase):
                     PC.main(["--packet", "R1", "--session", tmp, "--commit", "abcdef0"])     # a packet's pinned commit (K14)
         host = ("host (kernel 7.0.0-42-generic, MemTotal 7422 MiB, CPU AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox host "
                 "7.2.10r174163)")
-        self.assertEqual(checks[host], [], "the laptop is the programme's PC (D-096)")
+        self.assertEqual(checks[host], [], "the laptop is the programme's PC")
         self.assertIn("OK  " + host + "\n", said.getvalue())
 
 

@@ -1,5 +1,5 @@
-"""D-073 (4) (2026-11-07T08:33Z; R-021): P4's benign clients run on CPU 7, the CPU the timer gate probes at the record's limit; the attack
-generators and the runner on CPUs 3-6, as P1 and HG pin them (T-074). Nothing touches the machine."""
+"""The re-registration of 2026-11-07T08:33Z: P4's benign clients run on CPU 7, the CPU the timer gate probes at the record's limit; the attack
+generators and the runner on CPUs 3-6, as P1 and HG pin them. Nothing touches the machine."""
 import os
 import sys
 import tempfile

@@ -85,10 +85,10 @@ class PinnedConstantsTest(unittest.TestCase):
     def test_the_constants_of_section_10(self):
         self.assertEqual(O.BLOCK_SEEDS, tuple(range(3101, 3111)))
         self.assertEqual(O.ARMS, ("C", "Cp", "C_M", "U_loris", "U_post", "M_def_loris", "M_pc_loris",
-                                  "M_def_post", "M_pc_post"))           # C_M re-registered by D-041
+                                  "M_def_post", "M_pc_post"))           # C_M re-registered 2026-10-31
         self.assertEqual(O.PROTECTED, "C_M")
-        self.assertEqual((O.CONTROL_Q_MIN, O.HG.CONTROL_CLASS_Q_MIN), (99.0, 95.0))    # D-046
-        self.assertEqual(O.CONTROL_CLASS_MIN_N, 20)                                   # D-050
+        self.assertEqual((O.CONTROL_Q_MIN, O.HG.CONTROL_CLASS_Q_MIN), (99.0, 95.0))    # re-registered 2026-11-01
+        self.assertEqual(O.CONTROL_CLASS_MIN_N, 20)                                   # re-registered 2026-11-02
         self.assertEqual(O.TIMELINE, {"baseline_s": 30, "attack_s": 210, "recovery_s": 30})
         self.assertEqual(O.GATE, {"floor_pp": 10.0, "floor_log2_p95": 1.0, "ci_level": 0.95,
                                   "same_sign_share": 0.8})
@@ -113,7 +113,7 @@ class PinnedConstantsTest(unittest.TestCase):
 
 class RecoveryTest(unittest.TestCase):
     def test_the_recovery_time_after_the_harmed_second(self):
-        # D-035 (V-01) re-registered the harmed second: the first of 5 consecutive bins below the bar. The flat
+        # The re-registration of 2026-10-31T12:44Z moved the harmed second: the first of 5 consecutive bins below the bar. The flat
         # fixtures of the first reading keep their values (their dips last longer than 5 s).
         self.assertEqual(O.recovery_s(bins(99.5), 98.5), 0)                       # never harmed
         self.assertEqual(O.recovery_s(bins(99.5, 50.0, until=60), 98.5), 35)       # 60 + 5 - 30
@@ -146,7 +146,7 @@ class RecoveryTest(unittest.TestCase):
                           "user accepted on 2026-10-31", " ".join(fh.read().split()))
         q = bins(99.5, 50.0, start=60, until=100)        # harm builds up for 30 s, then 40 s low
         self.assertEqual(O.recovery_s(q, 98.5), 75)       # 100 + 5 - 30, not the first 5 seconds
-        self.assertIn("Re-registration record (D-035, V-01", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, harm onset and recovery", O.__doc__)
 
     def test_the_share_of_blocks(self):
         self.assertEqual([O.enough(k, 10) for k in (8, 9, 10)], [False, True, True])
@@ -155,7 +155,7 @@ class RecoveryTest(unittest.TestCase):
 
 
 def noisy(rng, n, qc, onset, true_rec, harm):
-    """1-s bins with binomial noise (review T-039 work/sim_recovery.py): n judged requests a second, each a success
+    """1-s bins with binomial noise: n judged requests a second, each a success
     with probability Q(C) before the harm and after the true recovery, `harm` during it; the harm runs from `onset`
     to `true_rec` seconds after the attack's start."""
     out = []
@@ -166,7 +166,7 @@ def noisy(rng, n, qc, onset, true_rec, harm):
 
 
 class NoisyRecoveryTest(unittest.TestCase):
-    """D-035 (V-01): with the harm starting 30 s into the attack, a true recovery at +95 s must fail (a) and one at
+    """Re-registration of 2026-10-31T12:44Z: with the harm starting 30 s into the attack, a true recovery at +95 s must fail (a) and one at
     +60 s must pass, at 20 and 50 judged requests a second and Q(C) 99.5 and 99.9; seeded."""
 
     CASES = tuple((n, qc, harm) for n in (20, 50) for qc in (99.5, 99.9) for harm in (0.60, 0.90))
@@ -189,7 +189,7 @@ class NoisyRecoveryTest(unittest.TestCase):
         # (a) over 10 blocks, in 40 seeded campaigns per case: never passed with the true recovery at +95 s, passed
         # in at least 36 of 40 with it at +60 s. The per-block rate at 50 judged requests a second and Q(C) 99.5 is
         # about 0.97 (one failed request in 50 puts a bin under the bar), so about 3.5 % of honest campaigns fail
-        # (a) there (artifacts/v01_pass_rates.txt of T-023c); a single seeded campaign would pin luck, not the rule.
+        # (a) there (a simulation of the pass rates); a single seeded campaign would pin luck, not the rule.
         rng = random.Random(31)
         for n, qc, harm in self.CASES:
             for true_rec, low, high in ((95, 0, 0), (60, 36, 40)):
@@ -259,8 +259,8 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual(res["M7"], "not supported")
 
     def test_fewer_than_10_valid_blocks_decide_nothing(self):
-        # D-035 (V-02): this test pinned "not harmful" for 9 valid blocks, a negative verdict made of missing
-        # data. D-050: a block is judged on one attempt with every needed arm valid, so an invalid arm of one
+        # Re-registration of 2026-10-31T12:44Z: this test pinned "not harmful" for 9 valid blocks, a negative verdict made of missing
+        # data. Re-registration of 2026-11-02T08:48Z: a block is judged on one attempt with every needed arm valid, so an invalid arm of one
         # family takes the block from both, and M7 is invalid instead of naming the family next to the other's claim.
         res = O.outcome(campaign({("U_post", 0): {"valid": False}}))
         for family in res["families"].values():
@@ -282,7 +282,7 @@ class OutcomeTest(unittest.TestCase):
         res = O.outcome(campaign(over))
         self.assertEqual(res["M7"], "invalid (9 of 10 valid)")                             # never "not harmful"
         self.assertEqual(O.invalid(7), "invalid (7 of 10 valid)")
-        self.assertIn("Re-registration record (D-035, V-02", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, invalid family", O.__doc__)
 
     def test_the_level_window_alone_can_fail_mitigation(self):
         res = O.outcome(campaign({"M_pc_loris": {"q_level": 98.0}}))
@@ -292,7 +292,7 @@ class OutcomeTest(unittest.TestCase):
 
 
 class AttemptsTest(unittest.TestCase):
-    """D-050 (review T-047 P-03, P-04): a block is judged on one attempt, the last with every needed arm valid, all arms from
+    """A block is judged on one attempt, the last with every needed arm valid, all arms from
     it; (c) and the benign closes count over all attempts; a re-run needs a reason and the budget holds 2."""
 
     def test_a_ban_in_an_invalid_attempt_is_not_hidden_by_the_re_run(self):
@@ -321,7 +321,7 @@ class AttemptsTest(unittest.TestCase):
         self.assertEqual(res["judged_attempts"][3102], 1)
 
     def test_arms_are_never_mixed_across_attempts(self):
-        # Review T-047's F3: attempt 1 lacks U_post, and attempt 2's C is not healthy. Each attempt holds a good half; no
+        # Attempt 1 lacks U_post, and attempt 2's C is not healthy. Each attempt holds a good half; no
         # attempt holds every needed arm, so the block is not judged and nothing is paired across attempts.
         runs = campaign({("U_post", 0): {"valid": False}})
         mixed = rerun(runs, 3101)
@@ -337,7 +337,7 @@ class AttemptsTest(unittest.TestCase):
         self.assertEqual([s["attempt"] for s in res["superseded_attempts"]], [1, 2])
 
     def test_a_re_run_of_a_complete_attempt_is_refused(self):
-        # Review T-047's F2: a verdict must not be re-run into existence.
+        # A verdict must not be re-run into existence.
         with self.assertRaisesRegex(ValueError, "whose every needed arm was valid"):
             O.outcome(rerun(campaign(), 3101))
 
@@ -372,7 +372,7 @@ class AttemptsTest(unittest.TestCase):
         runs.append(dict(runs[3]))
         with self.assertRaisesRegex(ValueError, "two records"):
             O.outcome(runs)
-        self.assertIn("Re-registration record (D-035, V-03", O.__doc__)
+        self.assertIn("Re-registration record (2026-10-31T12:44Z, all attempts", O.__doc__)
 
     def test_the_command_line_lists_what_is_superseded(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -386,7 +386,7 @@ class AttemptsTest(unittest.TestCase):
 
 
 class FrozenRecordTest(unittest.TestCase):
-    """T-052b: no verdict on records whose block ran under a record that is not frozen, the rule of eval/harm_gate.analyse."""
+    """No verdict on records whose block ran under a record that is not frozen, the rule of eval/harm_gate.analyse."""
 
     def under(self, status):
         return [{**r, "settings": {**SETTINGS, "calibration_status": status}} for r in campaign()]
@@ -445,7 +445,7 @@ class LargestViewSlipTest(unittest.TestCase):
 
 
 class WhyInvalidTest(unittest.TestCase):
-    """Review T-050 T050-16: M_def is expected to ban the CGNAT pools; until their generators end on time that makes it invalid, and
+    """M_def is expected to ban the CGNAT pools; until their generators end on time that makes it invalid, and
     a comparison that empties must say why. Conservative, and it judges nothing, so the families' status does not move."""
 
     LATE = "cgnat_browsers:3 was still running 10 s after its end: stopped"
@@ -496,7 +496,7 @@ class WhyInvalidTest(unittest.TestCase):
 
 
 class UnreadableBanRecordTest(unittest.TestCase):
-    """Review T-047 P-17 (4): (c) counts over all attempts, invalid ones included, so a ban it cannot read must not read as none."""
+    """(c) counts over all attempts, invalid ones included, so a ban it cannot read must not read as none."""
 
     def attempted(self, arm):
         first = {"C": {"valid": False}, arm: {"valid": False, "ban_problem": "1 lines cannot be read"}}
@@ -531,11 +531,11 @@ class UnreadableBanRecordTest(unittest.TestCase):
 
 
 class ProtectedControlTest(unittest.TestCase):
-    """D-041 and D-046: (b) is judged against C_M's level over the same window; (a) and the harm are what they were; C_M's
+    """(b) is judged against C_M's level over the same window; (a) and the harm are what they were; C_M's
     validity rules are C's."""
 
     def test_b_reads_c_ms_level_over_the_same_window_not_its_q(self):
-        # D-046: the limits' cost sits in C_M's attack window (Q 96), not in its level window (99.6). A run at 97.5 %
+        # The limits' cost sits in C_M's attack window (Q 96), not in its level window (99.6). A run at 97.5 %
         # over the level window is 2 pp under what C_M does there, and fails, although it clears 0.99 x 96.
         cold = O.outcome(campaign({"C_M": {"q": 96.0, "q_level": 99.6},
                                    "M_pc_loris": {"q_level": 97.5}}))["families"]["loris"]["mitigation"]
@@ -561,7 +561,7 @@ class ProtectedControlTest(unittest.TestCase):
         self.assertTrue(at_bar["mitigation"]["b"])                                   # at 0.99 x Q(C_M) exactly
 
     def test_a_and_the_harm_stay_on_the_unprotected_control(self):
-        # M_pc back at the limits' level only: 97 % never reaches 0.99 x Q(C), so (a) fails although (b) holds. D-041
+        # M_pc back at the limits' level only: 97 % never reaches 0.99 x Q(C), so (a) fails although (b) holds. The re-registration of 2026-10-31T16:06Z
         # moved (b) alone; this pins it, and the report asks whether (a) should follow.
         flat = {"C_M": {"q": 97.5}, "M_pc_loris": {"q_per_s": bins(99.5, 97.0, start=35, until=270), "q_level": 97.0}}
         loris = O.outcome(campaign(flat))["families"]["loris"]
@@ -571,7 +571,7 @@ class ProtectedControlTest(unittest.TestCase):
                          O.outcome(campaign())["families"]["loris"]["harm"])
 
     def test_c_ms_validity_counts_for_the_block(self):
-        # Since D-050 C_M is a needed arm: its block is judged on an attempt with C_M valid, or not at all.
+        # Since the re-registration of 2026-11-02T08:48Z C_M is a needed arm: its block is judged on an attempt with C_M valid, or not at all.
         res = O.outcome(campaign({("C_M", 2): {"valid": False}}))
         self.assertEqual({r["status"] for r in res["families"].values()}, {"invalid (9 of 10 valid)"})
         self.assertEqual({r["harm"]["valid_blocks"] for r in res["families"].values()}, {9})
@@ -587,7 +587,7 @@ class ProtectedControlTest(unittest.TestCase):
         self.assertTrue(res["families"]["loris"]["mitigation"]["b"])
 
     def test_a_cgnat_or_browser_ban_in_c_m_counts_against_c(self):
-        # D-046 (3) replaces D-041's "reported, not counted", which this test pinned: for both families, in C_M's arm alone.
+        # The re-registration of 2026-11-01T15:52Z replaces the earlier "reported, not counted", which this test pinned: for both families, in C_M's arm alone.
         for ip, role in (("10.0.4.1", "cgnat"), ("10.0.1.7", "tpcw_browsing"), ("10.0.1.8", "search_user")):
             res = O.outcome(campaign({("C_M", 1): {"banned": {ip: role}}}))
             for f in O.FAMILIES:
@@ -627,7 +627,7 @@ def refused_counts(cgnat12, cgnat24, others=0):
 
 
 class LimitsCostTest(unittest.TestCase):
-    """D-041: the deployed limits' own cost, a separate finding that judges nothing."""
+    """The deployed limits' own cost, a separate finding that judges nothing."""
 
     def over(self):
         out = {}
@@ -686,7 +686,7 @@ HEALTH_CAL = {"gate": {"control_q_min": 99.0}, "slo_ms": {"C0": 100, "C1": 300, 
 
 
 class ControlHealthTest(unittest.TestCase):
-    """D-046: eval/harm_gate.control_health is enforced for a block to count; an unhealthy control makes it invalid."""
+    """`eval/harm_gate.control_health` is enforced for a block to count; an unhealthy control makes it invalid."""
 
     @staticmethod
     def metrics(q, c1=100.0):
@@ -708,7 +708,7 @@ class ControlHealthTest(unittest.TestCase):
             self.summarize("C", self.metrics(99.5), cal=None)
 
     def test_the_class_floor_needs_20_judged_requests(self):
-        # D-050 (review T-047 P-11): one slow export must not decide a block.
+        # One slow export must not decide a block.
         def with_class(n, ok):
             return {"Q": 99.5, "p95_s": 0.1, "q_per_s": [99.5] * 270,
                     "by_class": {"C1": {"n": 100, "ok": 100, "Q": 100.0}, "C5": {"n": n, "ok": ok, "Q": 100.0 * ok / n}}}
@@ -830,7 +830,7 @@ class InputTest(unittest.TestCase):
             O.outcome(runs)
 
     def test_a_mix_of_settings_is_refused(self):
-        # Review T-047 P-08: a block at another scale, T, F, K, calibration or code must not be judged with the others.
+        # A block at another scale, T, F, K, calibration or code must not be judged with the others.
         for field, value in (("sources", {"loris": 300, "post": 10}), ("thresholds", [5, 256, 2]), ("halvings", 1),
                              ("calibration_sha256", "c" * 64), ("code_sha256", "d" * 64)):
             runs = campaign()

@@ -44,9 +44,9 @@ BUSY_SHARE_MAX = 0.05                    # NO READING above 5 % guest-busy sampl
 COVER_S = 60.0                           # every monitor's records reach within 60 s of the series' start and end
 MIN_UPTIME_S = 1800.0
 EXPECTED = {"cpu_model": "AMD Ryzen 7 7730U with Radeon Graphics", "vbox_host_version": "7.2.10r174163",
-            "kernel": "7.0.0-42-generic", "memtotal_kb": "7600852",     # the user's PC for the programme (D-096)
+            "kernel": "7.0.0-42-generic", "memtotal_kb": "7600852",     # the user's PC for the programme
             "storage": "internal SSD"}   # user-reported (HS1_STORAGE); "USB HDD" only by a dated amendment (prereg 2.7)
-MEMTOTAL_TOL = 0.01                      # MemTotal within 1 % of EXPECTED (amendment D-102, 2026-11-14, before any data; K5's tolerance)
+MEMTOTAL_TOL = 0.01                      # MemTotal within 1 % of EXPECTED (amendment of 2026-11-14, before any data; K5's tolerance)
 MASKED_TIMERS = ("apt-daily.timer", "apt-daily-upgrade.timer", "fwupd-refresh.timer", "logrotate.timer", "man-db.timer")
 HELD = ("linux-generic", "linux-headers-generic", "linux-image-generic")
 P6_KEYS = ("kernel", "cmdline", "dpkg_sha256", "snap_sha256", "holds")

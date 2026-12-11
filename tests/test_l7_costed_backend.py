@@ -209,7 +209,7 @@ class RecordTest(unittest.TestCase):
                 B.CostedApp(path, knobs=SMALL, clock=lambda: next(ticks) / 1000.0)
 
     def test_a_worker_after_the_masters_check_does_not_measure_and_keeps_the_tag(self):
-        """D-063 (2): a replacement worker neither costs the attack's window its CPU nor can stop the server in mid-run."""
+        """A replacement worker neither costs the attack's window its CPU nor can stop the server in mid-run."""
         frozen = CF.frozen()
         with tempfile.TemporaryDirectory() as d, mock.patch.object(O, "measure_unloaded", side_effect=AssertionError("measured")) as measure:
             path = os.path.join(d, "f.json")
@@ -307,7 +307,7 @@ os._exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
         return frozen, run
 
     def test_the_master_measures_once_and_the_worker_builds_its_own(self):
-        """T-058: through a CostedApp the master measured twice, kept the backend l7_webapp builds at import, and its forked workers
+        """Through a CostedApp the master measured twice, kept the backend l7_webapp builds at import, and its forked workers
         inherited it, opened before the fork, and read no marker."""
         frozen, run = self.server_start(1.0)
         self.assertEqual(run.returncode, 0, run.stderr)
@@ -327,7 +327,7 @@ os._exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
         return mod.on_starting
 
     def test_a_refused_master_ends_before_it_listens(self):
-        """D-063 (2), without starting gunicorn: the hook's refusal ends the process, with the line the runner reads; and in the installed
+        """Without starting gunicorn: the hook's refusal ends the process, with the line the runner reads; and in the installed
         gunicorn the hook comes before the sockets and outside what its main loop catches."""
         hook = self.on_starting()
         with tempfile.TemporaryDirectory() as d:

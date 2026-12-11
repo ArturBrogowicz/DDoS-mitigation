@@ -8,7 +8,7 @@ pass per run with one detector per point, counts what each point would have done
 per point (the definitions are frozen with Outcome), sums the counts over the runs and lets
 slow_pc.select_thresholds() choose T, F and K. Pure and offline: it reads files and writes a JSON record.
 
-The runs come from the run index, not from the command line (review T-047 P-09): per validation seed the last attempt with
+The runs come from the run index, not from the command line: per validation seed the last attempt with
 every run valid, whose run directories hold the manifests; a seed without such an attempt, and a manifest whose run.json says the
 run was invalid, are refused; the attempts each seed superseded are listed in the record. eval/p4_runner.py refuses a re-run
 of a seed whose runs were all valid.
@@ -24,19 +24,18 @@ slow_pc.VALIDATION_RUNS. Every address with a readable socket in a run's snapsho
 "attack" for the attackers, "slow_uploader" for the slow uploaders (benign as well), and any other
 non-empty string for the other benign clients (browser devices, CGNAT pools, uploaders, ...).
 
-Re-registration record (D-035, 2026-10-31T12:44Z, the user's "Approve all four", before any data; review T-039
-V-04). A validation run runs M_pc's daemon mode without enforcement: the tolerant profile, the rule in shadow and
+Re-registration record (2026-10-31T12:44Z, the user's "Approve all four", before any data). A validation run runs M_pc's daemon mode without enforcement: the tolerant profile, the rule in shadow and
 recording (HEURISTIC_PROFILE=tolerant, SLOW_PC=1, SLOW_PC_ENFORCE=0, SLOW_PC_RECORD). Its manifest records that mode
 under "daemon" (eval/p4_runner.py writes it), and the scorer refuses a manifest with another mode, a poll the rule
 enforced, and a poll whose `banned` set holds an address that is not an attacker's: another engine's ban of a benign
 address would drop its sockets unjudged at every grid point and make the benign constraints hold by construction.
 
-Re-registration record (T-052, 2026-11-03T15:01Z, the task brief, before any data; reviews T-047 and T-050; labelled,
+Re-registration record (2026-11-03T15:01Z, the task brief, before any data; labelled,
 not a decision of the user), committed before the code it judges: a run with no readable socket of a benign role is refused: the constraints on that role would
 hold by construction. The record also holds the settings of the validation's blocks, which eval/p4_runner.py compares with the
 campaign's.
 
-Re-registration record (D-069, 2026-11-06T16:30Z, the user's minimum cut of the VM plan, before any data; T-074), committed before the
+Re-registration record (2026-11-06T16:30Z, the user's minimum cut of the VM plan, before any data), committed before the
 code it judges: the validation's runs are slow_pc.VALIDATION_RUNS without the runs of a family its blocks do not run, read from their
 settings (eval/p4_outcome.validation_runs): (C, U_loris) under the cut to Slowloris. Its blocks hold one setting.
 
@@ -56,7 +55,7 @@ import ban_events
 import slow_pc
 
 ATTACK, SLOW_UPLOADER = "attack", "slow_uploader"
-VALIDATION_DAEMON = {"HEURISTIC_PROFILE": "tolerant", "SLOW_PC": "1", "SLOW_PC_ENFORCE": "0"}   # D-035 (V-04)
+VALIDATION_DAEMON = {"HEURISTIC_PROFILE": "tolerant", "SLOW_PC": "1", "SLOW_PC_ENFORCE": "0"}
 SECONDARY_DEADLINE_S = 30.0
 
 
@@ -86,7 +85,7 @@ def load_run(manifest_path):
 
 
 def families_of(root, rows):
-    """The families the validation's blocks run, from their settings in block.json beside each attempt's runs (D-069): one setting. A
+    """The families the validation's blocks run, from their settings in block.json beside each attempt's runs: one setting. A
     block without a readable block.json names none here; settings_of() refuses it."""
     import p4_outcome
     seen = set()
@@ -132,7 +131,7 @@ def runs_from_index(root):
 
 def settings_of(manifests):
     """The settings of the validation's blocks (eval/p4_runner.py block_settings, in block.json beside each attempt's runs): one
-    setting, which the campaign's must match (review T-047 P-08)."""
+    setting, which the campaign's must match."""
     seen = []
     for path in manifests:
         try:
@@ -148,7 +147,7 @@ def settings_of(manifests):
 
 
 def roles_without_a_socket(polls, roles):
-    """The benign roles of a run's labels with no readable socket in any of its polls (review T-047 P-09): the constraints on such
+    """The benign roles of a run's labels with no readable socket in any of its polls: the constraints on such
     a role would hold by construction. eval/p4_runner.py makes such a run invalid, so that it can be re-run."""
     wanted = {r for r in roles.values() if r != ATTACK}
     for p in polls:
@@ -160,7 +159,7 @@ def roles_without_a_socket(polls, roles):
 
 
 def check_runs(runs, families=None):
-    """The validation set must be exactly the frozen seeds x runs of its families (D-069; both when not given), no run missing and none
+    """The validation set must be exactly the frozen seeds x runs of its families (both when not given), no run missing and none
     extra, each with a socket of every benign role."""
     have = sorted((r["seed"], r["arm"]) for r in runs)
     wanted = slow_pc.VALIDATION_RUNS
