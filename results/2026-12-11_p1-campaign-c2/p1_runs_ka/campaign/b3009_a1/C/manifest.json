@@ -1,0 +1,3643 @@
+{
+ "address_map": {
+  "10.0.16.19": [
+   {
+    "entity_id": "2026-11-p1:3009:101",
+    "held_out": true,
+    "kind_or_family": "zipf_browser",
+    "role": "benign",
+    "start_s": 6.791,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.16.83": [
+   {
+    "entity_id": "2026-11-p1:3009:79",
+    "held_out": false,
+    "kind_or_family": "crawler_polite",
+    "role": "benign",
+    "start_s": 30.693,
+    "stop_s": 166.689
+   }
+  ],
+  "10.0.17.10": [
+   {
+    "entity_id": "2026-11-p1:3009:87",
+    "held_out": true,
+    "kind_or_family": "tpcw_shopping",
+    "role": "benign",
+    "start_s": 50.663,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.111": [
+   {
+    "entity_id": "2026-11-p1:3009:12",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 81.698,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.197": [
+   {
+    "entity_id": "2026-11-p1:3009:53",
+    "held_out": false,
+    "kind_or_family": "cgnat_browsers",
+    "role": "benign",
+    "start_s": 0.0,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.204": [
+   {
+    "entity_id": "2026-11-p1:3009:112",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.207": [
+   {
+    "entity_id": "2026-11-p1:3009:19",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 24.052,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.223": [
+   {
+    "entity_id": "2026-11-p1:3009:109",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.229": [
+   {
+    "entity_id": "2026-11-p1:3009:57",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 65.942,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.247": [
+   {
+    "entity_id": "2026-11-p1:3009:2",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 79.768,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.252": [
+   {
+    "entity_id": "2026-11-p1:3009:90",
+    "held_out": true,
+    "kind_or_family": "tpcw_shopping",
+    "role": "benign",
+    "start_s": 149.462,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.17.9": [
+   {
+    "entity_id": "2026-11-p1:3009:4",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 160.766,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.105": [
+   {
+    "entity_id": "2026-11-p1:3009:5",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 119.636,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.135": [
+   {
+    "entity_id": "2026-11-p1:3009:10",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 76.344,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.162": [
+   {
+    "entity_id": "2026-11-p1:3009:75",
+    "held_out": false,
+    "kind_or_family": "exporter",
+    "role": "benign",
+    "start_s": 17.029,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.166": [
+   {
+    "entity_id": "2026-11-p1:3009:63",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 174.82,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.177": [
+   {
+    "entity_id": "2026-11-p1:3009:61",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 36.997,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.193": [
+   {
+    "entity_id": "2026-11-p1:3009:58",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 76.113,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.18.28": [
+   {
+    "entity_id": "2026-11-p1:3009:13",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 57.436,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.19.107": [
+   {
+    "entity_id": "2026-11-p1:3009:98",
+    "held_out": true,
+    "kind_or_family": "zipf_browser",
+    "role": "benign",
+    "start_s": 12.683,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.19.149": [
+   {
+    "entity_id": "2026-11-p1:3009:86",
+    "held_out": false,
+    "kind_or_family": "nat_gateway",
+    "role": "benign",
+    "start_s": 39.479,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.19.214": [
+   {
+    "entity_id": "2026-11-p1:3009:99",
+    "held_out": true,
+    "kind_or_family": "zipf_browser",
+    "role": "benign",
+    "start_s": 43.567,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.19.3": [
+   {
+    "entity_id": "2026-11-p1:3009:15",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 169.329,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.19.97": [
+   {
+    "entity_id": "2026-11-p1:3009:54",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 101.258,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.113": [
+   {
+    "entity_id": "2026-11-p1:3009:55",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 63.468,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.14": [
+   {
+    "entity_id": "2026-11-p1:3009:80",
+    "held_out": false,
+    "kind_or_family": "curl_oneshot",
+    "role": "benign",
+    "start_s": 134.932,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.143": [
+   {
+    "entity_id": "2026-11-p1:3009:117",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.17": [
+   {
+    "entity_id": "2026-11-p1:3009:111",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.198": [
+   {
+    "entity_id": "2026-11-p1:3009:81",
+    "held_out": false,
+    "kind_or_family": "keepalive",
+    "role": "benign",
+    "start_s": 133.613,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.233": [
+   {
+    "entity_id": "2026-11-p1:3009:22",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 69.837,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.20.47": [
+   {
+    "entity_id": "2026-11-p1:3009:21",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 92.079,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.104": [
+   {
+    "entity_id": "2026-11-p1:3009:17",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 65.885,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.141": [
+   {
+    "entity_id": "2026-11-p1:3009:74",
+    "held_out": false,
+    "kind_or_family": "exporter",
+    "role": "benign",
+    "start_s": 78.605,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.23": [
+   {
+    "entity_id": "2026-11-p1:3009:0",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 10.192,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.249": [
+   {
+    "entity_id": "2026-11-p1:3009:59",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 128.413,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.3": [
+   {
+    "entity_id": "2026-11-p1:3009:7",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 45.296,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.21.64": [
+   {
+    "entity_id": "2026-11-p1:3009:25",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 121.776,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.22.142": [
+   {
+    "entity_id": "2026-11-p1:3009:1",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 20.994,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.22.189": [
+   {
+    "entity_id": "2026-11-p1:3009:108",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.22.197": [
+   {
+    "entity_id": "2026-11-p1:3009:88",
+    "held_out": true,
+    "kind_or_family": "tpcw_shopping",
+    "role": "benign",
+    "start_s": 96.879,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.22.212": [
+   {
+    "entity_id": "2026-11-p1:3009:97",
+    "held_out": true,
+    "kind_or_family": "zipf_browser",
+    "role": "benign",
+    "start_s": 37.558,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.22.220": [
+   {
+    "entity_id": "2026-11-p1:3009:16",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 17.727,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.23.250": [
+   {
+    "entity_id": "2026-11-p1:3009:91",
+    "held_out": true,
+    "kind_or_family": "tpcw_shopping",
+    "role": "benign",
+    "start_s": 122.629,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.23.88": [
+   {
+    "entity_id": "2026-11-p1:3009:115",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.24.199": [
+   {
+    "entity_id": "2026-11-p1:3009:89",
+    "held_out": true,
+    "kind_or_family": "tpcw_shopping",
+    "role": "benign",
+    "start_s": 52.132,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.24.203": [
+   {
+    "entity_id": "2026-11-p1:3009:52",
+    "held_out": false,
+    "kind_or_family": "cgnat_browsers",
+    "role": "benign",
+    "start_s": 0.0,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.24.59": [
+   {
+    "entity_id": "2026-11-p1:3009:137",
+    "held_out": true,
+    "kind_or_family": "api_bulk",
+    "role": "benign",
+    "start_s": 30.638,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.25.188": [
+   {
+    "entity_id": "2026-11-p1:3009:85",
+    "held_out": false,
+    "kind_or_family": "uploader",
+    "role": "benign",
+    "start_s": 72.749,
+    "stop_s": 260.839
+   }
+  ],
+  "10.0.25.221": [
+   {
+    "entity_id": "2026-11-p1:3009:11",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 23.905,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.25.53": [
+   {
+    "entity_id": "2026-11-p1:3009:60",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 1.681,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.25.69": [
+   {
+    "entity_id": "2026-11-p1:3009:121",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.25.72": [
+   {
+    "entity_id": "2026-11-p1:3009:120",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.26.114": [
+   {
+    "entity_id": "2026-11-p1:3009:113",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.26.141": [
+   {
+    "entity_id": "2026-11-p1:3009:23",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 159.958,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.26.7": [
+   {
+    "entity_id": "2026-11-p1:3009:83",
+    "held_out": false,
+    "kind_or_family": "api_poll",
+    "role": "benign",
+    "start_s": 18.579,
+    "stop_s": 161.384
+   }
+  ],
+  "10.0.27.224": [
+   {
+    "entity_id": "2026-11-p1:3009:20",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 58.313,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.27.73": [
+   {
+    "entity_id": "2026-11-p1:3009:119",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.27.77": [
+   {
+    "entity_id": "2026-11-p1:3009:6",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 166.961,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.28.165": [
+   {
+    "entity_id": "2026-11-p1:3009:62",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 89.288,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.28.172": [
+   {
+    "entity_id": "2026-11-p1:3009:116",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.28.37": [
+   {
+    "entity_id": "2026-11-p1:3009:82",
+    "held_out": false,
+    "kind_or_family": "http2",
+    "role": "benign",
+    "start_s": 64.107,
+    "stop_s": 210.593
+   }
+  ],
+  "10.0.28.69": [
+   {
+    "entity_id": "2026-11-p1:3009:9",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 1.001,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.29.115": [
+   {
+    "entity_id": "2026-11-p1:3009:118",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.29.12": [
+   {
+    "entity_id": "2026-11-p1:3009:114",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.29.150": [
+   {
+    "entity_id": "2026-11-p1:3009:56",
+    "held_out": false,
+    "kind_or_family": "search_user",
+    "role": "benign",
+    "start_s": 17.37,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.29.255": [
+   {
+    "entity_id": "2026-11-p1:3009:24",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 116.708,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.172": [
+   {
+    "entity_id": "2026-11-p1:3009:18",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 106.824,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.178": [
+   {
+    "entity_id": "2026-11-p1:3009:14",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 170.7,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.206": [
+   {
+    "entity_id": "2026-11-p1:3009:110",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.217": [
+   {
+    "entity_id": "2026-11-p1:3009:3",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 176.613,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.22": [
+   {
+    "entity_id": "2026-11-p1:3009:100",
+    "held_out": true,
+    "kind_or_family": "zipf_browser",
+    "role": "benign",
+    "start_s": 86.462,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.30.230": [
+   {
+    "entity_id": "2026-11-p1:3009:107",
+    "held_out": true,
+    "kind_or_family": "flash_crowd",
+    "role": "benign",
+    "start_s": 113.421,
+    "stop_s": 270.0
+   }
+  ],
+  "10.0.31.107": [
+   {
+    "entity_id": "2026-11-p1:3009:84",
+    "held_out": false,
+    "kind_or_family": "downloader",
+    "role": "benign",
+    "start_s": 116.221,
+    "stop_s": 207.155
+   }
+  ],
+  "10.0.31.93": [
+   {
+    "entity_id": "2026-11-p1:3009:8",
+    "held_out": false,
+    "kind_or_family": "tpcw_browsing",
+    "role": "benign",
+    "start_s": 55.625,
+    "stop_s": 270.0
+   }
+  ]
+ },
+ "arm": "C",
+ "class": null,
+ "entities": [
+  {
+   "address": "10.0.21.23",
+   "client_seed": 1396305378,
+   "entity_id": "2026-11-p1:3009:0",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 0,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.369
+   },
+   "plan_sha256": "5dc2ab769021d60758eb189a97f67391d3075ac7d6575de810ac475a0b398c76",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 10.192,
+    "stop_s": 270.0
+   },
+   "subseed": 896118956384057779
+  },
+  {
+   "address": "10.0.22.142",
+   "client_seed": 41245617,
+   "entity_id": "2026-11-p1:3009:1",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 1,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.682
+   },
+   "plan_sha256": "990450a5849521e88c7c20936f3bdab96f2778e16335c183b67581c9dbc3a779",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 20.994,
+    "stop_s": 270.0
+   },
+   "subseed": 4037351054812165752
+  },
+  {
+   "address": "10.0.17.247",
+   "client_seed": 1971616428,
+   "entity_id": "2026-11-p1:3009:2",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 2,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.061
+   },
+   "plan_sha256": "d4109c59cd23ea1a3a4e856095dfd523a5c4ae88adba17d500ead41d0756cd41",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 79.768,
+    "stop_s": 270.0
+   },
+   "subseed": 9122419648139028134
+  },
+  {
+   "address": "10.0.30.217",
+   "client_seed": 447314896,
+   "entity_id": "2026-11-p1:3009:3",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 3,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.472
+   },
+   "plan_sha256": "7e7d5e330a218e5da93d9ad97c907a201413ad347289f1df4d55462737832a32",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 176.613,
+    "stop_s": 270.0
+   },
+   "subseed": 3963458672118179125
+  },
+  {
+   "address": "10.0.17.9",
+   "client_seed": 1095591796,
+   "entity_id": "2026-11-p1:3009:4",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 4,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.539
+   },
+   "plan_sha256": "ccd6a1793660acc738c54d520fa56463f53aca9cfc111e5f0585c18a07b120c6",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 160.766,
+    "stop_s": 270.0
+   },
+   "subseed": 6550270206249115935
+  },
+  {
+   "address": "10.0.18.105",
+   "client_seed": 2120320,
+   "entity_id": "2026-11-p1:3009:5",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 5,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.526
+   },
+   "plan_sha256": "5169fd7bb152142e4c0148e3f2b006e9863ab57264bb8ca800ed67593612e781",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 119.636,
+    "stop_s": 270.0
+   },
+   "subseed": 6860758530565283369
+  },
+  {
+   "address": "10.0.27.77",
+   "client_seed": 1651267321,
+   "entity_id": "2026-11-p1:3009:6",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 6,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.41
+   },
+   "plan_sha256": "2ebb5cf88b4c4b814659b8aeee28f1475028edbadd64abf4f99a626138e3467b",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 166.961,
+    "stop_s": 270.0
+   },
+   "subseed": 7505168021566784718
+  },
+  {
+   "address": "10.0.21.3",
+   "client_seed": 904958960,
+   "entity_id": "2026-11-p1:3009:7",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 7,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.678
+   },
+   "plan_sha256": "3c1195112d991ce86791016a8a421cece089c18af3700c76a67fce3d477637c7",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 45.296,
+    "stop_s": 270.0
+   },
+   "subseed": 5947555209416847366
+  },
+  {
+   "address": "10.0.31.93",
+   "client_seed": 1038836780,
+   "entity_id": "2026-11-p1:3009:8",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 8,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.684
+   },
+   "plan_sha256": "2e7482ce31ec7b4d23757f6bd0254de8301de023d87b6bf6ec904b7ce00e3da7",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 55.625,
+    "stop_s": 270.0
+   },
+   "subseed": 88324744779440745
+  },
+  {
+   "address": "10.0.28.69",
+   "client_seed": 807526095,
+   "entity_id": "2026-11-p1:3009:9",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 9,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.532
+   },
+   "plan_sha256": "904e5f8efed3a7bf4ead1016bb906cf6ec8585201a51c76a05cadbe8b5b30892",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 1.001,
+    "stop_s": 270.0
+   },
+   "subseed": 4322072620965017666
+  },
+  {
+   "address": "10.0.18.135",
+   "client_seed": 1657671887,
+   "entity_id": "2026-11-p1:3009:10",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 10,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.711
+   },
+   "plan_sha256": "5e5919bd7dc1763cd383f3e99c15da2a177b8e29411d47f3a49a987fd38e5c81",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 76.344,
+    "stop_s": 270.0
+   },
+   "subseed": 542231683720929265
+  },
+  {
+   "address": "10.0.25.221",
+   "client_seed": 1944031745,
+   "entity_id": "2026-11-p1:3009:11",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 11,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.807
+   },
+   "plan_sha256": "8607750edc1e0097e6a3b4e8d49ced2f971ac05d5e4224b67c6e771aca999075",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 23.905,
+    "stop_s": 270.0
+   },
+   "subseed": 8206936012912038068
+  },
+  {
+   "address": "10.0.17.111",
+   "client_seed": 168061776,
+   "entity_id": "2026-11-p1:3009:12",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 12,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.436
+   },
+   "plan_sha256": "e9c0585fff8b83c1ebe3c48c025f7afce6bce2fb309e3383703edb9cabedc79c",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 81.698,
+    "stop_s": 270.0
+   },
+   "subseed": 2539013412894746229
+  },
+  {
+   "address": "10.0.18.28",
+   "client_seed": 454559492,
+   "entity_id": "2026-11-p1:3009:13",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 13,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.798
+   },
+   "plan_sha256": "b7cc366c0f01bd48c7d19a6670eee9001f77b28292e9437de730696638cf9f9d",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 57.436,
+    "stop_s": 270.0
+   },
+   "subseed": 8110700493124030351
+  },
+  {
+   "address": "10.0.30.178",
+   "client_seed": 791893324,
+   "entity_id": "2026-11-p1:3009:14",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 14,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.082
+   },
+   "plan_sha256": "133730143a72f961ad23c05d458ae8288683e36d6bfa5cceefb5d9aead911880",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 170.7,
+    "stop_s": 270.0
+   },
+   "subseed": 675521255362562950
+  },
+  {
+   "address": "10.0.19.3",
+   "client_seed": 1731182050,
+   "entity_id": "2026-11-p1:3009:15",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 15,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.002
+   },
+   "plan_sha256": "61fdce9cb50242e277e4a866c154c653f53f4d041c65930cb413cfd9247a4f75",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 169.329,
+    "stop_s": 270.0
+   },
+   "subseed": 8827528485223425375
+  },
+  {
+   "address": "10.0.22.220",
+   "client_seed": 2066887821,
+   "entity_id": "2026-11-p1:3009:16",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 16,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.235
+   },
+   "plan_sha256": "bf9d04893caafd9bb58d07bb9e41cf3517223bd180c9a901c41f35d4ca3ab287",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 17.727,
+    "stop_s": 270.0
+   },
+   "subseed": 3868065167896287322
+  },
+  {
+   "address": "10.0.21.104",
+   "client_seed": 58981952,
+   "entity_id": "2026-11-p1:3009:17",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 17,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.728
+   },
+   "plan_sha256": "65b31f7a96fd88c6762f63d38839e872e1964b9f75dc67b85de16daab0f3df5e",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 65.885,
+    "stop_s": 270.0
+   },
+   "subseed": 8185590975778477359
+  },
+  {
+   "address": "10.0.30.172",
+   "client_seed": 495235631,
+   "entity_id": "2026-11-p1:3009:18",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 18,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.977
+   },
+   "plan_sha256": "3b1a1c175663fe13ac845b6923410469a44446bc388337a0d3d784940e24cced",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 106.824,
+    "stop_s": 270.0
+   },
+   "subseed": 6269002747690285723
+  },
+  {
+   "address": "10.0.17.207",
+   "client_seed": 919138500,
+   "entity_id": "2026-11-p1:3009:19",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 19,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.698
+   },
+   "plan_sha256": "529edb4ce229e4907c73ee59611e9b96775b220fcb334e9dfc5a644d4992cebc",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 24.052,
+    "stop_s": 270.0
+   },
+   "subseed": 2565897420571359822
+  },
+  {
+   "address": "10.0.27.224",
+   "client_seed": 287900232,
+   "entity_id": "2026-11-p1:3009:20",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 20,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.344
+   },
+   "plan_sha256": "43dc0e126e1a0ff8e0af3b5e417b71b1c13e56ffe2576aec3204100db470aa6c",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 58.313,
+    "stop_s": 270.0
+   },
+   "subseed": 2281417464671851312
+  },
+  {
+   "address": "10.0.20.47",
+   "client_seed": 2080371980,
+   "entity_id": "2026-11-p1:3009:21",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 21,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.743
+   },
+   "plan_sha256": "c8605192e133dca2e3782dc409d2b5f3dedc93d6b875c80cd0f5e82c554f86ca",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 92.079,
+    "stop_s": 270.0
+   },
+   "subseed": 1475542638883349819
+  },
+  {
+   "address": "10.0.20.233",
+   "client_seed": 753157212,
+   "entity_id": "2026-11-p1:3009:22",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 22,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.778
+   },
+   "plan_sha256": "9c0b76e463e9b2dd5f260cb54d864e6d96781f9590f12329929a19d7b21e1329",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 69.837,
+    "stop_s": 270.0
+   },
+   "subseed": 7130908601312639912
+  },
+  {
+   "address": "10.0.26.141",
+   "client_seed": 450651500,
+   "entity_id": "2026-11-p1:3009:23",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 23,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.231
+   },
+   "plan_sha256": "f0f0e36542e1969079c2d23bd565ce450fb61a9734ccb5cc156f3010d513673d",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 159.958,
+    "stop_s": 270.0
+   },
+   "subseed": 2625577787889404112
+  },
+  {
+   "address": "10.0.29.255",
+   "client_seed": 768139420,
+   "entity_id": "2026-11-p1:3009:24",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 24,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.774
+   },
+   "plan_sha256": "d6e4be620cf4c3ef4bcb022082d06b4bc9fe6ad4f73724a1ab5ae6162dd5dc49",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 116.708,
+    "stop_s": 270.0
+   },
+   "subseed": 7869825824805912307
+  },
+  {
+   "address": "10.0.21.64",
+   "client_seed": 1408483246,
+   "entity_id": "2026-11-p1:3009:25",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 25,
+   "kind_or_family": "tpcw_browsing",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.662
+   },
+   "plan_sha256": "dd3291ee7454f4fda4b9a705f3c5568c402ac69945a899b67be69ff18d558743",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 121.776,
+    "stop_s": 270.0
+   },
+   "subseed": 1018124977617274564
+  },
+  {
+   "address": "10.0.24.203",
+   "client_seed": 1849219365,
+   "entity_id": "2026-11-p1:3009:52",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 52,
+   "kind_or_family": "cgnat_browsers",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     180.0
+    ],
+    "level": 30,
+    "nav": "tpcw:browsing",
+    "sessions": true,
+    "users": 12
+   },
+   "plan_sha256": "833e47cb00da9e76ff59a9e6e1c18320adeae06e39ecbeff90ef399c1ea994be",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 5192937154016810220,
+   "users": [
+    "2026-11-p1:3009:52/u0",
+    "2026-11-p1:3009:52/u1",
+    "2026-11-p1:3009:52/u2",
+    "2026-11-p1:3009:52/u3",
+    "2026-11-p1:3009:52/u4",
+    "2026-11-p1:3009:52/u5",
+    "2026-11-p1:3009:52/u6",
+    "2026-11-p1:3009:52/u7",
+    "2026-11-p1:3009:52/u8",
+    "2026-11-p1:3009:52/u9",
+    "2026-11-p1:3009:52/u10",
+    "2026-11-p1:3009:52/u11"
+   ]
+  },
+  {
+   "address": "10.0.17.197",
+   "client_seed": 1375448121,
+   "entity_id": "2026-11-p1:3009:53",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 53,
+   "kind_or_family": "cgnat_browsers",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     180.0
+    ],
+    "level": 30,
+    "nav": "tpcw:browsing",
+    "sessions": true,
+    "users": 24
+   },
+   "plan_sha256": "ad0ddb6f592df9ace95c160d022b2af45d4dd4ede2b9db6f38a716570c9ebeb7",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 0.0,
+    "stop_s": 270.0
+   },
+   "subseed": 4995228529991539267,
+   "users": [
+    "2026-11-p1:3009:53/u0",
+    "2026-11-p1:3009:53/u1",
+    "2026-11-p1:3009:53/u2",
+    "2026-11-p1:3009:53/u3",
+    "2026-11-p1:3009:53/u4",
+    "2026-11-p1:3009:53/u5",
+    "2026-11-p1:3009:53/u6",
+    "2026-11-p1:3009:53/u7",
+    "2026-11-p1:3009:53/u8",
+    "2026-11-p1:3009:53/u9",
+    "2026-11-p1:3009:53/u10",
+    "2026-11-p1:3009:53/u11",
+    "2026-11-p1:3009:53/u12",
+    "2026-11-p1:3009:53/u13",
+    "2026-11-p1:3009:53/u14",
+    "2026-11-p1:3009:53/u15",
+    "2026-11-p1:3009:53/u16",
+    "2026-11-p1:3009:53/u17",
+    "2026-11-p1:3009:53/u18",
+    "2026-11-p1:3009:53/u19",
+    "2026-11-p1:3009:53/u20",
+    "2026-11-p1:3009:53/u21",
+    "2026-11-p1:3009:53/u22",
+    "2026-11-p1:3009:53/u23"
+   ]
+  },
+  {
+   "address": "10.0.19.97",
+   "client_seed": 1501894070,
+   "entity_id": "2026-11-p1:3009:54",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 54,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.681
+   },
+   "plan_sha256": "745fb9cd6cdd82a6eeb3d160fd2ddf559d7ac9f43845a0b93bd8b8fb17cac6cf",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 101.258,
+    "stop_s": 270.0
+   },
+   "subseed": 710343868120178278
+  },
+  {
+   "address": "10.0.20.113",
+   "client_seed": 84418418,
+   "entity_id": "2026-11-p1:3009:55",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 55,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.914
+   },
+   "plan_sha256": "3b6de030dc2bd7f42786c9ea01f66161aae520ffca0474194b5d4a026d569fd6",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 63.468,
+    "stop_s": 270.0
+   },
+   "subseed": 8984503202671539202
+  },
+  {
+   "address": "10.0.29.150",
+   "client_seed": 1354716372,
+   "entity_id": "2026-11-p1:3009:56",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 56,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.689
+   },
+   "plan_sha256": "25f2060f4997a0dff5051b5db7ef78652ee667a46871c98d8d1bf2eb8e620c66",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 17.37,
+    "stop_s": 270.0
+   },
+   "subseed": 8493174078426169392
+  },
+  {
+   "address": "10.0.17.229",
+   "client_seed": 2105973248,
+   "entity_id": "2026-11-p1:3009:57",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 57,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.527
+   },
+   "plan_sha256": "0efca023939f52fbba733f7bce7bdbf778d07163f5eb5ddc802c3ad19b215d00",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 65.942,
+    "stop_s": 270.0
+   },
+   "subseed": 7816023639853105373
+  },
+  {
+   "address": "10.0.18.193",
+   "client_seed": 1150635615,
+   "entity_id": "2026-11-p1:3009:58",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 58,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.121
+   },
+   "plan_sha256": "52d7726cd26fcc501b2eadfcab78ddec8abcd41492bcd2a159267da365740abe",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 76.113,
+    "stop_s": 270.0
+   },
+   "subseed": 5080377048163654036
+  },
+  {
+   "address": "10.0.21.249",
+   "client_seed": 1302419241,
+   "entity_id": "2026-11-p1:3009:59",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 59,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.112
+   },
+   "plan_sha256": "01038725f1ad8a21eeb6631ff0a5f5961e4f518650b5988c77887c1f450aadd8",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 128.413,
+    "stop_s": 270.0
+   },
+   "subseed": 3910198819193282039
+  },
+  {
+   "address": "10.0.25.53",
+   "client_seed": 1672135791,
+   "entity_id": "2026-11-p1:3009:60",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 60,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.769
+   },
+   "plan_sha256": "4dbf69b8406cf8ff9d59b8abcaf28641beeee217bdfd39e18a5e78306dc9ee87",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 1.681,
+    "stop_s": 270.0
+   },
+   "subseed": 6730650883127340600
+  },
+  {
+   "address": "10.0.18.177",
+   "client_seed": 1635910853,
+   "entity_id": "2026-11-p1:3009:61",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 61,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.317
+   },
+   "plan_sha256": "866d0c5230f445de053a1b6f801f074a62c10aeca62cfa623c6e32bd412336e6",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 36.997,
+    "stop_s": 270.0
+   },
+   "subseed": 4082811673657044735
+  },
+  {
+   "address": "10.0.28.165",
+   "client_seed": 901226391,
+   "entity_id": "2026-11-p1:3009:62",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 62,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.165
+   },
+   "plan_sha256": "669efe076fd775cf73763e18810b35c7a6742d3c9df18c2873f0444fefc63d29",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 89.288,
+    "stop_s": 270.0
+   },
+   "subseed": 6994337310289518963
+  },
+  {
+   "address": "10.0.18.166",
+   "client_seed": 3701023,
+   "entity_id": "2026-11-p1:3009:63",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 63,
+   "kind_or_family": "search_user",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.363
+   },
+   "plan_sha256": "131c49317411bd565663e57c24d72edf42c174b53d4c5c9d6426d9d1f638cc20",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 174.82,
+    "stop_s": 270.0
+   },
+   "subseed": 2956130879832174919
+  },
+  {
+   "address": "10.0.21.141",
+   "client_seed": 2127535419,
+   "entity_id": "2026-11-p1:3009:74",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 74,
+   "kind_or_family": "exporter",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "level": 60,
+    "sessions": true
+   },
+   "plan_sha256": "055828a2f219151d96d4e0e49d1c44d05432bef216b9a1a10a27ba914a9be4c8",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 78.605,
+    "stop_s": 270.0
+   },
+   "subseed": 8544659038561165730
+  },
+  {
+   "address": "10.0.18.162",
+   "client_seed": 1511655398,
+   "entity_id": "2026-11-p1:3009:75",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 75,
+   "kind_or_family": "exporter",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 60,
+    "sessions": true
+   },
+   "plan_sha256": "2d17857094427f272553efb78b1afa7ebb8efdcb8052f806c09aad8d9caec27a",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 17.029,
+    "stop_s": 270.0
+   },
+   "subseed": 4548341933573834812
+  },
+  {
+   "address": "10.0.16.83",
+   "client_seed": 684323352,
+   "entity_id": "2026-11-p1:3009:79",
+   "gate_admissible": true,
+   "held_out": false,
+   "index": 79,
+   "kind_or_family": "crawler_polite",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 30,
+    "rps": [
+     2.0,
+     5.0
+    ]
+   },
+   "plan_sha256": "e599b4dbad54b66e7f6261cd5709b4811881f74bae1cfb89b0c9f40ea0b5d32f",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 30.693,
+    "stop_s": 166.689
+   },
+   "subseed": 3392144998868513601
+  },
+  {
+   "address": "10.0.20.14",
+   "client_seed": 274221250,
+   "entity_id": "2026-11-p1:3009:80",
+   "held_out": false,
+   "index": 80,
+   "kind_or_family": "curl_oneshot",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "paths": "mixed",
+    "think_s": [
+     1.05,
+     3.151
+    ]
+   },
+   "plan_sha256": "d9c9923e39ed8947e425b6f62eaf5f7956c8fe8ece6c76d1416d631261aad907",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 134.932,
+    "stop_s": 270.0
+   },
+   "subseed": 2183673388435577315
+  },
+  {
+   "address": "10.0.20.198",
+   "client_seed": 574086675,
+   "entity_id": "2026-11-p1:3009:81",
+   "held_out": false,
+   "index": 81,
+   "kind_or_family": "keepalive",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "paths": "browse",
+    "per_session": [
+     4,
+     12
+    ],
+    "think_s": [
+     0.371,
+     1.484
+    ]
+   },
+   "plan_sha256": "12ecec1f6fd84bccae78019a8177282e281d7b785c4668e099e1d3648282f1d2",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 133.613,
+    "stop_s": 270.0
+   },
+   "subseed": 2915828577428868174
+  },
+  {
+   "address": "10.0.28.37",
+   "client_seed": 1569357027,
+   "entity_id": "2026-11-p1:3009:82",
+   "held_out": false,
+   "index": 82,
+   "kind_or_family": "http2",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "parallel": 4,
+    "paths": "assets",
+    "think_s": [
+     0.793,
+     1.587
+    ]
+   },
+   "plan_sha256": "310a140421182594c42590d17810f79aa5e078983998f01c5c86def6b4001e13",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 64.107,
+    "stop_s": 210.593
+   },
+   "subseed": 2327538987697426410
+  },
+  {
+   "address": "10.0.26.7",
+   "client_seed": 1230362027,
+   "entity_id": "2026-11-p1:3009:83",
+   "held_out": false,
+   "index": 83,
+   "kind_or_family": "api_poll",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "interval_s": [
+     0.904,
+     2.712
+    ],
+    "path": "/api/status"
+   },
+   "plan_sha256": "641233577ab8e5183525642ef46ca6669c7fed156fc789fd0bd6ece31d3dce77",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 18.579,
+    "stop_s": 161.384
+   },
+   "subseed": 8686960661273935471
+  },
+  {
+   "address": "10.0.31.107",
+   "client_seed": 1854078359,
+   "entity_id": "2026-11-p1:3009:84",
+   "held_out": false,
+   "index": 84,
+   "kind_or_family": "downloader",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "path": "/download/large",
+    "think_s": [
+     5.243,
+     15.728
+    ]
+   },
+   "plan_sha256": "f538dda957aec05bfae709bdc679f779a350d23fd40c7d724040cc4ed836ee33",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 116.221,
+    "stop_s": 207.155
+   },
+   "subseed": 6651435057460129629
+  },
+  {
+   "address": "10.0.25.188",
+   "client_seed": 637900305,
+   "entity_id": "2026-11-p1:3009:85",
+   "held_out": false,
+   "index": 85,
+   "kind_or_family": "uploader",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "body_bytes": [
+     200,
+     60000
+    ],
+    "path": "/upload",
+    "think_s": [
+     5.44,
+     13.6
+    ]
+   },
+   "plan_sha256": "1a3e91ea2f0518f552981664f8cc7dd9d9425ade9b54a876fa770711cf4110d5",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 72.749,
+    "stop_s": 260.839
+   },
+   "subseed": 6468178248122319147
+  },
+  {
+   "address": "10.0.19.149",
+   "client_seed": 1043593323,
+   "entity_id": "2026-11-p1:3009:86",
+   "held_out": false,
+   "index": 86,
+   "kind_or_family": "nat_gateway",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "paths": "browse",
+    "think_s": [
+     0.5,
+     3.0
+    ],
+    "users": 8
+   },
+   "plan_sha256": "54d8b5416fd79735b18192c798134748610d25b066f004c4afe0f251dc7ffd35",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 39.479,
+    "stop_s": 270.0
+   },
+   "subseed": 9068704598946959079,
+   "users": [
+    "2026-11-p1:3009:86/u0",
+    "2026-11-p1:3009:86/u1",
+    "2026-11-p1:3009:86/u2",
+    "2026-11-p1:3009:86/u3",
+    "2026-11-p1:3009:86/u4",
+    "2026-11-p1:3009:86/u5",
+    "2026-11-p1:3009:86/u6",
+    "2026-11-p1:3009:86/u7"
+   ]
+  },
+  {
+   "address": "10.0.17.10",
+   "client_seed": 563167886,
+   "entity_id": "2026-11-p1:3009:87",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 87,
+   "kind_or_family": "tpcw_shopping",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.033
+   },
+   "plan_sha256": "bced7301e9e033936a989b7fd93df6b9419da0f6e40e9ce7f06aa188254fd3f6",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 50.663,
+    "stop_s": 270.0
+   },
+   "subseed": 6247731395259202141
+  },
+  {
+   "address": "10.0.22.197",
+   "client_seed": 2144681158,
+   "entity_id": "2026-11-p1:3009:88",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 88,
+   "kind_or_family": "tpcw_shopping",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.746
+   },
+   "plan_sha256": "8787408cd4c8f13645a3eaa36942b8839a99c610e5c3b3cafab3152dc20c1d00",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 96.879,
+    "stop_s": 270.0
+   },
+   "subseed": 6925278252400578343
+  },
+  {
+   "address": "10.0.24.199",
+   "client_seed": 1688426380,
+   "entity_id": "2026-11-p1:3009:89",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 89,
+   "kind_or_family": "tpcw_shopping",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.808
+   },
+   "plan_sha256": "b0d97bb0b23976cb4e5683e0f91cabea68684cfa322ab816b695f358846923e6",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 52.132,
+    "stop_s": 270.0
+   },
+   "subseed": 6098608686469760698
+  },
+  {
+   "address": "10.0.17.252",
+   "client_seed": 1133561252,
+   "entity_id": "2026-11-p1:3009:90",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 90,
+   "kind_or_family": "tpcw_shopping",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.751
+   },
+   "plan_sha256": "6426bd4958e8fb2d64c18b95a3bb562570c688378797621687413dbbbc33fa1b",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 149.462,
+    "stop_s": 270.0
+   },
+   "subseed": 5441169115680203814
+  },
+  {
+   "address": "10.0.23.250",
+   "client_seed": 990957988,
+   "entity_id": "2026-11-p1:3009:91",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 91,
+   "kind_or_family": "tpcw_shopping",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.569
+   },
+   "plan_sha256": "eb8fcceb961314e332924ceb3049466def1160b3695d31f4b78d053e88ff50e6",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 122.629,
+    "stop_s": 270.0
+   },
+   "subseed": 7690454869892492258
+  },
+  {
+   "address": "10.0.22.212",
+   "client_seed": 233843117,
+   "entity_id": "2026-11-p1:3009:97",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 97,
+   "kind_or_family": "zipf_browser",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true
+   },
+   "plan_sha256": "2e583228244b56254ad1f23707a9178a145257f2a66ff7fe46f34cd31f08ac55",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 37.558,
+    "stop_s": 270.0
+   },
+   "subseed": 2385372482810039771
+  },
+  {
+   "address": "10.0.19.107",
+   "client_seed": 1987982223,
+   "entity_id": "2026-11-p1:3009:98",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 98,
+   "kind_or_family": "zipf_browser",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 60,
+    "sessions": true
+   },
+   "plan_sha256": "5e97ccdb6fcaeb5239818b558cfd7943e314048c4e65a525427e9aadf8209347",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 12.683,
+    "stop_s": 270.0
+   },
+   "subseed": 4160402678852042890
+  },
+  {
+   "address": "10.0.19.214",
+   "client_seed": 1651834189,
+   "entity_id": "2026-11-p1:3009:99",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 99,
+   "kind_or_family": "zipf_browser",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true
+   },
+   "plan_sha256": "134656975f8705929b53b6ade3289900db02c79a1644eadb7a8388834c9d74f9",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 43.567,
+    "stop_s": 270.0
+   },
+   "subseed": 6713069349283561175
+  },
+  {
+   "address": "10.0.30.22",
+   "client_seed": 1808722670,
+   "entity_id": "2026-11-p1:3009:100",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 100,
+   "kind_or_family": "zipf_browser",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true
+   },
+   "plan_sha256": "b8d1d2f62f6ea3765a64aae19d20e852434a3c57b251b506d69a72d677da6fdb",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 86.462,
+    "stop_s": 270.0
+   },
+   "subseed": 1618490357014839391
+  },
+  {
+   "address": "10.0.16.19",
+   "client_seed": 2087868601,
+   "entity_id": "2026-11-p1:3009:101",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 101,
+   "kind_or_family": "zipf_browser",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "first_visit_s": [
+     0.0,
+     10.0
+    ],
+    "level": 30,
+    "sessions": true
+   },
+   "plan_sha256": "f75532180553ab37985bd8f9d38b3bcfd76aa515c6c858f89e3c2d9624d6fdb2",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 6.791,
+    "stop_s": 270.0
+   },
+   "subseed": 3104318897804973074
+  },
+  {
+   "address": "10.0.30.230",
+   "client_seed": 321478845,
+   "entity_id": "2026-11-p1:3009:107",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 107,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.278
+   },
+   "plan_sha256": "aa955ab4d4730281e4ed08432e79ca3945d76ba3cd4795878f2ac14e929ea57c",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 7396177990923537816
+  },
+  {
+   "address": "10.0.22.189",
+   "client_seed": 781440113,
+   "entity_id": "2026-11-p1:3009:108",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 108,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.336
+   },
+   "plan_sha256": "f335808a202265e6a1b02e0970e5204b4a69a7af3677b950c0a894c49c2eb26c",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 2670134700338303079
+  },
+  {
+   "address": "10.0.17.223",
+   "client_seed": 435195117,
+   "entity_id": "2026-11-p1:3009:109",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 109,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.335
+   },
+   "plan_sha256": "d1e770fc5d0f3ab52b8c6bf9704bea8a4cd1252ee19685cc90dd3e89dc3bbcdb",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 118035942921092474
+  },
+  {
+   "address": "10.0.30.206",
+   "client_seed": 1542907483,
+   "entity_id": "2026-11-p1:3009:110",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 110,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.06
+   },
+   "plan_sha256": "4bd2adb6ba179361821202d344c3a2e8093648ee798ef53f608d4faed78739c7",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 6143534803323031610
+  },
+  {
+   "address": "10.0.20.17",
+   "client_seed": 370544222,
+   "entity_id": "2026-11-p1:3009:111",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 111,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.802
+   },
+   "plan_sha256": "e70a2880769f0838459826ef6a0a8cfeb92c5f8bca5320f746500d6d0b87090a",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 8603620621793050546
+  },
+  {
+   "address": "10.0.17.204",
+   "client_seed": 1618271805,
+   "entity_id": "2026-11-p1:3009:112",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 112,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.271
+   },
+   "plan_sha256": "623e370b1341098494f22b466097588ebb508c426b44c655b52d9dc8f65e4e9e",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 8183233187039514888
+  },
+  {
+   "address": "10.0.26.114",
+   "client_seed": 21930578,
+   "entity_id": "2026-11-p1:3009:113",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 113,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.049
+   },
+   "plan_sha256": "9f889871ffeeeaf1ee7f16affa7a0c5a09ac19b8f62015ab238afc1a12395a0c",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 6234773489272182088
+  },
+  {
+   "address": "10.0.29.12",
+   "client_seed": 634338902,
+   "entity_id": "2026-11-p1:3009:114",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 114,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.22
+   },
+   "plan_sha256": "934c17eb89be03c0b0c60dc0c4ccbce27d2dcf46568f0a8c4b94723065c6d5df",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 8235030556115496401
+  },
+  {
+   "address": "10.0.23.88",
+   "client_seed": 828785021,
+   "entity_id": "2026-11-p1:3009:115",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 115,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.09
+   },
+   "plan_sha256": "b9f0a7c01e50a59eb73d5d2c49bd9c71142da328c80bf619b7602b6e0ca80f18",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 4969174698122542668
+  },
+  {
+   "address": "10.0.28.172",
+   "client_seed": 208318848,
+   "entity_id": "2026-11-p1:3009:116",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 116,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.22
+   },
+   "plan_sha256": "eacaffa5965ce0d1f5fae450b8edaca15806367f420906403531a1ca405b07bb",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 704197364547862872
+  },
+  {
+   "address": "10.0.20.143",
+   "client_seed": 940802683,
+   "entity_id": "2026-11-p1:3009:117",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 117,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.366
+   },
+   "plan_sha256": "ef09e51223f36e7f2bb99f6c8d856f7d126478440c51201dc7ef7d62d1186b46",
+   "port": 80,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 1355610034939667518
+  },
+  {
+   "address": "10.0.29.115",
+   "client_seed": 1672181458,
+   "entity_id": "2026-11-p1:3009:118",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 118,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n1_mobile_3g",
+   "netem": "mobile_3g",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.958
+   },
+   "plan_sha256": "22939cd714b8358a3ac938e24cf2418cae73e0b12ca3dacb090a84b5aecfb3b6",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 6662650059963145728
+  },
+  {
+   "address": "10.0.27.73",
+   "client_seed": 1725366422,
+   "entity_id": "2026-11-p1:3009:119",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 119,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n0_broadband",
+   "netem": "broadband",
+   "params": {
+    "level": 60,
+    "sessions": true,
+    "think_mean_s": 7.64
+   },
+   "plan_sha256": "194be345be4962a5aca3f499b29ce0146e99293777f07e33ef72c0bee9f345cd",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 9218403229218831442
+  },
+  {
+   "address": "10.0.25.72",
+   "client_seed": 2088620343,
+   "entity_id": "2026-11-p1:3009:120",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 120,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n3_perfect",
+   "netem": "perfect",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.33
+   },
+   "plan_sha256": "968c833958877546f87913ca82b5ea51f5b8af9c15681f70fe89f26aa2f16943",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 5486010570463249032
+  },
+  {
+   "address": "10.0.25.69",
+   "client_seed": 1961329143,
+   "entity_id": "2026-11-p1:3009:121",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 121,
+   "kind_or_family": "flash_crowd",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "level": 30,
+    "sessions": true,
+    "think_mean_s": 7.971
+   },
+   "plan_sha256": "5d5beb8277e68d99862451bb665e13f6185aab045c060d31650562ddc9b6937e",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 113.421,
+    "stop_s": 270.0
+   },
+   "subseed": 3009709816235377598
+  },
+  {
+   "address": "10.0.24.59",
+   "client_seed": 458976375,
+   "entity_id": "2026-11-p1:3009:137",
+   "gate_admissible": true,
+   "held_out": true,
+   "index": 137,
+   "kind_or_family": "api_bulk",
+   "mechanism": null,
+   "namespace": "p1n2_mobile_bad",
+   "netem": "mobile_bad",
+   "params": {
+    "endpoints": [
+     2,
+     3
+    ],
+    "rps": [
+     15.0,
+     20.0
+    ]
+   },
+   "plan_sha256": "683e38c4aca677c2e184622be1cf0ac756e79aa11bc39a23ea5bc5ec664d3acf",
+   "port": 443,
+   "role": "benign",
+   "schedule": {
+    "phase": null,
+    "start_s": 30.638,
+    "stop_s": 270.0
+   },
+   "subseed": 6598708779967359361
+  }
+ ],
+ "format": "l7-dataset/3",
+ "halvings": 1,
+ "ip_map": {
+  "10.0.16.19": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:101",
+   "family": null,
+   "held_out": true,
+   "kind": "zipf_browser",
+   "profile": "mobile_bad"
+  },
+  "10.0.16.83": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:79",
+   "family": null,
+   "held_out": false,
+   "kind": "crawler_polite",
+   "profile": "broadband"
+  },
+  "10.0.17.10": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:87",
+   "family": null,
+   "held_out": true,
+   "kind": "tpcw_shopping",
+   "profile": "broadband"
+  },
+  "10.0.17.111": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:12",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.17.197": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:53",
+   "family": null,
+   "held_out": false,
+   "kind": "cgnat_browsers",
+   "profile": "mobile_bad"
+  },
+  "10.0.17.204": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:112",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "perfect"
+  },
+  "10.0.17.207": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:19",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.17.223": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:109",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_bad"
+  },
+  "10.0.17.229": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:57",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "mobile_bad"
+  },
+  "10.0.17.247": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:2",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.17.252": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:90",
+   "family": null,
+   "held_out": true,
+   "kind": "tpcw_shopping",
+   "profile": "mobile_3g"
+  },
+  "10.0.17.9": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:4",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.18.105": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:5",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.18.135": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:10",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.18.162": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:75",
+   "family": null,
+   "held_out": false,
+   "kind": "exporter",
+   "profile": "broadband"
+  },
+  "10.0.18.166": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:63",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "broadband"
+  },
+  "10.0.18.177": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:61",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "mobile_bad"
+  },
+  "10.0.18.193": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:58",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "mobile_3g"
+  },
+  "10.0.18.28": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:13",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.19.107": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:98",
+   "family": null,
+   "held_out": true,
+   "kind": "zipf_browser",
+   "profile": "mobile_3g"
+  },
+  "10.0.19.149": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:86",
+   "family": null,
+   "held_out": false,
+   "kind": "nat_gateway",
+   "profile": "mobile_3g"
+  },
+  "10.0.19.214": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:99",
+   "family": null,
+   "held_out": true,
+   "kind": "zipf_browser",
+   "profile": "broadband"
+  },
+  "10.0.19.3": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:15",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.19.97": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:54",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "mobile_3g"
+  },
+  "10.0.20.113": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:55",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "broadband"
+  },
+  "10.0.20.14": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:80",
+   "family": null,
+   "held_out": false,
+   "kind": "curl_oneshot",
+   "profile": "perfect"
+  },
+  "10.0.20.143": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:117",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_bad"
+  },
+  "10.0.20.17": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:111",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "broadband"
+  },
+  "10.0.20.198": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:81",
+   "family": null,
+   "held_out": false,
+   "kind": "keepalive",
+   "profile": "mobile_bad"
+  },
+  "10.0.20.233": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:22",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.20.47": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:21",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.21.104": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:17",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.21.141": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:74",
+   "family": null,
+   "held_out": false,
+   "kind": "exporter",
+   "profile": "mobile_3g"
+  },
+  "10.0.21.23": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:0",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.21.249": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:59",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "broadband"
+  },
+  "10.0.21.3": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:7",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.21.64": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:25",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.22.142": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:1",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.22.189": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:108",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "perfect"
+  },
+  "10.0.22.197": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:88",
+   "family": null,
+   "held_out": true,
+   "kind": "tpcw_shopping",
+   "profile": "perfect"
+  },
+  "10.0.22.212": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:97",
+   "family": null,
+   "held_out": true,
+   "kind": "zipf_browser",
+   "profile": "mobile_bad"
+  },
+  "10.0.22.220": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:16",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.23.250": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:91",
+   "family": null,
+   "held_out": true,
+   "kind": "tpcw_shopping",
+   "profile": "broadband"
+  },
+  "10.0.23.88": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:115",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "broadband"
+  },
+  "10.0.24.199": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:89",
+   "family": null,
+   "held_out": true,
+   "kind": "tpcw_shopping",
+   "profile": "mobile_bad"
+  },
+  "10.0.24.203": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:52",
+   "family": null,
+   "held_out": false,
+   "kind": "cgnat_browsers",
+   "profile": "perfect"
+  },
+  "10.0.24.59": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:137",
+   "family": null,
+   "held_out": true,
+   "kind": "api_bulk",
+   "profile": "mobile_bad"
+  },
+  "10.0.25.188": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:85",
+   "family": null,
+   "held_out": false,
+   "kind": "uploader",
+   "profile": "mobile_bad"
+  },
+  "10.0.25.221": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:11",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.25.53": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:60",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "perfect"
+  },
+  "10.0.25.69": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:121",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_bad"
+  },
+  "10.0.25.72": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:120",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "perfect"
+  },
+  "10.0.26.114": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:113",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_bad"
+  },
+  "10.0.26.141": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:23",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.26.7": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:83",
+   "family": null,
+   "held_out": false,
+   "kind": "api_poll",
+   "profile": "broadband"
+  },
+  "10.0.27.224": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:20",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.27.73": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:119",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "broadband"
+  },
+  "10.0.27.77": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:6",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.28.165": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:62",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "mobile_3g"
+  },
+  "10.0.28.172": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:116",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "perfect"
+  },
+  "10.0.28.37": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:82",
+   "family": null,
+   "held_out": false,
+   "kind": "http2",
+   "profile": "mobile_3g"
+  },
+  "10.0.28.69": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:9",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_bad"
+  },
+  "10.0.29.115": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:118",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_3g"
+  },
+  "10.0.29.12": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:114",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_3g"
+  },
+  "10.0.29.150": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:56",
+   "family": null,
+   "held_out": false,
+   "kind": "search_user",
+   "profile": "perfect"
+  },
+  "10.0.29.255": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:24",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  },
+  "10.0.30.172": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:18",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.30.178": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:14",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "mobile_3g"
+  },
+  "10.0.30.206": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:110",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "mobile_3g"
+  },
+  "10.0.30.217": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:3",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "broadband"
+  },
+  "10.0.30.22": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:100",
+   "family": null,
+   "held_out": true,
+   "kind": "zipf_browser",
+   "profile": "perfect"
+  },
+  "10.0.30.230": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:107",
+   "family": null,
+   "held_out": true,
+   "kind": "flash_crowd",
+   "profile": "broadband"
+  },
+  "10.0.31.107": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:84",
+   "family": null,
+   "held_out": false,
+   "kind": "downloader",
+   "profile": "perfect"
+  },
+  "10.0.31.93": {
+   "class": "benign",
+   "entity_id": "2026-11-p1:3009:8",
+   "family": null,
+   "held_out": false,
+   "kind": "tpcw_browsing",
+   "profile": "perfect"
+  }
+ },
+ "levels": {
+  "C2": 4.0
+ },
+ "namespaces": [
+  {
+   "addresses": [
+    "10.0.30.217",
+    "10.0.21.3",
+    "10.0.25.221",
+    "10.0.19.3",
+    "10.0.17.207",
+    "10.0.26.141",
+    "10.0.20.113",
+    "10.0.21.249",
+    "10.0.18.166",
+    "10.0.18.162",
+    "10.0.16.83",
+    "10.0.26.7",
+    "10.0.17.10",
+    "10.0.23.250",
+    "10.0.19.214",
+    "10.0.30.230",
+    "10.0.20.17",
+    "10.0.23.88",
+    "10.0.27.73"
+   ],
+   "name": "p1n0_broadband",
+   "profile": "broadband"
+  },
+  {
+   "addresses": [
+    "10.0.17.247",
+    "10.0.27.77",
+    "10.0.18.135",
+    "10.0.30.178",
+    "10.0.30.172",
+    "10.0.20.233",
+    "10.0.19.97",
+    "10.0.18.193",
+    "10.0.28.165",
+    "10.0.21.141",
+    "10.0.28.37",
+    "10.0.19.149",
+    "10.0.17.252",
+    "10.0.19.107",
+    "10.0.30.206",
+    "10.0.29.12",
+    "10.0.29.115"
+   ],
+   "name": "p1n1_mobile_3g",
+   "profile": "mobile_3g"
+  },
+  {
+   "addresses": [
+    "10.0.22.142",
+    "10.0.18.105",
+    "10.0.28.69",
+    "10.0.18.28",
+    "10.0.21.104",
+    "10.0.20.47",
+    "10.0.21.64",
+    "10.0.17.197",
+    "10.0.17.229",
+    "10.0.18.177",
+    "10.0.20.198",
+    "10.0.25.188",
+    "10.0.24.199",
+    "10.0.22.212",
+    "10.0.16.19",
+    "10.0.17.223",
+    "10.0.26.114",
+    "10.0.20.143",
+    "10.0.25.69",
+    "10.0.24.59"
+   ],
+   "name": "p1n2_mobile_bad",
+   "profile": "mobile_bad"
+  },
+  {
+   "addresses": [
+    "10.0.21.23",
+    "10.0.17.9",
+    "10.0.31.93",
+    "10.0.17.111",
+    "10.0.22.220",
+    "10.0.27.224",
+    "10.0.29.255",
+    "10.0.24.203",
+    "10.0.29.150",
+    "10.0.25.53",
+    "10.0.20.14",
+    "10.0.31.107",
+    "10.0.22.197",
+    "10.0.30.22",
+    "10.0.22.189",
+    "10.0.17.204",
+    "10.0.28.172",
+    "10.0.25.72"
+   ],
+   "name": "p1n3_perfect",
+   "profile": "perfect"
+  }
+ ],
+ "phase": "campaign",
+ "run": "C",
+ "run_format": "p1-run/1",
+ "seed": 3009,
+ "seed_role": "eval",
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30,
+  "t0_wall": 1796992583.4413953
+ }
+}

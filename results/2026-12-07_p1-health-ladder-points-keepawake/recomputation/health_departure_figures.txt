@@ -1,0 +1,216 @@
+Re-derivation of the figures of docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md
+root           p1_runs_ka   step health/b9001_a1_h1
+older root     p1_runs
+calibration    bench/calibration/ddos-mitigation-2026-11-16.json  sha256 e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4
+code           eval/l7v2_harm.py  sha256 c06b9ad2d7db52d9f10f8adb0f9a478ae2c2af2df73ce7c24fdfa4c3128a6233
+code           ml/p1_traffic.py  sha256 28aeb2bb9ec128e80bb40bd7e3a59d9b856710bfe056414b241a84a5cffdff9e
+code           ml/l7_gen.py  sha256 bcc3cd7a61b0ab217cddb3eb078034a40ee24fed37e278b636e9c09e7d6dbaa1
+code           ml/l7_benign.py  sha256 401dfc14c365e814fd804fdf7bdfd0224153578e39e6a22785aeb7d6bc952747
+judged window  30-240 s of the run (block.json timeline: baseline 30, attack 210, recovery 30)
+block.json     calibration_sha256 7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c
+
+==============================================================================================================
+1. Run health of the health step
+==============================================================================================================
+  note: "The step `health/b9001_a1_h1` (seed 9001, 1 halving, 74 addresses, both controls sound)"
+  note: "(`b9001_a1_h1`, timer gate 100 ms, keep-awake loops running, both controls' run checks passed)"
+  run C: index valid True, reasons []; run.json checks.ok True reasons []; seed 9001, halvings 1, min_halvings 1
+           addresses (manifest ip_map) 74, entities 74; timer limit 100.0 ms (override True), probe p99 [1.41] ms, refused probes 0
+           keep-awake loops: 8 on cpus [0, 1, 2, 3, 4, 5, 6, 7], all alive at stop True, dead []; runner loop gap 1.022 s
+  run Cp: index valid True, reasons []; run.json checks.ok True reasons []; seed 9001, halvings 1, min_halvings 1
+           addresses (manifest ip_map) 74, entities 74; timer limit 100.0 ms (override True), probe p99 [8.46] ms, refused probes 0
+           keep-awake loops: 8 on cpus [0, 1, 2, 3, 4, 5, 6, 7], all alive at stop True, dead []; runner loop gap 1.024 s
+  [A1] note: 9001   derived: 9001   match yes
+  [A2] note: 1   derived: 1   match yes
+  [A3] note: 74   derived: 74   match yes
+  [A4] note: True   derived: True   match yes
+  [A5] note: 100.0   derived: 100.00   match yes
+  [A6] note: True   derived: True   match yes
+  speed-hold step of 2026-12-07 (loop record keepawake/h1_keepawake.json sha256 f92a50cb71dfc8b98f413c6c4bab8d8e97106985a32251e46fb8f55f0738ee57):
+     loops 8 on cpus [0, 1, 2, 3, 4, 5, 6, 7], all alive at stop True, dead [], exit code 0, started 2026-12-07T13:05:51Z, stopped 2026-12-07T13:11:32Z
+     argv band: -0.10 to 0.10
+  its log (step_logs/speed_hold_20261207T1302Z.log sha256 a77e9e3e4927f4baa7a91bf9e9c5021bb12393c05a3542ea5d14b4c49d70cc0a), as the runner printed it:
+     speed hold: probe pair 1: +3.1%
+     speed hold: probe pair 2: +8.2%
+     speed hold: held after 2 probe pairs, 340 s (band -10% to +10%)
+  [A7] note: 3.1   derived: 3.10   match yes
+  [A8] note: 8.2   derived: 8.20   match yes
+  [A9] note: True   derived: True   match yes
+
+==============================================================================================================
+2. Client-side and server-side figures of the two controls (registered functions: eval/l7v2_harm.py)
+==============================================================================================================
+  note: "In the controls of the halving step at 1 halving (74 addresses) 92.82 % and 92.44 % of the C0 requests were within 100 ms, and the client-side Q was 94.58 % and 94.26 %; the server-side Q was 100.00 % in both, and 100.00 % in every route class (C0, C1, C2, C3, C5; 6,268 and 6,267 C0 requests)."
+  note: "Q was 94.58 % and 94.26 % against the 99.0 % floor and only C0 was below its class floor (92.82 % and 92.44 % against 95.0 %); the server-side Q was 100.00 % in both."
+  control C: client-side Q 94.582 % of 8324 judged requests; failures {'slow': 448, 'conn': 3}
+     client-side by class: C0 5820/6270 = 92.82 %, C1 777/778 = 99.87 %, C2 1148/1148 = 100.00 %, C3 125/125 = 100.00 %, C5 3/3 = 100.00 %
+     server-side Q 100.000 % of 8320 requests; by class: C0 6268/6268 = 100.00 %, C1 777/777 = 100.00 %, C2 1147/1147 = 100.00 %, C3 125/125 = 100.00 %, C5 3/3 = 100.00 %
+     client-side reading (reported, judges nothing): ['Q(C) is 94.58 %, below 99 %', 'class C0: 5820 of 6270 requests within its SLO of 100 ms (92.8 %, below 95 %)']; classes too small to judge ['C5']
+     server-side reading (judges): reasons []; classes too small to judge ['C5']
+  control Cp: client-side Q 94.265 % of 8317 judged requests; failures {'slow': 471, 'conn': 6}
+     client-side by class: C0 5796/6270 = 92.44 %, C1 775/778 = 99.61 %, C2 1141/1141 = 100.00 %, C3 125/125 = 100.00 %, C5 3/3 = 100.00 %
+     server-side Q 100.000 % of 8311 requests; by class: C0 6267/6267 = 100.00 %, C1 775/775 = 100.00 %, C2 1141/1141 = 100.00 %, C3 125/125 = 100.00 %, C5 3/3 = 100.00 %
+     client-side reading (reported, judges nothing): ['Q(C) is 94.26 %, below 99 %', 'class C0: 5796 of 6270 requests within its SLO of 100 ms (92.4 %, below 95 %)']; classes too small to judge ['C5']
+     server-side reading (judges): reasons []; classes too small to judge ['C5']
+  [B1] note: 94.58   derived: 94.58   match yes
+  [B2] note: 94.26   derived: 94.26   match yes
+  [B3] note: 92.82   derived: 92.82   match yes
+  [B4] note: 92.44   derived: 92.44   match yes
+  [B5] note: 6270   derived: 6270   match yes
+  [B6] note: 100.0   derived: 100.00   match yes
+  [B7] note: 100.0   derived: 100.00   match yes
+  [B8] note: {'C': ['C0', 'C1', 'C2', 'C3', 'C5'], 'Cp': ['C0', 'C1', 'C2', 'C3', 'C5']}   derived: {'C': ['C0', 'C1', 'C2', 'C3', 'C5'], 'Cp': ['C0', 'C1', 'C2', 'C3', 'C5']}   match yes
+  [B9] note: 6268   derived: 6268   match yes
+  [B10] note: 6267   derived: 6267   match yes
+  [B11] note: {'C': ['C0'], 'Cp': ['C0']}   derived: {'C': ['C0'], 'Cp': ['C0']}   match yes
+  [B12] note: True   derived: True   match yes
+
+==============================================================================================================
+3. Where the C0 misses of the controls arise
+==============================================================================================================
+  note: "About 7-8 % of the judged C0 requests of a control are such misses (7.18 % in C, 7.56 % in Cp), 82-84 % of them from the 24-user CGNAT pool that no halving removes (83.6 % in C, 81.9 % in Cp)."
+  note: "in the 6,270 judged C0 requests of a control, 429 of the 431 misses that can be matched to a server line fall in page bursts that opened at least one new connection on that profile, in control C (441 of 456 in Cp), and broadband HTTPS bursts that reused connections had 0 misses in 1,860 and 1,855 requests (on the plain-HTTP port, 1 miss in 620). The server's own time in a miss is 2-3 ms (median), and no miss has a server time of 50 ms or more."
+  note: "The 24-user CGNAT pool, which the rule never removes, gives 376 of 450 misses"
+  control C: judged C0 6270, misses 450 (448 slow, 2 with an error), 7.18 % of the judged C0 requests
+     judged CGNAT pool (kind cgnat_browsers; netem, users, port [('broadband', 24, 443)]): 2200 judged C0 requests, 376 misses = 83.6 % of the misses
+     service time of the answered misses (client), ms: p50 130.1, p90 154.8, max 191.1
+     bursts of C0 requests only on judged links in the window (bursts left out: mixed classes 3354, other line count than rows 5):
+        broadband port 80  >= 1 new connection      bursts   35 requests   550 misses    0
+        broadband port 80  reused connections only  bursts   43 requests   620 misses    1
+        broadband port 443 >= 1 new connection      bursts   91 requests  1170 misses  429
+        broadband port 443 reused connections only  bursts  146 requests  1860 misses    0
+        perfect   port 80  >= 1 new connection      bursts   28 requests   395 misses    0
+        perfect   port 80  reused connections only  bursts   32 requests   485 misses    0
+        perfect   port 443 >= 1 new connection      bursts   27 requests   465 misses    1
+        perfect   port 443 reused connections only  bursts   40 requests   665 misses    0
+     misses in these bursts: 431; of them in bursts with >= 1 new connection on broadband :443: 429
+     nginx $request_time of the matched misses (assignment pairing), ms: n 431, p50 3.0, p90 8.0, max 26.0, count of 50 ms or more 0
+     nginx $request_time of the matched misses (completion order pairing), ms: n 431, p50 2.0, p90 7.0, max 19.0, count of 50 ms or more 0
+  control Cp: judged C0 6270, misses 474 (471 slow, 3 with an error), 7.56 % of the judged C0 requests
+     judged CGNAT pool (kind cgnat_browsers; netem, users, port [('broadband', 24, 443)]): 2200 judged C0 requests, 388 misses = 81.9 % of the misses
+     service time of the answered misses (client), ms: p50 136.1, p90 160.8, max 218.3
+     bursts of C0 requests only on judged links in the window (bursts left out: mixed classes 3342, other line count than rows 5):
+        broadband port 80  >= 1 new connection      bursts   35 requests   550 misses    3
+        broadband port 80  reused connections only  bursts   43 requests   620 misses    0
+        broadband port 443 >= 1 new connection      bursts   91 requests  1170 misses  441
+        broadband port 443 reused connections only  bursts  146 requests  1855 misses    0
+        perfect   port 80  >= 1 new connection      bursts   29 requests   405 misses    0
+        perfect   port 80  reused connections only  bursts   31 requests   475 misses    0
+        perfect   port 443 >= 1 new connection      bursts   27 requests   465 misses   12
+        perfect   port 443 reused connections only  bursts   40 requests   665 misses    0
+     misses in these bursts: 456; of them in bursts with >= 1 new connection on broadband :443: 441
+     nginx $request_time of the matched misses (assignment pairing), ms: n 456, p50 2.0, p90 7.0, max 13.0, count of 50 ms or more 0
+     nginx $request_time of the matched misses (completion order pairing), ms: n 456, p50 2.0, p90 7.0, max 13.0, count of 50 ms or more 0
+  [C1] note: 7.18   derived: 7.18   match yes
+  [C2] note: 7.56   derived: 7.56   match yes
+  [C3] note: 83.6   derived: 83.56   match yes
+  [C3b] note: 81.9   derived: 81.86   match yes
+  [C4] note: 376   derived: 376   match yes
+  [C5] note: 450   derived: 450   match yes
+  [C6] note: 429   derived: 429   match yes
+  [C7] note: 431   derived: 431   match yes
+  [C8] note: 441   derived: 441   match yes
+  [C9] note: 456   derived: 456   match yes
+  [C10] note: 1860   derived: 1860   match yes
+  [C11] note: 0   derived: 0   match yes
+  [C12] note: 1855   derived: 1855   match yes
+  [C13] note: 0   derived: 0   match yes
+  [C14] note: 620   derived: 620   match yes
+  [C15] note: 1   derived: 1   match yes
+  [C16] note: 620   derived: 620   match yes
+  [C16b] note: 0   derived: 0   match yes
+  [C17C-a] note: 2-3 ms   derived median: 3.0 ms (assignment pairing, control C)   match yes
+  [C18C-a] note: none at 50 ms or more   derived: maximum 26.0 ms (assignment pairing, control C)   match yes
+  [C17C-c] note: 2-3 ms   derived median: 2.0 ms (completion order pairing, control C)   match yes
+  [C18C-c] note: none at 50 ms or more   derived: maximum 19.0 ms (completion order pairing, control C)   match yes
+  [C17Cp-a] note: 2-3 ms   derived median: 2.0 ms (assignment pairing, control Cp)   match yes
+  [C18Cp-a] note: none at 50 ms or more   derived: maximum 13.0 ms (assignment pairing, control Cp)   match yes
+  [C17Cp-c] note: 2-3 ms   derived median: 2.0 ms (completion order pairing, control Cp)   match yes
+  [C18Cp-c] note: none at 50 ms or more   derived: maximum 13.0 ms (completion order pairing, control Cp)   match yes
+
+  Not re-derived (inference or configuration, stated as such by the note): 'about 60 ms' of link flights, 'about 30 ms of handshake work (inferred)',
+  'about 130 ms in all'. The measured service time of the misses is printed below as information.
+  (information, not a comparison: the note's 'about 130 ms in all' is a sum with inferred parts) control C: median client-side service time of the 448 answered misses 130.1 ms
+  (information, not a comparison: the note's 'about 130 ms in all' is a sum with inferred parts) control Cp: median client-side service time of the 471 answered misses 136.1 ms
+
+==============================================================================================================
+4. What the CGNAT pool alone allows at 1 and at 2 halvings
+==============================================================================================================
+  note: "even if every other entity were flawless, C0 could not exceed 94.00 % and 93.81 % at 1 halving and about 91 % at 2, so a step at the floor of 2 halvings could not reach the registered thresholds either."
+  entities of the step (manifest): 74; build_block at 1 halving: 74 (equal to the manifest: True); at 2 halvings: 41 (subset of the first: True)
+  control C, 74 entities (1 halving): judged C0 6270, failed 450 (92.82 %); never-removed pool: 2200 judged, 376 failed; bound if every other entity were flawless: C0 <= 94.00 %
+  control C, 41 entities (2 halvings): judged C0 4240, failed 415 (90.21 %); never-removed pool: 2200 judged, 376 failed; bound if every other entity were flawless: C0 <= 91.13 %
+  control Cp, 74 entities (1 halving): judged C0 6270, failed 474 (92.44 %); never-removed pool: 2200 judged, 388 failed; bound if every other entity were flawless: C0 <= 93.81 %
+  control Cp, 41 entities (2 halvings): judged C0 4240, failed 430 (89.86 %); never-removed pool: 2200 judged, 388 failed; bound if every other entity were flawless: C0 <= 90.85 %
+  [D1] note: 94.0   derived: 94.00   match yes
+  [D2] note: 93.81   derived: 93.81   match yes
+  [D3] note: 91   derived: 91.13   match yes
+  [D4] note: 91   derived: 90.85   match yes
+
+==============================================================================================================
+5. The smoke block of 2026-12-05 (0 halvings, no keep-awake loops)
+==============================================================================================================
+  note: "The same entities failed the same way in the 2026-12-05 smoke block at 0 halvings without keep-awake loops, whose controls are INVALID by their run checks: C0 94.80 % and 95.03 % over all 138 addresses, 93.13 % and 93.55 % over the 74 of the step at 1 halving."
+  note: "the smoke block `b9001_a2` at 0 halvings (4 runs valid, controls C and Cp invalid: "still running 10 s after its end") ... the client-side C0 and Q figures of the two controls of `b9001_a2` (Q 95.85 % and 96.03 %)"
+  block b9001_a2: halvings 0, window 30-240 s
+     run U_C2                   valid True  reasons []
+     run M_default_rules_C3b    valid True  reasons []
+     run C                      valid False reasons ['2026-11-p1:9001:100 was still running 10 s after its end: stopped']
+     run U_C3b                  valid True  reasons []
+     run U_C3a                  valid True  reasons []
+     run Cp                     valid False reasons ['2026-11-p1:9001:99 was still running 10 s after its end: stopped']
+  [E1] note: 4   derived: 4   match yes
+  [E2] note: True   derived: True   match yes
+  [E3] note: 0   derived: 0   match yes
+     control C, all addresses (131 entities with records): C0 9736/10270 = 94.80 %, Q 95.852 %
+     control C, 74 addresses (67 entities with records): C0 5839/6270 = 93.13 %
+     control Cp, all addresses (131 entities with records): C0 9750/10260 = 95.03 %, Q 96.027 %
+     control Cp, 74 addresses (67 entities with records): C0 5884/6290 = 93.55 %
+  [E4] note: 94.8   derived: 94.80   match yes
+  [E5] note: 95.03   derived: 95.03   match yes
+  [E6] note: 93.13   derived: 93.13   match yes
+  [E7] note: 93.55   derived: 93.55   match yes
+  [E8] note: 95.85   derived: 95.85   match yes
+  [E9] note: 96.03   derived: 96.03   match yes
+
+==============================================================================================================
+6. Run health of the other 2026-12-05 smoke runs (index lines, address counts and loop gaps only)
+==============================================================================================================
+  note: "`b9002_a1` at 0 halvings, ended by an out-of-memory kill of the guest; `b9001_a3` and `b9002_a2` at 1 halving (memory reads at 154, 174 and 204 addresses; one run ended by a whole-guest stall, one by a 10.1 s silence of the file sink)"
+  block b9002_a1: halvings 0
+     run U_C3b                  started 2026-12-05T12:17:25Z, no 'ended' line in the index
+  block b9001_a3: halvings 1
+     run M_default_rules_C3b    valid True  reasons []; addresses 154; runner loop gap 7.972 s
+     run U_C3b                  valid False reasons ['2026-11-p1:9001:100 was still running 10 s after its end: stopped']; addresses 154; runner loop gap 20.039 s
+     run U_C2                   valid True  reasons []; addresses 174; runner loop gap 3.271 s
+  block b9002_a2: halvings 1
+     run M_default_rules_C3b    valid False reasons ['the file sink has a silence of 10.1 s on the benign addresses (more than 10 s, design 5.4)']; addresses 204; runner loop gap 9.508 s
+     run U_C3b                  valid True  reasons []; addresses 204; runner loop gap 13.41 s
+  [F1] note: 1   derived: 1   match yes
+  [F2] note: 0   derived: 0   match yes
+  [F3] note: [1, 1]   derived: [1, 1]   match yes
+  [F4] note: [154, 174, 204]   derived: [154, 174, 204]   match yes
+  [F5] note: 1   derived: 1   match yes
+  [F6] note: one run ended by a whole-guest stall. In the files: invalid runs of b9001_a3 ['U_C3b'], reasons [['2026-11-p1:9001:100 was still running 10 s after its end: stopped']], runner loop gap [20.039] s. The stall itself is not named in the index; the figure is a loop gap, stated for the reader, not a match.
+
+==============================================================================================================
+7. Reachability of the ladder levels at 1 halving and the rungs of item 3 (no run figure)
+==============================================================================================================
+  note: "(at 1 halving only the levels C3a 2 and C3b 50 of those two families are reachable, while C2 is reachable at every level; `docs/P1_MEMORY_DEPARTURE_2026-12.md`)"
+  note: "takes the middle rung of its registered ladder (`ml/p1_prereg_5.json`, `ladder.levels`...; the lower middle where the list has an even length): **C2 4** (of 1, 2, 4, 8, 16), **C3a 4** (of 2, 4, 6, 8), **C3b 150** (of 50, 100, 150, 200, 300)"
+  C2: registered levels [1, 2, 4, 8, 16]; listed as unreachable in ladder_unreachable.jsonl: []; not listed: [1, 2, 4, 8, 16]
+  C3a: registered levels [2, 4, 6, 8]; listed as unreachable in ladder_unreachable.jsonl: [4.0, 6.0, 8.0]; not listed: [2]
+  C3b: registered levels [50, 100, 150, 200, 300]; listed as unreachable in ladder_unreachable.jsonl: [100, 150, 200, 300]; not listed: [50]
+  [G1] note: [2]   derived: [2]   match yes
+  [G2] note: [50]   derived: [50]   match yes
+  [G3] note: []   derived: []   match yes
+  [G4C2] note: 4   derived: 4   match yes
+  [G4C3a] note: 4   derived: 4   match yes
+  [G4C3b] note: 150   derived: 150   match yes
+
+==============================================================================================================
+Summary
+==============================================================================================================
+  71 comparisons with a figure of the note: 71 match, 0 do not.
+  Not derived from the run files: the speed probe's two pairs (read from the step's log, not derived), the inferred components of a miss (60 ms of link flights, about 30 ms of
+  handshake work), the decisions and dates of the note, and the P3 plan rules of item 3 (no run exists).

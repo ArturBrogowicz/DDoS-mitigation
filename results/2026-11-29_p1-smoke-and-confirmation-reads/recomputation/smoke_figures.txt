@@ -1,0 +1,59 @@
+====================================================================================================
+root p1_runs: index.jsonl 35 lines; blocks ['b9001_a1', 'b9001_a2', 'b9001_a3', 'b9002_a1', 'b9002_a2']
+
+--- p1_runs/smoke/b9001_a1: run directories ['C', 'Cp', 'M_default_rules_C3b', 'U_C2', 'U_C3a', 'U_C3b']
+  C                      index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 37.1 ms, needs below 10 ms; 50 probes over 1822 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 138; timer limit 10.0 ms; probes 50; p99 21.0-53.1 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  Cp                     index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 53.0 ms, needs below 10 ms; 48 probes over 1820 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 138; timer limit 10.0 ms; probes 48; p99 21.3-79.6 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  M_default_rules_C3b    index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 25.0 ms, needs below 10 ms; 49 probes over 1802 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 218; timer limit 10.0 ms; probes 49; p99 24.0-52.0 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  U_C2                   index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 38.1 ms, needs below 10 ms; 49 probes over 1827 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 238; timer limit 10.0 ms; probes 49; p99 19.5-61.0 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  U_C3a                  index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 40.5 ms, needs below 10 ms; 51 probes over 1805 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 218; timer limit 10.0 ms; probes 51; p99 23.6-55.0 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  U_C3b                  index: started 1, ended 1, valid False, reasons ["the timer gate refused the run: timer wake-up on CPU 7 (the legit streams'): p99 49.1 ms, needs below 10 ms; 50 probes over 1825 s (--wait-gate 30), none passed: nothing was started"]
+      halvings 0; addresses 218; timer limit 10.0 ms; probes 50; p99 28.6-55.0 ms; runner.mem_available_min_kb null; largest loop gap 0.0 s; keep-awake loops no
+  timer-gate attempt: 297 probes in 6 runs; p99 least 19.5, greatest 79.6, median 40.0 ms
+
+--- p1_runs/smoke/b9001_a2: run directories ['C', 'Cp', 'M_default_rules_C3b', 'U_C2', 'U_C3a', 'U_C3b']
+  C                      index: started 1, ended 1, valid False, reasons ['2026-11-p1:9001:100 was still running 10 s after its end: stopped']
+      halvings 0; addresses 138; timer limit 100.0 ms; probes 1; p99 32.1-32.1 ms; runner.mem_available_min_kb 2,523,256; cpu.jsonl 241 samples, least 2,523,256 kB, below 1,048,576 kB: 0; attack_seen 0 of 0; largest loop gap 16.963 s; keep-awake loops no
+  Cp                     index: started 1, ended 1, valid False, reasons ['2026-11-p1:9001:99 was still running 10 s after its end: stopped']
+      halvings 0; addresses 138; timer limit 100.0 ms; probes 1; p99 45.5-45.5 ms; runner.mem_available_min_kb 2,555,916; cpu.jsonl 236 samples, least 2,555,916 kB, below 1,048,576 kB: 0; attack_seen 0 of 0; largest loop gap 16.234 s; keep-awake loops no
+  M_default_rules_C3b    index: started 1, ended 1, valid True
+      halvings 0; addresses 218; timer limit 100.0 ms; probes 1; p99 39.1-39.1 ms; runner.mem_available_min_kb 93,636; cpu.jsonl 251 samples, least 93,636 kB, below 1,048,576 kB: 95; attack_seen 80 of 80; largest loop gap 4.53 s; keep-awake loops no
+  U_C2                   index: started 1, ended 1, valid True
+      halvings 0; addresses 238; timer limit 100.0 ms; probes 1; p99 58.1-58.1 ms; runner.mem_available_min_kb 296,664; cpu.jsonl 246 samples, least 296,664 kB, below 1,048,576 kB: 78; attack_seen 100 of 100; largest loop gap 14.678 s; keep-awake loops no
+  U_C3a                  index: started 1, ended 1, valid True
+      halvings 0; addresses 218; timer limit 100.0 ms; probes 1; p99 20.5-20.5 ms; runner.mem_available_min_kb 816,864; cpu.jsonl 248 samples, least 816,864 kB, below 1,048,576 kB: 37; attack_seen 80 of 80; largest loop gap 8.408 s; keep-awake loops no
+  U_C3b                  index: started 1, ended 1, valid True
+      halvings 0; addresses 218; timer limit 100.0 ms; probes 1; p99 41.0-41.0 ms; runner.mem_available_min_kb 323,468; cpu.jsonl 256 samples, least 323,468 kB, below 1,048,576 kB: 81; attack_seen 80 of 80; largest loop gap 3.025 s; keep-awake loops no
+
+--- p1_runs/smoke/b9001_a3: run directories ['M_default_rules_C3b', 'U_C2', 'U_C3b']
+  M_default_rules_C3b    index: started 1, ended 1, valid True
+      halvings 1; addresses 154; timer limit 100.0 ms; probes 1; p99 39.0-39.0 ms; runner.mem_available_min_kb 1,674,804; cpu.jsonl 238 samples, least 1,674,804 kB, below 1,048,576 kB: 0; attack_seen 80 of 80; largest loop gap 7.972 s; keep-awake loops no
+  U_C2                   index: started 1, ended 1, valid True
+      halvings 1; addresses 174; timer limit 100.0 ms; probes 1; p99 43.6-43.6 ms; runner.mem_available_min_kb 1,978,404; cpu.jsonl 236 samples, least 1,978,404 kB, below 1,048,576 kB: 0; attack_seen 100 of 100; largest loop gap 3.271 s; keep-awake loops no
+  U_C3b                  index: started 1, ended 1, valid False, reasons ['2026-11-p1:9001:100 was still running 10 s after its end: stopped']
+      halvings 1; addresses 154; timer limit 100.0 ms; probes 1; p99 23.1-23.1 ms; runner.mem_available_min_kb 1,915,000; cpu.jsonl 234 samples, least 1,915,000 kB, below 1,048,576 kB: 0; attack_seen 80 of 80; largest loop gap 20.039 s; keep-awake loops no
+
+--- p1_runs/smoke/b9002_a1: run directories ['U_C3b']
+  U_C3b                  index: started 1, ended 0
+      no run.json
+
+--- p1_runs/smoke/b9002_a2: run directories ['M_default_rules_C3b', 'U_C3b']
+  M_default_rules_C3b    index: started 1, ended 1, valid False, reasons ['the file sink has a silence of 10.1 s on the benign addresses (more than 10 s, design 5.4)']
+      halvings 1; addresses 204; timer limit 100.0 ms; probes 1; p99 38.6-38.6 ms; runner.mem_available_min_kb 387,100; cpu.jsonl 240 samples, least 387,100 kB, below 1,048,576 kB: 77; attack_seen 130 of 130; largest loop gap 9.508 s; keep-awake loops no
+  U_C3b                  index: started 1, ended 1, valid True
+      halvings 1; addresses 204; timer limit 100.0 ms; probes 1; p99 44.1-44.1 ms; runner.mem_available_min_kb 648,964; cpu.jsonl 233 samples, least 648,964 kB, below 1,048,576 kB: 58; attack_seen 130 of 130; largest loop gap 13.41 s; keep-awake loops no
+====================================================================================================
+root p1_runs_ka: index.jsonl 172 lines; blocks ['b9001_a1', 'b9001_a2']
+
+--- p1_runs_ka/smoke/b9001_a1: run directories ['M_gru_C2']
+  M_gru_C2               index: started 1, ended 1, valid True
+      halvings 1; addresses 174; timer limit 100.0 ms; probes 1; p99 5.8-5.8 ms; runner.mem_available_min_kb 1,012,276; cpu.jsonl 271 samples, least 1,012,276 kB, below 1,048,576 kB: 12; attack_seen 100 of 100; largest loop gap 1.028 s; keep-awake loops yes
+
+--- p1_runs_ka/smoke/b9001_a2: run directories ['M_gru_C2']
+  M_gru_C2               index: started 1, ended 1, valid True
+      halvings 1; addresses 174; timer limit 100.0 ms; probes 1; p99 7.2-7.2 ms; runner.mem_available_min_kb 1,615,112; cpu.jsonl 271 samples, least 1,615,112 kB, below 1,048,576 kB: 0; attack_seen 100 of 100; largest loop gap 1.027 s; keep-awake loops yes

@@ -1,0 +1,355 @@
+{
+ "arms": {
+  "R*": {
+   "by_kind": {
+    "api_bulk": 3,
+    "cgnat_browsers": 39
+   },
+   "flagged": 42,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "age_only": {
+   "by_kind": {
+    "api_bulk": 8,
+    "api_poll": 1,
+    "http2": 7,
+    "search_user": 1
+   },
+   "flagged": 17,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "cost_budget": {
+   "by_kind": {
+    "api_bulk": 3,
+    "cgnat_browsers": 39
+   },
+   "flagged": 42,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "default_rules": {
+   "by_kind": {
+    "cgnat_browsers": 48,
+    "exporter": 4,
+    "flash_crowd": 28,
+    "search_user": 23,
+    "tpcw_browsing": 54,
+    "tpcw_shopping": 6,
+    "zipf_browser": 8
+   },
+   "flagged": 171,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "gru_shuffled": {
+   "by_kind": {
+    "search_user": 1
+   },
+   "flagged": 1,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "gru_shuffled_pin_first": {
+   "by_kind": {},
+   "flagged": 0,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "hgb": {
+   "by_kind": {
+    "search_user": 1
+   },
+   "flagged": 1,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "lr": {
+   "by_kind": {
+    "search_user": 2,
+    "zipf_browser": 1
+   },
+   "flagged": 3,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "multiscale_rate": {
+   "by_kind": {
+    "api_bulk": 3,
+    "cgnat_browsers": 60,
+    "flash_crowd": 1,
+    "tpcw_browsing": 2,
+    "zipf_browser": 1
+   },
+   "flagged": 67,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "nginx_limits": {
+   "by_kind": {},
+   "flagged": 0,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "population": {
+   "by_kind": {
+    "nat_gateway": 27
+   },
+   "flagged": 27,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "sustained_rate": {
+   "by_kind": {
+    "api_bulk": 2,
+    "cgnat_browsers": 20
+   },
+   "flagged": 22,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "token_bucket": {
+   "by_kind": {
+    "api_bulk": 3,
+    "cgnat_browsers": 39,
+    "flash_crowd": 1,
+    "tpcw_browsing": 1
+   },
+   "flagged": 44,
+   "meets": false,
+   "note": null,
+   "units": 914
+  },
+  "tolerant_rules": {
+   "by_kind": {},
+   "flagged": 0,
+   "meets": true,
+   "note": null,
+   "units": 914
+  },
+  "view_gru": {
+   "by_kind": {
+    "search_user": 3
+   },
+   "flagged": 3,
+   "meets": true,
+   "note": null,
+   "units": 914
+  }
+ },
+ "benign_halvings": 1,
+ "format": "p1-points/1",
+ "missing_seeds": [],
+ "over_budget": [
+  "R*"
+ ],
+ "per_seed": [
+  {
+   "attempt": 1,
+   "benign_units": 116,
+   "flagged": {
+    "R*": 10,
+    "age_only": 2,
+    "cost_budget": 10,
+    "default_rules": 14,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 0,
+    "multiscale_rate": 10,
+    "nginx_limits": 0,
+    "population": 9,
+    "sustained_rate": 9,
+    "token_bucket": 10,
+    "tolerant_rules": 0,
+    "view_gru": 0
+   },
+   "phase": "health",
+   "seed": 9001
+  },
+  {
+   "attempt": 1,
+   "benign_units": 116,
+   "flagged": {
+    "R*": 0,
+    "age_only": 2,
+    "cost_budget": 0,
+    "default_rules": 15,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 0,
+    "multiscale_rate": 5,
+    "nginx_limits": 0,
+    "population": 9,
+    "sustained_rate": 0,
+    "token_bucket": 0,
+    "tolerant_rules": 0,
+    "view_gru": 0
+   },
+   "phase": "ladder",
+   "seed": 9002
+  },
+  {
+   "attempt": 1,
+   "benign_units": 114,
+   "flagged": {
+    "R*": 9,
+    "age_only": 2,
+    "cost_budget": 9,
+    "default_rules": 18,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 0,
+    "multiscale_rate": 10,
+    "nginx_limits": 0,
+    "population": 0,
+    "sustained_rate": 0,
+    "token_bucket": 10,
+    "tolerant_rules": 0,
+    "view_gru": 0
+   },
+   "phase": "ladder",
+   "seed": 9003
+  },
+  {
+   "attempt": 1,
+   "benign_units": 112,
+   "flagged": {
+    "R*": 10,
+    "age_only": 2,
+    "cost_budget": 10,
+    "default_rules": 17,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 0,
+    "multiscale_rate": 16,
+    "nginx_limits": 0,
+    "population": 0,
+    "sustained_rate": 0,
+    "token_bucket": 10,
+    "tolerant_rules": 0,
+    "view_gru": 0
+   },
+   "phase": "ladder",
+   "seed": 9004
+  },
+  {
+   "attempt": 1,
+   "benign_units": 115,
+   "flagged": {
+    "R*": 1,
+    "age_only": 3,
+    "cost_budget": 1,
+    "default_rules": 41,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 1,
+    "multiscale_rate": 1,
+    "nginx_limits": 0,
+    "population": 0,
+    "sustained_rate": 1,
+    "token_bucket": 1,
+    "tolerant_rules": 0,
+    "view_gru": 1
+   },
+   "phase": "ladder",
+   "seed": 9005
+  },
+  {
+   "attempt": 1,
+   "benign_units": 116,
+   "flagged": {
+    "R*": 0,
+    "age_only": 2,
+    "cost_budget": 0,
+    "default_rules": 14,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 0,
+    "multiscale_rate": 1,
+    "nginx_limits": 0,
+    "population": 9,
+    "sustained_rate": 0,
+    "token_bucket": 1,
+    "tolerant_rules": 0,
+    "view_gru": 0
+   },
+   "phase": "ladder",
+   "seed": 9006
+  },
+  {
+   "attempt": 1,
+   "benign_units": 111,
+   "flagged": {
+    "R*": 12,
+    "age_only": 2,
+    "cost_budget": 12,
+    "default_rules": 39,
+    "gru_shuffled": 0,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 1,
+    "lr": 1,
+    "multiscale_rate": 19,
+    "nginx_limits": 0,
+    "population": 0,
+    "sustained_rate": 12,
+    "token_bucket": 12,
+    "tolerant_rules": 0,
+    "view_gru": 1
+   },
+   "phase": "point_control",
+   "seed": 9007
+  },
+  {
+   "attempt": 1,
+   "benign_units": 114,
+   "flagged": {
+    "R*": 0,
+    "age_only": 2,
+    "cost_budget": 0,
+    "default_rules": 13,
+    "gru_shuffled": 1,
+    "gru_shuffled_pin_first": 0,
+    "hgb": 0,
+    "lr": 1,
+    "multiscale_rate": 5,
+    "nginx_limits": 0,
+    "population": 0,
+    "sustained_rate": 0,
+    "token_bucket": 0,
+    "tolerant_rules": 0,
+    "view_gru": 1
+   },
+   "phase": "point_control",
+   "seed": 9008
+  }
+ ],
+ "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "rule": "ml/p1_prereg_2.json point_check",
+ "rules_sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1",
+ "selection_sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b",
+ "status": "over_budget",
+ "stops": [
+  "R*",
+  "hgb",
+  "view_gru"
+ ]
+}

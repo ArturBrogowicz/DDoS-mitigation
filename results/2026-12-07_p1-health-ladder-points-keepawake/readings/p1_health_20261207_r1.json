@@ -1,0 +1,94 @@
+{
+ "benign_halvings": null,
+ "decision": "stopped",
+ "decisions": {},
+ "format": "p1-health/1",
+ "health_index_sha256": "1e5dac2ce6b0ba940e999b737521f1bf634b6ae13e41d09c84243adc8806188e",
+ "min_halvings": 1,
+ "next_halvings": null,
+ "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "record_status": "frozen",
+ "root": "/var/tmp/p1_runs_ka",
+ "rule": "ml/p1_prereg.json halving",
+ "steps": [
+  {
+   "controls": {
+    "C": {
+     "Q": 94.5819317635752,
+     "cpu": {
+      "attack": 1.0,
+      "legit": 1.0,
+      "server": 1.0
+     },
+     "cpu_comparable": false,
+     "reasons": [
+      "Q(C) is 94.58 %, below 99 %",
+      "class C0: 5820 of 6270 requests within its SLO of 100 ms (92.8 %, below 95 %)"
+     ],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 3,
+       "ok": 3
+      }
+     },
+     "sound": true,
+     "view_slip": {
+      "at_s": 98.244,
+      "entity": "2026-11-p1:9001:7",
+      "largest_s": 0.157,
+      "views": 3661
+     }
+    },
+    "Cp": {
+     "Q": 94.2647589274979,
+     "cpu": {
+      "attack": 1.0,
+      "legit": 1.0,
+      "server": 1.0
+     },
+     "cpu_comparable": false,
+     "reasons": [
+      "Q(C) is 94.26 %, below 99 %",
+      "class C0: 5796 of 6270 requests within its SLO of 100 ms (92.4 %, below 95 %)"
+     ],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 3,
+       "ok": 3
+      }
+     },
+     "sound": true,
+     "view_slip": {
+      "at_s": 134.344,
+      "entity": "2026-11-p1:9001:110",
+      "largest_s": 0.294,
+      "views": 3635
+     }
+    }
+   },
+   "dir": "health/b9001_a1_h1",
+   "halvings": 1,
+   "reasons": [
+    [
+     "Q(C) is 94.58 %, below 99 %",
+     "class C0: 5820 of 6270 requests within its SLO of 100 ms (92.8 %, below 95 %)"
+    ],
+    [
+     "Q(C) is 94.26 %, below 99 %",
+     "class C0: 5796 of 6270 requests within its SLO of 100 ms (92.4 %, below 95 %)"
+    ]
+   ],
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true
+  }
+ ],
+ "stopped_step": "health/b9001_a1_h1",
+ "why": "a control unhealthy at 1 halvings with a server-side Q of 100.00 %: the limit is not the server's, and the rule waits for a dated decision (ml/p1_prereg_4.json halving): [['Q(C) is 94.58 %, below 99 %', 'class C0: 5820 of 6270 requests within its SLO of 100 ms (92.8 %, below 95 %)'], ['Q(C) is 94.26 %, below 99 %', 'class C0: 5796 of 6270 requests within its SLO of 100 ms (92.4 %, below 95 %)']]"
+}

@@ -1,0 +1,18 @@
+frozen route costs, ms: {'C0': 0.00555, 'C1': 5.11281, 'C2': 2.65102, 'C3': 42.71168, 'C5': 231.96044}
+
+p1_runs: gunicorn.log files without a refusal: 11; with one: 1
+  smoke/b9002_a1/U_C3b: log lines 166
+    refusal at log line 66:
+       C0: measured 0.0152 ms, frozen 0.005547 ms, ratio 2.740
+       C1: measured 8.18 ms, frozen 5.1128 ms, ratio 1.600
+       C2: measured 3.97 ms, frozen 2.651 ms, ratio 1.498
+       C3: measured 60.8 ms, frozen 42.712 ms, ratio 1.423
+       C5: measured 324 ms, frozen 231.96 ms, ratio 1.397
+    refusal at log line 120:
+       C0: measured 0.00924 ms, frozen 0.005547 ms, ratio 1.666
+       C1: measured 7.15 ms, frozen 5.1128 ms, ratio 1.398
+       C2: measured 3.61 ms, frozen 2.651 ms, ratio 1.362
+       C3: measured 59.8 ms, frozen 42.712 ms, ratio 1.400
+       C5: measured 322 ms, frozen 231.96 ms, ratio 1.388
+
+p1_runs_ka: gunicorn.log files without a refusal: 2; with one: 0

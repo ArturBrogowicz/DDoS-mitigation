@@ -1,0 +1,20 @@
+{
+ "limit": 174,
+ "decision": "decision of 2026-12-05 20:18 UTC on the smoke's read of the same day (ml/p1_prereg_5.json address_limit): the largest count at which the read passed, at 1 benign halving",
+ "approved": "text of the departure note approved 2026-12-05 20:46 UTC",
+ "note": "docs/P1_MEMORY_DEPARTURE_2026-12.md",
+ "margin_mb": 1024,
+ "benign_halvings": 1,
+ "reads": [
+  {"count": 154, "run": "M_default_rules_C3b", "block": "b9001_a3", "read": "passed"},
+  {"count": 174, "run": "U_C2", "block": "b9001_a3", "read": "passed"},
+  {"count": 204, "run": "U_C3b", "block": "b9002_a2", "read": "failed"},
+  {"count": 204, "run": "M_default_rules_C3b", "block": "b9002_a2", "read": "failed"}
+ ],
+ "proxy": {
+  "run": "M_default_rules_C3b",
+  "in_place_of": "M_gru_C3b",
+  "label": "the read of the heaviest planned run at a C3b count used the same plan with the daemon on its default rules; the memory of the GRU arm is not measured"
+ },
+ "confirmation": "before the first campaign block, once a frozen selection exists, one run of M_gru_C3b with its daemon at each address count that a campaign block uses, read by the registered acceptance; a count that fails is not reachable for the campaign, and the limit is lowered below it by a new dated decision in this file"
+}

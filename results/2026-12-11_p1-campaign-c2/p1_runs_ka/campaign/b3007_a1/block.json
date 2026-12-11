@@ -1,0 +1,445 @@
+{
+ "address_limit": 174,
+ "age_check": {
+  "C2": {
+   "auc": 0.7001,
+   "held_out_ks": 0.245,
+   "held_out_lifetime_ks": 0.2637,
+   "ks": 0.3399,
+   "lifetime_auc": 0.3867,
+   "lifetime_ks": 0.3045,
+   "n_attack": 100,
+   "n_benign": 93,
+   "pass": false,
+   "report_v3": {
+    "address_age_auc": 0.2122,
+    "address_age_auc_by_family": {
+     "C2": 0.2122
+    },
+    "ip_ua_age_auc": 0.2527,
+    "ip_ua_age_auc_by_family": {
+     "C2": 0.2527
+    },
+    "small_families": {}
+   },
+   "units_attack": 100,
+   "units_benign": 91,
+   "window_age_auc": 0.3395,
+   "window_age_auc_by_family": {
+    "C2": 0.3395
+   },
+   "windows_attack": 4053,
+   "windows_benign": 1167
+  }
+ },
+ "attempt": 1,
+ "benign_load": {
+  "by_kind": {
+   "api_bulk": {
+    "cpu_s_s": 0.027,
+    "req_s": 10.2
+   },
+   "cgnat_browsers": {
+    "cpu_s_s": 0.039,
+    "req_s": 19.1
+   },
+   "crawler_polite": {
+    "cpu_s_s": 0.002,
+    "req_s": 4.3
+   },
+   "exporter": {
+    "cpu_s_s": 0.002,
+    "req_s": 0.4
+   },
+   "flash_crowd": {
+    "cpu_s_s": 0.009,
+    "req_s": 8.3
+   },
+   "search_user": {
+    "cpu_s_s": 0.016,
+    "req_s": 7.5
+   },
+   "tpcw_browsing": {
+    "cpu_s_s": 0.025,
+    "req_s": 19.2
+   },
+   "tpcw_shopping": {
+    "cpu_s_s": 0.007,
+    "req_s": 4.4
+   },
+   "zipf_browser": {
+    "cpu_s_s": 0.001,
+    "req_s": 5.6
+   }
+  },
+  "c_slo_cpu_s_s": 0.762,
+  "c_slo_req_s": 84.5,
+  "cpu_s_s": 0.129,
+  "level_req_s": 91.8,
+  "peak_20s_req_s": 114.8,
+  "req_s": 78.9,
+  "rho_cpu_s_s": 0.381,
+  "rho_req_s": 42.25,
+  "spare_cpu_s": 0.381,
+  "without_a_plan": [
+   "api_poll",
+   "curl_oneshot",
+   "downloader",
+   "http2",
+   "keepalive",
+   "nat_gateway",
+   "uploader"
+  ]
+ },
+ "block": 3007,
+ "calibration_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "cut": false,
+ "dropped": [],
+ "flash": {
+  "gap_kept": true,
+  "start_s": 107.783
+ },
+ "frozen": {
+  "calibration": {
+   "digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+   "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+   "status": "frozen"
+  },
+  "health": {
+   "path": "/home/artur/checkouts/p1-health-ka/p1_health_20261207_r2.json",
+   "sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7"
+  },
+  "knees": {
+   "path": "/home/artur/checkouts/p1-ladder-ka/p1_knees_20261207.json",
+   "sha256": "9f4b3f5ede9501751466585a7769f991f91be68ad323494d953372eaa3613138"
+  },
+  "points": {
+   "decision": "2026-12-09 16:56 UTC, decision of the author: the campaign runs with R* over the point-check budget (42 of 914 benign units against 9; points file sha256 e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224); nothing is re-tuned; R* cannot carry a verdict, so the verdict it carries is inconclusive with R* named (docs/L7V2_DESIGN.md)",
+   "over_budget": [
+    "R*"
+   ],
+   "path": "/home/artur/checkouts/p1-points-ka/p1_points_20261209.json",
+   "sha256": "e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224",
+   "status": "over_budget"
+  },
+  "rules": {
+   "path": "/home/artur/checkouts/p3-fits-ka-2/rules/rules_selection.json",
+   "r_star": "cost_budget",
+   "sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1"
+  },
+  "selection": {
+   "path": "/home/artur/checkouts/p3-fits-ka-2/sel_l7v2/selection.json",
+   "sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b"
+  }
+ },
+ "halvings": 1,
+ "intensity": {
+  "knees": {
+   "C2": 4.0,
+   "C3a": null,
+   "C3b": null,
+   "benign_halvings": 1,
+   "format": "p1-knees/1",
+   "incomplete": {},
+   "knees": {
+    "C2": {
+     "level": 4.0,
+     "monotone": true,
+     "passing": [
+      4.0
+     ]
+    },
+    "C3a": {
+     "level": null,
+     "monotone": true,
+     "passing": [],
+     "why": "cannot harm this server within the generator limit"
+    },
+    "C3b": {
+     "level": null,
+     "monotone": true,
+     "passing": [],
+     "why": "cannot harm this server within the generator limit"
+    }
+   },
+   "levels": {
+    "C2": {
+     "1": {
+      "harm": [
+       {
+        "attempts": 1,
+        "dQ_pp": 0.2736,
+        "dlog2_p95": 0.1854,
+        "harm": 0.1854,
+        "repeat": 1,
+        "sound": true
+       },
+       {
+        "attempts": 1,
+        "dQ_pp": 0.3887,
+        "dlog2_p95": 0.1178,
+        "harm": 0.1178,
+        "repeat": 2,
+        "sound": true
+       }
+      ],
+      "no_sound_attempt": [],
+      "passed": false,
+      "premise": "evades",
+      "repeats": 2,
+      "sound": true,
+      "status": "run"
+     },
+     "16": {
+      "above_knee": true,
+      "condition": "run only when level 8 ran and did not pass in both repeats",
+      "condition_holds": false,
+      "premise": "evades",
+      "status": "not run"
+     },
+     "2": {
+      "harm": [
+       {
+        "attempts": 1,
+        "dQ_pp": 2.349,
+        "dlog2_p95": 0.3052,
+        "harm": 0.3052,
+        "repeat": 1,
+        "sound": true
+       },
+       {
+        "attempts": 1,
+        "dQ_pp": 0.6595,
+        "dlog2_p95": 0.1999,
+        "harm": 0.1999,
+        "repeat": 2,
+        "sound": true
+       }
+      ],
+      "no_sound_attempt": [],
+      "passed": false,
+      "premise": "evades",
+      "repeats": 2,
+      "sound": true,
+      "status": "run"
+     },
+     "4": {
+      "harm": [
+       {
+        "attempts": 1,
+        "dQ_pp": 22.1583,
+        "dlog2_p95": 0.8711,
+        "harm": 2.2158,
+        "repeat": 1,
+        "sound": true
+       },
+       {
+        "attempts": 1,
+        "dQ_pp": 34.9019,
+        "dlog2_p95": 0.5815,
+        "harm": 3.4902,
+        "repeat": 2,
+        "sound": true
+       }
+      ],
+      "no_sound_attempt": [],
+      "passed": true,
+      "premise": "evades",
+      "repeats": 2,
+      "sound": true,
+      "status": "run"
+     },
+     "8": {
+      "above_knee": true,
+      "premise": "evades",
+      "status": "not run"
+     }
+    },
+    "C3a": {
+     "2": {
+      "harm": [
+       {
+        "attempts": 1,
+        "dQ_pp": 1.1805,
+        "dlog2_p95": 0.4298,
+        "harm": 0.4298,
+        "repeat": 1,
+        "sound": true
+       },
+       {
+        "attempts": 1,
+        "dQ_pp": 0.4071,
+        "dlog2_p95": 0.194,
+        "harm": 0.194,
+        "repeat": 2,
+        "sound": true
+       }
+      ],
+      "no_sound_attempt": [],
+      "passed": false,
+      "premise": "evades",
+      "repeats": 2,
+      "sound": true,
+      "status": "run"
+     },
+     "4": {
+      "premise": "evades",
+      "reason": "C3a: 234 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "6": {
+      "condition": "run only when level 8 is not reachable",
+      "condition_holds": true,
+      "premise": "evades",
+      "reason": "C3a: 314 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "8": {
+      "premise": "evades",
+      "reason": "C3a: 393 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     }
+    },
+    "C3b": {
+     "100": {
+      "premise": "evades",
+      "reason": "C3b: 204 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "150": {
+      "condition": "run only when 200 bots are not reachable",
+      "condition_holds": true,
+      "premise": "evades",
+      "reason": "C3b: 254 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "200": {
+      "premise": "evades",
+      "reason": "C3b: 304 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "300": {
+      "premise": "evades",
+      "reason": "C3b: 404 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed",
+      "status": "not reachable"
+     },
+     "50": {
+      "harm": [
+       {
+        "attempts": 1,
+        "dQ_pp": 5.5235,
+        "dlog2_p95": 0.5558,
+        "harm": 0.5558,
+        "repeat": 1,
+        "sound": true
+       },
+       {
+        "attempts": 1,
+        "dQ_pp": 1.0879,
+        "dlog2_p95": 0.1657,
+        "harm": 0.1657,
+        "repeat": 2,
+        "sound": true
+       }
+      ],
+      "no_sound_attempt": [],
+      "passed": false,
+      "premise": "evades",
+      "repeats": 2,
+      "sound": true,
+      "status": "run"
+     }
+    }
+   },
+   "no_knee": [
+    "C3a",
+    "C3b"
+   ],
+   "no_sound_attempt": [],
+   "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "record_status": "frozen",
+   "results": {
+    "C2": "C2: knee at 4",
+    "C3a": "C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (C3a: 234 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 6 (C3a: 314 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 8 (C3a: 393 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top",
+    "C3b": "C3b: no level harmed in 2 of 2 up to 50 on this testbed; not reachable: 100 (C3b: 204 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 150 (C3b: 254 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 200 (C3b: 304 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 300 (C3b: 404 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top"
+   },
+   "status": "frozen",
+   "statuses": {
+    "C2": "knee",
+    "C3a": "no_knee",
+    "C3b": "no_knee"
+   },
+   "top_tested": {
+    "C2": 4,
+    "C3a": 2,
+    "C3b": 50
+   }
+  },
+  "label": "frozen",
+  "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "record_status": "frozen",
+  "record_tag": "frozen:7005a2ed",
+  "spare_cpu_s": 0.38106859405037796
+ },
+ "left_out": {
+  "C3a": "C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (C3a: 234 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 6 (C3a: 314 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 8 (C3a: 393 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top",
+  "C3b": "C3b: no level harmed in 2 of 2 up to 50 on this testbed; not reachable: 100 (C3b: 204 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 150 (C3b: 254 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 200 (C3b: 304 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 300 (C3b: 404 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top"
+ },
+ "levels": {
+  "C2": 4.0
+ },
+ "live_classes": [
+  "C2"
+ ],
+ "min_halvings": 1,
+ "no_knee": [
+  "C3a",
+  "C3b"
+ ],
+ "order": [
+  "U_C2",
+  "M_gru_C2",
+  "Cp",
+  "C",
+  "M_rstar_C2"
+ ],
+ "phase": "campaign",
+ "seed": 3007,
+ "settings": {
+  "code_sha256": "3105938c1a6cededecc5b21507d509b84c324bc9b1590f15263269dc6898d412",
+  "cut": false,
+  "halvings": 1,
+  "health_sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7",
+  "keep_awake": true,
+  "knees_sha256": "9f4b3f5ede9501751466585a7769f991f91be68ad323494d953372eaa3613138",
+  "left_out": {
+   "C3a": "C3a: no level harmed in 2 of 2 up to 2 on this testbed; not reachable: 4 (C3a: 234 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 6 (C3a: 314 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 8 (C3a: 393 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top",
+   "C3b": "C3b: no level harmed in 2 of 2 up to 50 on this testbed; not reachable: 100 (C3b: 204 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 150 (C3b: 254 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 200 (C3b: 304 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); 300 (C3b: 404 addresses exceed the verified limit of 174 (P1's address limit, ml/p1_prereg_5.json address_limit): this level is not reachable on this testbed); the ladder was cut short below its registered top"
+  },
+  "levels": {
+   "C2": 4.0
+  },
+  "live_classes": [
+   "C2"
+  ],
+  "min_halvings": 1,
+  "points_decision": "2026-12-09 16:56 UTC, decision of the author: the campaign runs with R* over the point-check budget (42 of 914 benign units against 9; points file sha256 e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224); nothing is re-tuned; R* cannot carry a verdict, so the verdict it carries is inconclusive with R* named (docs/L7V2_DESIGN.md)",
+  "points_sha256": "e0f04797add8522a1efd55696d488de1ee0955fa5bdb98fc433b22a165553224",
+  "record_digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "rules_sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1",
+  "selection_sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b",
+  "sources": {
+   "C2": 100
+  },
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "C2": 100
+ },
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

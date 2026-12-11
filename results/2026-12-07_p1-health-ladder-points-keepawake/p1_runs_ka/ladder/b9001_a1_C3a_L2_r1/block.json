@@ -1,0 +1,174 @@
+{
+ "address_limit": 174,
+ "age_check": {
+  "C3a": {
+   "auc": 0.5701,
+   "held_out_ks": 0.2661,
+   "held_out_lifetime_ks": 0.1713,
+   "ks": 0.2116,
+   "lifetime_auc": 0.4848,
+   "lifetime_ks": 0.1227,
+   "n_attack": 80,
+   "n_benign": 93,
+   "pass": true,
+   "report_v3": {
+    "address_age_auc": 0.2542,
+    "address_age_auc_by_family": {
+     "C3a": 0.2542
+    },
+    "ip_ua_age_auc": 0.3201,
+    "ip_ua_age_auc_by_family": {
+     "C3a": 0.3201
+    },
+    "small_families": {}
+   },
+   "units_attack": 80,
+   "units_benign": 88,
+   "window_age_auc": 0.4461,
+   "window_age_auc_by_family": {
+    "C3a": 0.4461
+   },
+   "windows_attack": 1727,
+   "windows_benign": 988
+  }
+ },
+ "attempt": 1,
+ "benign_load": {
+  "by_kind": {
+   "api_bulk": {
+    "cpu_s_s": 0.024,
+    "req_s": 9.2
+   },
+   "cgnat_browsers": {
+    "cpu_s_s": 0.031,
+    "req_s": 18.2
+   },
+   "crawler_polite": {
+    "cpu_s_s": 0.001,
+    "req_s": 2.5
+   },
+   "exporter": {
+    "cpu_s_s": 0.002,
+    "req_s": 0.5
+   },
+   "flash_crowd": {
+    "cpu_s_s": 0.007,
+    "req_s": 9.4
+   },
+   "search_user": {
+    "cpu_s_s": 0.018,
+    "req_s": 6.7
+   },
+   "tpcw_browsing": {
+    "cpu_s_s": 0.023,
+    "req_s": 19.0
+   },
+   "tpcw_shopping": {
+    "cpu_s_s": 0.005,
+    "req_s": 2.5
+   },
+   "zipf_browser": {
+    "cpu_s_s": 0.002,
+    "req_s": 5.6
+   }
+  },
+  "c_slo_cpu_s_s": 0.762,
+  "c_slo_req_s": 84.5,
+  "cpu_s_s": 0.115,
+  "level_req_s": 92.3,
+  "peak_20s_req_s": 132.1,
+  "req_s": 73.4,
+  "rho_cpu_s_s": 0.381,
+  "rho_req_s": 42.25,
+  "spare_cpu_s": 0.381,
+  "without_a_plan": [
+   "api_poll",
+   "curl_oneshot",
+   "downloader",
+   "http2",
+   "keepalive",
+   "nat_gateway",
+   "uploader"
+  ]
+ },
+ "block": 9001,
+ "calibration_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "cut": false,
+ "dropped": [],
+ "flash": {
+  "gap_kept": true,
+  "start_s": 118.443
+ },
+ "frozen": {
+  "calibration": {
+   "digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "path": "bench/calibration/ddos-mitigation-2026-11-16.json",
+   "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+   "status": "frozen"
+  },
+  "health": {
+   "path": "/home/artur/checkouts/p1-health-ka/p1_health_20261207_r2.json",
+   "sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7"
+  }
+ },
+ "halvings": 1,
+ "intensity": {
+  "knees": {
+   "C2": 1.0,
+   "status": "placeholder"
+  },
+  "label": "frozen",
+  "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "record_status": "frozen",
+  "record_tag": "frozen:7005a2ed",
+  "spare_cpu_s": 0.38106859405037796
+ },
+ "left_out": {},
+ "levels": {
+  "C3a": 2.0
+ },
+ "live_classes": [
+  "C3a"
+ ],
+ "min_halvings": 1,
+ "no_knee": [],
+ "order": [
+  "C",
+  "U_C3a"
+ ],
+ "phase": "ladder",
+ "seed": 9001,
+ "settings": {
+  "code_sha256": "9331efd182851051a69fc451d527b45489f8abb9e2ed6114fc7cd3f7fb1a45ac",
+  "cut": false,
+  "halvings": 1,
+  "health_sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7",
+  "keep_awake": true,
+  "knees_sha256": null,
+  "left_out": {},
+  "levels": {
+   "C3a": 2.0
+  },
+  "live_classes": [
+   "C3a"
+  ],
+  "min_halvings": 1,
+  "points_decision": null,
+  "points_sha256": null,
+  "record_digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "rules_sha256": null,
+  "selection_sha256": null,
+  "sources": {
+   "C3a": 80
+  },
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "C3a": 80
+ },
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

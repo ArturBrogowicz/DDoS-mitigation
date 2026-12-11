@@ -1,0 +1,247 @@
+[*] Compiling and loading eBPF code from file: xdp_ddos_filter.c...
+[+] Successfully attached XDP program to interface veth_server.
+[*] Loading data scaler (training_results/scaler_testbed.save)...
+/home/artur/checkouts/ddos-mitigation-d5b712ef/venv/lib/python3.14/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.0 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+[*] Loading trained GRU model (training_results/gru_testbed_model.pth, input_size=8)...
+[*] Starting tri-engine Anti-DDoS integration (XDP Telemetry + GRU ML + L7 Heuristics)...
+[*] Starting L3/L4 telemetry monitor (Interval: 1.0s)
+[+] Inference worker thread started.
+[*] Listening for Nginx error logs (RUDY detection): /var/log/nginx/error.log
+[+] RUDY detection thread started.
+[*] L7 v2 enforcing arm: deny map /var/tmp/p1_runs_ka/campaign/b3010_a1/M_gru_C2/l7v2_deny/deny.map, reloads nginx -c /var/tmp/p1_runs_ka/campaign/b3010_a1/M_gru_C2/nginx.conf, kill switch /run/l7v2/kill.
+[+] L7 v2 enforcing arm thread started.
+[*] L7 shadow ingestion on /run/ddos_l7.sock (SO_RCVBUF=8388608, model 1bb07469a1cb, record=on).
+[+] L7 shadow ingestion thread started (socket /run/ddos_l7.sock).
+[*] Listening for Nginx logs (heuristic engine): /var/log/nginx/ddos_ml_access.log
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.31.228. Rule is active on hardware.
+[BAN] 10.0.31.228 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 34.091 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.228.
+[XDP] BLOCKED IP: 10.0.19.141. Rule is active on hardware.
+[BAN] 10.0.19.141 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 30.828 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.141.
+[XDP] BLOCKED IP: 10.0.22.192. Rule is active on hardware.
+[BAN] 10.0.22.192 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.525 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.22.192.
+[XDP] BLOCKED IP: 10.0.29.116. Rule is active on hardware.
+[BAN] 10.0.29.116 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 32.03 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.29.116.
+[XDP] BLOCKED IP: 10.0.31.140. Rule is active on hardware.
+[BAN] 10.0.31.140 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 32.002 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.140.
+[XDP] BLOCKED IP: 10.0.27.247. Rule is active on hardware.
+[BAN] 10.0.27.247 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 33.127 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.247.
+[XDP] BLOCKED IP: 10.0.31.73. Rule is active on hardware.
+[BAN] 10.0.31.73 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 34.932 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.73.
+[XDP] BLOCKED IP: 10.0.18.235. Rule is active on hardware.
+[BAN] 10.0.18.235 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 30.586 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.18.235.
+[XDP] BLOCKED IP: 10.0.19.104. Rule is active on hardware.
+[BAN] 10.0.19.104 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 30.548 s after its deny (p=0.999902 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.104.
+[XDP] BLOCKED IP: 10.0.21.28. Rule is active on hardware.
+[BAN] 10.0.21.28 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 42.282 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.21.28.
+[XDP] BLOCKED IP: 10.0.27.53. Rule is active on hardware.
+[BAN] 10.0.27.53 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.492 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.53.
+[XDP] BLOCKED IP: 10.0.28.182. Rule is active on hardware.
+[BAN] 10.0.28.182 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.452 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.28.182.
+[XDP] BLOCKED IP: 10.0.23.3. Rule is active on hardware.
+[BAN] 10.0.23.3 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.718 s after its deny (p=0.999993 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.23.3.
+[XDP] BLOCKED IP: 10.0.18.45. Rule is active on hardware.
+[BAN] 10.0.18.45 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 34.891 s after its deny (p=0.99983 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.18.45.
+[XDP] BLOCKED IP: 10.0.27.28. Rule is active on hardware.
+[BAN] 10.0.27.28 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 36.249 s after its deny (p=0.999492 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.28.
+[XDP] BLOCKED IP: 10.0.18.218. Rule is active on hardware.
+[BAN] 10.0.18.218 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 36.536 s after its deny (p=0.999987 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.18.218.
+[XDP] BLOCKED IP: 10.0.19.199. Rule is active on hardware.
+[BAN] 10.0.19.199 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 39.051 s after its deny (p=0.999492 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.199.
+[XDP] BLOCKED IP: 10.0.21.139. Rule is active on hardware.
+[BAN] 10.0.21.139 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 30.295 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.21.139.
+[XDP] BLOCKED IP: 10.0.27.106. Rule is active on hardware.
+[BAN] 10.0.27.106 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 40.754 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.106.
+[XDP] BLOCKED IP: 10.0.31.84. Rule is active on hardware.
+[BAN] 10.0.31.84 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.311 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.84.
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.26.177. Rule is active on hardware.
+[BAN] 10.0.26.177 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 59.781 s after its deny (p=0.999993 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.26.177.
+[XDP] BLOCKED IP: 10.0.18.144. Rule is active on hardware.
+[BAN] 10.0.18.144 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 68.384 s after its deny (p=0.999989 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.18.144.
+[GC] Evicted tracking data for 3 idle client(s).
+[XDP] BLOCKED IP: 10.0.20.92. Rule is active on hardware.
+[BAN] 10.0.20.92 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 71.804 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.20.92.
+[XDP] BLOCKED IP: 10.0.23.174. Rule is active on hardware.
+[BAN] 10.0.23.174 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 71.457 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[GC] Evicted tracking data for 4 idle client(s).
+[OS] Killed hanging TCP sessions for address 10.0.23.174.
+[XDP] BLOCKED IP: 10.0.16.94. Rule is active on hardware.
+[BAN] 10.0.16.94 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 66.709 s after its deny (p=0.999633 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.16.94.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.27.181. Rule is active on hardware.
+[BAN] 10.0.27.181 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 71.246 s after its deny (p=0.999991 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.181.
+[XDP] BLOCKED IP: 10.0.22.64. Rule is active on hardware.
+[BAN] 10.0.22.64 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 69.108 s after its deny (p=0.999991 > 0.5 in 3 windows)
+[GC] Evicted tracking data for 1 idle client(s).
+[OS] Killed hanging TCP sessions for address 10.0.22.64.
+[XDP] BLOCKED IP: 10.0.17.147. Rule is active on hardware.
+[BAN] 10.0.17.147 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 81.216 s after its deny (p=0.999691 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.17.147.
+[XDP] BLOCKED IP: 10.0.29.148. Rule is active on hardware.
+[BAN] 10.0.29.148 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 67.412 s after its deny (p=0.999993 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.29.148.
+[GC] Evicted tracking data for 4 idle client(s).
+[XDP] BLOCKED IP: 10.0.25.111. Rule is active on hardware.
+[BAN] 10.0.25.111 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 72.05 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.25.111.
+[XDP] BLOCKED IP: 10.0.31.176. Rule is active on hardware.
+[BAN] 10.0.31.176 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 72.079 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.176.
+[XDP] BLOCKED IP: 10.0.22.156. Rule is active on hardware.
+[BAN] 10.0.22.156 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 72.631 s after its deny (p=0.99987 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.22.156.
+[XDP] BLOCKED IP: 10.0.19.215. Rule is active on hardware.
+[BAN] 10.0.19.215 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 68.522 s after its deny (p=0.999994 > 0.5 in 3 windows)
+[GC] Evicted tracking data for 3 idle client(s).
+[OS] Killed hanging TCP sessions for address 10.0.19.215.
+[XDP] BLOCKED IP: 10.0.26.97. Rule is active on hardware.
+[BAN] 10.0.26.97 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 73.141 s after its deny (p=0.999988 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.26.97.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.19.191. Rule is active on hardware.
+[BAN] 10.0.19.191 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 74.467 s after its deny (p=0.999775 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.191.
+[XDP] BLOCKED IP: 10.0.30.248. Rule is active on hardware.
+[BAN] 10.0.30.248 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 66.674 s after its deny (p=0.999992 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.30.248.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.21.105. Rule is active on hardware.
+[BAN] 10.0.21.105 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 58.725 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.21.105.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.17.33. Rule is active on hardware.
+[BAN] 10.0.17.33 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 57.707 s after its deny (p=0.999994 > 0.5 in 3 windows)
+[GC] Evicted tracking data for 1 idle client(s).
+[OS] Killed hanging TCP sessions for address 10.0.17.33.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.31.92. Rule is active on hardware.
+[BAN] 10.0.31.92 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 61.331 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.92.
+[XDP] BLOCKED IP: 10.0.24.61. Rule is active on hardware.
+[BAN] 10.0.24.61 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 54.466 s after its deny (p=0.999874 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.24.61.
+[GC] Evicted tracking data for 3 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.25.161. Rule is active on hardware.
+[BAN] 10.0.25.161 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 94.363 s after its deny (p=0.999811 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.25.161.
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 5 idle client(s).
+[XDP] BLOCKED IP: 10.0.22.28. Rule is active on hardware.
+[BAN] 10.0.22.28 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 91.779 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.22.28.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.30.130. Rule is active on hardware.
+[BAN] 10.0.30.130 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 88.03 s after its deny (p=0.999747 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.30.130.
+[XDP] BLOCKED IP: 10.0.25.75. Rule is active on hardware.
+[BAN] 10.0.25.75 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 71.266 s after its deny (p=0.999968 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.25.75.
+[XDP] BLOCKED IP: 10.0.29.156. Rule is active on hardware.
+[BAN] 10.0.29.156 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 91.67 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.29.156.
+[XDP] BLOCKED IP: 10.0.31.3. Rule is active on hardware.
+[BAN] 10.0.31.3 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 93.737 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.3.
+[XDP] BLOCKED IP: 10.0.19.203. Rule is active on hardware.
+[BAN] 10.0.19.203 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 93.536 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.203.
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 5 idle client(s).
+[XDP] BLOCKED IP: 10.0.27.132. Rule is active on hardware.
+[BAN] 10.0.27.132 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 92.407 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.132.
+[XDP] BLOCKED IP: 10.0.25.138. Rule is active on hardware.
+[BAN] 10.0.25.138 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 60.651 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.25.138.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.24.23. Rule is active on hardware.
+[BAN] 10.0.24.23 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 91.872 s after its deny (p=0.999778 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.24.23.
+[XDP] BLOCKED IP: 10.0.17.175. Rule is active on hardware.
+[BAN] 10.0.17.175 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 87.057 s after its deny (p=0.999991 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.17.175.
+[XDP] BLOCKED IP: 10.0.27.126. Rule is active on hardware.
+[BAN] 10.0.27.126 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 91.033 s after its deny (p=0.99996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.126.
+[XDP] BLOCKED IP: 10.0.25.33. Rule is active on hardware.
+[BAN] 10.0.25.33 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 91.694 s after its deny (p=0.999875 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.25.33.
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.26.115. Rule is active on hardware.
+[BAN] 10.0.26.115 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 31.422 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.26.115.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.27.104. Rule is active on hardware.
+[BAN] 10.0.27.104 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 92.48 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.27.104.
+[XDP] BLOCKED IP: 10.0.19.173. Rule is active on hardware.
+[BAN] 10.0.19.173 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 94.073 s after its deny (p=0.998317 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.19.173.
+[GC] Evicted tracking data for 2 idle client(s).
+[XDP] BLOCKED IP: 10.0.30.225. Rule is active on hardware.
+[BAN] 10.0.30.225 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 87.778 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.30.225.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.31.173. Rule is active on hardware.
+[BAN] 10.0.31.173 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 79.184 s after its deny (p=0.999995 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.31.173.
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.22.181. Rule is active on hardware.
+[BAN] 10.0.22.181 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 76.557 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.22.181.
+[XDP] BLOCKED IP: 10.0.29.144. Rule is active on hardware.
+[BAN] 10.0.29.144 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 78.51 s after its deny (p=0.999991 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.29.144.
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+[XDP] BLOCKED IP: 10.0.17.84. Rule is active on hardware.
+[BAN] 10.0.17.84 banned for 300s. Reason: L7 v2 arm view_gru: key kept sending 87.407 s after its deny (p=0.999996 > 0.5 in 3 windows)
+[OS] Killed hanging TCP sessions for address 10.0.17.84.
+[GC] Evicted tracking data for 2 idle client(s).
+[GC] Evicted tracking data for 1 idle client(s).
+
+[*] Execution interrupted by user. Cleaning up environment...
+[+] XDP program detached from veth_server. Finished.

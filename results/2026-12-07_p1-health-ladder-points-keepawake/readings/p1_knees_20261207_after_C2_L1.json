@@ -1,0 +1,134 @@
+{
+ "C2": null,
+ "C3a": null,
+ "C3b": null,
+ "benign_halvings": 1,
+ "format": "p1-knees/1",
+ "incomplete": {
+  "C2": [
+   "2 not run",
+   "4 not run",
+   "8 not run"
+  ]
+ },
+ "knees": {
+  "C2": {
+   "level": null,
+   "monotone": true,
+   "passing": [],
+   "why": "cannot harm this server within the generator limit"
+  }
+ },
+ "levels": {
+  "C2": {
+   "1": {
+    "harm": [
+     {
+      "attempts": 1,
+      "dQ_pp": 0.2736,
+      "dlog2_p95": 0.1854,
+      "harm": 0.1854,
+      "repeat": 1,
+      "sound": true
+     },
+     {
+      "attempts": 1,
+      "dQ_pp": 0.3887,
+      "dlog2_p95": 0.1178,
+      "harm": 0.1178,
+      "repeat": 2,
+      "sound": true
+     }
+    ],
+    "no_sound_attempt": [],
+    "passed": false,
+    "premise": "evades",
+    "repeats": 2,
+    "sound": true,
+    "status": "run"
+   },
+   "16": {
+    "condition": "run only when level 8 ran and did not pass in both repeats",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "2": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "4": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "8": {
+    "premise": "evades",
+    "status": "not run"
+   }
+  },
+  "C3a": {
+   "2": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "4": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "6": {
+    "condition": "run only when level 8 is not reachable",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "8": {
+    "premise": "evades",
+    "status": "not run"
+   }
+  },
+  "C3b": {
+   "100": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "150": {
+    "condition": "run only when 200 bots are not reachable",
+    "condition_holds": false,
+    "premise": "evades",
+    "status": "not run"
+   },
+   "200": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "300": {
+    "premise": "evades",
+    "status": "not run"
+   },
+   "50": {
+    "premise": "evades",
+    "status": "not run"
+   }
+  }
+ },
+ "no_knee": [],
+ "no_sound_attempt": [],
+ "record_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+ "record_status": "frozen",
+ "results": {
+  "C2": "C2: incomplete: 2 not run; 4 not run; 8 not run",
+  "C3a": "C3a: not tested",
+  "C3b": "C3b: not tested"
+ },
+ "status": "frozen",
+ "statuses": {
+  "C2": "incomplete",
+  "C3a": "not_tested",
+  "C3b": "not_tested"
+ },
+ "top_tested": {
+  "C2": 1,
+  "C3a": null,
+  "C3b": null
+ }
+}
