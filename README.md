@@ -160,8 +160,12 @@ Polish.
   registered rule the GRU curve is flattened at 50 % of the training entities, the HGB curve at 10 % only, and the
   logistic-regression curve and the GRU with shuffled order at no fraction; no ranking of the models is claimed (claim L5 of
   `docs/THESIS_CLAIMS.md`). The request-level curves were not run.
-- **The registered experiment P1**, the arms of the L7 v2 module (`docs/L7V2_DESIGN.md`), has not run. Its code,
-  pre-registration and verdict rules are in the repository and tested offline.
+- **The registered experiment P1**, the arms of the L7 v2 module (`docs/L7V2_DESIGN.md`), ran on the VM from 2026-11-29 to
+  2026-12-11 and is published in `results/2026-11-29_p1-smoke-and-confirmation-reads/`,
+  `results/2026-12-07_p1-health-ladder-points-keepawake/` and `results/2026-12-11_p1-campaign-c2/`. The campaign for class C2
+  (level 4, 174 addresses, 1 benign halving, CPU-only torch daemon) ended with the harm admission **INVALID**, "7 valid blocks for
+  C2, fewer than 10" (blocks 3007, 3009 and 3010 counted invalid; two re-runs used): **no verdict, not V-D**. Classes C3a and C3b
+  were not run (the ladder found no knee for them within the address limit of 174).
 - **P4, the per-connection slow rule on profile R** (`docs/P4_SLOW_DESIGN.md`), was started and **closed as not
   completed** by its control-health rule. Four smoke runs (2026-12-05, not a result), the health step and the
   six-block ladder (levels 100, 175, 250) of 2026-12-05 and the same under keep-awake loops on 2026-12-07 are published

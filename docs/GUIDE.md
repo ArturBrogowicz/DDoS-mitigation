@@ -724,8 +724,9 @@ All of this is off by default and none of it is part of a current claim of benef
   CPU), `ml/eval_l7.py --model PKG ...` (root, VM, shadow mode; `--plan` offline), `ml/replay_l7.py RECORDING`
   (offline). The published commands are in each `results/2026-10-1*_l7-*` README. Verdict: no advantage (P5c.4).
 * **L7 v2, P1, P3, P4** ([`L7V2_DESIGN.md`](L7V2_DESIGN.md), [`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md),
-  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). No outcome
-  of P1 exists. P3 ran at the view level on 2026-12-08 and 2026-12-09 (`ml/capture_l7.py` for the 18 captures,
+  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2 (7 valid blocks of the registered 10), without a verdict; its three entries are
+  `results/2026-11-29_p1-smoke-and-confirmation-reads/`, `results/2026-12-07_p1-health-ladder-points-keepawake/` and `results/2026-12-11_p1-campaign-c2/` (the commands of each step are in the entry's `steps.tsv`; the recomputations
+  are in its `recomputation/`). P3 ran at the view level on 2026-12-08 and 2026-12-09 (`ml/capture_l7.py` for the 18 captures,
   `ml/learning_curve.py score` for the curves; the scoring command is in
   [`results/2026-12-09_p3-learning-curves/README.md`](../results/2026-12-09_p3-learning-curves/README.md), "Recomputation");
   its result is claim L5 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md). P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07

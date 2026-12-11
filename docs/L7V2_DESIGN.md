@@ -1199,6 +1199,8 @@ arm alike (view arms and R*):
 
 ## As built: the P1 runner (2026-11-02, branch `feat/l7v2-runner`)
 
+*Dated 2026-12-11 (pointer; the text of this section is unchanged).* The runner of this section ran on the VM from 2026-11-29 to 2026-12-11. Its smoke blocks, the health step, the ladder and the point check, and the campaign for class C2 are published in `results/2026-11-29_p1-smoke-and-confirmation-reads/`, `results/2026-12-07_p1-health-ladder-points-keepawake/` and `results/2026-12-11_p1-campaign-c2/`; the campaign's harm admission was INVALID (7 valid blocks, fewer than 10), so it gave no verdict.
+
 Built offline and tested on a fake host (`tests/p1_fake_host.py`); nothing ran on the VM. `eval/p1_runner.py` is a T3 script,
 `ml/p1_traffic.py` a block's population, `eval/p1_records.py` a run's records and `eval/p1_analysis.py` a campaign's verdicts. Every
 item below is a reading or an addition, labelled post hoc, before any data. A decision of 2026-11-02 (the user: "Approve as recommended",
