@@ -32,6 +32,12 @@ This repository's history begins with a cleaned import of the development reposi
 private repository, available from the author on request. The commit identifiers cited in the documents and in published provenance (for example `18386ed` in
 `results/2026-11-16_harm-p2-hg4`) refer to the archived history.
 
+The work from 2026-11-29 onwards was done on a separate branch and entered `main` on 2026-12-11 as three combined commits
+(code and tests, documents, published results) whose final tree is identical to that branch's. The branch is kept unchanged
+on the remote as `history/finish-2026-12`. The commit identifiers of that period cited in the documents and in published
+provenance (for example `d5165878` below, `dee49f7a` in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), and the run commits of the
+2026-12 results) refer to that branch.
+
 The import had edited the wording of four registration records. Commit `d5165878` ("docs: restore the registered versions of the
 pre-registration records") restored their registered bytes:
 
