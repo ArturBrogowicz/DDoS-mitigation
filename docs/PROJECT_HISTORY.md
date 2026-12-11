@@ -11,6 +11,9 @@ anything named here is in [`GUIDE.md`](GUIDE.md); what each result may be cited 
 A note on identifiers: the registration records under `ml/`, `docs/` and `results/` are kept byte for byte as they were registered, so
 they still contain short identifiers (a letter and a number, for example for a decision, a task or an approval packet). These refer to entries of the project's working log, which
 is not part of the repository. Where a design note in this repository cites a decision or a packet, it gives its date instead.
+For the same reason the provenance files of several 2026-10 results keep the paths of the development machine's working copies
+(for example in `results/2026-10-23_expc-open-vs-closed-loop`), and two registration records (`docs/HS1_PREREG.md`,
+`docs/RECALIBRATION_2026-11_PREREG.md`) name the desktop application that was allowed to stay open but idle during a measurement.
 
 | Phase | Dates | In one line |
 |---|---|---|
