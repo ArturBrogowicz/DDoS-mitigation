@@ -14,9 +14,14 @@ What it does:
   the unchanged xdp_ddos_filter.c to veth_server in SKB mode, as capture_testbed_dataset.py does;
   no control_plane daemon runs and nothing is banned;
 * starts `ip netns exec server_ns tcpdump -i veth_server -Q in -w DIR/server.pcap tcp` (ingress
-  only, as the XDP program sees it; nanosecond stamps when this tcpdump offers them);
+  only, as the XDP program sees it; nanosecond stamps when this tcpdump offers them; a 256 MiB
+  capture buffer, --tcpdump-buffer-kib);
 * drives the legitimate clients for the whole run and repeated attack waves (an HTTP flood from
   two bots, then slowloris and R.U.D.Y. style slow connections from four, staggered by 4 s);
+  the flood is `wrk -t1` with 6 and 4 connections, each connection pausing --flood-delay-ms
+  (default 5 ms) between requests, so that it cannot exceed 1,000 / 5 * 10 = 2,000 requests/s
+  (about 6,000 packets/s towards the server at most) and stays far above the 30 requests/s of
+  the Nginx limit, so its flows still carry a packet within 50 ms of every read;
 * reads flow_map once per second with no sampling and no cap and writes one JSONL line per poll
   with the CLOCK_MONOTONIC and CLOCK_REALTIME stamps before and after the read and, for every
   flow, its key and its raw counters (the map's time fields are CLOCK_MONOTONIC, the packet
@@ -25,6 +30,17 @@ What it does:
   10) before the end and keeps polling, so that the last reads show a quiet map and the
   comparison can check the end state;
 * stops tcpdump by its PID with SIGINT in a `finally` and records its "dropped by kernel" count.
+
+Size of a 600 s run (estimate, scaled from the first attempt, whose unpaced flood, `wrk -t2` with
+50 and 30 connections, brought 87.57 million packets to the filter in 400 s of flood, 219,000
+packets/s, and wrote 189 bytes of Nginx log per packet received and 116 bytes of server.pcap per
+packet captured); taking at most 3 packets towards the server per request, the flood sends at most
+2,000 * 3 = 6,000 packets/s * 400 s = 2.4 million packets, plus about 0.6 million of the other
+traffic: 3.0 million packets, 3.4 % of the first attempt. server.pcap is then at most 3.0 million
+* 176 bytes (snap length 160 plus the 16-byte record header) = 0.53 GB, probably about 0.35 GB;
+the two Nginx logs together grow by at most 2.4 million * 189 bytes = 0.45 GB (they are not
+truncated by this script); flow_polls.jsonl grows with the number of flows in the map and is
+expected well below the 1.16 GB of the first attempt.
 
 Writes only under --out. Side effects of the suite's own helpers, stated here because they reach
 outside --out: importing test_distributed_suite registers its cleanup (a pkill sweep of
@@ -71,6 +87,14 @@ FLOOD_OFFSET, SLOW_OFFSET, RUDY_OFFSET = 0, 4, 8
 MIN_WAVE_SECONDS = 15
 MIN_QUIET_SECONDS = 10
 
+# The HTTP flood: wrk with one thread, connections per flooding bot, and a pause after every
+# response (wrk's delay() hook) that bounds the rate whatever the server does.
+FLOOD_THREADS = 1
+FLOOD_CONNECTIONS = (6, 4)
+FLOOD_SCRIPT = "flood_delay.lua"
+DEFAULT_FLOOD_DELAY_MS = 5
+DEFAULT_TCPDUMP_BUFFER_KIB = 262144
+
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
@@ -92,6 +116,13 @@ def parse_args(argv=None):
     p.add_argument("--snaplen", type=int, default=160,
                    help="tcpdump snap length: the headers are enough, the sensor works on "
                         "the IP total length")
+    p.add_argument("--flood-delay-ms", type=int, default=DEFAULT_FLOOD_DELAY_MS,
+                   help="pause of every flood connection after a response, in ms: the flood cannot "
+                        "exceed %d * 1000 / this requests per second (default %d)"
+                        % (sum(FLOOD_CONNECTIONS), DEFAULT_FLOOD_DELAY_MS))
+    p.add_argument("--tcpdump-buffer-kib", type=int, default=DEFAULT_TCPDUMP_BUFFER_KIB,
+                   help="tcpdump capture buffer, tcpdump -B, in KiB (default %d)"
+                        % DEFAULT_TCPDUMP_BUFFER_KIB)
     p.add_argument("--min-free-gib", type=float, default=2.0,
                    help="stop cleanly when the free space under --out falls below this")
     p.add_argument("--tcpdump", default="tcpdump", help="the tcpdump executable")
@@ -111,6 +142,10 @@ def parse_args(argv=None):
         p.error("--legit-per-profile and --bots must be at least 1")
     if args.snaplen < 128:
         p.error("--snaplen must keep the longest Ethernet + IPv4 + TCP headers (at least 128)")
+    if args.flood_delay_ms < 1:
+        p.error("--flood-delay-ms must be at least 1")
+    if args.tcpdump_buffer_kib < 1:
+        p.error("--tcpdump-buffer-kib must be positive")
     if args.min_free_gib < 0:
         p.error("--min-free-gib cannot be negative")
     return args
@@ -155,8 +190,8 @@ def wave_actions(dur):
         return max(1, int(dur - off))
 
     return [
-        (FLOOD_OFFSET, "wrk", 1, 50, length(FLOOD_OFFSET)),    # HTTP flood, heavy
-        (FLOOD_OFFSET, "wrk", 2, 30, length(FLOOD_OFFSET)),    # HTTP flood, light
+        (FLOOD_OFFSET, "wrk", 1, FLOOD_CONNECTIONS[0], length(FLOOD_OFFSET)),   # HTTP flood
+        (FLOOD_OFFSET, "wrk", 2, FLOOD_CONNECTIONS[1], length(FLOOD_OFFSET)),
         (SLOW_OFFSET, "slowloris", 3, 8, length(SLOW_OFFSET)),
         (SLOW_OFFSET, "slowloris", 4, 30, length(SLOW_OFFSET)),
         (RUDY_OFFSET, "rudy", 5, 10, length(RUDY_OFFSET)),
@@ -209,11 +244,31 @@ def action_schedule(waves):
     return out
 
 
-def tcpdump_argv(exe, pcap_path, snaplen, nano):
+def flood_script(delay_ms):
+    """The wrk script of the flood: a pause of `delay_ms` after every response."""
+    return "function delay()\n  return %d\nend\n" % delay_ms
+
+
+def wrk_argv(connections, length, url, script_path):
+    """The flood command of one bot (run inside its namespace)."""
+    return ["wrk", "-t%d" % FLOOD_THREADS, "-c%d" % connections, "-d%ds" % length,
+            "-s", script_path, url]
+
+
+def flood_limits(delay_ms):
+    """Upper bounds of the flood: each connection sends one request per `delay_ms` at most."""
+    per_conn = 1000.0 / delay_ms
+    return {"threads": FLOOD_THREADS, "connections": list(FLOOD_CONNECTIONS),
+            "delay_ms": delay_ms, "max_requests_per_s_per_connection": per_conn,
+            "max_requests_per_s": per_conn * sum(FLOOD_CONNECTIONS)}
+
+
+def tcpdump_argv(exe, pcap_path, snaplen, nano, buffer_kib=DEFAULT_TCPDUMP_BUFFER_KIB):
     """Ingress-only capture of TCP on the server interface, inside the server namespace.
-    -Z root keeps the output file writable by the process that opened it."""
+    -Z root keeps the output file writable by the process that opened it; -B is the capture
+    buffer in KiB."""
     return (["ip", "netns", "exec", SERVER_NS, exe, "-i", SRV_VETH, "-Q", "in", "-Z", "root",
-             "-s", str(snaplen), "-B", "16384"] + (["--nano"] if nano else []) +
+             "-s", str(snaplen), "-B", str(buffer_kib)] + (["--nano"] if nano else []) +
             ["-w", pcap_path, "tcp"])
 
 
@@ -261,7 +316,9 @@ def build_plan(args, nano=None):
         "timestamp_precision": {None: "unknown until tcpdump is queried", True: "nano",
                                 False: "micro"}[nano],
         "tcpdump": tcpdump_argv(args.tcpdump, os.path.join(args.out, PCAP_FILE), args.snaplen,
-                                bool(nano)),
+                                bool(nano), args.tcpdump_buffer_kib),
+        "tcpdump_buffer_kib": args.tcpdump_buffer_kib,
+        "flood": flood_limits(args.flood_delay_ms),
         "waves": [{"start_s": s, "duration_s": d,
                    "actions": [{"offset_s": o, "kind": k, "bot": b, "parameter": prm,
                                 "length_s": ln} for o, k, b, prm, ln in wave_actions(d)]}
@@ -357,7 +414,8 @@ class RealEnv:
 
     def start_capture(self):
         pcap = os.path.join(self.out, PCAP_FILE)
-        argv = tcpdump_argv(self.args.tcpdump, pcap, self.args.snaplen, self.nano)
+        argv = tcpdump_argv(self.args.tcpdump, pcap, self.args.snaplen, self.nano,
+                            self.args.tcpdump_buffer_kib)
         err_path = os.path.join(self.out, TCPDUMP_STDERR)
         with open(err_path, "wb") as err:
             self.tcpdump = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=err)
@@ -406,7 +464,10 @@ class RealEnv:
             return None
         ns = "bot_%d" % bot
         if kind == "wrk":
-            proc = S.run("wrk -t2 -c%d -d%ds %s" % (param, length, S.HTTP_URL), ns=ns, bg=True)
+            path = os.path.join(self.out, SCRIPTS_DIR, FLOOD_SCRIPT)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(flood_script(self.args.flood_delay_ms))
+            proc = S.run(wrk_argv(param, length, S.HTTP_URL, path), ns=ns, bg=True)
         else:
             path = os.path.join(self.out, SCRIPTS_DIR, "w%d_%s_%d.py" % (index, kind, param))
             with open(path, "w", encoding="utf-8") as fh:

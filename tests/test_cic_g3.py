@@ -700,12 +700,15 @@ class ArgsAndHelpersTest(unittest.TestCase):
         a = C.parse_args(["--out", "x"])
         self.assertEqual((a.seconds, a.poll_interval, a.min_free_gib, a.tcpdump), (600.0, 1.0, 2.0, "tcpdump"))
         self.assertEqual((a.legit_per_profile, a.bots, a.snaplen), (6, 6, 160))
+        self.assertEqual((a.flood_delay_ms, a.tcpdump_buffer_kib), (5, 262144))
 
     def test_bad_arguments_are_refused(self):
         for argv in ([], ["--out", "x", "--seconds", "0"], ["--out", "x", "--snaplen", "64"],
                      ["--out", "x", "--wave-seconds", "5"],
                      ["--out", "x", "--wave-seconds", "200", "--wave-period", "100"],
-                     ["--out", "x", "--bots", "0"], ["--out", "x", "--min-free-gib", "-1"]):
+                     ["--out", "x", "--bots", "0"], ["--out", "x", "--min-free-gib", "-1"],
+                     ["--out", "x", "--flood-delay-ms", "0"],
+                     ["--out", "x", "--tcpdump-buffer-kib", "0"]):
             with self.assertRaises(SystemExit), mock.patch("sys.stderr", io.StringIO()):
                 C.parse_args(argv)
 
@@ -722,10 +725,23 @@ class ArgsAndHelpersTest(unittest.TestCase):
     def test_a_wave_starts_a_flood_then_slow_attackers_with_matching_lengths(self):
         acts = C.wave_actions(100)
         self.assertEqual([(a[1], a[2], a[3]) for a in acts],
-                         [("wrk", 1, 50), ("wrk", 2, 30), ("slowloris", 3, 8), ("slowloris", 4, 30),
+                         [("wrk", 1, 6), ("wrk", 2, 4), ("slowloris", 3, 8), ("slowloris", 4, 30),
                           ("rudy", 5, 10), ("rudy", 6, 20)])
         for off, _k, _b, _p, length in acts:
             self.assertEqual(off + length, 100)
+
+    def test_the_flood_is_one_thread_with_few_paced_connections(self):
+        self.assertEqual((C.FLOOD_THREADS, C.FLOOD_CONNECTIONS), (1, (6, 4)))
+        self.assertEqual(C.wrk_argv(6, 100, "http://10.0.0.1/", "/o/scripts/f.lua"),
+                         ["wrk", "-t1", "-c6", "-d100s", "-s", "/o/scripts/f.lua", "http://10.0.0.1/"])
+        src = C.flood_script(5)
+        self.assertIn("function delay()", src)
+        self.assertIn("return 5", src)
+        lim = C.flood_limits(5)
+        self.assertEqual((lim["max_requests_per_s_per_connection"], lim["max_requests_per_s"]),
+                         (200.0, 2000.0))
+        # about a tenth of the first attempt's 219,000 packets/s at most, at 3 packets a request
+        self.assertLess(lim["max_requests_per_s"] * 3, 219000 / 10)
 
     def test_the_action_schedule_is_sorted_and_covers_every_wave(self):
         sched = C.action_schedule([(10.0, 100.0), (160.0, 100.0)])
@@ -753,6 +769,12 @@ class ArgsAndHelpersTest(unittest.TestCase):
         self.assertIn("--nano", argv)
         self.assertEqual(argv[-3:], ["-w", "/o/server.pcap", "tcp"])
         self.assertNotIn("--nano", C.tcpdump_argv("tcpdump", "/o/s.pcap", 160, False))
+
+    def test_the_tcpdump_buffer_is_256_mib_by_default_and_can_be_set(self):
+        self.assertEqual(C.tcpdump_argv("tcpdump", "/o/s.pcap", 160, True)[
+            C.tcpdump_argv("tcpdump", "/o/s.pcap", 160, True).index("-B") + 1], "262144")
+        argv = C.tcpdump_argv("tcpdump", "/o/s.pcap", 160, True, 1024)
+        self.assertEqual(argv[argv.index("-B") + 1], "1024")
 
     def test_tcpdump_summary_parsing(self):
         text = ("tcpdump: listening on veth_server, link-type EN10MB (Ethernet), snapshot length 160 bytes\n"
@@ -813,6 +835,14 @@ class ArgsAndHelpersTest(unittest.TestCase):
         self.assertIn("unknown", plan["timestamp_precision"])
         self.assertNotIn("--nano", plan["tcpdump"])
         self.assertEqual((plan["traffic_seconds"], plan["quiet_seconds"]), (580.0, 20.0))
+        self.assertEqual(plan["tcpdump_buffer_kib"], 262144)
+        self.assertEqual(plan["tcpdump"][plan["tcpdump"].index("-B") + 1], "262144")
+        self.assertEqual(plan["flood"]["connections"], [6, 4])
+        self.assertEqual(plan["flood"]["max_requests_per_s"], 2000.0)
+        plan = C.build_plan(C.parse_args(["--out", "/o", "--flood-delay-ms", "10",
+                                          "--tcpdump-buffer-kib", "65536"]))
+        self.assertEqual((plan["flood"]["delay_ms"], plan["flood"]["max_requests_per_s"]), (10, 1000.0))
+        self.assertEqual(plan["tcpdump"][plan["tcpdump"].index("-B") + 1], "65536")
 
     def test_plan_mode_asks_tcpdump_what_it_offers(self):
         for offers, word in ((True, "nano"), (False, "micro")):
@@ -834,6 +864,7 @@ class ArgsAndHelpersTest(unittest.TestCase):
         self.assertEqual(len(plan["waves"]), 4)
         self.assertEqual(plan["legit_clients"], 24)
         self.assertEqual(plan["traffic_seconds"], 580.0)
+        self.assertEqual(plan["flood"]["delay_ms"], 5)
         self.assertFalse(os.path.exists("/nonexistent/never_created"))
 
 
@@ -1086,6 +1117,31 @@ class RealEnvPartsTest(unittest.TestCase):
         with mock.patch("subprocess.Popen", return_value=Proc("tcpdump: no such device\n", 1)):
             with self.assertRaises(RuntimeError):
                 self.env.start_capture()
+
+    def test_the_flood_is_launched_with_one_thread_and_the_delay_script(self):
+        self.env.S = mock.Mock(HTTP_URL="http://10.0.0.1/")
+        self.env.bots = [("bot_1", "10.0.2.1")]
+        self.env.S.run.return_value = mock.Mock(pid=77)
+        os.makedirs(os.path.join(self.tmp, C.SCRIPTS_DIR))
+        launched = self.env.launch_action(0, (0, "wrk", 1, 6, 100))
+        (argv,), kw = self.env.S.run.call_args
+        script = os.path.join(self.tmp, C.SCRIPTS_DIR, C.FLOOD_SCRIPT)
+        self.assertEqual(argv, ["wrk", "-t1", "-c6", "-d100s", "-s", script, "http://10.0.0.1/"])
+        self.assertEqual((kw["ns"], kw["bg"]), ("bot_1", True))
+        with open(script, encoding="utf-8") as fh:
+            self.assertIn("return 5", fh.read())
+        self.assertEqual((launched["kind"], launched["parameter"], launched["pid"]), ("wrk", 6, 77))
+
+    def test_the_tcpdump_buffer_option_reaches_the_command_that_is_started(self):
+        env = C.RealEnv(C.parse_args(["--out", self.tmp, "--tcpdump-buffer-kib", "4096"]), self.tmp)
+        env.nano = True
+        with mock.patch.object(C.subprocess, "Popen") as popen, \
+                mock.patch.object(C.RealEnv, "_stderr_text", return_value="listening on x"):
+            popen.return_value = mock.Mock(pid=5, poll=mock.Mock(return_value=None))
+            env.start_capture()
+        argv = popen.call_args[0][0]
+        self.assertEqual(argv[argv.index("-B") + 1], "4096")
+        self.assertEqual(env.tcpdump_info["argv"], argv)
 
     def test_stop_traffic_signals_the_clients_and_terminates_the_attackers_without_waiting(self):
         import threading
