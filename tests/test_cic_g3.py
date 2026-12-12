@@ -1,0 +1,1196 @@
+"""The equivalence check of the offline extractor (ml/cic_g3_capture.py and ml/cic_g3_compare.py).
+
+The capture script is tested offline: its arguments, plan, pure helpers and the layout of its
+output with the root-only part replaced by a fake; nothing is started and no namespace is
+touched. The comparison is tested on synthetic captures built by a small independent model of
+the sensor: PASS, FAIL (counter, time, presence) and INVALID (drops, missing metadata, nothing
+to compare), with the exclusions near a read."""
+import ast
+import io
+import json
+import os
+import shutil
+import signal
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "ml"))
+import cic_pcap as P
+
+import cic_g3_capture as C
+import cic_g3_compare as K
+
+S = P.SECOND
+T0 = 1700000000 * S
+OFFSET = T0 - 5 * S                  # CLOCK_REALTIME minus CLOCK_MONOTONIC on the synthetic host
+TCPDUMP_LATENCY = 30000              # the pcap stamp is this much later than the sensor's
+SERVER = "10.0.0.1"
+
+
+# ----------------------------------------------------------------------------------------
+# a synthetic G3 capture: an independent model of the sensor, the packets, the reads
+# ----------------------------------------------------------------------------------------
+
+def sensor_state(packets, upto):
+    """Per flow, the counters the sensor would hold at real time `upto` (a plain restatement
+    of xdp_ddos_filter.c:130-157; packets are (sensor real ns, src, sport, dport, payload, win))."""
+    st = {}
+    for t, src, sp, dp, pay, win in sorted(packets):
+        if t >= upto:
+            break
+        k = (src, sp, dp)
+        if k not in st:
+            st[k] = {"first": t, "last": t, "gap": 0, "pk": 1, "pay": pay, "hdr": 20,
+                     "max": pay, "win": win}
+        else:
+            s = st[k]
+            s["gap"] = max(s["gap"], t - s["last"])
+            s["last"] = t
+            s["pk"] += 1
+            s["pay"] += pay
+            s["hdr"] += 20
+            s["max"] = max(s["max"], pay)
+    return st
+
+
+def base_packets():
+    pk = []
+    for k in range(1, 7):                       # flow A: bursts away from the reads at x.5 s
+        for off in (0.10, 0.20, 0.30):
+            pk.append((T0 + int((k + off) * S), "10.0.1.1", 40001, 80, 100 * k, 64240))
+    for k in (1, 3, 5):                         # flow B: one packet at x.7 s, every other second
+        pk.append((T0 + int((k + 0.7) * S), "10.0.1.2", 40002, 80, 10, 29200))
+    for k in (3, 4):                            # flow C: appears at poll 3
+        pk.append((T0 + int((k + 0.15) * S), "10.0.2.1", 50000, 443, 0, 1024))
+    return pk
+
+
+READS = [T0 + int((k + 0.5) * S) for k in range(1, 7)]
+
+
+def write_capture(d, packets=None, reads=READS, meta=None, tamper=None, drop_from_pcap=None,
+                  extra_rows=None, pcap_shift_ns=0, shift_fn=None):
+    packets = base_packets() if packets is None else packets
+    os.makedirs(d, exist_ok=True)
+    polls = os.path.join(d, K.POLLS_FILE)
+    with open(polls, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps({"kind": "header", "format_version": 1, "columns": list(C.FLOW_COLUMNS)})
+                 + "\n")
+        for j, r in enumerate(reads):
+            rows = []
+            for (src, sp, dp), s in sensor_state(packets, r).items():
+                rows.append([src, SERVER, sp, dp, 6, s["first"] - OFFSET, s["last"] - OFFSET,
+                             s["gap"], s["pk"], s["pay"], s["hdr"], s["max"], s["win"]])
+            rows += (extra_rows or [])
+            if tamper:
+                tamper(j, rows)
+            fh.write(json.dumps({"kind": "poll", "poll": j, "mono_before_ns": r - OFFSET,
+                                 "real_before_ns": r, "mono_after_ns": r + 3000000 - OFFSET,
+                                 "real_after_ns": r + 3000000, "n_flows": len(rows),
+                                 "flows": rows}) + "\n")
+    recs = []
+    for i, (t, src, sp, dp, pay, win) in enumerate(sorted(packets)):
+        if drop_from_pcap and drop_from_pcap(i, t, src, sp):
+            continue
+        ip = P.ipv4_tcp(src, SERVER, sp, dp, payload=pay, win=win, carry=False)
+        shift = pcap_shift_ns + (shift_fn(src, sp) if shift_fn else 0)
+        recs.append((t + TCPDUMP_LATENCY + shift, P.frame(ip)))
+    with open(os.path.join(d, K.PCAP_FILE), "wb") as fh:
+        fh.write(P.pcap_bytes(recs, nano=True))
+    m = {"status": "complete",
+         "tcpdump": {"returncode": 0, "nano": True,
+                     "summary": {"captured": len(recs), "received_by_filter": len(recs),
+                                 "dropped_by_kernel": 0, "dropped_by_interface": None}}}
+    if meta is not None:
+        m = meta(m)
+    if m is not None:
+        with open(os.path.join(d, K.META_FILE), "w", encoding="utf-8") as fh:
+            json.dump(m, fh)
+    return d
+
+
+class CompareTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        # the synthetic captures are small: the coverage floor has its own tests
+        for name, value in (("MIN_PAIRS", 1), ("MIN_FLOWS", 1)):
+            patcher = mock.patch.object(K, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def cap(self, **kw):
+        return write_capture(os.path.join(self.tmp, "cap"), **kw)
+
+    def test_pass_on_a_faithful_capture(self):
+        v = K.run(self.cap())
+        self.assertEqual(v["verdict"], "PASS", v)
+        self.assertEqual(v["mismatch_total"], 0)
+        c = v["counts"]
+        self.assertEqual(c["polls"], 6)
+        self.assertGreater(c["compared"], 8)
+        self.assertEqual(c["compared"] + c["excluded"], c["pairs_union"])
+        self.assertEqual(v["extractor"]["skipped"]["non_ipv4"], 0)
+        self.assertLess(max(v["max_abs_time_difference_ns"].values()), 1e6)
+        self.assertEqual(len(v["inputs"]["pcap_sha256"]), 64)
+
+    def test_main_prints_the_verdict_and_exits_zero_on_pass(self):
+        d = self.cap()
+        vf = os.path.join(self.tmp, "v.json")
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            rc = K.main(["--capture-dir", d, "--verdict", vf])
+        self.assertEqual(rc, 0)
+        with open(vf, encoding="utf-8") as fh:
+            self.assertEqual(json.loads(out.getvalue()), json.load(fh))
+        self.assertEqual(json.loads(out.getvalue())["verdict"], "PASS")
+
+    def test_fail_on_a_wrong_integer_counter(self):
+        def tamper(j, rows):
+            if j == 3:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[9] += 1                       # one payload byte too many
+        d = self.cap(tamper=tamper)
+        v = K.run(d)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["mismatches_by_field"], {"fwd_payload_bytes": 1})
+        self.assertEqual(v["first_mismatches"][0]["flow"], "10.0.1.1:40001->10.0.0.1:80")
+        self.assertEqual(v["first_mismatches"][0]["poll"], 3)
+        with mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(K.main(["--capture-dir", d]), 1)
+
+    def test_every_integer_field_is_checked(self):
+        for col, field in ((8, "fwd_packets"), (10, "fwd_hdr_bytes"), (11, "fwd_pkt_len_max"),
+                           (12, "init_win")):
+            def tamper(j, rows, col=col):
+                if j == 2:
+                    for r in rows:
+                        if r[2] == 40001:
+                            r[col] += 1
+            v = K.run(self.cap(tamper=tamper))
+            self.assertEqual(v["verdict"], "FAIL", field)
+            self.assertIn(field, v["mismatches_by_field"])
+
+    def test_time_fields_within_one_millisecond_pass_and_beyond_fail(self):
+        v = K.run(self.cap(pcap_shift_ns=900000))
+        self.assertEqual(v["verdict"], "PASS", v["first_mismatches"])
+        v = K.run(self.cap(pcap_shift_ns=1500000))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("first_seen_ns", v["mismatches_by_field"])
+        self.assertIn("last_seen_ns", v["mismatches_by_field"])
+        self.assertNotIn("iat_max_ns", v["mismatches_by_field"])      # a constant shift cancels
+
+    def test_a_wrong_largest_gap_is_a_time_mismatch(self):
+        def tamper(j, rows):
+            if j == 4:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[7] += 5000000
+        v = K.run(self.cap(tamper=tamper))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("iat_max_ns", v["mismatches_by_field"])
+
+    def test_a_packet_missing_from_the_pcap_is_a_count_mismatch(self):
+        v = K.run(self.cap(drop_from_pcap=lambda i, t, src, sp: sp == 40001 and t == T0 + int(3.2 * S)))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("fwd_packets", v["mismatches_by_field"])
+        self.assertIn("fwd_payload_bytes", v["mismatches_by_field"])
+
+    def test_a_flow_only_in_the_map_or_only_in_the_pcap_is_a_presence_mismatch(self):
+        extra = [["10.0.9.9", SERVER, 1111, 80, 6, 1, 2, 0, 3, 0, 60, 0, 100]]
+        v = K.run(self.cap(extra_rows=extra))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["mismatches_by_field"]["presence"], 1)       # it grows once, at poll 0
+        self.assertEqual(v["first_mismatches"][0]["map"], "yes")
+        self.assertEqual(v["first_mismatches"][0]["pcap"], "no")
+        d = os.path.join(self.tmp, "cap2")
+        write_capture(d, tamper=lambda j, rows: rows.clear() if j == 5 else None)
+        v = K.run(d)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["first_mismatches"][0]["map"], "no")
+
+    def test_a_packet_within_50_ms_of_the_read_is_excluded_not_compared(self):
+        # a flow-A packet 20 ms before read 2 is in the pcap but, as a race, not in the map
+        t = READS[1] - 20000000
+        packets = base_packets() + [(t, "10.0.1.1", 40001, 80, 7, 64240)]
+        d = os.path.join(self.tmp, "cap")
+        write_capture(d, packets=packets)
+        # make the map ignore the extra packet at that read (it had not been counted yet)
+        base = {j: sensor_state(base_packets(), r) for j, r in enumerate(READS)}
+
+        def tamper(j, rows):
+            if j == 1:
+                rows[:] = []
+                for (src, sp, dp), s in base[1].items():
+                    rows.append([src, SERVER, sp, dp, 6, s["first"] - OFFSET, s["last"] - OFFSET,
+                                 s["gap"], s["pk"], s["pay"], s["hdr"], s["max"], s["win"]])
+        write_capture(d, packets=packets, tamper=tamper)
+        v = K.run(d)
+        self.assertEqual(v["verdict"], "PASS", v["first_mismatches"])
+        self.assertGreaterEqual(v["counts"]["excluded_near"], 1)
+
+    def test_the_same_race_outside_the_guard_fails(self):
+        t = READS[1] - 120000000                                    # 120 ms before the read
+        packets = base_packets() + [(t, "10.0.1.1", 40001, 80, 7, 64240)]
+        base = {j: sensor_state(base_packets(), r) for j, r in enumerate(READS)}
+
+        def tamper(j, rows):
+            if j == 1:
+                rows[:] = [[src, SERVER, sp, dp, 6, s["first"] - OFFSET, s["last"] - OFFSET, s["gap"],
+                            s["pk"], s["pay"], s["hdr"], s["max"], s["win"]]
+                           for (src, sp, dp), s in base[1].items()]
+        v = K.run(write_capture(os.path.join(self.tmp, "cap"), packets=packets, tamper=tamper))
+        self.assertEqual(v["verdict"], "FAIL")
+
+    def test_a_boundary_packet_reported_one_poll_later_is_a_carry_over_not_a_mismatch(self):
+        # flow D has one packet 0.5 ms before read 3. The map counted it at read 3; the capture
+        # stamps it 0.93 ms later (inside the 1 ms tolerance), after the read, so the extractor
+        # first reports it at read 4.
+        t = READS[2] - 500000
+        packets = base_packets() + [(t, "10.0.3.3", 41000, 80, 5, 1)]
+        d = os.path.join(self.tmp, "cap")
+
+        def shift(src, sp):
+            return 900000 if sp == 41000 else 0
+        write_capture(d, packets=packets, shift_fn=shift)
+        v = K.run(d)
+        self.assertEqual(v["verdict"], "PASS", v["first_mismatches"])
+        self.assertEqual(v["counts"]["excluded_near"], 1)         # read 3: map yes, pcap no
+        self.assertEqual(v["counts"]["excluded_carryover"], 1)    # read 4: pcap yes, map no
+
+    def test_udp_and_other_non_tcp_rows_are_ignored(self):
+        extra = [["10.0.1.50", SERVER, 5353, 53, 17, 1, 2, 0, 9, 9, 8, 9, 0]]
+        v = K.run(self.cap(extra_rows=extra))
+        self.assertEqual(v["verdict"], "PASS")
+        self.assertEqual(v["counts"]["non_tcp_rows_ignored"], 6)
+
+    def test_ipv6_tcp_in_the_pcap_is_skipped_by_the_extractor(self):
+        d = self.cap()
+        with open(os.path.join(d, K.PCAP_FILE), "ab") as fh:        # append a record: IPv6 frame
+            fr = P.frame(b"\x60" + b"\x00" * 60, ethertype=0x86DD)
+            fh.write(struct.pack("<IIII", 1700000007, 0, len(fr), len(fr)) + fr)
+        v = K.run(d)
+        self.assertEqual(v["verdict"], "PASS")
+        self.assertEqual(v["extractor"]["skipped"]["non_ipv4"], 1)
+
+    # ---- INVALID --------------------------------------------------------------------------
+
+    def invalid(self, **kw):
+        d = self.cap(**kw)
+        with mock.patch("sys.stdout", io.StringIO()):
+            rc = K.main(["--capture-dir", d])
+        v = K.run(d)
+        self.assertEqual((v["verdict"], rc), ("INVALID", 2), v)
+        return v
+
+    def test_a_nonzero_kernel_drop_count_is_invalid(self):
+        def meta(m):
+            m["tcpdump"]["summary"]["dropped_by_kernel"] = 3
+            return m
+        v = self.invalid(meta=meta)
+        self.assertIn("dropped by kernel", v["reason"])
+        self.assertNotIn("counts", v)                       # nothing was compared
+
+    def test_a_nonzero_interface_drop_count_is_invalid(self):
+        def meta(m):
+            m["tcpdump"]["summary"]["dropped_by_interface"] = 1
+            return m
+        self.invalid(meta=meta)
+
+    def test_a_missing_drop_count_or_exit_code_or_metadata_is_invalid(self):
+        def no_count(m):
+            m["tcpdump"]["summary"]["dropped_by_kernel"] = None
+            return m
+
+        def no_summary(m):
+            m["tcpdump"].pop("summary")
+            return m
+
+        def bad_exit(m):
+            m["tcpdump"]["returncode"] = 1
+            return m
+
+        def failed(m):
+            m["status"] = "error"
+            return m
+        for f in (no_count, no_summary, bad_exit, failed, lambda m: None):
+            self.invalid(meta=f)
+
+    def test_nothing_to_compare_is_invalid(self):
+        d = self.cap(packets=[(T0 + int(1.5 * S) - 1000, "10.0.1.1", 1, 80, 0, 1)])
+        v = K.run(d)                                        # the one packet sits on read 1
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertIn("no (flow, poll) pair", v["reason"])
+
+    def test_unreadable_inputs_are_invalid(self):
+        d = self.cap()
+        with open(os.path.join(d, K.POLLS_FILE), "a", encoding="utf-8") as fh:
+            fh.write("not json\n")
+        self.assertEqual(K.run(d)["verdict"], "INVALID")
+        d2 = os.path.join(self.tmp, "empty")
+        os.makedirs(d2)
+        self.assertEqual(K.run(d2)["verdict"], "INVALID")
+        d3 = self.cap()
+        with open(os.path.join(d3, K.PCAP_FILE), "wb") as fh:
+            fh.write(b"\x00" * 30)
+        self.assertEqual(K.run(d3)["verdict"], "INVALID")
+
+    def test_the_header_columns_are_checked(self):
+        d = self.cap()
+        path = os.path.join(d, K.POLLS_FILE)
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+        hdr = json.loads(lines[0])
+        hdr["columns"] = hdr["columns"][::-1]
+        lines[0] = json.dumps(hdr)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+        self.assertEqual(K.run(d)["verdict"], "INVALID")
+
+    def test_the_grew_rule_on_the_map_side_is_independent_of_the_extractor(self):
+        d = self.cap()
+        grown = K.load_polls(os.path.join(d, K.POLLS_FILE)).grown
+        # flow B gets a packet at x.7 for x = 1, 3, 5: the map grows it at reads 2, 4 and 6 only
+        b = (P.ip4("10.0.1.2"), P.ip4(SERVER), 40002, 80, 6)
+        self.assertEqual([j for j, g in enumerate(grown) if b in g], [1, 3, 5])
+
+
+def many_flows_packets(n_flows=120, n_reads=12):
+    """n_flows flows, each with one packet every second at x.1 s: every flow grows at every read."""
+    pk = []
+    for f in range(n_flows):
+        for k in range(1, n_reads + 1):
+            pk.append((T0 + int((k + 0.1) * S) + f * 1000, "10.0.1.%d" % (1 + f % 200),
+                       40000 + f, 80, 10 + f, 64240))
+    return pk
+
+
+class CompareChecksTest(unittest.TestCase):
+    """Malformed records, the Packets/s rule, coverage and the end state."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.d = os.path.join(self.tmp, "cap")
+
+    def small(self, **kw):
+        """A capture of the small synthetic kind, run with the coverage floor lowered."""
+        write_capture(self.d, **kw)
+        return K.run(self.d, min_pairs=1, min_flows=1)
+
+    def rewrite(self, fn):
+        path = os.path.join(self.d, K.POLLS_FILE)
+        with open(path, encoding="utf-8") as fh:
+            lines = [json.loads(line) for line in fh]
+        fn(lines)
+        with open(path, "w", encoding="utf-8") as fh:
+            for rec in lines:
+                fh.write(json.dumps(rec) + "\n")
+
+    # ---- malformed records are INVALID, never FAIL ------------------------------------------
+
+    def test_malformed_records_are_invalid_and_exit_two(self):
+        def drop_flows(lines):
+            del lines[3]["flows"]                                  # KeyError
+
+        def short_row(lines):
+            lines[3]["flows"][0] = lines[3]["flows"][0][:5]        # wrong width
+
+        def null_counter(lines):
+            lines[3]["flows"][0][8] = None                         # TypeError in the grew test
+
+        def bad_address(lines):
+            lines[3]["flows"][0][0] = 5                            # TypeError in inet_aton
+
+        def string_counter(lines):
+            lines[3]["flows"][0][8] = "7"                          # TypeError
+
+        def flows_not_a_list(lines):
+            lines[3]["flows"] = 5                                  # TypeError
+
+        def record_is_a_list(lines):
+            lines[3] = [1, 2]                                      # AttributeError
+
+        def stamp_missing(lines):
+            del lines[2]["real_before_ns"]                         # KeyError
+
+        def stamp_not_int(lines):
+            lines[2]["real_before_ns"] = "x"
+
+        def flows_row_not_a_list(lines):
+            lines[3]["flows"][0] = 7                               # TypeError on len()
+
+        for fn in (drop_flows, short_row, null_counter, bad_address, string_counter,
+                   flows_not_a_list, record_is_a_list, stamp_missing, stamp_not_int,
+                   flows_row_not_a_list):
+            write_capture(self.d)
+            self.rewrite(fn)
+            v = K.run(self.d, min_pairs=1, min_flows=1)
+            self.assertEqual(v["verdict"], "INVALID", fn.__name__)
+            self.assertTrue(v["reason"], fn.__name__)
+            with mock.patch("sys.stdout", io.StringIO()):
+                self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1",
+                                         "--min-flows", "1"]), 2, fn.__name__)
+
+    def test_load_polls_raises_invalid_for_a_malformed_record(self):
+        write_capture(self.d)
+        self.rewrite(lambda lines: lines[2].pop("flows"))
+        with self.assertRaises(K.Invalid):
+            K.load_polls(os.path.join(self.d, K.POLLS_FILE))
+
+    def test_malformed_metadata_is_invalid(self):
+        write_capture(self.d)
+        with open(os.path.join(self.d, K.META_FILE), "w", encoding="utf-8") as fh:
+            json.dump([1, 2], fh)
+        self.assertEqual(K.run(self.d, min_pairs=1, min_flows=1)["verdict"], "INVALID")
+        with open(os.path.join(self.d, K.META_FILE), "w", encoding="utf-8") as fh:
+            json.dump({"status": "complete", "tcpdump": 5}, fh)
+        self.assertEqual(K.run(self.d, min_pairs=1, min_flows=1)["verdict"], "INVALID")
+
+    # ---- the accepted statuses are stated in the verdict ------------------------------------
+
+    def test_the_verdict_states_which_capture_statuses_are_accepted(self):
+        v = self.small()
+        self.assertEqual(v["parameters"]["accepted_capture_statuses"],
+                         ["complete", "stopped_free_space", "teardown_error"])
+        for status in ("teardown_error", "stopped_free_space"):
+            def meta(m, status=status):
+                m["status"] = status
+                return m
+            write_capture(self.d, meta=meta)
+            v = K.run(self.d, min_pairs=1, min_flows=1)
+            self.assertEqual((v["verdict"], v["capture_status"]), ("PASS", status))
+        def failed(m):
+            m["status"] = "stopped"
+            return m
+        write_capture(self.d, meta=failed)
+        self.assertEqual(K.run(self.d, min_pairs=1, min_flows=1)["verdict"], "INVALID")
+
+    # ---- Fwd Packets/s ----------------------------------------------------------------------
+
+    def test_the_rate_rule_on_its_cases(self):
+        tol = 1e6
+        rate = lambda pk, d: pk / (d / 1e9) if d > 0 else 0.0              # noqa: E731
+        agrees = lambda pk, da, db, ra=None, rb=None: K.rate_agrees(     # noqa: E731
+            pk, da, db, tol, rate(pk, da) if ra is None else ra, rate(pk, db) if rb is None else rb)
+        self.assertTrue(agrees(10, 5e6, 5e6))
+        self.assertTrue(agrees(10, 5e6, 5.9e6))                           # durations within 1 ms
+        self.assertTrue(agrees(10, 5e6, 4.1e6))
+        self.assertTrue(agrees(10, 0, 0))                                 # both 0, as deployed
+        self.assertTrue(agrees(10, 0, 0.9e6))                             # zero against < 1 ms
+        self.assertTrue(agrees(10, 0.9e6, 0))
+        self.assertTrue(agrees(2, 3e9, 3e9 + 1e6))
+        self.assertFalse(agrees(10, 5e6, 5e6, rb=1000.0))                 # 3x too slow
+        self.assertFalse(agrees(10, 5e6, 5e6, rb=rate(10, 5e6) * 1.5))
+        self.assertFalse(agrees(10, 5e6, 5e6, ra=0.0))                    # 0 needs a duration <= 1 ms
+        self.assertFalse(agrees(10, 3e6, 3e6, rb=0.0))
+        self.assertFalse(agrees(10, 5e6, 5e6, rb=rate(10, 7e6)))              # a 7 ms rate
+
+    def test_compare_pair_recomputes_the_rate_from_duration_and_count(self):
+        a = X_raw(first=1000, last=6001000, iat=5000000, pk=10)
+        b = X_raw(first=1000 + 77, last=6001000 + 77 + 800000, iat=5000000, pk=10)   # +0.8 ms
+        bad, _d = K.compare_pair(a, b, 77, 1e6)
+        self.assertEqual(bad, [])
+        # the rate is compared only when the packet counts and durations agree: otherwise the
+        # integer or the duration field carries the mismatch
+        c = b._replace(last_seen_ns=b.last_seen_ns + 5000000)
+        bad, _d = K.compare_pair(a, c, 77, 1e6)
+        self.assertNotIn(K.RATE_FIELD, [f for f, _a, _b in bad])
+        self.assertIn("duration_ns", [f for f, _a, _b in bad])
+        d = b._replace(fwd_packets=11)
+        bad, _d = K.compare_pair(a, d, 77, 1e6)
+        self.assertEqual([f for f, _a, _b in bad if f in ("fwd_packets", K.RATE_FIELD)],
+                         ["fwd_packets"])
+
+    def test_a_rate_mismatch_is_a_fail(self):
+        write_capture(self.d)
+        with mock.patch.object(K, "rate_agrees", return_value=False):
+            v = K.run(self.d, min_pairs=1, min_flows=1)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn(K.RATE_FIELD, v["mismatches_by_field"])
+        self.assertEqual(v["parameters"]["rate_field"], "fwd_packets_per_s")
+
+    def test_the_rate_is_checked_on_faithful_captures(self):
+        write_capture(self.d)
+        with mock.patch.object(K, "rate_agrees", wraps=K.rate_agrees) as spy:
+            v = K.run(self.d, min_pairs=1, min_flows=1)
+        self.assertEqual(v["verdict"], "PASS")
+        self.assertGreater(spy.call_count, 8)
+
+    # ---- coverage ---------------------------------------------------------------------------
+
+    def test_too_little_coverage_is_a_fail_with_the_reason_coverage(self):
+        write_capture(self.d)                                   # a faithful capture, but small
+        v = K.run(self.d)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["failed_checks"], ["coverage"])
+        self.assertTrue(v["reason"].startswith("coverage"))
+        self.assertEqual(v["mismatch_total"], 0)
+        with mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(K.main(["--capture-dir", self.d]), 1)
+
+    def test_the_floor_is_1000_pairs_from_100_flows(self):
+        self.assertEqual((K.MIN_PAIRS, K.MIN_FLOWS), (1000, 100))
+        write_capture(self.d, packets=many_flows_packets(120, 12), reads=[T0 + int((k + 0.5) * S)
+                                                                          for k in range(1, 13)])
+        v = K.run(self.d)
+        self.assertEqual(v["verdict"], "PASS", (v["reason"], v["counts"]))
+        self.assertGreaterEqual(v["counts"]["compared"], 1000)
+        self.assertGreaterEqual(v["counts"]["compared_flows"], 100)
+
+    def test_each_half_of_the_floor_is_enforced_on_its_own(self):
+        write_capture(self.d)
+        v0 = K.run(self.d, min_pairs=1, min_flows=1)
+        n, f = v0["counts"]["compared"], v0["counts"]["compared_flows"]
+        self.assertEqual(K.run(self.d, min_pairs=n, min_flows=f)["verdict"], "PASS")
+        v = K.run(self.d, min_pairs=n + 1, min_flows=f)
+        self.assertEqual((v["verdict"], v["failed_checks"]), ("FAIL", ["coverage"]))
+        v = K.run(self.d, min_pairs=n, min_flows=f + 1)
+        self.assertEqual((v["verdict"], v["failed_checks"]), ("FAIL", ["coverage"]))
+
+    def test_nothing_compared_stays_invalid_not_a_coverage_fail(self):
+        write_capture(self.d, packets=[(T0 + int(1.5 * S) - 1000, "10.0.1.1", 1, 80, 0, 1)])
+        self.assertEqual(K.run(self.d)["verdict"], "INVALID")
+
+    # ---- the end state ----------------------------------------------------------------------
+
+    def tamper_flow_b_at_the_last_read(self, col, delta):
+        # flow C has its last packet at read 4 and does not grow at the last read, so only the
+        # end state looks at it
+        def tamper(j, rows):
+            if j == len(READS) - 1:
+                for r in rows:
+                    if r[2] == 50000:
+                        r[col] += delta
+        return tamper
+
+    def test_the_end_state_compares_every_flow_of_the_map_not_only_those_that_grew(self):
+        v = self.small(tamper=self.tamper_flow_b_at_the_last_read(9, 1))
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["failed_checks"], ["end_state"])
+        self.assertEqual(v["mismatch_total"], 0)                  # the per-poll check never saw it
+        e = v["end_state"]
+        self.assertEqual(e["mismatches_by_field"], {"fwd_payload_bytes": 1})
+        self.assertEqual(e["first_mismatches"][0]["flow"], "10.0.2.1:50000->10.0.0.1:443")
+        self.assertEqual((e["flows_map"], e["flows_pcap"]), (3, 3))
+
+    def test_the_end_state_checks_each_integer_field_and_the_times(self):
+        for col, field in ((10, "fwd_hdr_bytes"), (11, "fwd_pkt_len_max"), (12, "init_win"),
+                           (8, "fwd_packets")):
+            v = self.small(tamper=self.tamper_flow_b_at_the_last_read(col, 1))
+            self.assertIn("end_state", v["failed_checks"], field)
+            self.assertIn(field, v["end_state"]["mismatches_by_field"], field)
+        v = self.small(tamper=self.tamper_flow_b_at_the_last_read(6, 2000000))   # last seen +2 ms
+        self.assertEqual(v["end_state"]["mismatches_by_field"].keys() & {"last_seen_ns", "duration_ns"},
+                         {"last_seen_ns", "duration_ns"})
+        v = self.small(tamper=self.tamper_flow_b_at_the_last_read(6, 900000))    # +0.9 ms passes
+        self.assertEqual(v["verdict"], "PASS", v["end_state"])
+
+    def test_a_flow_on_one_side_only_at_the_end_is_an_end_state_mismatch(self):
+        v = self.small(tamper=lambda j, rows: rows.clear() if j == len(READS) - 1 else None)
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["end_state"]["mismatches_by_field"], {"presence": 3})
+        extra = [["10.0.9.9", SERVER, 1111, 80, 6, 1, 2, 0, 3, 0, 60, 0, 100]]
+
+        def only_in_the_map(j, rows):
+            if j == len(READS) - 1:
+                rows.extend(extra)
+        v = self.small(tamper=only_in_the_map)
+        self.assertEqual(v["end_state"]["mismatches_by_field"], {"presence": 1})
+
+    def test_a_faithful_capture_has_a_clean_end_state(self):
+        v = self.small()
+        self.assertEqual(v["verdict"], "PASS")
+        self.assertEqual(v["end_state"]["mismatch_total"], 0)
+        self.assertEqual(v["end_state"]["compared"], 3)
+
+    def test_the_extractor_in_the_comparison_has_the_idle_eviction_off(self):
+        # a flow idle for more than 60 s at the end: with the eviction on the extractor would
+        # re-snapshot it; the comparison must not depend on that
+        reads = [T0 + int((k + 0.5) * S) for k in (1, 30, 70, 80)]
+        pk = [(T0 + int(1.2 * S), "10.0.1.1", 40001, 80, 5, 1),
+              (T0 + int(79.9 * S), "10.0.1.2", 40002, 80, 5, 1)]
+        write_capture(self.d, packets=pk, reads=reads)
+        v = K.run(self.d, min_pairs=1, min_flows=1)
+        self.assertEqual(v["verdict"], "PASS", v["first_mismatches"])
+        self.assertIn("off", v["parameters"]["extractor_idle_eviction"])
+
+
+def X_raw(first, last, iat, pk, pay=100, hdr=200, mx=50, win=64240):
+    import cic_extract as X
+    return X.Raw(first, last, iat, pk, pay, hdr, mx, win)
+
+
+# ----------------------------------------------------------------------------------------
+# the capture script (offline)
+# ----------------------------------------------------------------------------------------
+
+class FakeEnv:
+    """Stands in for RealEnv: no root, no namespace, no tcpdump."""
+
+    def __init__(self, args=None, out=None, fail_setup=False, interrupt_at=None, teardown_errors=()):
+        self.calls = []
+        self.fail_setup = fail_setup
+        self.interrupt_at = interrupt_at
+        self.reads = 0
+        self.errors = list(teardown_errors)
+        self.out = out
+
+    def setup(self):
+        self.calls.append("setup")
+        if self.fail_setup:
+            raise RuntimeError("no root")
+
+    def start_capture(self):
+        self.calls.append("start_capture")
+        if self.out:
+            with open(os.path.join(self.out, C.PCAP_FILE), "wb") as fh:
+                fh.write(b"pcap")
+
+    def start_traffic(self):
+        self.calls.append("start_traffic")
+
+    def stop_traffic(self):
+        self.calls.append(("stop_traffic", self.reads))
+
+    def launch_action(self, idx, action):
+        self.calls.append(("launch", idx, action[1], action[2], self.reads))
+        return {"kind": action[1], "bot": action[2], "real_ns": 1}
+
+    def read_flows(self):
+        if self.interrupt_at is not None and self.reads == self.interrupt_at:
+            raise KeyboardInterrupt()
+        self.reads += 1
+        n = 1000 * self.reads
+        return ({"mono_before_ns": n, "real_before_ns": n + 7, "mono_after_ns": n + 10,
+                 "real_after_ns": n + 17},
+                [["10.0.1.1", SERVER, 40000 + self.reads, 80, 6, 1, 2, 0, 1, 0, 20, 0, 5]])
+
+    def teardown(self):
+        self.calls.append("teardown")
+        return {"returncode": 0, "summary": {"dropped_by_kernel": 0}}, list(self.errors)
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
+        self.slept = []
+
+    def __call__(self):
+        return self.now
+
+    def sleep(self, s):
+        self.slept.append(s)
+        self.now += s
+
+
+class ArgsAndHelpersTest(unittest.TestCase):
+    def test_defaults(self):
+        a = C.parse_args(["--out", "x"])
+        self.assertEqual((a.seconds, a.poll_interval, a.min_free_gib, a.tcpdump), (600.0, 1.0, 2.0, "tcpdump"))
+        self.assertEqual((a.legit_per_profile, a.bots, a.snaplen), (6, 6, 160))
+
+    def test_bad_arguments_are_refused(self):
+        for argv in ([], ["--out", "x", "--seconds", "0"], ["--out", "x", "--snaplen", "64"],
+                     ["--out", "x", "--wave-seconds", "5"],
+                     ["--out", "x", "--wave-seconds", "200", "--wave-period", "100"],
+                     ["--out", "x", "--bots", "0"], ["--out", "x", "--min-free-gib", "-1"]):
+            with self.assertRaises(SystemExit), mock.patch("sys.stderr", io.StringIO()):
+                C.parse_args(argv)
+
+    def test_wave_schedule_for_the_default_run(self):
+        self.assertEqual(C.wave_schedule(600, 10, 100, 150),
+                         [(10.0, 100.0), (160.0, 100.0), (310.0, 100.0), (460.0, 100.0)])
+
+    def test_the_last_wave_is_cut_and_a_stub_is_dropped(self):
+        self.assertEqual(C.wave_schedule(130, 10, 100, 150), [(10.0, 100.0)])
+        self.assertEqual(C.wave_schedule(180, 10, 100, 150), [(10.0, 100.0), (160.0, 20.0)])
+        self.assertEqual(C.wave_schedule(165, 10, 100, 150), [(10.0, 100.0)])
+        self.assertEqual(C.wave_schedule(5, 10, 100, 150), [])
+
+    def test_a_wave_starts_a_flood_then_slow_attackers_with_matching_lengths(self):
+        acts = C.wave_actions(100)
+        self.assertEqual([(a[1], a[2], a[3]) for a in acts],
+                         [("wrk", 1, 50), ("wrk", 2, 30), ("slowloris", 3, 8), ("slowloris", 4, 30),
+                          ("rudy", 5, 10), ("rudy", 6, 20)])
+        for off, _k, _b, _p, length in acts:
+            self.assertEqual(off + length, 100)
+
+    def test_the_action_schedule_is_sorted_and_covers_every_wave(self):
+        sched = C.action_schedule([(10.0, 100.0), (160.0, 100.0)])
+        self.assertEqual(len(sched), 12)
+        self.assertEqual([s[0] for s in sched], sorted(s[0] for s in sched))
+        self.assertEqual(sched[0][:2], (10.0, 0))
+        self.assertEqual(sched[-1][0], 168.0)
+
+    def test_attacker_scripts_compile_and_carry_their_parameters(self):
+        for body in (False, True):
+            src = C.slow_script("10.0.0.1", 12, 77, body=body)
+            ast.parse(src)
+            self.assertIn('TARGET="10.0.0.1"', src)
+            self.assertIn("N=12;", src)
+            self.assertIn("DUR=77;", src)
+            self.assertEqual("POST /?r=" in src, body)
+            self.assertEqual("Content-Length: 1000000" in src, body)
+
+    def test_tcpdump_command_is_ingress_only_in_the_server_namespace(self):
+        argv = C.tcpdump_argv("tcpdump", "/o/server.pcap", 160, True)
+        self.assertEqual(argv[:5], ["ip", "netns", "exec", "server_ns", "tcpdump"])
+        self.assertEqual(argv[argv.index("-i") + 1], "veth_server")
+        self.assertEqual(argv[argv.index("-Q") + 1], "in")
+        self.assertEqual(argv[argv.index("-Z") + 1], "root")
+        self.assertIn("--nano", argv)
+        self.assertEqual(argv[-3:], ["-w", "/o/server.pcap", "tcp"])
+        self.assertNotIn("--nano", C.tcpdump_argv("tcpdump", "/o/s.pcap", 160, False))
+
+    def test_tcpdump_summary_parsing(self):
+        text = ("tcpdump: listening on veth_server, link-type EN10MB (Ethernet), snapshot length 160 bytes\n"
+                "^C1234 packets captured\n1300 packets received by filter\n"
+                "66 packets dropped by kernel\n")
+        self.assertEqual(C.parse_tcpdump_summary(text),
+                         {"captured": 1234, "received_by_filter": 1300, "dropped_by_kernel": 66,
+                          "dropped_by_interface": None})
+        self.assertEqual(C.parse_tcpdump_summary("1 packet captured\n0 packets dropped by kernel")
+                         ["captured"], 1)
+        self.assertIsNone(C.parse_tcpdump_summary("nothing")["dropped_by_kernel"])
+
+    def test_tcpdump_features_read_version_and_help_only(self):
+        calls = []
+
+        def fake_run(argv, **kw):
+            calls.append(argv)
+            out = "tcpdump version 4.99.6\nlibpcap" if argv[1] == "--version" else "[ --nano ]"
+            return types.SimpleNamespace(stdout=out, stderr="")
+        with mock.patch("subprocess.run", fake_run):
+            self.assertEqual(C.tcpdump_features("tcpdump"), ("tcpdump version 4.99.6", True))
+        self.assertEqual([c[1] for c in calls], ["--version", "--help"])
+        with mock.patch("subprocess.run", side_effect=OSError):
+            self.assertEqual(C.tcpdump_features("nope"), (None, False))
+
+    def test_flow_row_converts_addresses_like_the_daemon_and_ports_to_host_order(self):
+        k = types.SimpleNamespace(src_ip=struct.unpack("=I", socket.inet_aton("10.0.2.7"))[0],
+                                  dst_ip=struct.unpack("=I", socket.inet_aton("10.0.0.1"))[0],
+                                  src_port=socket.htons(40000), dst_port=socket.htons(80), proto=6)
+        v = types.SimpleNamespace(first_seen_ns=5, last_seen_ns=9, iat_max_ns=2, fwd_packets=3,
+                                  fwd_payload_bytes=100, fwd_hdr_bytes=60, fwd_pkt_len_max=70,
+                                  init_win=1234)
+        row = C.flow_row(k, v)
+        self.assertEqual(row, ["10.0.2.7", "10.0.0.1", 40000, 80, 6, 5, 9, 2, 3, 100, 60, 70, 1234])
+        self.assertEqual(len(row), len(C.FLOW_COLUMNS))
+        self.assertEqual(C.FLOW_COLUMNS[:5], ("src_ip", "dst_ip", "src_port", "dst_port", "proto"))
+
+    def test_prepare_out_refuses_a_directory_that_is_not_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "o")
+            C.prepare_out(out)
+            self.assertTrue(os.path.isdir(os.path.join(out, "scripts")))
+            with self.assertRaises(FileExistsError):
+                C.prepare_out(out)                           # now it holds scripts/
+            with open(os.path.join(d, "f"), "w") as fh:
+                fh.write("x")
+            with self.assertRaises(FileExistsError):
+                C.prepare_out(os.path.join(d, "f"))
+            C.prepare_out(os.path.join(d, "fresh", "deeper"))
+
+    def test_the_plan_states_the_timestamp_precision_that_will_be_used(self):
+        args = C.parse_args(["--out", "/o"])
+        for nano, word, flag in ((True, "nano", True), (False, "micro", False)):
+            plan = C.build_plan(args, nano=nano)
+            self.assertEqual(plan["timestamp_precision"], word)
+            self.assertEqual("--nano" in plan["tcpdump"], flag)
+        plan = C.build_plan(args)
+        self.assertIn("unknown", plan["timestamp_precision"])
+        self.assertNotIn("--nano", plan["tcpdump"])
+        self.assertEqual((plan["traffic_seconds"], plan["quiet_seconds"]), (580.0, 20.0))
+
+    def test_plan_mode_asks_tcpdump_what_it_offers(self):
+        for offers, word in ((True, "nano"), (False, "micro")):
+            out = io.StringIO()
+            with mock.patch("sys.stdout", out), \
+                    mock.patch.object(C, "tcpdump_features", return_value=("v", offers)):
+                self.assertEqual(C.main(["--out", "/nonexistent/never_created", "--plan"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["timestamp_precision"], word)
+
+    def test_plan_mode_prints_and_starts_nothing(self):
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out), mock.patch.object(C, "RealEnv") as real, \
+                mock.patch.object(C, "tcpdump_features", return_value=("v", True)):
+            rc = C.main(["--out", "/nonexistent/never_created", "--plan"])
+        self.assertEqual(rc, 0)
+        real.assert_not_called()
+        plan = json.loads(out.getvalue())
+        self.assertEqual(plan["polls"], 600)
+        self.assertEqual(len(plan["waves"]), 4)
+        self.assertEqual(plan["legit_clients"], 24)
+        self.assertEqual(plan["traffic_seconds"], 580.0)
+        self.assertFalse(os.path.exists("/nonexistent/never_created"))
+
+
+class RunLayoutTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.out = os.path.join(self.tmp, "run")
+
+    def go(self, argv, env=None, clock=None, **kw):
+        clock = clock or FakeClock()
+        args = C.parse_args(["--out", self.out, "--quiet-seconds", "10"] + argv)
+        C.prepare_out(self.out)
+        env = env or FakeEnv(out=self.out, **kw)
+        rc = C.run_capture(args, env, clock=clock, sleep=clock.sleep)
+        return rc, env, clock
+
+    def meta(self):
+        with open(os.path.join(self.out, C.META_FILE), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def polls(self):
+        with open(os.path.join(self.out, C.POLLS_FILE), encoding="utf-8") as fh:
+            return [json.loads(line) for line in fh]
+
+    def test_a_complete_run_writes_the_layout_and_one_line_per_poll(self):
+        rc, env, clock = self.go(["--seconds", "30", "--first-wave", "3", "--wave-seconds", "15",
+                                  "--wave-period", "15", "--min-free-gib", "0"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(sorted(os.listdir(self.out)),
+                         sorted([C.POLLS_FILE, C.PCAP_FILE, C.META_FILE, "scripts"]))
+        lines = self.polls()
+        self.assertEqual(lines[0]["kind"], "header")
+        self.assertEqual(lines[0]["columns"], list(C.FLOW_COLUMNS))
+        self.assertEqual(lines[0]["ports"], "host order")
+        self.assertEqual([p["poll"] for p in lines[1:]], list(range(30)))
+        p0 = lines[1]
+        for k in ("mono_before_ns", "real_before_ns", "mono_after_ns", "real_after_ns", "flows"):
+            self.assertIn(k, p0)
+        self.assertEqual(p0["n_flows"], len(p0["flows"]))
+        m = self.meta()
+        self.assertEqual((m["status"], m["polls_written"], m["planned_polls"]), ("complete", 30, 30))
+        self.assertEqual(m["tcpdump"]["summary"]["dropped_by_kernel"], 0)
+        self.assertEqual(m["teardown_errors"], [])
+        self.assertEqual(m["flow_columns"], list(C.FLOW_COLUMNS))
+        self.assertGreater(m["flow_polls_jsonl_bytes"], 0)
+        self.assertEqual(m["server_pcap_bytes"], 4)
+        self.assertEqual(env.calls[:3], ["setup", "start_capture", "start_traffic"])
+        self.assertEqual(env.calls[-1], "teardown")
+
+    def test_reads_are_on_a_one_second_grid(self):
+        rc, env, clock = self.go(["--seconds", "15", "--first-wave", "100", "--min-free-gib", "0"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(clock.slept), 15)
+        for s in clock.slept:
+            self.assertAlmostEqual(s, 1.0)
+
+    def test_traffic_stops_before_the_end_and_the_polls_go_on(self):
+        rc, env, _ = self.go(["--seconds", "50", "--quiet-seconds", "15", "--first-wave", "5",
+                              "--wave-seconds", "20", "--wave-period", "40",
+                              "--min-free-gib", "0"])
+        self.assertEqual(rc, 0)
+        m = self.meta()
+        self.assertEqual((m["polls_written"], m["traffic_stopped_at_poll"]), (50, 35))
+        self.assertEqual(m["plan"]["traffic_seconds"], 35)
+        stops = [c for c in env.calls if isinstance(c, tuple) and c[0] == "stop_traffic"]
+        self.assertEqual(stops, [("stop_traffic", 35)])           # before the read of poll 35
+        self.assertEqual(env.calls.count("teardown"), 1)
+        # the second wave (start 45) lies in the quiet tail and is not scheduled
+        self.assertEqual({c[1] for c in env.calls if isinstance(c, tuple) and c[0] == "launch"}, {0})
+        self.assertEqual(len(self.polls()) - 1, 50)
+
+    def test_a_run_shorter_than_the_quiet_tail_is_refused_and_the_tail_has_a_minimum(self):
+        for argv in (["--quiet-seconds", "9"], ["--seconds", "20", "--quiet-seconds", "20"]):
+            with self.assertRaises(SystemExit), mock.patch("sys.stderr", io.StringIO()):
+                C.parse_args(["--out", "x"] + argv)
+        self.assertEqual(C.parse_args(["--out", "x"]).quiet_seconds, 20.0)
+
+    def test_attack_actions_are_launched_at_their_start_polls(self):
+        rc, env, _ = self.go(["--seconds", "60", "--first-wave", "5", "--wave-seconds", "20",
+                              "--wave-period", "30", "--min-free-gib", "0"])
+        launches = [c for c in env.calls if isinstance(c, tuple) and c[0] == "launch"]
+        self.assertEqual(len(launches), 12)
+        first = [c for c in launches if c[1] == 0]
+        self.assertEqual({c[4] for c in first if c[2] == "wrk"}, {5})       # before the read of poll 5
+        self.assertEqual({c[4] for c in first if c[2] == "slowloris"}, {9})
+        self.assertEqual({c[4] for c in first if c[2] == "rudy"}, {13})
+        second = [c for c in launches if c[1] == 1]
+        self.assertEqual({c[4] for c in second if c[2] == "wrk"}, {35})
+        m = self.meta()
+        self.assertEqual(len(m["launches"]), 12)
+        self.assertEqual(m["launches"][0]["launched_at_poll"], 5)
+
+    def test_the_free_space_guard_stops_the_run_cleanly(self):
+        real = shutil.disk_usage
+        n = {"calls": 0}
+
+        def usage(path):
+            n["calls"] += 1
+            u = real(path)
+            # call 1 is the start, calls 2-4 follow the first three polls
+            return types.SimpleNamespace(total=u.total, used=u.used,
+                                         free=u.free if n["calls"] <= 3 else 10)
+        with mock.patch("shutil.disk_usage", usage):
+            rc, env, _ = self.go(["--seconds", "30", "--first-wave", "100", "--min-free-gib", "1"])
+        self.assertEqual(rc, 3)
+        m = self.meta()
+        self.assertEqual((m["status"], m["polls_written"]), ("stopped_free_space", 3))
+        self.assertEqual(len(self.polls()), 1 + 3)
+        self.assertEqual(env.calls[-1], "teardown")
+
+    def test_a_failing_setup_still_tears_down_and_records_the_error(self):
+        rc, env, _ = self.go(["--seconds", "15", "--min-free-gib", "0"], fail_setup=True)
+        self.assertEqual(rc, 1)
+        m = self.meta()
+        self.assertEqual(m["status"], "error")
+        self.assertIn("no root", m["error"])
+        self.assertEqual(env.calls, ["setup", "teardown"])
+
+    def test_an_interrupt_tears_down_records_and_propagates(self):
+        args = C.parse_args(["--out", self.out, "--quiet-seconds", "10", "--seconds", "20",
+                             "--min-free-gib", "0"])
+        C.prepare_out(self.out)
+        env = FakeEnv(out=self.out, interrupt_at=3)
+        clock = FakeClock()
+        with self.assertRaises(KeyboardInterrupt):
+            C.run_capture(args, env, clock=clock, sleep=clock.sleep)
+        m = self.meta()
+        self.assertEqual((m["status"], m["polls_written"]), ("interrupted", 3))
+        self.assertEqual(env.calls[-1], "teardown")
+
+    def test_teardown_errors_make_a_complete_run_an_error(self):
+        rc, env, _ = self.go(["--seconds", "13", "--min-free-gib", "0"],
+                             teardown_errors=["xdp: OSError: gone"])
+        self.assertEqual(rc, 1)
+        m = self.meta()
+        self.assertEqual(m["status"], "teardown_error")
+        self.assertEqual(m["teardown_errors"], ["xdp: OSError: gone"])
+        self.assertEqual(m["polls_written"], 13)
+
+    def test_main_uses_the_factory_and_refuses_a_used_directory(self):
+        os.makedirs(self.out)
+        with open(os.path.join(self.out, "old"), "w") as fh:
+            fh.write("x")
+        with mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(C.main(["--out", self.out], env_factory=FakeEnv), 2)
+        shutil.rmtree(self.out)
+        made = []
+
+        def factory(args, out):
+            made.append(out)
+            return FakeEnv(args, out)
+        with mock.patch("time.sleep", lambda s: None):
+            rc = C.main(["--out", self.out, "--quiet-seconds", "10", "--seconds", "12", "--min-free-gib", "0"],
+                        env_factory=factory)
+        self.assertEqual(rc, 0)
+        self.assertEqual(made, [os.path.abspath(self.out)])
+
+    def test_the_real_environment_refuses_to_run_without_root(self):
+        args = C.parse_args(["--out", self.out, "--quiet-seconds", "10", "--seconds", "12",
+                             "--min-free-gib", "0"])
+        C.prepare_out(self.out)
+        env = C.RealEnv(args, self.out)
+        with mock.patch("os.geteuid", return_value=1000):
+            with self.assertRaises(PermissionError):
+                env.setup()
+            clock = FakeClock()
+            rc = C.run_capture(args, env, clock=clock, sleep=clock.sleep)
+        self.assertEqual(rc, 1)
+        self.assertEqual(self.meta()["status"], "error")
+        self.assertEqual(self.meta()["tcpdump"], {})
+
+
+class RealEnvPartsTest(unittest.TestCase):
+    """The parts of RealEnv that can run without root: the tcpdump stop and its readiness wait."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.args = C.parse_args(["--out", self.tmp, "--min-free-gib", "0"])
+        self.env = C.RealEnv(self.args, self.tmp)
+
+    def stand_in(self, code, stderr_name=C.TCPDUMP_STDERR):
+        err = open(os.path.join(self.tmp, stderr_name), "wb")
+        self.addCleanup(err.close)
+        proc = subprocess.Popen([sys.executable, "-c", code], stderr=err, stdout=subprocess.DEVNULL)
+        self.addCleanup(lambda: proc.poll() is None and proc.kill())
+        return proc
+
+    def wait_for_text(self, text):
+        import time
+        for _ in range(100):
+            if text in self.env._stderr_text():
+                return
+            time.sleep(0.05)
+        self.fail("stand-in did not start")
+
+    def test_tcpdump_is_stopped_by_sigint_to_its_own_pid_and_its_counts_are_recorded(self):
+        code = ("import signal, sys, time\n"
+                "def stop(*a):\n"
+                "    sys.stderr.write('17 packets captured\\n20 packets received by filter\\n"
+                "3 packets dropped by kernel\\n'); sys.stderr.flush(); sys.exit(0)\n"
+                "signal.signal(signal.SIGINT, stop)\n"
+                "sys.stderr.write('listening on veth_server\\n'); sys.stderr.flush()\n"
+                "time.sleep(60)\n")
+        self.env.tcpdump = self.stand_in(code)
+        self.wait_for_text("listening on")
+        self.env._stop_tcpdump()
+        info = self.env.tcpdump_info
+        self.assertEqual(info["returncode"], 0)
+        self.assertEqual(info["summary"], {"captured": 17, "received_by_filter": 20,
+                                           "dropped_by_kernel": 3, "dropped_by_interface": None})
+        self.assertNotIn("forced", info)
+
+    def test_a_tcpdump_that_ignores_sigint_is_terminated_by_its_handle(self):
+        code = ("import signal, sys, time\n"
+                "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+                "sys.stderr.write('listening on x\\n'); sys.stderr.flush()\n"
+                "time.sleep(60)\n")
+        self.env.STOP_WAIT_S = 0.5
+        self.env.tcpdump = self.stand_in(code)
+        self.wait_for_text("listening on")
+        self.env._stop_tcpdump()
+        self.assertTrue(self.env.tcpdump_info["forced"])
+        self.assertEqual(self.env.tcpdump_info["returncode"], -signal.SIGTERM)
+        self.assertIsNone(self.env.tcpdump_info["summary"]["dropped_by_kernel"])
+
+    def test_readiness_wait_returns_on_listening_and_fails_on_an_early_exit(self):
+        err = os.path.join(self.tmp, C.TCPDUMP_STDERR)
+
+        class Proc:
+            pid = 4242
+            returncode = None
+
+            def __init__(self, text, exit_code=None):
+                self.text = text
+                self.code = exit_code
+
+            def poll(self):
+                with open(err, "w", encoding="utf-8") as fh:        # what tcpdump prints
+                    fh.write(self.text)
+                self.returncode = self.code
+                return self.code
+
+        with mock.patch("subprocess.Popen", return_value=Proc("tcpdump: listening on veth_server\n")) as pop:
+            self.env.start_capture()
+        argv = pop.call_args[0][0]
+        self.assertEqual(argv[:5], ["ip", "netns", "exec", "server_ns", "tcpdump"])
+        self.assertEqual(self.env.tcpdump_info["pid"], 4242)
+        with mock.patch("subprocess.Popen", return_value=Proc("tcpdump: no such device\n", 1)):
+            with self.assertRaises(RuntimeError):
+                self.env.start_capture()
+
+    def test_stop_traffic_signals_the_clients_and_terminates_the_attackers_without_waiting(self):
+        import threading
+        stop = threading.Event()
+        self.env.S = types.SimpleNamespace(_legit_traffic_stop=stop,
+                                           stop_legit_traffic=mock.Mock())
+        live = types.SimpleNamespace(poll=lambda: None, terminate=mock.Mock(), wait=mock.Mock())
+        done = types.SimpleNamespace(poll=lambda: 0, terminate=mock.Mock(), wait=mock.Mock())
+        self.env.procs = [live, done]
+        self.env.stop_traffic()
+        self.assertTrue(stop.is_set())
+        live.terminate.assert_called_once()
+        done.terminate.assert_not_called()
+        live.wait.assert_not_called()                       # the polls must not be held up
+        self.env.S.stop_legit_traffic.assert_not_called()
+
+    def test_the_root_namespace_is_re_entered_even_if_removing_xdp_fails(self):
+        self.env.bpf = types.SimpleNamespace(remove_xdp=mock.Mock(side_effect=OSError("gone")))
+        self.env._xdp_flags = 2
+        self.env.root_fd = 77
+        with mock.patch.object(self.env, "_enter") as enter:
+            with self.assertRaises(OSError):
+                self.env._detach()
+        enter.assert_called_once_with(77)
+        self.env.bpf.remove_xdp.assert_called_once_with("veth_server", flags=2)
+
+    def test_teardown_leaves_the_xdp_failure_in_the_errors_and_still_runs_the_cleanup(self):
+        calls = []
+        self.env.S = types.SimpleNamespace(stop_legit_traffic=lambda: calls.append("legit"),
+                                           cleanup_all=lambda: calls.append("cleanup"))
+        self.env.bpf = types.SimpleNamespace(remove_xdp=mock.Mock(side_effect=OSError("gone")))
+        self.env.root_fd = 5
+        with mock.patch.object(self.env, "_enter", side_effect=lambda fd: calls.append("root")):
+            _info, errors = self.env.teardown()
+        self.assertEqual(calls, ["legit", "root", "cleanup"])    # the root namespace before cleanup
+        self.assertEqual(len(errors), 1)
+        self.assertIn("xdp", errors[0])
+
+    def test_teardown_runs_every_step_and_collects_errors(self):
+        self.env.S = types.SimpleNamespace(stop_legit_traffic=mock.Mock(side_effect=RuntimeError("x")),
+                                           cleanup_all=mock.Mock())
+        self.env.procs = [types.SimpleNamespace(poll=lambda: None, terminate=mock.Mock(),
+                                                wait=mock.Mock(return_value=0), kill=mock.Mock())]
+        info, errors = self.env.teardown()
+        self.env.S.cleanup_all.assert_called_once()
+        self.env.procs[0].terminate.assert_called_once()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("legitimate traffic", errors[0])
+
+
+class ContractTest(unittest.TestCase):
+    """Static properties of the capture script."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(REPO, "ml", "cic_g3_capture.py"), encoding="utf-8") as fh:
+            cls.src = fh.read()
+        cls.tree = ast.parse(cls.src)
+
+    def test_nothing_heavy_is_imported_at_module_level(self):
+        top = set()
+        for n in self.tree.body:
+            if isinstance(n, ast.Import):
+                top |= {a.name.split(".")[0] for a in n.names}
+            elif isinstance(n, ast.ImportFrom):
+                top.add(n.module.split(".")[0])
+        self.assertTrue(top <= {"argparse", "json", "os", "re", "shutil", "signal", "socket", "struct",
+                                "subprocess", "sys", "textwrap", "time"}, top)
+
+    def test_it_never_imports_the_capture_tool_or_the_trainer(self):
+        imported = set()
+        for n in ast.walk(self.tree):
+            if isinstance(n, ast.Import):
+                imported |= {a.name for a in n.names}
+            elif isinstance(n, ast.ImportFrom):
+                imported.add(n.module)
+        self.assertEqual(imported & {"capture_testbed_dataset", "train_testbed_gru", "control_plane"},
+                         set())
+
+    def test_no_process_is_killed_by_name_or_pattern_and_the_tracked_app_is_not_written(self):
+        strings = [n.value for n in ast.walk(self.tree) if isinstance(n, ast.Constant)
+                   and isinstance(n.value, str)]
+        doc = ast.get_docstring(self.tree, clean=False)
+        strings = [s for s in strings if s != doc]
+        self.assertEqual([s for s in strings if "pkill" in s or "killall" in s], [])
+        self.assertEqual([s for s in strings if "dummy_app" in s], [])
+
+    def test_every_suite_symbol_it_uses_exists(self):
+        used = set(__import__("re").findall(r"\bS\.([A-Za-z_]\w*)", self.src))
+        self.assertTrue(used)
+        with mock.patch("atexit.register"), mock.patch("signal.signal"):
+            import test_distributed_suite as suite
+        self.assertEqual(sorted(n for n in used if not hasattr(suite, n)), [])
+
+    def test_it_attaches_the_unchanged_xdp_source(self):
+        self.assertIn('"xdp_ddos_filter.c"', self.src)
+        self.assertIn("XDP_FLAGS_SKB_MODE", self.src)
+        self.assertTrue(os.path.isfile(os.path.join(REPO, "xdp_ddos_filter.c")))
+
+    def test_the_flow_columns_name_the_sensors_fields(self):
+        with open(os.path.join(REPO, "xdp_ddos_filter.c"), encoding="utf-8") as fh:
+            c = fh.read()
+        for col in C.FLOW_COLUMNS:
+            self.assertIn(col, c)
+
+
+if __name__ == "__main__":
+    unittest.main()
