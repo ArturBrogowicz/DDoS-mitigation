@@ -1008,5 +1008,170 @@ class TruncationTest(unittest.TestCase):
         self.assertEqual(ext.info["caplen_below_origlen"], 0)
 
 
+class TransformHookTest(unittest.TestCase):
+    """The optional per-packet probe hook: off by default, exact when on."""
+
+    def traffic(self):
+        rng = random.Random(11)
+        recs = []
+        for i in range(400):
+            recs.append(pkt(100 * S + i * 3 * 10 ** 7, src="10.0.1.%d" % (1 + i % 3),
+                            sport=40000 + i % 4, payload=rng.choice([0, 1, 4, 5, 10, 15, 100, 1460]),
+                            doff=rng.choice([5, 8])))
+        return recs
+
+    def run_with(self, transform, plan=None):
+        sink = X.MemorySink()
+        ext = X.Extractor(plan or seconds(), sink, transform=transform)
+        ext.run(X.PcapStream(io.BytesIO(P.pcap_bytes(self.traffic(), nano=True))))
+        return ext, sink
+
+    def test_off_by_default_and_the_identity_hook_change_nothing(self):
+        e0, s0 = self.run_with(None)
+        self.assertIsNone(X.Extractor(seconds(), X.MemorySink()).transform)
+        e1, s1 = self.run_with(lambda payload, hdr: (payload, hdr))
+        self.assertEqual(s0.polls, s1.polls)
+        self.assertEqual(s0.evictions, s1.evictions)
+        self.assertEqual(e0.stats(), e1.stats())
+        self.assertGreater(len(s0.polls), 1)
+
+    def test_a_hook_sees_every_tracked_packet_once_with_the_sensors_values(self):
+        seen = []
+
+        def spy(payload, hdr):
+            seen.append((payload, hdr))
+            return payload, hdr
+        ext, _s = self.run_with(spy)
+        self.assertEqual(len(seen), ext.stats()["tcp_packets_tracked"])
+        self.assertEqual({h for _p, h in seen}, {20, 32})
+        self.assertEqual({p for p, _h in seen}, {0, 1, 4, 5, 10, 15, 100, 1460})
+
+    def test_the_counters_follow_the_returned_values_exactly(self):
+        def scaled(payload, hdr):
+            return (payload * 11 + 5) // 10, 20
+        ext, sink = self.run_with(scaled, plan=X.PollPlan.times([FINAL]))
+        ref_ext, ref_sink = self.run_with(None, plan=X.PollPlan.times([FINAL]))
+        got = dict(sink.polls[0][2])
+        ref = dict(ref_sink.polls[0][2])
+        self.assertEqual(set(got), set(ref))
+        for k in ref:
+            self.assertEqual(got[k].fwd_packets, ref[k].fwd_packets)
+            self.assertEqual(got[k].fwd_hdr_bytes, 20 * ref[k].fwd_packets)
+            self.assertEqual((got[k].first_seen_ns, got[k].last_seen_ns, got[k].iat_max_ns),
+                             (ref[k].first_seen_ns, ref[k].last_seen_ns, ref[k].iat_max_ns))
+            self.assertLessEqual(got[k].fwd_pkt_len_max, (ref[k].fwd_pkt_len_max * 11 + 5) // 10)
+        self.assertEqual(ext.stats()["snapshots"], ref_ext.stats()["snapshots"])
+
+    def test_rounding_of_single_packets(self):
+        for payload, want in ((0, 0), (1, 1), (4, 4), (5, 6), (10, 11), (15, 17), (100, 110),
+                              (1460, 1606)):
+            sink = X.MemorySink()
+            ext = X.Extractor(X.PollPlan.times([FINAL]), sink,
+                              transform=lambda p, h: ((p * 11 + 5) // 10, h))
+            ext.run(X.PcapStream(io.BytesIO(P.pcap_bytes([pkt(100 * S, payload=payload)],
+                                                          nano=True))))
+            raw = dict(sink.polls[0][2])[key()]
+            self.assertEqual((raw.fwd_payload_bytes, raw.fwd_pkt_len_max), (want, want), payload)
+
+    def test_skips_liveness_and_polls_do_not_depend_on_the_hook(self):
+        recs = [pkt(100 * S, payload=10), pkt(101 * S, payload=3)]
+        recs.append((102 * S, P.frame(P.ipv4_tcp("10.0.1.9", SRV, 1, 2, ihl=4))))   # skipped by the sensor
+        a = X.MemorySink()
+        b = X.MemorySink()
+        ea = X.Extractor(seconds(), a)
+        eb = X.Extractor(seconds(), b, transform=lambda p, h: (0, 20))
+        ea.run(X.PcapStream(io.BytesIO(P.pcap_bytes(recs, nano=True))))
+        eb.run(X.PcapStream(io.BytesIO(P.pcap_bytes(recs, nano=True))))
+        self.assertEqual(ea.skipped, eb.skipped)
+        self.assertEqual([(i, t, [k for k, _r in s]) for i, t, s in a.polls],
+                         [(i, t, [k for k, _r in s]) for i, t, s in b.polls])
+
+
+class MemoryGuardTest(unittest.TestCase):
+    """--min-free-mem-gib: off by default (byte-identical outputs), a clean recorded stop when on."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        rng = random.Random(4)
+        self.recs = [pkt(100 * S + i * 20 * 10 ** 6, sport=40000 + i % 5, payload=rng.randrange(0, 900))
+                     for i in range(300)]
+        self.src = os.path.join(self.tmp, "in.pcap")
+        with open(self.src, "wb") as fh:
+            fh.write(P.pcap_bytes(self.recs, nano=True))
+
+    def run_main(self, out, *more):
+        with mock.patch("sys.stderr", io.StringIO()):
+            return X.main(["--pcap", self.src, "--out", out, "--min-free-gib", "0"] + list(more))
+
+    def read(self, out, name):
+        with open(os.path.join(out, name), "rb") as fh:
+            return fh.read()
+
+    def test_the_reader_of_meminfo(self):
+        path = os.path.join(self.tmp, "meminfo")
+        with open(path, "w") as fh:
+            fh.write("MemTotal:        8000 kB\nMemAvailable:    1536 kB\n")
+        self.assertEqual(X.mem_available_bytes(path), 1536 * 1024)
+        self.assertIsNone(X.mem_available_bytes(os.path.join(self.tmp, "none")))
+        self.assertGreater(X.mem_available_bytes() or 1, 0)
+
+    def test_off_gives_byte_identical_outputs_and_never_reads_the_memory(self):
+        a, b, c = (os.path.join(self.tmp, n) for n in "abc")
+        with mock.patch.object(X, "mem_available_bytes", side_effect=AssertionError("read")):
+            self.assertEqual(self.run_main(a), 0)
+            self.assertEqual(self.run_main(b, "--min-free-mem-gib", "0"), 0)
+        self.assertEqual(self.run_main(c, "--min-free-mem-gib", "0.000001"), 0)     # on, ample
+        for name in ("snapshots.parquet", "evictions.parquet"):
+            self.assertEqual(self.read(a, name), self.read(b, name))
+            self.assertEqual(self.read(a, name), self.read(c, name))
+        with open(os.path.join(a, "manifest.json")) as fh:
+            self.assertNotIn("min_free_mem_gib", json.load(fh))
+
+    def test_a_floor_above_the_free_memory_stops_at_start(self):
+        out = os.path.join(self.tmp, "o")
+        self.assertEqual(self.run_main(out, "--min-free-mem-gib", "100000000"), 3)
+        with open(os.path.join(out, "manifest.json")) as fh:
+            m = json.load(fh)
+        self.assertEqual(m["status"], "stopped_low_memory")
+        self.assertEqual(m["min_free_mem_gib"], 100000000.0)
+        self.assertFalse(os.path.exists(os.path.join(out, "snapshots.parquet")))
+
+    def test_a_stop_in_the_middle_is_clean_and_recorded(self):
+        out = os.path.join(self.tmp, "o")
+        orig = X.Extractor.run
+        floor = 1 << 30
+        calls = []
+
+        def avail():
+            calls.append(1)
+            return floor * 2 if len(calls) < 3 else floor // 2          # start, one check, then low
+        with mock.patch.object(X, "mem_available_bytes", avail), \
+                mock.patch.object(X.Extractor, "run",
+                                  lambda self, stream: orig(self, stream, space_check_every=16)):
+            rc = self.run_main(out, "--min-free-mem-gib", "1")
+        self.assertEqual(rc, 3)
+        with open(os.path.join(out, "manifest.json")) as fh:
+            m = json.load(fh)
+        self.assertEqual(m["status"], "stopped_low_memory")
+        self.assertIn("MemAvailable", m["stop_reason"])
+        self.assertLess(m["counts"]["packets_read"], 300)
+        self.assertTrue(os.path.exists(os.path.join(out, "snapshots.parquet")))   # closed, readable
+        import pyarrow.parquet as pq
+        pq.read_table(os.path.join(out, "snapshots.parquet"))
+
+    def test_the_extractor_raises_low_memory(self):
+        sink = X.MemorySink()
+        ext = X.Extractor(seconds(), sink, min_free_mem_bytes=1000)
+        with mock.patch.object(X, "mem_available_bytes", return_value=10):
+            with self.assertRaises(X.LowMemory):
+                ext.run(X.PcapStream(io.BytesIO(P.pcap_bytes(self.recs, nano=True))),
+                        space_check_every=8)
+        ext2 = X.Extractor(seconds(), X.MemorySink(), min_free_mem_bytes=1000)
+        with mock.patch.object(X, "mem_available_bytes", return_value=None):      # not reported
+            ext2.run(X.PcapStream(io.BytesIO(P.pcap_bytes(self.recs, nano=True))),
+                     space_check_every=8)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -48,7 +48,8 @@ Usage (the capture is read through tcpdump, so no filtered copy is written to di
     tcpdump -r CAP.pcap -w - 'ip and dst host X' | ml/cic_extract.py --pcap - --out DIR
 
 Output in DIR: snapshots.parquet (zstd), evictions.parquet, manifest.json and, with --poll-times
-entries that carry guard windows, guard.parquet. Exit status: 0 complete, 1 error, 3 stopped by the free-space guard.
+entries that carry guard windows, guard.parquet. Exit status: 0 complete, 1 error, 3 stopped by the free-space guard or, with --min-free-mem-gib,
+by the free-memory guard (the manifest status tells which: stopped_free_space or stopped_low_memory).
 """
 import argparse
 import collections
@@ -112,6 +113,22 @@ class PcapError(Exception):
 
 class FreeSpaceExhausted(Exception):
     """The output filesystem would fall below the free-space floor."""
+
+
+class LowMemory(Exception):
+    """MemAvailable fell below the free-memory floor (--min-free-mem-gib)."""
+
+
+def mem_available_bytes(path="/proc/meminfo"):
+    """MemAvailable in bytes, or None where the system does not report it."""
+    try:
+        with open(path, encoding="ascii") as fh:
+            for line in fh:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
 
 
 # --------------------------------------------------------------------------------------------
@@ -556,12 +573,24 @@ class Extractor:
     `evict_idle=False` turns the idle eviction off (the equivalence comparison, whose map-side
     rule has none: eviction changes which snapshots are emitted, never the counters).
     `table_polls` is a set of poll indices at which sink.table(idx, t_ns, {key: Raw}) receives
-    the whole flow table."""
+    the whole flow table.
 
-    def __init__(self, plan, sink, evict_idle=True, table_polls=None):
+    `transform` is an optional probe hook, off by default (None: the counters are exactly
+    those of the sensor). When given, it is called for every tracked TCP packet as
+    transform(payload, hdr) -> (payload, hdr), with the packet's L4 payload bytes and TCP header
+    bytes as the sensor computes them, and the returned pair is what the counters accumulate.
+    It changes neither which packets are tracked nor the polls, the liveness or the growth rule.
+
+    `min_free_mem_bytes` (0: off) stops the run with LowMemory when MemAvailable is below it at
+    one of the periodic checks (the same ones as the free-space guard)."""
+
+    def __init__(self, plan, sink, evict_idle=True, table_polls=None, transform=None,
+                 min_free_mem_bytes=0):
         self.plan = plan
         self.sink = sink
         self.evict_idle = evict_idle
+        self.transform = transform
+        self.min_free_mem_bytes = min_free_mem_bytes
         self.table_polls = set(table_polls or ())
         self.flows = {}                  # (src_ip, dst_ip, sport, dport) -> state list
         self.by_src = {}                 # src_ip -> [flow keys]
@@ -731,7 +760,7 @@ class Extractor:
 
     def run(self, stream, space_check_every=1 << 20):
         """Consume a PcapStream, then finish(). Returns normally, or raises
-        FreeSpaceExhausted when the sink stops the run. An Extractor replays one capture from
+        FreeSpaceExhausted when the sink stops the run (or LowMemory, see min_free_mem_bytes). An Extractor replays one capture from
         an empty state: a second call is refused."""
         if self._used:
             raise RuntimeError("an Extractor replays one capture; make a new one")
@@ -745,6 +774,8 @@ class Extractor:
         info = self.info
         guarded = self.plan.guarded
         live_add = self._live.add
+        transform = self.transform
+        mem_floor = self.min_free_mem_bytes
         due = self._due_seconds if self.plan.step_ns is not None else self._due_times
         clock = self._clock
         n_read = tracked = udp = vlan = reordered = 0
@@ -763,6 +794,11 @@ class Extractor:
                     due(ts)
                 if not n_read & (space_check_every - 1):
                     self.sink.check_space()
+                    if mem_floor:
+                        avail = mem_available_bytes()
+                        if avail is not None and avail < mem_floor:
+                            raise LowMemory("MemAvailable %d bytes, floor %d bytes"
+                                            % (avail, mem_floor))
                 dlen = len(data)
                 off = _l3_offset(linktype, data, dlen)
                 if off < 0:
@@ -794,6 +830,8 @@ class Extractor:
                 sport, dport, _seq, _ack, doff_b, _flags, win = unpack_tcp(data, l4)
                 hdr = (doff_b >> 4) * 4
                 payload = tot_len - ihl_bytes - hdr if tot_len > ihl_bytes + hdr else 0
+                if transform is not None:
+                    payload, hdr = transform(payload, hdr)
                 key = (src, dst, sport, dport)
                 st = flows.get(key)
                 if st is None:
@@ -896,6 +934,10 @@ def parse_args(argv=None):
     p.add_argument("--min-free-gib", type=float, default=DEFAULT_MIN_FREE_GIB,
                    help="stop cleanly before the output filesystem's free space falls below this "
                         "(default %(default)s; 0 disables)")
+    p.add_argument("--min-free-mem-gib", type=float, default=0.0,
+                   help="stop cleanly, with the status stopped_low_memory, when MemAvailable "
+                        "falls below this (default 0: off), so that several days can be "
+                        "extracted at the same time")
     p.add_argument("--sha256", action="store_true", help="record the sha256 of the input file")
     p.add_argument("--rows-per-group", type=int, default=250000, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
@@ -910,6 +952,8 @@ def parse_args(argv=None):
         p.error("--poll-seconds must be at least 1")
     if args.min_free_gib < 0:
         p.error("--min-free-gib cannot be negative")
+    if args.min_free_mem_gib < 0:
+        p.error("--min-free-mem-gib cannot be negative")
     return args
 
 
@@ -966,6 +1010,7 @@ def main(argv=None):
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     min_free = int(args.min_free_gib * (1 << 30))
+    min_mem = int(args.min_free_mem_gib * (1 << 30))
     manifest = {
         "format_version": FORMAT_VERSION,
         "tool": {"file": os.path.basename(__file__),
@@ -999,6 +1044,14 @@ def main(argv=None):
             manifest["stop_reason"] = "free space %d bytes is below the floor at start" % free0
             rc = 3
             return rc
+        if min_mem:
+            manifest["min_free_mem_gib"] = args.min_free_mem_gib
+            avail0 = mem_available_bytes()
+            if avail0 is not None and avail0 < min_mem:
+                manifest["status"] = "stopped_low_memory"
+                manifest["stop_reason"] = "MemAvailable %d bytes is below the floor at start" % avail0
+                rc = 3
+                return rc
         sink = ParquetSink(out, min_free, args.rows_per_group, guard=plan.guarded)
         if args.capture:
             version, nano = _tcpdump_info(args.tcpdump)
@@ -1020,19 +1073,23 @@ def main(argv=None):
         manifest["pcap"] = {"linktype": stream.linktype, "nano": stream.nano,
                             "byte_order": "little" if stream.byte_order == "<" else "big",
                             "snaplen": stream.snaplen}
-        ext = Extractor(plan, sink)
+        ext = Extractor(plan, sink, min_free_mem_bytes=min_mem)
         stopped = None
+        stop_status = "stopped_free_space"
         try:
             ext.run(stream)
         except FreeSpaceExhausted as e:
             stopped = str(e)
+        except LowMemory as e:
+            stopped = str(e)
+            stop_status = "stopped_low_memory"
         if stopped is None:
             sink.close(complete=True)
             manifest["status"] = "complete"
             rc = 0
         else:
             sink.close(complete=False)
-            manifest["status"] = "stopped_free_space"
+            manifest["status"] = stop_status
             manifest["stop_reason"] = stopped
             manifest["last_poll_written"] = sink.snapshots.last_poll_written
             manifest["rows_dropped_unflushed"] = sink.dropped_rows
