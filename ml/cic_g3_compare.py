@@ -39,13 +39,30 @@ own records of the same polls.
   complete, stopped_free_space or teardown_error is accepted (the data of those runs are whole;
   the status is reported in the verdict).
 
-    ml/cic_g3_compare.py --capture-dir DIR [--verdict FILE]
+* Lost updates (--accept-lost-updates, off by default; design note section 14, departure 1): the
+  sensor updates the counters of a flow without atomic operations, so a packet handled at the same
+  time as another packet of the same flow on another CPU can be left uncounted. With the option, a
+  flow with an integer mismatch is accepted, and its pairs are not counted as mismatches, when
+  the map's packet count at the end state is lower than the extractor's by k = 1 to 3 packets
+  (a map surplus is never accepted) and there is a set of k forward packets of that flow, each
+  stamped within 10 us (inclusive) of another forward packet of the same flow, such that the
+  extractor run on that flow's packets without the set agrees with the map at every compared poll
+  (same guard and exclusions) and at the end state under the unchanged tests. Subsets are tried in
+  a fixed order, pruned by the deficit in packets, payload bytes and header bytes, up to 100,000
+  subsets per flow (reaching the cap means not accepted). At most 0.1 % of the flows compared at
+  the end state may be accepted, else the verdict is FAIL. The verdict then has a section
+  lost_updates (bounds, accepted flows with the removed packets and their gaps, rejected
+  candidates with the reason, counts, mismatch totals before and after). Without the option the
+  verdict is that of the original rule, unchanged.
+
+    ml/cic_g3_compare.py --capture-dir DIR [--verdict FILE] [--accept-lost-updates]
 
 Prints the JSON verdict; exit 0 PASS, 1 FAIL, 2 INVALID.
 """
 import argparse
 import collections
 import hashlib
+import itertools
 import json
 import os
 import socket
@@ -68,6 +85,10 @@ RATE_FIELD = "fwd_packets_per_s"
 INT_FIELDS = ("fwd_packets", "fwd_payload_bytes", "fwd_hdr_bytes", "fwd_pkt_len_max", "init_win")
 TIME_FIELDS = ("first_seen_ns", "last_seen_ns", "duration_ns", "iat_max_ns", "iat_mean_us")
 Polls = collections.namedtuple("Polls", "header stamps grown counts last_table")
+LOST_GAP_NS = 10000                  # a lost update needs a same-flow packet this close (inclusive)
+LOST_MAX_PACKETS = 3                 # most packets a flow may have lost
+LOST_MAX_PER_MILLE = 1               # accepted flows <= 0.1 % of the flows compared at the end state
+LOST_MAX_SUBSETS = 100000            # subsets examined per flow before the search gives up
 IPPROTO_TCP = 6
 
 POLLS_FILE = "flow_polls.jsonl"
@@ -201,13 +222,26 @@ def compare_pair(a, b, offset, tol_ns):
     return bad, diffs
 
 
-def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS):
-    """Run the extractor on the capture at the recorded read times and compare. Returns the
-    comparison record (counts, mismatches, end state) and the extractor."""
-    stamps, grown = polls.stamps, polls.grown
+def _poll_entries(stamps, guard_ms):
+    """The extractor's poll plan entries: the read time and the guard window around the read."""
     guard = int(guard_ms * 1e6)
-    entries = [(s["real_before_ns"], guard, (s["real_after_ns"] - s["real_before_ns"]) + guard)
-               for s in stamps]
+    return [(s["real_before_ns"], guard, (s["real_after_ns"] - s["real_before_ns"]) + guard)
+            for s in stamps]
+
+
+def _offset_of(s):
+    """realtime minus monotonic of a poll, from the two stamps around the read."""
+    return ((s["real_before_ns"] - s["mono_before_ns"]) +
+            (s["real_after_ns"] - s["mono_after_ns"])) // 2
+
+
+def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=None):
+    """Run the extractor on the capture at the recorded read times and compare. Returns the
+    comparison record (counts, mismatches, end state) and the extractor. With a dict `track`,
+    also keeps what the lost-update search needs: the mismatches of every flow (res["log"],
+    end["log"]), the guard sets, the poll plan and the extractor's end table."""
+    stamps, grown = polls.stamps, polls.grown
+    entries = _poll_entries(stamps, guard_ms)
     last = len(stamps) - 1
     sink = X.MemorySink()
     ext = X.Extractor(X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
@@ -225,16 +259,27 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS):
     end = {"poll": stamps[last]["poll"], "compared": 0, "mismatches_by_field":
            collections.Counter(), "mismatch_total": 0, "first": []}
 
+    if track is not None:
+        res["log"] = {}
+        end["log"] = {}
+
     def mismatch(into, label, key, field, a, b):
         into["mismatches_by_field"][field] += 1
         into["mismatch_total"] += 1
+        log = into.get("log")
+        entry = None
         if len(into["first"]) < MAX_LISTED:
-            into["first"].append({"poll": label, "flow": _flow_name(key), "field": field,
-                                  "map": a, "pcap": b})
+            entry = {"poll": label, "flow": _flow_name(key), "field": field, "map": a, "pcap": b}
+            into["first"].append(entry)
+        if log is not None:
+            by_field, listed = log.setdefault(key, (collections.Counter(), []))
+            by_field[field] += 1
+            if len(listed) < MAX_LISTED:
+                listed.append((into["mismatch_total"], entry or
+                               {"poll": label, "flow": _flow_name(key), "field": field,
+                                "map": a, "pcap": b}))
 
-    def offset_of(s):
-        return ((s["real_before_ns"] - s["mono_before_ns"]) +
-                (s["real_after_ns"] - s["mono_after_ns"])) // 2
+    offset_of = _offset_of
 
     for j, s in enumerate(stamps):
         offset = offset_of(s)
@@ -277,7 +322,254 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS):
         for f, a, b in bad:
             mismatch(end, end["poll"], key, f, a, b)
     res["end_state"] = end
+    if track is not None:
+        track.update(entries=entries, last=last, guard_sets=sink.guard_sets, end_table=p_tab)
     return res, ext
+
+
+# --------------------------------------------------------------------------------------------
+# lost updates of the sensor (design note section 14, departure 1)
+# --------------------------------------------------------------------------------------------
+
+_Pkt = collections.namedtuple("_Pkt", "no ts data payload hdr flags ip_len key")
+
+
+class _ListStream:
+    """A stream of (ts, data) pairs for Extractor.run, in the interface of PcapStream."""
+    caplen_below_origlen = 0
+
+    def __init__(self, linktype, items):
+        self.linktype = linktype
+        self._items = items
+
+    def __iter__(self):
+        return iter(self._items)
+
+
+def _collect_packets(pcap_path, fids):
+    """Second pass over the capture: (linktype, {fid: [_Pkt, ...]}) for the TCP packets whose
+    flow id (source address, source port, destination port: the daemon's flow_id) is in `fids`,
+    in capture order. The parsing and the clock clamp are those of Extractor.run, so each packet
+    has the stamp and the payload and header sizes the extractor counted."""
+    unpack_ip = struct.Struct(">BBHHHBBHII").unpack_from
+    unpack_tcp = struct.Struct(">HHIIBBH").unpack_from
+    out = {}
+    clock = 0
+    with open(pcap_path, "rb") as fh:
+        stream = X.PcapStream(fh)
+        linktype = stream.linktype
+        for n, (ts, data) in enumerate(stream, 1):
+            if ts < clock:
+                ts = clock
+            else:
+                clock = ts
+            dlen = len(data)
+            off = X._l3_offset(linktype, data, dlen)
+            if off < 0 or dlen - off < 20:
+                continue
+            ver_ihl, _tos, tot_len, _id, _frag, _ttl, proto, _ck, src, dst = unpack_ip(data, off)
+            ihl = ver_ihl & 15
+            if ihl < 5 or proto != IPPROTO_TCP:
+                continue
+            l4 = off + ihl * 4
+            if dlen < l4 + 20:
+                continue
+            sport, dport, _seq, _ack, doff_b, flags, _win = unpack_tcp(data, l4)
+            fid = (src, sport, dport)
+            if fid not in fids:
+                continue
+            hdr = (doff_b >> 4) * 4
+            payload = tot_len - ihl * 4 - hdr if tot_len > ihl * 4 + hdr else 0
+            out.setdefault(fid, []).append(
+                _Pkt(n, ts, data, payload, hdr, flags, tot_len, (src, dst, sport, dport, IPPROTO_TCP)))
+    return linktype, out
+
+
+_TCP_FLAGS = ((0x01, "F"), (0x02, "S"), (0x04, "R"), (0x08, "P"), (0x10, "A"), (0x20, "U"),
+              (0x40, "E"), (0x80, "C"))
+
+
+def _flag_names(flags):
+    return "".join(name for bit, name in _TCP_FLAGS if flags & bit) or "-"
+
+
+def _replay(linktype, packets, entries, last):
+    """The extractor, in the comparison's settings (explicit polls with the same guard windows,
+    idle eviction off, the table at the last poll), on `packets`. Returns its MemorySink."""
+    sink = X.MemorySink()
+    ext = X.Extractor(X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
+    ext.run(_ListStream(linktype, [(p.ts, p.data) for p in packets]))
+    return sink
+
+
+def _flow_agrees(key, sink, m_polls, m_tab, polls, track, tol_ns):
+    """True when the extractor's records of `key` in `sink` agree with the map at every poll
+    that the comparison does not exclude, and at the end state: the tests of `compare`, with
+    the guard sets of the comparison (the exclusions depend on when packets arrive, not on
+    which of them the sensor counted)."""
+    stamps = polls.stamps
+    guard_sets = track["guard_sets"]
+    p_polls = {idx: raw for (idx, k), raw in sink.snapshots.items() if k == key}
+    for j in sorted(set(m_polls) | set(p_polls)):
+        if key in guard_sets.get(j, ()):
+            continue
+        a, b = m_polls.get(j), p_polls.get(j)
+        if a is None or b is None:
+            if j and key in guard_sets.get(j - 1, ()):
+                continue
+            return False
+        if compare_pair(a, b, _offset_of(stamps[j]), tol_ns)[0]:
+            return False
+    p_end = sink.tables.get(track["last"], {}).get(key)
+    if key not in m_tab or p_end is None:
+        return False
+    return not compare_pair(m_tab[key], p_end, _offset_of(stamps[track["last"]]), tol_ns)[0]
+
+
+def _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls, track, tol_ns):
+    """The first subset of k candidate packets, in the fixed order, whose removal makes the
+    extractor agree with the map. Returns (removed packets or None, info)."""
+    ts = [p.ts for p in pkts]
+    gaps = []
+    for i, t in enumerate(ts):
+        near = [abs(t - ts[j]) for j in (i - 1, i + 1) if 0 <= j < len(ts)]
+        gaps.append(min(near) if near else None)
+    cand = [i for i, g in enumerate(gaps) if g is not None and g <= LOST_GAP_NS]
+    info = {"candidate_packets": len(cand), "subsets_examined": 0, "subsets_replayed": 0,
+            "subset_cap_hit": False}
+    if not cand:
+        info["reason"] = "no forward packet within %d ns of another forward packet of the flow" \
+            % LOST_GAP_NS
+        return None, info
+    all_pkts = track["fid_packets"][(key[0], key[2], key[3])]
+    for combo in itertools.combinations(cand, k):
+        if info["subsets_examined"] >= LOST_MAX_SUBSETS:
+            info["subset_cap_hit"] = True
+            info["reason"] = "the cap of %d subsets was reached" % LOST_MAX_SUBSETS
+            return None, info
+        info["subsets_examined"] += 1
+        if sum(pkts[i].payload for i in combo) != d_pay or sum(pkts[i].hdr for i in combo) != d_hdr:
+            continue
+        gone = {pkts[i].no for i in combo}
+        info["subsets_replayed"] += 1
+        sink = _replay(linktype, [p for p in all_pkts if p.no not in gone], track["entries"],
+                       track["last"])
+        if _flow_agrees(key, sink, m_polls, polls.last_table, polls, track, tol_ns):
+            removed = []
+            for i in combo:
+                p = pkts[i]
+                removed.append({"flow_packet_no": i + 1, "capture_packet_no": p.no,
+                                "timestamp_ns": p.ts, "payload_bytes": p.payload,
+                                "header_bytes": p.hdr, "ip_length": p.ip_len,
+                                "tcp_flags": p.flags, "tcp_flag_names": _flag_names(p.flags),
+                                "gap_to_nearest_neighbour_ns": gaps[i]})
+            return removed, info
+    if info["subsets_replayed"]:
+        info["reason"] = ("%d subsets matched the deficit in packets, payload bytes and header "
+                          "bytes but the extractor without them does not agree with the map"
+                          % info["subsets_replayed"])
+    else:
+        info["reason"] = ("no subset of %d candidate packets matches the deficit in payload "
+                          "bytes and header bytes" % len(cand))
+    return None, info
+
+
+def lost_updates(pcap_path, polls, res, track, time_tol_ms=TIME_TOL_MS):
+    """Apply the lost-update rule to the comparison `res` (made with `track`). Updates `res` and
+    its end state to the mismatches that remain and returns the verdict section."""
+    end = res["end_state"]
+    tol_ns = time_tol_ms * 1e6
+    before = {"per_poll": res["mismatch_total"], "end_state": end["mismatch_total"]}
+    section = {"enabled": True,
+               "bounds": {"max_gap_ns": LOST_GAP_NS, "max_packets_per_flow": LOST_MAX_PACKETS,
+                          "max_share_of_end_state_flows": LOST_MAX_PER_MILLE / 1000.0,
+                          "max_subsets_per_flow": LOST_MAX_SUBSETS},
+               "mismatch_total_before": before, "accepted": [], "rejected": []}
+    m_tab, p_tab = polls.last_table, track["end_table"]
+    log, elog = res["log"], end["log"]
+    rejected = {}
+    todo = []
+    n_integer = 0
+    for key in sorted(set(log) | set(elog)):
+        by_field = collections.Counter()
+        for src in (log, elog):
+            if key in src:
+                by_field.update(src[key][0])
+        if not any(f in by_field for f in INT_FIELDS):
+            continue
+        n_integer += 1
+        name = _flow_name(key)
+        if key not in m_tab or key not in p_tab:
+            rejected[key] = {"flow": name, "reason": "the flow is not in both end tables"}
+            continue
+        a, b = m_tab[key], p_tab[key]
+        k, d_pay, d_hdr = (b.fwd_packets - a.fwd_packets, b.fwd_payload_bytes - a.fwd_payload_bytes,
+                           b.fwd_hdr_bytes - a.fwd_hdr_bytes)
+        entry = {"flow": name, "deficit": {"packets": k, "payload_bytes": d_pay,
+                                           "header_bytes": d_hdr}}
+        if k < 0 or d_pay < 0 or d_hdr < 0:
+            entry["reason"] = "the map holds more than the extractor"
+        elif k == 0:
+            entry["reason"] = "the map's packet count at the end state is not lower"
+        elif k > LOST_MAX_PACKETS:
+            entry["reason"] = "the deficit of %d packets is above %d" % (k, LOST_MAX_PACKETS)
+        if "reason" in entry:
+            rejected[key] = entry
+            continue
+        todo.append((key, k, d_pay, d_hdr, entry))
+    found = []
+    if todo:
+        fids = {(key[0], key[2], key[3]) for key, _k, _p, _h, _e in todo}
+        linktype, by_fid = _collect_packets(pcap_path, fids)
+        track["fid_packets"] = by_fid
+        for key, k, d_pay, d_hdr, entry in todo:
+            fid = (key[0], key[2], key[3])
+            pkts = [p for p in by_fid.get(fid, ()) if p.key == key]
+            m_polls = {j: g[key] for j, g in enumerate(polls.grown) if key in g}
+            removed, info = _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls,
+                                         track, tol_ns)
+            entry.update(info)
+            if removed is None:
+                rejected[key] = entry
+                continue
+            entry["removed_packets"] = removed
+            entry["mismatches_explained"] = {
+                "per_poll": sum(log[key][0].values()) if key in log else 0,
+                "end_state": sum(elog[key][0].values()) if key in elog else 0}
+            found.append((key, entry))
+    limit_ok = len(found) * 1000 <= LOST_MAX_PER_MILLE * end["compared"]
+    section["bound_exceeded"] = not limit_ok
+    accepted = set()
+    if limit_ok:
+        for key, entry in found:
+            section["accepted"].append(entry)
+            accepted.add(key)
+    else:
+        for key, entry in found:
+            entry["reason"] = ("explained by lost packets, but %d such flows exceed 0.1 %% of the "
+                               "%d flows compared at the end state" % (len(found), end["compared"]))
+            rejected[key] = entry
+    section["rejected"] = [rejected[key] for key in sorted(rejected)]
+    for into in (res, end):
+        for key in accepted:
+            if key not in into["log"]:
+                continue
+            by_field, _listed = into["log"][key]
+            for f, n in by_field.items():
+                into["mismatches_by_field"][f] -= n
+                if not into["mismatches_by_field"][f]:
+                    del into["mismatches_by_field"][f]
+                into["mismatch_total"] -= n
+        rest = sorted((rec for key, (_c, listed) in into["log"].items() if key not in accepted
+                       for rec in listed), key=lambda rec: rec[0])
+        into["first"] = [entry for _seq, entry in rest[:MAX_LISTED]]
+    section["mismatch_total_after"] = {"per_poll": res["mismatch_total"],
+                                       "end_state": end["mismatch_total"]}
+    section["counts"] = {"flows_with_integer_mismatch": n_integer,
+                         "accepted": len(section["accepted"]),
+                         "rejected": len(section["rejected"]),
+                         "end_state_flows_compared": end["compared"]}
+    return section
 
 
 def check_tcpdump(meta):
@@ -314,7 +606,7 @@ def _sha256(path):
 
 
 def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
-        time_tol_ms=TIME_TOL_MS, min_pairs=None, min_flows=None):
+        time_tol_ms=TIME_TOL_MS, min_pairs=None, min_flows=None, accept_lost_updates=False):
     """The verdict record for a capture directory."""
     polls = polls or os.path.join(capture_dir, POLLS_FILE)
     pcap = pcap or os.path.join(capture_dir, PCAP_FILE)
@@ -347,9 +639,12 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         if bad:
             raise Invalid(bad)
         loaded = load_polls(polls)
-        res, ext = compare(pcap, loaded, guard_ms, time_tol_ms)
+        track = {} if accept_lost_updates else None
+        res, ext = compare(pcap, loaded, guard_ms, time_tol_ms, track)
         if res["compared"] == 0:
             raise Invalid("no (flow, poll) pair could be compared (all excluded or none present)")
+        if accept_lost_updates:
+            verdict["lost_updates"] = lost_updates(pcap, loaded, res, track, time_tol_ms)
     except Invalid as e:
         verdict["reason"] = str(e)
         return verdict
@@ -389,10 +684,15 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         failed.append("end_state")
     if res["compared"] < min_pairs or len(res["compared_flows"]) < min_flows:
         failed.append("coverage")
+    if accept_lost_updates and verdict["lost_updates"]["bound_exceeded"]:
+        failed.append("lost_updates_bound")
     verdict["failed_checks"] = failed
     verdict["verdict"] = "FAIL" if failed else "PASS"
     if not failed:
         verdict["reason"] = "every compared pair and the end state agree"
+        if accept_lost_updates and verdict["lost_updates"]["accepted"]:
+            verdict["reason"] += (", %d flows accepted as lost updates of the sensor"
+                                  % len(verdict["lost_updates"]["accepted"]))
     else:
         parts = []
         if "mismatch" in failed:
@@ -403,6 +703,11 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
             parts.append("coverage: %d compared pairs from %d flows, at least %d pairs from %d "
                          "flows are required" % (res["compared"], len(res["compared_flows"]),
                                                  min_pairs, min_flows))
+        if "lost_updates_bound" in failed:
+            parts.append("lost updates: %d flows explained, more than 0.1 %% of the %d flows "
+                         "compared at the end state" % (
+                             sum(1 for r in verdict["lost_updates"]["rejected"]
+                                 if "removed_packets" in r), end["compared"]))
         verdict["reason"] = "; ".join(parts)
     return verdict
 
@@ -421,10 +726,13 @@ def main(argv=None):
     p.add_argument("--time-tolerance-ms", type=float, default=TIME_TOL_MS)
     p.add_argument("--min-pairs", type=int, default=MIN_PAIRS)
     p.add_argument("--min-flows", type=int, default=MIN_FLOWS)
+    p.add_argument("--accept-lost-updates", action="store_true",
+                   help="accept flows whose shortfall is explained by lost updates of the "
+                        "sensor (design note section 14, departure 1; off by default)")
     p.add_argument("--verdict", metavar="FILE", help="also write the verdict JSON here")
     args = p.parse_args(argv)
     verdict = run(args.capture_dir, args.polls, args.pcap, args.meta, args.guard_ms,
-                  args.time_tolerance_ms, args.min_pairs, args.min_flows)
+                  args.time_tolerance_ms, args.min_pairs, args.min_flows, args.accept_lost_updates)
     text = json.dumps(verdict, indent=2, sort_keys=True) + "\n"
     if args.verdict:
         with open(args.verdict, "w", encoding="utf-8") as fh:

@@ -146,6 +146,9 @@ that make its flows differ from a textbook flow:
 - **One adaptation to the captures:** an 802.1Q tag, which a capture taken at a mirror port may carry, is removed
   before the packet is processed, as the server's own interface would receive the frame untagged. The XDP program
   itself would not process a tagged frame.
+- **Lost updates of the sensor:** the sensor updates a flow's counters without atomic operations, so a packet that
+  arrives at the same time as another packet of the same flow, handled on another CPU, can be left uncounted
+  (section 14, departure 1). The extractor counts every packet.
 
 ### 5.3 Equivalence check (acceptance before any use)
 
@@ -437,6 +440,60 @@ enlarged, the corrected labels were downloaded on the VM, and the captures were 
 host computer and copied to the VM over SSH from about 11:25 UTC. The values of this note (the grids, margins,
 tolerances, minimums, the free-space floor, the seeds and the stop dates) were fixed on 2026-12-12, before any flow, label value
 or feature was read.
+
+## 14. Departures
+
+### Departure 1 (2026-12-13 09:40 UTC, post hoc)
+
+**Rule affected:** section 5.3, "Acceptance": "the integer fields (packets, payload bytes, header bytes, largest
+payload, initial window) are equal". Section 5.3, "Coverage and end state": "at the last read the counters of every TCP
+flow in the map must equal the extractor's state".
+
+**Change:** A flow whose counters in the sensor's map fall short of the extractor's is accepted, and its pairs are not
+counted as mismatches, when the shortfall is explained by lost packets that arrived together with another packet of the
+same flow. This means there is a set of at most 3 of the flow's forward packets, each stamped within 10 µs of another
+forward packet of the same flow, such that the extractor, run on the capture without those packets, agrees with the map
+for that flow at every compared poll and at the end state under the unchanged tests: integer fields equal, time-derived
+fields within 1 ms, `Fwd Packets/s` recomputed.
+- The flows accepted in this way may be at most 0.1 % of the flows compared at the end state; with more, the check fails.
+- A map that holds more than the extractor is never accepted.
+- The verdict lists every accepted flow with the packets removed and their gaps.
+- Everything else in section 5.3 is unchanged: the 50 ms guard, the coverage floor, the quiet tail and the invalid-run
+  conditions.
+
+**Why:**
+- The sensor updates a flow's counters by a read-modify-write on a shared table, without atomic operations or locks
+  ([`xdp_ddos_filter.c`](../xdp_ddos_filter.c):140-156). Two packets of one flow processed at the same time on two CPUs
+  can therefore lose one packet's update.
+- In the second equivalence capture (2026-12-12, no packets dropped), 7,723 of 7,725 flows were equal at the end state.
+  In each of the other two, the map lacks exactly one packet:
+  - in one flow the lost packet was stamped 379 ns after another packet of the same flow;
+  - in the other flow it was most probably the packet stamped 249 ns before the next one.
+- Of the 622,225 pairs of consecutive packets of the same flow in that capture, only 59 are less than 1 µs apart.
+- The extractor counts every packet and cannot reproduce a race between CPUs, so section 10's remedy for a failed check
+  ("the extractor is fixed and the check repeated") has nothing to fix.
+- The 10 µs bound is about 26 and 40 times the two observed gaps (0.1 % of consecutive same-flow pairs are closer than 10 µs). The
+  0.1 % bound is about four times the share observed (2 of 7,725 flows).
+
+**Data at the time:**
+- Two equivalence captures existed, and the comparison figures of both had been read:
+  - the first was invalid (packets dropped by the kernel);
+  - the second failed under the original rule, on the two flows above.
+- No CIC-IDS2017 capture had been extracted, no label joined to a snapshot, and no model fitted.
+- The two bounds were set after the second capture had been read.
+- The changed rule is judged on a new capture; the second capture stays failed under the original rule and is reported.
+
+**Decided by:** the author, on 2026-12-13.
+
+**Effect on claims:**
+- The extractor is accepted as equivalent to the sensor except for the sensor's rare lost updates, which it does not
+  reproduce: the extractor counts the packets the live sensor can miss.
+- This limit is added to section 5.2 and stated with every result.
+- The registered experiments P1-P4 are not affected.
+
+**Implementation:** the option `--accept-lost-updates` of [`cic_g3_compare.py`](../ml/cic_g3_compare.py), off by
+default (without it the comparison is the original rule), and its tests in
+[`test_cic_g3.py`](../tests/test_cic_g3.py), committed together with this section.
 
 ## References
 
