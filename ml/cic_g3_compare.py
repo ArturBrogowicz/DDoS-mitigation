@@ -39,23 +39,30 @@ own records of the same polls.
   complete, stopped_free_space or teardown_error is accepted (the data of those runs are whole;
   the status is reported in the verdict).
 
-* Lost updates (--accept-lost-updates, off by default; design note section 14, departure 1): the
-  sensor updates the counters of a flow without atomic operations, so a packet handled at the same
-  time as another packet of the same flow on another CPU can be left uncounted. With the option, a
-  flow with an integer mismatch is accepted, and its pairs are not counted as mismatches, when
-  the map's packet count at the end state is lower than the extractor's by k = 1 to 3 packets
-  (a map surplus is never accepted) and there is a set of k forward packets of that flow, each
-  stamped within 10 us (inclusive) of another forward packet of the same flow, such that the
-  extractor run on that flow's packets without the set agrees with the map at every compared poll
-  (same guard and exclusions) and at the end state under the unchanged tests. Subsets are tried in
-  a fixed order, pruned by the deficit in packets, payload bytes and header bytes, up to 100,000
-  subsets per flow (reaching the cap means not accepted). At most 0.1 % of the flows compared at
-  the end state may be accepted, else the verdict is FAIL. The verdict then has a section
-  lost_updates (bounds, accepted flows with the removed packets and their gaps, rejected
-  candidates with the reason, counts, mismatch totals before and after). Without the option the
-  verdict is that of the original rule, unchanged.
+* Lost updates (--accept-lost-updates, off by default; design note section 14, departures 1 and
+  2): the sensor updates each counter of a flow without atomic operations, so a packet handled at
+  the same time as another packet of the same flow on another CPU can be left uncounted, wholly
+  (departure 1) or in some of its four counter updates (departure 2: packet count, payload bytes,
+  header bytes, largest payload; its time updates stay). With the option, a flow with an integer
+  mismatch is accepted, and its pairs are not counted as mismatches, when at most 3 forward
+  packets of that flow, each stamped within 10 us (inclusive) of another forward packet of the
+  same flow, explain it: the extractor run on that flow's packets without them (departure 1) or
+  with exactly the chosen counter contributions of them withheld (departure 2) agrees with the map
+  at every compared poll (same guard and exclusions) and at the end state under the unchanged
+  tests. A map that holds more than the extractor in a field at the end state is never accepted.
+  Departure 1 is tried first (subsets of k packets, k = the deficit in packets, pruned by the
+  deficit in payload and header bytes), then departure 2 (sets of 1 to 3 packets with a non-empty
+  choice of withheld counters each, pruned by the end-state deficit in all four counters); the
+  two searches share a budget of 100,000 combinations per flow (reaching the cap means not
+  accepted). With --whole-packet-losses-only the search is restricted to departure 1. At most
+  0.1 % of the flows compared at the end state may be accepted, all rules together, else the
+  verdict is FAIL. The verdict then has a section lost_updates (the rule applied, bounds, accepted
+  flows with the packets removed or the counters withheld and their gaps, rejected candidates
+  with the reason, counts, mismatch totals before and after). Without the option the verdict is
+  that of the original rule, unchanged.
 
-    ml/cic_g3_compare.py --capture-dir DIR [--verdict FILE] [--accept-lost-updates]
+    ml/cic_g3_compare.py --capture-dir DIR [--verdict FILE] [--accept-lost-updates
+                         [--whole-packet-losses-only]]
 
 Prints the JSON verdict; exit 0 PASS, 1 FAIL, 2 INVALID.
 """
@@ -88,7 +95,13 @@ Polls = collections.namedtuple("Polls", "header stamps grown counts last_table")
 LOST_GAP_NS = 10000                  # a lost update needs a same-flow packet this close (inclusive)
 LOST_MAX_PACKETS = 3                 # most packets a flow may have lost
 LOST_MAX_PER_MILLE = 1               # accepted flows <= 0.1 % of the flows compared at the end state
-LOST_MAX_SUBSETS = 100000            # subsets examined per flow before the search gives up
+LOST_MAX_SUBSETS = 100000            # combinations examined per flow before the search gives up
+# the counter updates a lost update may take (departure 2), as bits of a mask
+W_PACKETS, W_PAYLOAD, W_HEADER, W_MAX = 1, 2, 4, 8
+W_NAMES = ((W_PACKETS, "packet_count"), (W_PAYLOAD, "payload_bytes"), (W_HEADER, "header_bytes"),
+           (W_MAX, "largest_payload"))
+RULE_WHOLE = "departure 1 only (whole-packet losses)"
+RULE_PARTIAL = "departures 1 and 2 (whole-packet and partial losses)"
 IPPROTO_TCP = 6
 
 POLLS_FILE = "flow_polls.jsonl"
@@ -328,7 +341,7 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=
 
 
 # --------------------------------------------------------------------------------------------
-# lost updates of the sensor (design note section 14, departure 1)
+# lost updates of the sensor (design note section 14, departures 1 and 2)
 # --------------------------------------------------------------------------------------------
 
 _Pkt = collections.namedtuple("_Pkt", "no ts data payload hdr flags ip_len key")
@@ -393,11 +406,60 @@ def _flag_names(flags):
     return "".join(name for bit, name in _TCP_FLAGS if flags & bit) or "-"
 
 
-def _replay(linktype, packets, entries, last):
+class _WithholdingExtractor(X.Extractor):
+    """The extractor with chosen counter updates of one flow withheld (departure 2). The packets
+    are read, stamped, tracked and polled exactly as by the extractor, so the time fields, the
+    initial window and the guard windows are those of the full capture; only at a poll are the
+    four counters of the flow replaced by the sums over the packets stamped at or before the
+    poll, leaving out the withheld contributions, and the growth rule of the poll then sees the
+    counted packets. `flow_pkts` are the flow's packets in capture order (_Pkt), `withheld`
+    maps a capture packet number to a mask of W_* bits."""
+
+    def __init__(self, plan, sink, key, flow_pkts, withheld, **kw):
+        super().__init__(plan, sink, **kw)
+        self._wkey = key[:4]
+        self._wpkts = flow_pkts
+        self._wmask = withheld
+        self._wi = 0
+        self._wcount = [0, 0, 0, 0]          # packets, payload bytes, header bytes, largest payload
+
+    def _fire(self, idx, t_ns):
+        pkts, c = self._wpkts, self._wcount
+        while self._wi < len(pkts) and pkts[self._wi].ts <= t_ns:
+            p = pkts[self._wi]
+            held = self._wmask.get(p.no, 0)
+            self._wi += 1
+            if not held & W_PACKETS:
+                c[0] += 1
+            if not held & W_PAYLOAD:
+                c[1] += p.payload
+            if not held & W_HEADER:
+                c[2] += p.hdr
+            if not held & W_MAX and p.payload > c[3]:
+                c[3] = p.payload
+        st = self.flows.get(self._wkey)
+        if st is None:
+            return super()._fire(idx, t_ns)
+        adjusted = list(st)
+        adjusted[3:7] = c
+        self.flows[self._wkey] = adjusted
+        try:
+            return super()._fire(idx, t_ns)
+        finally:
+            self.flows[self._wkey] = st
+
+
+def _replay(linktype, packets, entries, last, withhold=None):
     """The extractor, in the comparison's settings (explicit polls with the same guard windows,
-    idle eviction off, the table at the last poll), on `packets`. Returns its MemorySink."""
+    idle eviction off, the table at the last poll), on `packets`. With `withhold` =
+    (key, the flow's packets, {capture packet number: mask}) the counter updates in the mask are
+    left out of that flow (departure 2). Returns its MemorySink."""
     sink = X.MemorySink()
-    ext = X.Extractor(X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
+    if withhold is None:
+        ext = X.Extractor(X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
+    else:
+        ext = _WithholdingExtractor(X.PollPlan.times(entries), sink, *withhold,
+                                    evict_idle=False, table_polls={last})
     ext.run(_ListStream(linktype, [(p.ts, p.data) for p in packets]))
     return sink
 
@@ -426,14 +488,28 @@ def _flow_agrees(key, sink, m_polls, m_tab, polls, track, tol_ns):
     return not compare_pair(m_tab[key], p_end, _offset_of(stamps[track["last"]]), tol_ns)[0]
 
 
-def _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls, track, tol_ns):
-    """The first subset of k candidate packets, in the fixed order, whose removal makes the
-    extractor agree with the map. Returns (removed packets or None, info)."""
+def _neighbour_gaps(pkts):
+    """Per packet of a flow (in capture order), the distance in ns to the nearest other packet
+    of the flow, None for a flow of one packet."""
     ts = [p.ts for p in pkts]
     gaps = []
     for i, t in enumerate(ts):
         near = [abs(t - ts[j]) for j in (i - 1, i + 1) if 0 <= j < len(ts)]
         gaps.append(min(near) if near else None)
+    return gaps
+
+
+def _packet_record(i, p, gap):
+    return {"flow_packet_no": i + 1, "capture_packet_no": p.no, "timestamp_ns": p.ts,
+            "payload_bytes": p.payload, "header_bytes": p.hdr, "ip_length": p.ip_len,
+            "tcp_flags": p.flags, "tcp_flag_names": _flag_names(p.flags),
+            "gap_to_nearest_neighbour_ns": gap}
+
+
+def _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls, track, tol_ns):
+    """The first subset of k candidate packets, in the fixed order, whose removal makes the
+    extractor agree with the map. Returns (removed packets or None, info)."""
+    gaps = _neighbour_gaps(pkts)
     cand = [i for i, g in enumerate(gaps) if g is not None and g <= LOST_GAP_NS]
     info = {"candidate_packets": len(cand), "subsets_examined": 0, "subsets_replayed": 0,
             "subset_cap_hit": False}
@@ -455,15 +531,7 @@ def _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls, track, to
         sink = _replay(linktype, [p for p in all_pkts if p.no not in gone], track["entries"],
                        track["last"])
         if _flow_agrees(key, sink, m_polls, polls.last_table, polls, track, tol_ns):
-            removed = []
-            for i in combo:
-                p = pkts[i]
-                removed.append({"flow_packet_no": i + 1, "capture_packet_no": p.no,
-                                "timestamp_ns": p.ts, "payload_bytes": p.payload,
-                                "header_bytes": p.hdr, "ip_length": p.ip_len,
-                                "tcp_flags": p.flags, "tcp_flag_names": _flag_names(p.flags),
-                                "gap_to_nearest_neighbour_ns": gaps[i]})
-            return removed, info
+            return [_packet_record(i, pkts[i], gaps[i]) for i in combo], info
     if info["subsets_replayed"]:
         info["reason"] = ("%d subsets matched the deficit in packets, payload bytes and header "
                           "bytes but the extractor without them does not agree with the map"
@@ -474,13 +542,80 @@ def _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls, track, to
     return None, info
 
 
-def lost_updates(pcap_path, polls, res, track, time_tol_ms=TIME_TOL_MS):
-    """Apply the lost-update rule to the comparison `res` (made with `track`). Updates `res` and
-    its end state to the mismatches that remain and returns the verdict section."""
+def _masks_of(p):
+    """The non-empty choices of counter updates a lost update may take from packet `p`: the
+    packet count and the header bytes always count, the payload bytes and the largest payload
+    only when the payload is not zero (an empty update is nothing to withhold)."""
+    allowed = W_PACKETS | W_HEADER | ((W_PAYLOAD | W_MAX) if p.payload else 0)
+    return [m for m in range(1, 16) if not m & ~allowed]
+
+
+def _search_partial(key, pkts, deficit, used, end_ts, linktype, m_polls, polls, track, tol_ns):
+    """Departure 2: the first (set of 1 to 3 packets, withheld counters of each) in the fixed order
+    (fewer packets first, sets and choices in lexicographic order) for which the extractor with
+    those counter updates withheld agrees with the map. `deficit` = the end-state differences
+    extractor minus map in packets, payload bytes, header bytes and the map's largest payload;
+    `used` combinations were examined by the whole-packet search already. Only packets stamped
+    at or before the end-state read can matter. Returns (withheld packets or None, info)."""
+    k, d_pay, d_hdr, map_max = deficit
+    gaps = _neighbour_gaps(pkts)
+    cand = [i for i, g in enumerate(gaps)
+            if g is not None and g <= LOST_GAP_NS and pkts[i].ts <= end_ts]
+    masks = {i: _masks_of(pkts[i]) for i in cand}
+    # the largest payload without the packets that withhold it: among the 4 largest packets
+    top = sorted((i for i, p in enumerate(pkts) if p.ts <= end_ts),
+                 key=lambda i: (-pkts[i].payload, i))[:LOST_MAX_PACKETS + 1]
+    info = {"partial_candidate_packets": len(cand), "partial_combinations_examined": 0,
+            "partial_combinations_replayed": 0, "partial_cap_hit": False}
+    if not cand:
+        info["partial_reason"] = "no forward packet within %d ns of another forward packet of " \
+                                 "the flow before the end-state read" % LOST_GAP_NS
+        return None, info
+    for n_pk in range(1, LOST_MAX_PACKETS + 1):
+        for combo in itertools.combinations(cand, n_pk):
+            for choice in itertools.product(*(masks[i] for i in combo)):
+                if used + info["partial_combinations_examined"] >= LOST_MAX_SUBSETS:
+                    info["partial_cap_hit"] = True
+                    info["partial_reason"] = "the cap of %d combinations was reached" \
+                        % LOST_MAX_SUBSETS
+                    return None, info
+                info["partial_combinations_examined"] += 1
+                if (sum(1 for m in choice if m & W_PACKETS) != k or
+                        sum(pkts[i].payload for i, m in zip(combo, choice) if m & W_PAYLOAD) != d_pay
+                        or sum(pkts[i].hdr for i, m in zip(combo, choice) if m & W_HEADER) != d_hdr):
+                    continue
+                held_max = {i for i, m in zip(combo, choice) if m & W_MAX}
+                if next((pkts[i].payload for i in top if i not in held_max), 0) != map_max:
+                    continue
+                withheld = {pkts[i].no: m for i, m in zip(combo, choice)}
+                info["partial_combinations_replayed"] += 1
+                sink = _replay(linktype, track["fid_packets"][(key[0], key[2], key[3])],
+                               track["entries"], track["last"], (key, pkts, withheld))
+                if _flow_agrees(key, sink, m_polls, polls.last_table, polls, track, tol_ns):
+                    out = []
+                    for i, m in zip(combo, choice):
+                        rec = _packet_record(i, pkts[i], gaps[i])
+                        rec["withheld_counters"] = [name for bit, name in W_NAMES if m & bit]
+                        out.append(rec)
+                    return out, info
+    if info["partial_combinations_replayed"]:
+        info["partial_reason"] = ("%d combinations matched the end-state deficit but the extractor "
+                                  "with those counters withheld does not agree with the map"
+                                  % info["partial_combinations_replayed"])
+    else:
+        info["partial_reason"] = ("no combination of %d candidate packets and withheld counters "
+                                  "matches the end-state deficit" % len(cand))
+    return None, info
+
+
+def lost_updates(pcap_path, polls, res, track, time_tol_ms=TIME_TOL_MS, partial=True):
+    """Apply the lost-update rule to the comparison `res` (made with `track`): departure 1, and
+    with `partial` also departure 2. Updates `res` and its end state to the mismatches that
+    remain and returns the verdict section."""
     end = res["end_state"]
     tol_ns = time_tol_ms * 1e6
     before = {"per_poll": res["mismatch_total"], "end_state": end["mismatch_total"]}
-    section = {"enabled": True,
+    section = {"enabled": True, "rule": RULE_PARTIAL if partial else RULE_WHOLE,
                "bounds": {"max_gap_ns": LOST_GAP_NS, "max_packets_per_flow": LOST_MAX_PACKETS,
                           "max_share_of_end_state_flows": LOST_MAX_PER_MILLE / 1000.0,
                           "max_subsets_per_flow": LOST_MAX_SUBSETS},
@@ -505,34 +640,55 @@ def lost_updates(pcap_path, polls, res, track, time_tol_ms=TIME_TOL_MS):
         a, b = m_tab[key], p_tab[key]
         k, d_pay, d_hdr = (b.fwd_packets - a.fwd_packets, b.fwd_payload_bytes - a.fwd_payload_bytes,
                            b.fwd_hdr_bytes - a.fwd_hdr_bytes)
+        d_max = b.fwd_pkt_len_max - a.fwd_pkt_len_max
         entry = {"flow": name, "deficit": {"packets": k, "payload_bytes": d_pay,
                                            "header_bytes": d_hdr}}
-        if k < 0 or d_pay < 0 or d_hdr < 0:
+        if partial:
+            entry["deficit"]["largest_payload"] = d_max
+        if k < 0 or d_pay < 0 or d_hdr < 0 or (partial and d_max < 0):
             entry["reason"] = "the map holds more than the extractor"
-        elif k == 0:
+        elif k == 0 and not partial:
             entry["reason"] = "the map's packet count at the end state is not lower"
         elif k > LOST_MAX_PACKETS:
             entry["reason"] = "the deficit of %d packets is above %d" % (k, LOST_MAX_PACKETS)
         if "reason" in entry:
             rejected[key] = entry
             continue
-        todo.append((key, k, d_pay, d_hdr, entry))
+        todo.append((key, k, d_pay, d_hdr, a.fwd_pkt_len_max, entry))
     found = []
     if todo:
-        fids = {(key[0], key[2], key[3]) for key, _k, _p, _h, _e in todo}
+        fids = {(key[0], key[2], key[3]) for key, *_rest in todo}
         linktype, by_fid = _collect_packets(pcap_path, fids)
         track["fid_packets"] = by_fid
-        for key, k, d_pay, d_hdr, entry in todo:
+        end_ts = track["entries"][track["last"]][0]
+        for key, k, d_pay, d_hdr, map_max, entry in todo:
             fid = (key[0], key[2], key[3])
             pkts = [p for p in by_fid.get(fid, ()) if p.key == key]
             m_polls = {j: g[key] for j, g in enumerate(polls.grown) if key in g}
-            removed, info = _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls, polls,
-                                         track, tol_ns)
-            entry.update(info)
-            if removed is None:
+            removed = withheld = None
+            if k > 0:                                 # departure 1: whole packets
+                removed, info = _search_flow(key, pkts, k, d_pay, d_hdr, linktype, m_polls,
+                                             polls, track, tol_ns)
+                entry.update(info)
+            if removed is None and partial and not entry.get("subset_cap_hit"):
+                withheld, info = _search_partial(                  # departure 2: some counters
+                    key, pkts, (k, d_pay, d_hdr, map_max), entry.get("subsets_examined", 0),
+                    end_ts, linktype, m_polls, polls, track, tol_ns)
+                reason = info.pop("partial_reason", None)
+                entry.update(info)
+                if withheld is None:
+                    entry["reason"] = (("departure 1: %s; " % entry["reason"]) if "reason" in entry
+                                       else "") + "departure 2: " + reason
+            if removed is None and withheld is None:
                 rejected[key] = entry
                 continue
-            entry["removed_packets"] = removed
+            entry.pop("reason", None)
+            if partial:
+                entry["explained_by"] = "departure 1" if removed else "departure 2"
+            if removed:
+                entry["removed_packets"] = removed
+            else:
+                entry["withheld_packets"] = withheld
             entry["mismatches_explained"] = {
                 "per_poll": sum(log[key][0].values()) if key in log else 0,
                 "end_state": sum(elog[key][0].values()) if key in elog else 0}
@@ -606,8 +762,12 @@ def _sha256(path):
 
 
 def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
-        time_tol_ms=TIME_TOL_MS, min_pairs=None, min_flows=None, accept_lost_updates=False):
-    """The verdict record for a capture directory."""
+        time_tol_ms=TIME_TOL_MS, min_pairs=None, min_flows=None, accept_lost_updates=False,
+        whole_packet_losses_only=False):
+    """The verdict record for a capture directory. `whole_packet_losses_only` (with
+    `accept_lost_updates`) restricts the lost-update search to departure 1."""
+    if whole_packet_losses_only and not accept_lost_updates:
+        raise ValueError("whole_packet_losses_only needs accept_lost_updates")
     polls = polls or os.path.join(capture_dir, POLLS_FILE)
     pcap = pcap or os.path.join(capture_dir, PCAP_FILE)
     meta_path = meta_path or os.path.join(capture_dir, META_FILE)
@@ -644,7 +804,8 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         if res["compared"] == 0:
             raise Invalid("no (flow, poll) pair could be compared (all excluded or none present)")
         if accept_lost_updates:
-            verdict["lost_updates"] = lost_updates(pcap, loaded, res, track, time_tol_ms)
+            verdict["lost_updates"] = lost_updates(pcap, loaded, res, track, time_tol_ms,
+                                            partial=not whole_packet_losses_only)
     except Invalid as e:
         verdict["reason"] = str(e)
         return verdict
@@ -707,7 +868,7 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
             parts.append("lost updates: %d flows explained, more than 0.1 %% of the %d flows "
                          "compared at the end state" % (
                              sum(1 for r in verdict["lost_updates"]["rejected"]
-                                 if "removed_packets" in r), end["compared"]))
+                                 if "removed_packets" in r or "withheld_packets" in r), end["compared"]))
         verdict["reason"] = "; ".join(parts)
     return verdict
 
@@ -728,11 +889,17 @@ def main(argv=None):
     p.add_argument("--min-flows", type=int, default=MIN_FLOWS)
     p.add_argument("--accept-lost-updates", action="store_true",
                    help="accept flows whose shortfall is explained by lost updates of the "
-                        "sensor (design note section 14, departure 1; off by default)")
+                        "sensor, whole packets or some of their counters (design note section "
+                        "14, departures 1 and 2; off by default)")
+    p.add_argument("--whole-packet-losses-only", action="store_true",
+                   help="with --accept-lost-updates: only whole lost packets (departure 1)")
     p.add_argument("--verdict", metavar="FILE", help="also write the verdict JSON here")
     args = p.parse_args(argv)
+    if args.whole_packet_losses_only and not args.accept_lost_updates:
+        p.error("--whole-packet-losses-only needs --accept-lost-updates")
     verdict = run(args.capture_dir, args.polls, args.pcap, args.meta, args.guard_ms,
-                  args.time_tolerance_ms, args.min_pairs, args.min_flows, args.accept_lost_updates)
+                  args.time_tolerance_ms, args.min_pairs, args.min_flows, args.accept_lost_updates,
+                  args.whole_packet_losses_only)
     text = json.dumps(verdict, indent=2, sort_keys=True) + "\n"
     if args.verdict:
         with open(args.verdict, "w", encoding="utf-8") as fh:

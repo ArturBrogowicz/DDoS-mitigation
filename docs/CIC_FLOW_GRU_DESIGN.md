@@ -147,8 +147,8 @@ that make its flows differ from a textbook flow:
   before the packet is processed, as the server's own interface would receive the frame untagged. The XDP program
   itself would not process a tagged frame.
 - **Lost updates of the sensor:** the sensor updates a flow's counters without atomic operations, so a packet that
-  arrives at the same time as another packet of the same flow, handled on another CPU, can be left uncounted
-  (section 14, departure 1). The extractor counts every packet.
+  arrives at the same time as another packet of the same flow, handled on another CPU, can be left uncounted, wholly or
+  in some of its counters (section 14, departures 1 and 2). The extractor counts every packet.
 
 ### 5.3 Equivalence check (acceptance before any use)
 
@@ -494,6 +494,62 @@ fields within 1 ms, `Fwd Packets/s` recomputed.
 **Implementation:** the option `--accept-lost-updates` of [`cic_g3_compare.py`](../ml/cic_g3_compare.py), off by
 default (without it the comparison is the original rule), and its tests in
 [`test_cic_g3.py`](../tests/test_cic_g3.py), committed together with this section.
+
+### Departure 2 (2026-12-13 17:48 UTC, post hoc)
+
+**Rule affected:** section 14, departure 1, "Change": "such that the extractor, run on the capture without those
+packets, agrees with the map".
+
+**Change:** A lost update may take only some of a packet's counter updates, not the whole packet. For each of the at
+most 3 packets of departure 1, any non-empty part of its contribution to the four counters may be withheld:
+- the packet count;
+- the payload bytes;
+- the header bytes;
+- the largest payload.
+
+The flow is accepted when the extractor, with exactly those contributions withheld, agrees with the map at every compared
+poll and at the end state, under the unchanged tests.
+
+Everything else in departure 1 is unchanged:
+- at most 3 packets per flow, each stamped within 10 µs of another forward packet of the same flow;
+- the accepted flows may be at most 0.1 % of the flows compared at the end state;
+- a map that holds more than the extractor, in any field, is never accepted;
+- time-derived fields stay within 1 ms;
+- the verdict lists every accepted flow, with the packets and the counters withheld.
+
+**Why:**
+- The sensor updates each counter with its own read-modify-write ([`xdp_ddos_filter.c`](../xdp_ddos_filter.c):144-155).
+  A race between two CPUs can therefore lose one counter's addition while the others are kept.
+- In the third equivalence capture (2026-12-13, no packets dropped), 7,656 of 7,659 flows were equal at the end state:
+  - in two flows, the map lacked one whole packet that was stamped 290 ns and 1,067 ns from another packet of the same
+    flow. Departure 1 accepted both.
+  - in the third flow, only the header-byte counter was short, by one packet's 32 bytes. Its packet count, payload bytes,
+    largest payload and initial window equalled the capture at every read.
+- The shortfall appeared between two reads that span packets 535 to 673 of that flow. In that span the only packets
+  within 10 µs of a same-flow neighbour are two pairs, 273 ns and 7,934 ns apart.
+- An independent reader of the capture agrees with the extractor on all 7,659 flows. The extractor has nothing to fix.
+
+**Data at the time:**
+- Three equivalence captures existed, and the comparison figures of all three had been read:
+  - the first was invalid (packets dropped by the kernel);
+  - the second failed under the original rule;
+  - the third failed under departure 1, on the third flow above.
+- No CIC-IDS2017 capture had been extracted, no label joined to a snapshot, and no model fitted.
+- The change was written after the third capture had been read.
+- The changed rule is judged on a new capture, the fourth. The second and third captures stay failed under the rules in
+  force when they were judged, and are reported.
+- The fourth capture is the last. If it fails, the study stops at gate G3 and is reported as stopped there.
+
+**Decided by:** the author, on 2026-12-13.
+
+**Effect on claims:**
+- The limit of section 5.2 now reads that the live sensor can miss a packet wholly or in some of its counters. The
+  extractor counts every packet.
+- The registered experiments P1-P4 are not affected.
+
+**Implementation:** the option `--accept-lost-updates` of [`cic_g3_compare.py`](../ml/cic_g3_compare.py), extended
+to partial updates, and its tests in [`test_cic_g3.py`](../tests/test_cic_g3.py), committed together with this section.
+Departure 1 alone stays reproducible through a second option.
 
 ## References
 

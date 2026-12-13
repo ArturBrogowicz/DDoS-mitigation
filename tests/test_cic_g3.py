@@ -44,28 +44,31 @@ SERVER = "10.0.0.1"
 def sensor_state(packets, upto, lost=()):
     """Per flow, the counters the sensor would hold at real time `upto` (a plain restatement
     of xdp_ddos_filter.c:130-157; packets are (sensor real ns, src, sport, dport, payload, win)).
-    A packet whose (time, src, sport) is in `lost` is a lost update: its time fields are written,
-    its packet, payload and header counters are overwritten (the flow's first packet is never lost)."""
+    A packet whose (time, src, sport) is in `lost` is a lost update: its time fields are written
+    and some of its counter updates are not (the flow's first packet is never lost). `lost` is a
+    set (the packet, payload and header counters are not updated) or a dict from (time, src,
+    sport) to the set of counters not updated, from "pk", "pay", "hdr" and "max"."""
     st = {}
     for t, src, sp, dp, pay, win in sorted(packets):
         if t >= upto:
             break
         k = (src, sp, dp)
-        if k in st and (t, src, sp) in lost:
-            st[k]["gap"] = max(st[k]["gap"], t - st[k]["last"])
-            st[k]["last"] = t
-            st[k]["max"] = max(st[k]["max"], pay)
-            continue
         if k not in st:
             st[k] = {"first": t, "last": t, "gap": 0, "pk": 1, "pay": pay, "hdr": 20,
                      "max": pay, "win": win}
-        else:
-            s = st[k]
-            s["gap"] = max(s["gap"], t - s["last"])
-            s["last"] = t
+            continue
+        held = lost.get((t, src, sp), ()) if isinstance(lost, dict) else \
+            ("pk", "pay", "hdr") if (t, src, sp) in lost else ()
+        s = st[k]
+        s["gap"] = max(s["gap"], t - s["last"])
+        s["last"] = t
+        if "pk" not in held:
             s["pk"] += 1
+        if "pay" not in held:
             s["pay"] += pay
+        if "hdr" not in held:
             s["hdr"] += 20
+        if "max" not in held:
             s["max"] = max(s["max"], pay)
     return st
 
@@ -636,8 +639,8 @@ class CompareChecksTest(unittest.TestCase):
 
 
 class LostUpdatesTest(unittest.TestCase):
-    """--accept-lost-updates (design note section 14, departure 1): the sensor's counters lack
-    packets that arrived together with another packet of the same flow."""
+    """--accept-lost-updates --whole-packet-losses-only (design note section 14, departure 1): the
+    sensor's counters lack packets that arrived together with another packet of the same flow."""
 
     A = "10.0.1.1"
     T_BASE = T0 + int(3.2 * S)             # a packet of flow A in the base capture
@@ -667,7 +670,8 @@ class LostUpdatesTest(unittest.TestCase):
         write_capture(self.d, packets=self.base() + extra, lost=lost, **kw)
 
     def run_on(self, **kw):
-        return K.run(self.d, min_pairs=1, min_flows=1, accept_lost_updates=True, **kw)
+        return K.run(self.d, min_pairs=1, min_flows=1, accept_lost_updates=True,
+                     whole_packet_losses_only=True, **kw)
 
     def run_off(self, **kw):
         return K.run(self.d, min_pairs=1, min_flows=1, **kw)
@@ -732,7 +736,8 @@ class LostUpdatesTest(unittest.TestCase):
         self.assertIn("1 flows accepted", v["reason"])
         with mock.patch("sys.stdout", io.StringIO()):
             self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
-                                     "--accept-lost-updates"]), 0)
+                                     "--accept-lost-updates",
+                                     "--whole-packet-losses-only"]), 0)
 
     def test_the_gap_bound_of_10_us_is_inclusive(self):
         self.lost_capture([10000])
@@ -752,7 +757,8 @@ class LostUpdatesTest(unittest.TestCase):
         self.assertEqual(v["mismatch_total"], v["lost_updates"]["mismatch_total_before"]["per_poll"])
         with mock.patch("sys.stdout", io.StringIO()):
             self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
-                                     "--accept-lost-updates"]), 1)
+                                     "--accept-lost-updates",
+                                     "--whole-packet-losses-only"]), 1)
 
     def test_the_neighbour_may_be_earlier_or_later(self):
         # the lost packet 4 us before the base packet; the base packet has the later stamp
@@ -947,7 +953,8 @@ class LostUpdatesTest(unittest.TestCase):
             self.assertNotIn("counts", v)                        # nothing was compared
             with mock.patch("sys.stdout", io.StringIO()):
                 self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
-                                         "--accept-lost-updates"]), 2, f.__name__)
+                                         "--accept-lost-updates",
+                                     "--whole-packet-losses-only"]), 2, f.__name__)
         self.lost_capture([5000])                                # a malformed record
         path = os.path.join(self.d, K.POLLS_FILE)
         with open(path, encoding="utf-8") as fh:
@@ -1044,7 +1051,411 @@ class LostUpdatesTest(unittest.TestCase):
         self.assertEqual(v["end_state"]["mismatch_total"], lu["mismatch_total_before"]["end_state"])
         with mock.patch("sys.stdout", io.StringIO()):
             self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
-                                     "--accept-lost-updates"]), 1)
+                                     "--accept-lost-updates",
+                                     "--whole-packet-losses-only"]), 1)
+
+
+class PartialLostUpdatesTest(unittest.TestCase):
+    """--accept-lost-updates (design note section 14, departures 1 and 2): the sensor's counters
+    lack a whole packet, or some of a packet's counter updates, for packets that arrived together
+    with another packet of the same flow; --whole-packet-losses-only keeps departure 1 alone."""
+
+    A = "10.0.1.1"
+    T_BASE = T0 + int(3.2 * S)             # a packet of flow A in the base capture (payload 300)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.d = os.path.join(self.tmp, "cap")
+
+    def base(self):
+        """The base capture and 1000 flows of one packet each, so that the 0.1 % bound allows
+        one accepted flow."""
+        return base_packets() + [(T0 + int(1.15 * S) + f * 1000, "10.1.%d.%d" % (f // 250, f % 250 + 1),
+                                  30000 + f, 80, 5, 1024) for f in range(1000)]
+
+    def capture(self, offsets, held, pay=7, **kw):
+        """Base packets plus packets of flow A at T_BASE + each offset (ns), payload `pay` + index;
+        the sensor does not update, for the packet number i, the counters in held[i] (a set of
+        "pk", "pay", "hdr", "max"); a packet without an entry is counted fully."""
+        extra = [(self.T_BASE + off, self.A, 40001, 80, pay + i, 64240) for i, off in enumerate(offsets)]
+        lost = {(t, src, sp): set(held[i]) for i, (t, src, sp, _d, _p, _w) in enumerate(extra) if i in held}
+        write_capture(self.d, packets=self.base() + extra, lost=lost, **kw)
+        return extra
+
+    def run_on(self, **kw):
+        return K.run(self.d, min_pairs=1, min_flows=1, accept_lost_updates=True, **kw)
+
+    def run_whole(self, **kw):
+        return K.run(self.d, min_pairs=1, min_flows=1, accept_lost_updates=True,
+                     whole_packet_losses_only=True, **kw)
+
+    def run_off(self, **kw):
+        return K.run(self.d, min_pairs=1, min_flows=1, **kw)
+
+    def accepted_one(self, v):
+        self.assertEqual(v["verdict"], "PASS", (v["reason"], v.get("lost_updates", {}).get("rejected")))
+        (flow,) = v["lost_updates"]["accepted"]
+        self.assertEqual(flow["flow"], "10.0.1.1:40001->10.0.0.1:80")
+        return flow
+
+    def withheld_names(self, flow):
+        return sorted(c for p in flow["withheld_packets"] for c in p["withheld_counters"])
+
+    def reasons(self, v):
+        return [r["reason"] for r in v["lost_updates"]["rejected"]]
+
+    # ---- one packet loses one counter -----------------------------------------------------------
+
+    def test_a_header_bytes_only_loss_is_accepted(self):
+        self.capture([5000], {0: {"hdr"}})
+        off = self.run_off()
+        self.assertEqual(off["verdict"], "FAIL")
+        self.assertEqual(set(off["mismatches_by_field"]), {"fwd_hdr_bytes"})
+        v = self.run_on()
+        flow = self.accepted_one(v)
+        self.assertEqual(flow["deficit"], {"packets": 0, "payload_bytes": 0, "header_bytes": 20,
+                                           "largest_payload": 0})
+        self.assertEqual(flow["explained_by"], "departure 2")
+        self.assertNotIn("removed_packets", flow)
+        self.assertEqual(self.withheld_names(flow), ["header_bytes"])
+        self.assertEqual(flow["partial_combinations_replayed"], 1)
+        self.assertNotIn("reason", flow)
+        self.assertEqual((v["mismatch_total"], v["end_state"]["mismatch_total"]), (0, 0))
+        self.assertEqual(v["lost_updates"]["mismatch_total_after"], {"per_poll": 0, "end_state": 0})
+        self.assertIn("1 flows accepted", v["reason"])
+
+    def test_a_payload_bytes_only_loss_is_accepted(self):
+        extra = self.capture([5000], {0: {"pay"}})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(flow["deficit"]["payload_bytes"], 7)
+        (pkt,) = flow["withheld_packets"]
+        self.assertEqual(pkt["withheld_counters"], ["payload_bytes"])
+        self.assertEqual((pkt["timestamp_ns"], pkt["payload_bytes"], pkt["gap_to_nearest_neighbour_ns"]),
+                         (extra[0][0] + TCPDUMP_LATENCY, 7, 5000))
+
+    def test_a_packet_count_only_loss_is_accepted(self):
+        self.capture([5000], {0: {"pk"}})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(flow["deficit"]["packets"], 1)
+        self.assertEqual(self.withheld_names(flow), ["packet_count"])
+
+    def test_a_largest_payload_only_loss_that_a_later_packet_repairs_is_accepted(self):
+        # a payload of 350 is the largest of the flow at read 3; the sensor misses that update, and
+        # the packets of the next second repair the field: no deficit at the end state
+        self.capture([5000], {0: {"max"}}, pay=350)
+        off = self.run_off()
+        self.assertEqual(off["mismatches_by_field"], {"fwd_pkt_len_max": 1})
+        self.assertEqual(off["end_state"]["mismatch_total"], 0)
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(flow["deficit"], {"packets": 0, "payload_bytes": 0, "header_bytes": 0,
+                                           "largest_payload": 0})
+        self.assertEqual(self.withheld_names(flow), ["largest_payload"])
+        self.assertEqual(flow["explained_by"], "departure 2")
+
+    def test_a_largest_payload_loss_that_persists_to_the_end_state_is_accepted(self):
+        self.capture([5000], {0: {"max"}}, pay=900)
+        off = self.run_off()
+        self.assertEqual(off["end_state"]["mismatches_by_field"], {"fwd_pkt_len_max": 1})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(flow["deficit"]["largest_payload"], 900 - 600)
+        self.assertEqual(self.withheld_names(flow), ["largest_payload"])
+
+    def test_two_counters_of_one_packet_are_accepted(self):
+        self.capture([5000], {0: {"pk", "pay"}})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(self.withheld_names(flow), ["packet_count", "payload_bytes"])
+
+    def test_two_packets_with_different_withheld_parts(self):
+        # (the payload and the count of one whole packet would be departure 1: no whole packet has no header)
+        # one packet loses its payload update before read 3, the other its count update before read 5:
+        # no single packet explains both
+        extra = [(self.T_BASE + 3000, self.A, 40001, 80, 7, 64240),
+                 (T0 + int(5.2 * S) + 3000, self.A, 40001, 80, 8, 64240)]
+        write_capture(self.d, packets=self.base() + extra,
+                      lost={(extra[0][0], self.A, 40001): {"pay"}, (extra[1][0], self.A, 40001): {"pk"}})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(flow["deficit"], {"packets": 1, "payload_bytes": 7, "header_bytes": 0,
+                                           "largest_payload": 0})
+        self.assertEqual(len(flow["withheld_packets"]), 2)
+        self.assertEqual(self.withheld_names(flow), ["packet_count", "payload_bytes"])
+        self.assertEqual([p["withheld_counters"] for p in flow["withheld_packets"]],
+                         [["payload_bytes"], ["packet_count"]])
+        # (a packet within 10 us of the lost one explains the same counters equally well)
+        self.assertEqual([round((p["timestamp_ns"] - TCPDUMP_LATENCY - T0) / S, 3)
+                          for p in flow["withheld_packets"]], [3.2, 5.2])
+        self.assertEqual(flow["explained_by"], "departure 2")
+        for pkt in flow["withheld_packets"]:
+            self.assertLessEqual(pkt["gap_to_nearest_neighbour_ns"], 10000)
+            self.assertTrue(pkt["withheld_counters"])
+
+    def test_three_packets_are_accepted_and_four_are_not(self):
+        self.capture([2000, 4000, 6000], {0: {"hdr"}, 1: {"hdr"}, 2: {"hdr"}})
+        flow = self.accepted_one(self.run_on())
+        self.assertEqual(self.withheld_names(flow), ["header_bytes"] * 3)
+        self.capture([2000, 4000, 6000, 8000], {0: {"hdr"}, 1: {"hdr"}, 2: {"hdr"}, 3: {"hdr"}})
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        self.assertIn("no combination", self.reasons(v)[0])
+
+    # ---- departure 1 stays, and is reproducible alone ---------------------------------------------
+
+    def test_a_whole_packet_loss_is_accepted_by_both_rules_as_departure_1(self):
+        self.capture([5000], {0: {"pk", "pay", "hdr"}})
+        both, whole = self.run_on(), self.run_whole()
+        self.assertEqual(both["verdict"], "PASS")
+        self.assertEqual(whole["verdict"], "PASS")
+        (a,) = both["lost_updates"]["accepted"]
+        (b,) = whole["lost_updates"]["accepted"]
+        self.assertEqual(a["explained_by"], "departure 1")
+        self.assertEqual(a["removed_packets"], b["removed_packets"])
+        self.assertNotIn("withheld_packets", a)
+        self.assertNotIn("explained_by", b)
+        self.assertNotIn("partial_combinations_examined", a)
+
+    def test_the_section_records_which_rule_was_applied(self):
+        self.capture([5000], {0: {"hdr"}})
+        self.assertEqual(self.run_on()["lost_updates"]["rule"], K.RULE_PARTIAL)
+        self.assertEqual(self.run_whole()["lost_updates"]["rule"], K.RULE_WHOLE)
+        self.assertIn("departures 1 and 2", K.RULE_PARTIAL)
+        self.assertIn("departure 1 only", K.RULE_WHOLE)
+
+    def test_a_partial_loss_is_not_accepted_with_whole_packet_losses_only(self):
+        for held in ({"hdr"}, {"pay"}, {"pk"}, {"pk", "pay"}):
+            self.capture([5000], {0: held})
+            v = self.run_whole()
+            self.assertEqual(v["verdict"], "FAIL", held)
+            self.assertEqual(v["lost_updates"]["accepted"], [], held)
+            self.assertNotIn("departure 2", self.reasons(v)[0])
+            self.assertNotIn("largest_payload", v["lost_updates"]["rejected"][0]["deficit"])
+        self.capture([5000], {0: {"max"}}, pay=350)
+        v = self.run_whole()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("not lower", self.reasons(v)[0])
+
+    def test_the_options_are_checked(self):
+        self.capture([5000], {0: {"hdr"}})
+        with self.assertRaises(ValueError):
+            K.run(self.d, min_pairs=1, min_flows=1, whole_packet_losses_only=True)
+        with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                K.main(["--capture-dir", self.d, "--whole-packet-losses-only"])
+            self.assertEqual(cm.exception.code, 2)
+            args = ["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1"]
+            self.assertEqual(K.main(args + ["--accept-lost-updates"]), 0)
+            self.assertEqual(K.main(args + ["--accept-lost-updates", "--whole-packet-losses-only"]), 1)
+            self.assertEqual(K.main(args), 1)
+
+    def test_without_the_options_the_comparison_is_the_original_rule(self):
+        self.capture([5000], {0: {"hdr"}})
+        v = self.run_off()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertNotIn("lost_updates", v)
+        self.assertEqual(v, K.run(self.d, min_pairs=1, min_flows=1, accept_lost_updates=False,
+                                  whole_packet_losses_only=False))
+        self.assertEqual(v["mismatches_by_field"]["fwd_hdr_bytes"], 4)
+
+    # ---- never accepted ---------------------------------------------------------------------------
+
+    def test_a_partial_loss_more_than_10_us_from_any_neighbour_is_not_accepted(self):
+        for off, ok in ((10000, True), (10001, False), (20000, False)):
+            self.capture([off], {0: {"hdr"}})
+            v = self.run_on()
+            self.assertEqual(v["verdict"], "PASS" if ok else "FAIL", off)
+            if not ok:
+                self.assertEqual(v["lost_updates"]["accepted"], [])
+                self.assertIn("departure 2: no forward packet within 10000 ns", self.reasons(v)[0])
+
+    def test_a_map_that_holds_more_than_the_extractor_is_never_accepted(self):
+        # a field of the map above the extractor's at the end state, with a partial loss elsewhere
+        for col, name in ((9, "payload"), (10, "header"), (11, "largest payload"), (8, "packet")):
+            def tamper(j, rows, col=col):
+                if j == len(READS) - 1:
+                    for r in rows:
+                        if r[2] == 40001:
+                            r[col] += 1
+            self.capture([5000], {0: {"hdr"}}, tamper=tamper)
+            v = self.run_on()
+            self.assertEqual(v["verdict"], "FAIL", name)
+            self.assertEqual(v["lost_updates"]["accepted"], [], name)
+            # packets and payload bytes fall short by the lost header only: the surplus of a field
+            # that is not short is a surplus
+            if name != "header":
+                self.assertTrue(any("holds more" in r for r in self.reasons(v)), (name, self.reasons(v)))
+
+    def test_a_surplus_with_no_loss_at_all_is_never_accepted(self):
+        def tamper(j, rows):
+            if j == len(READS) - 1:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[11] += 1
+        write_capture(self.d, tamper=tamper)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        self.assertIn("the map holds more than the extractor", self.reasons(v)[0])
+
+    def test_a_surplus_at_a_poll_before_the_end_is_not_accepted(self):
+        def tamper(j, rows):
+            if j == 1:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[10] += 20
+        self.capture([5000], {0: {"hdr"}}, tamper=tamper)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        self.assertIn("does not agree", self.reasons(v)[0])
+        self.assertIn(1, {m["poll"] for m in v["first_mismatches"]})
+
+    def test_a_time_mismatch_is_not_explained_by_withheld_counters(self):
+        def late_gap(j, rows):
+            if j == len(READS) - 1:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[7] += 5000000
+        self.capture([5000], {0: {"hdr"}}, tamper=late_gap)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        self.assertIn("departure 2: ", self.reasons(v)[0])
+        self.assertIn("does not agree", self.reasons(v)[0])
+        self.assertIn("iat_max_ns", v["end_state"]["mismatches_by_field"])
+
+    def test_the_withholding_extractor_keeps_time_and_withholds_only_the_chosen_counters(self):
+        # three packets of one flow, the last one 400 ms after the second; the last has its packet count
+        # and payload withheld, the second its header bytes: the time fields are those of all three
+        t0 = T0
+        recs = [(t0, P.frame(P.ipv4_tcp("10.0.1.1", SERVER, 40001, 80, payload=10, win=111, carry=False))),
+                (t0 + 1000, P.frame(P.ipv4_tcp("10.0.1.1", SERVER, 40001, 80, payload=20, win=111, carry=False))),
+                (t0 + 400000000, P.frame(P.ipv4_tcp("10.0.1.1", SERVER, 40001, 80, payload=30, win=111,
+                                                    carry=False)))]
+        path = os.path.join(self.tmp, "w.pcap")
+        with open(path, "wb") as fh:
+            fh.write(P.pcap_bytes(recs, nano=True))
+        key = (K._ip_int("10.0.1.1"), K._ip_int(SERVER), 40001, 80, K.IPPROTO_TCP)
+        linktype, by_fid = K._collect_packets(path, {(key[0], 40001, 80)})
+        pkts = by_fid[(key[0], 40001, 80)]
+        entries = [(t0 + 500000, 1000, 1000), (t0 + 500000000, 1000, 1000)]
+        plain = K._replay(linktype, pkts, entries, 1).tables[1][key]
+        self.assertEqual((plain.fwd_packets, plain.fwd_payload_bytes, plain.fwd_hdr_bytes, plain.fwd_pkt_len_max),
+                         (3, 60, 60, 30))
+        held = {pkts[1].no: K.W_HEADER, pkts[2].no: K.W_PACKETS | K.W_PAYLOAD}
+        sink = K._replay(linktype, pkts, entries, 1, (key, pkts, held))
+        early, late = sink.snapshots[(0, key)], sink.tables[1][key]
+        self.assertEqual((early.fwd_packets, early.fwd_payload_bytes, early.fwd_hdr_bytes, early.fwd_pkt_len_max),
+                         (2, 30, 20, 20))
+        self.assertEqual((late.fwd_packets, late.fwd_payload_bytes, late.fwd_hdr_bytes, late.fwd_pkt_len_max),
+                         (2, 30, 40, 30))
+        self.assertEqual((late.first_seen_ns, late.last_seen_ns, late.iat_max_ns, late.init_win),
+                         (t0, t0 + 400000000, 400000000 - 1000, 111))
+        self.assertEqual((late.first_seen_ns, late.last_seen_ns, late.iat_max_ns),
+                         (plain.first_seen_ns, plain.last_seen_ns, plain.iat_max_ns))
+        # the growth rule of a poll sees the counted packets: a withheld count is no growth
+        sink = K._replay(linktype, pkts, entries, 1, (key, pkts, {pkts[2].no: K.W_PACKETS}))
+        self.assertEqual(sink.snapshots[(0, key)].fwd_packets, 2)
+        self.assertNotIn((1, key), sink.snapshots)
+        self.assertEqual(sink.tables[1][key].fwd_packets, 2)
+
+    # ---- the bound, the cap, the order -------------------------------------------------------------
+
+    def many(self, n_flows, lost_flows, n_reads=4):
+        """n_flows flows with one packet per second; each flow in `lost_flows` has a second packet
+        500 ns after its packet of the second second; the sensor does not update the counters
+        lost_flows[f] for it."""
+        pk = many_flows_packets(n_flows, n_reads)
+        extra = [(T0 + int(2.1 * S) + f * 1000 + 500, "10.0.1.%d" % (1 + f % 200), 40000 + f, 80, 5,
+                  64240) for f in lost_flows]
+        lost = {(t, src, sp): lost_flows[sp - 40000] for t, src, sp, _d, _p, _w in extra}
+        reads = [T0 + int((k + 0.5) * S) for k in range(1, n_reads + 1)]
+        write_capture(self.d, packets=pk + extra, reads=reads, lost=lost)
+        return self.run_on()
+
+    def test_the_bound_counts_whole_and_partial_flows_together(self):
+        whole, partial = {"pk", "pay", "hdr"}, {"hdr"}
+        v = self.many(1000, {17: partial})                           # 1 of 1000: at the bound
+        self.assertEqual((v["verdict"], v["lost_updates"]["counts"]["accepted"]), ("PASS", 1))
+        v = self.many(1000, {17: whole, 18: partial})                # 2 of 1000: over
+        lu = v["lost_updates"]
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("lost_updates_bound", v["failed_checks"])
+        self.assertTrue(lu["bound_exceeded"])
+        self.assertEqual((lu["accepted"], lu["counts"]["accepted"], len(lu["rejected"])), ([], 0, 2))
+        self.assertEqual(sorted(("removed_packets" in r, "withheld_packets" in r)
+                                for r in lu["rejected"]), [(False, True), (True, False)])
+        self.assertIn("exceed 0.1 %", lu["rejected"][0]["reason"])
+        self.assertEqual(lu["mismatch_total_before"], lu["mismatch_total_after"])
+        self.assertIn("lost updates: 2 flows explained", v["reason"])
+        v = self.many(2000, {17: whole, 1500: partial}, n_reads=3)   # 2 of 2000: at the bound
+        lu = v["lost_updates"]
+        self.assertEqual((v["verdict"], lu["counts"]["accepted"]), ("PASS", 2))
+        self.assertEqual(sorted(a["explained_by"] for a in lu["accepted"]),
+                         ["departure 1", "departure 2"])
+        v = self.many(1999, {17: whole, 1500: partial}, n_reads=3)   # 2 of 1999: over
+        self.assertEqual(v["verdict"], "FAIL")
+
+    def test_the_cap_on_the_combinations_examined_means_not_accepted(self):
+        self.capture([5000], {0: {"hdr"}})       # candidates: the base packet, then the extra one
+        with mock.patch.object(K, "LOST_MAX_SUBSETS", 3):
+            v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        (r,) = v["lost_updates"]["rejected"]
+        self.assertTrue(r["partial_cap_hit"])
+        self.assertEqual(r["partial_combinations_examined"], 3)
+        self.assertIn("cap of 3 combinations", r["reason"])
+        with mock.patch.object(K, "LOST_MAX_SUBSETS", 4):       # (base packet, header bytes) is the 4th
+            v = self.run_on()
+        self.assertEqual(v["verdict"], "PASS")
+        self.assertFalse(v["lost_updates"]["accepted"][0]["partial_cap_hit"])
+        self.assertEqual(v["lost_updates"]["accepted"][0]["partial_combinations_examined"], 4)
+
+    def test_the_whole_packet_search_shares_its_budget_with_the_partial_search(self):
+        self.capture([5000], {0: {"pk", "pay"}})                # no whole packet explains it
+        v = self.run_on()
+        (a,) = v["lost_updates"]["accepted"]
+        used = a["subsets_examined"] + a["partial_combinations_examined"]
+        with mock.patch.object(K, "LOST_MAX_SUBSETS", used - 1):
+            v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertIn("cap of %d" % (used - 1), self.reasons(v)[0])
+
+    def test_the_search_is_pruned_by_the_end_state_deficit_before_any_replay(self):
+        self.capture([2000, 4000, 6000], {0: {"hdr"}, 1: {"pay", "hdr"}, 2: {"pk"}})
+        v = self.run_on()
+        flow = self.accepted_one(v)
+        self.assertEqual(flow["deficit"], {"packets": 1, "payload_bytes": 8, "header_bytes": 40,
+                                           "largest_payload": 0})
+        self.assertGreater(flow["partial_combinations_examined"], 10 * flow["partial_combinations_replayed"])
+        self.assertEqual(json.dumps(v, sort_keys=True), json.dumps(self.run_on(), sort_keys=True))
+
+    def test_the_choices_of_a_packet_are_non_empty_and_offer_only_what_it_contributes(self):
+        pay = K._Pkt(1, 0, b"", 5, 20, 0x10, 25, ())
+        empty = K._Pkt(2, 0, b"", 0, 20, 0x10, 20, ())
+        self.assertEqual(K._masks_of(pay), list(range(1, 16)))
+        self.assertEqual(K._masks_of(empty), [K.W_PACKETS, K.W_HEADER, K.W_PACKETS | K.W_HEADER])
+
+    def test_the_other_flows_mismatches_stay_and_the_accepted_ones_leave_the_lists(self):
+        def tamper(j, rows):
+            if j == 1:
+                for r in rows:
+                    if r[2] == 40002:
+                        r[9] += 1
+        self.capture([5000], {0: {"hdr"}}, tamper=tamper)
+        off, on = self.run_off(), self.run_on()
+        self.assertEqual(on["mismatches_by_field"], {"fwd_payload_bytes": 1})
+        self.assertEqual([m["flow"] for m in on["first_mismatches"]], ["10.0.1.2:40002->10.0.0.1:80"])
+        self.assertEqual(on["lost_updates"]["mismatch_total_before"]["per_poll"], off["mismatch_total"])
+        self.assertEqual(on["failed_checks"], ["mismatch"])
+
+    def test_the_invalid_run_checks_still_come_first(self):
+        def kernel_drops(m):
+            m["tcpdump"]["summary"]["dropped_by_kernel"] = 3
+            return m
+        self.capture([5000], {0: {"hdr"}}, meta=kernel_drops)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertNotIn("lost_updates", v)
 
 
 def X_raw(first, last, iat, pk, pay=100, hdr=200, mx=50, win=64240):
