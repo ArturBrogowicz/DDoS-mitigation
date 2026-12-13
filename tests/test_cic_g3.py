@@ -920,6 +920,132 @@ class LostUpdatesTest(unittest.TestCase):
         self.assertEqual(sorted({m["poll"] for m in v["first_mismatches"]}), [2, 3, 4, 5])
         self.assertEqual(self.run_on()["verdict"], "PASS")
 
+    # ---- the checks that come first, the rate, the guard and the end-state-only fix -----------
+
+    def test_the_invalid_run_checks_come_first_with_the_option_on(self):
+        def kernel_drops(m):
+            m["tcpdump"]["summary"]["dropped_by_kernel"] = 3
+            return m
+
+        def interface_drops(m):
+            m["tcpdump"]["summary"]["dropped_by_interface"] = 1
+            return m
+
+        def no_count(m):
+            m["tcpdump"]["summary"]["dropped_by_kernel"] = None
+            return m
+
+        def bad_exit(m):
+            m["tcpdump"]["returncode"] = 1
+            return m
+        for f in (kernel_drops, interface_drops, no_count, bad_exit, lambda m: None):
+            self.lost_capture([5000], meta=f)                    # a capture the option would accept
+            v = self.run_on()
+            self.assertEqual(v["verdict"], "INVALID", f.__name__)
+            self.assertEqual(v["reason"], self.run_off()["reason"], f.__name__)
+            self.assertNotIn("lost_updates", v)                  # the search never ran
+            self.assertNotIn("counts", v)                        # nothing was compared
+            with mock.patch("sys.stdout", io.StringIO()):
+                self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
+                                         "--accept-lost-updates"]), 2, f.__name__)
+        self.lost_capture([5000])                                # a malformed record
+        path = os.path.join(self.d, K.POLLS_FILE)
+        with open(path, encoding="utf-8") as fh:
+            lines = [json.loads(line) for line in fh]
+        del lines[3]["flows"]
+        with open(path, "w", encoding="utf-8") as fh:
+            for rec in lines:
+                fh.write(json.dumps(rec) + "\n")
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "INVALID")
+        self.assertIn("malformed record", v["reason"])
+        self.assertNotIn("lost_updates", v)
+
+    def test_a_subset_that_fixes_the_counts_but_leaves_a_rate_disagreement_is_not_accepted(self):
+        self.lost_capture([5000])
+        self.assertEqual(self.run_on()["verdict"], "PASS")
+        real, state = K.rate_agrees, {"replayed": False, "after": 0}
+        real_replay = K._replay
+
+        def replay(*a, **kw):
+            state["replayed"] = True
+            return real_replay(*a, **kw)
+
+        def rate(*a, **kw):
+            if state["replayed"]:                       # the rule's verdict in the replay: disagree
+                state["after"] += 1
+                return False
+            return real(*a, **kw)
+        with mock.patch.object(K, "_replay", replay), mock.patch.object(K, "rate_agrees", rate):
+            v = self.run_on()
+        self.assertGreater(state["after"], 0)           # the replay compared the rate
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        (r,) = v["lost_updates"]["rejected"]
+        self.assertEqual(r["subsets_replayed"], 1)
+        self.assertIn("does not agree", r["reason"])
+        self.assertEqual(v["lost_updates"]["mismatch_total_before"], v["lost_updates"]["mismatch_total_after"])
+
+    def test_the_guard_exclusion_applies_in_the_replay(self):
+        # flow A has a counted packet and a lost one 5 us later, both 20 ms before read 2; the map
+        # read the flow before either was counted (a race), so poll 1 is excluded by the guard
+        t = READS[1] - 20000000
+        extra = [(t, self.A, 40001, 80, 7, 64240), (t + 5000, self.A, 40001, 80, 8, 64240)]
+        packets = self.base() + extra
+        base = sensor_state(base_packets(), READS[1])[(self.A, 40001, 80)]
+
+        def tamper(j, rows):
+            if j == 1:
+                for r in rows:
+                    if r[2] == 40001:
+                        r[5:13] = [base["first"] - OFFSET, base["last"] - OFFSET, base["gap"],
+                                   base["pk"], base["pay"], base["hdr"], base["max"], base["win"]]
+        write_capture(self.d, packets=packets, tamper=tamper, lost={(extra[1][0], self.A, 40001)})
+        off = self.run_off()
+        self.assertGreaterEqual(off["counts"]["excluded_near"], 1)
+        self.assertNotIn(1, {m["poll"] for m in off["first_mismatches"]})
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "PASS", (v["lost_updates"]["rejected"], v["first_mismatches"]))
+        self.assertEqual(v["lost_updates"]["counts"]["accepted"], 1)
+
+    def test_the_carry_over_exclusion_applies_in_the_replay(self):
+        # flow D: a counted packet 0.5 ms before read 3 and a lost one 5 us later; the capture
+        # stamps both 0.9 ms later, so the extractor first reports the flow at read 4 where the
+        # map (whose count did not grow) has no pair: a carry-over, excluded (the lost packet is the
+        # smaller one: the sensor updates the largest payload even for a lost update)
+        t = READS[2] - 500000
+        extra = [(t, "10.0.3.3", 41000, 80, 5, 1), (t + 5000, "10.0.3.3", 41000, 80, 4, 1)]
+        write_capture(self.d, packets=self.base() + extra, lost={(extra[1][0], "10.0.3.3", 41000)},
+                      shift_fn=lambda src, sp: 900000 if sp == 41000 else 0)
+        off = self.run_off()
+        self.assertGreaterEqual(off["counts"]["excluded_carryover"], 1)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "PASS", (v["lost_updates"]["rejected"], v["first_mismatches"]))
+        self.assertEqual(v["lost_updates"]["counts"]["accepted"], 1)
+        self.assertEqual(v["lost_updates"]["accepted"][0]["flow"], "10.0.3.3:41000->10.0.0.1:80")
+
+    def test_a_flow_fixed_at_the_end_state_but_wrong_at_an_earlier_poll_is_not_accepted(self):
+        def tamper(j, rows):
+            if j == 1:                                   # before the loss: no subset can explain it
+                for r in rows:
+                    if r[2] == 40001:
+                        r[9] += 1
+        self.lost_capture([5000], tamper=tamper)
+        v = self.run_on()
+        lu = v["lost_updates"]
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(lu["accepted"], [])
+        (r,) = lu["rejected"]
+        self.assertEqual((r["deficit"]["packets"], r["subsets_replayed"]), (1, 1))
+        self.assertIn("does not agree", r["reason"])
+        self.assertEqual(lu["mismatch_total_before"], lu["mismatch_total_after"])
+        self.assertIn("mismatch", v["failed_checks"])
+        self.assertIn(1, {m["poll"] for m in v["first_mismatches"]})
+        self.assertEqual(v["end_state"]["mismatch_total"], lu["mismatch_total_before"]["end_state"])
+        with mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(K.main(["--capture-dir", self.d, "--min-pairs", "1", "--min-flows", "1",
+                                     "--accept-lost-updates"]), 1)
+
 
 def X_raw(first, last, iat, pk, pay=100, hdr=200, mx=50, win=64240):
     import cic_extract as X
