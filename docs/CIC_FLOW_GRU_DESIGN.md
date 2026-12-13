@@ -551,6 +551,64 @@ Everything else in departure 1 is unchanged:
 to partial updates, and its tests in [`test_cic_g3.py`](../tests/test_cic_g3.py), committed together with this section.
 Departure 1 alone stays reproducible through a second option.
 
+### Departure 3 (2026-12-13 21:37 UTC, post hoc)
+
+**Rule affected:** section 5.3, "Acceptance": the (flow, poll) pairs that are compared at each poll. Section 14,
+departure 2, "Data at the time": "The fourth capture is the last."
+
+**Change:**
+- At a poll, a flow is left out of the per-poll comparison when another flow in the map or in the extractor's table has
+  the same source address, source port and destination port, and differs only in the destination address.
+- These flows stay in the end-state check, which compares every TCP flow of the map with the extractor's state, counter
+  by counter.
+- The verdict reports how many pairs were left out in this way and lists their flows.
+- A fifth capture is made and judged with departures 1 to 3. It is the last: if it fails or is invalid, the study stops
+  at gate G3 and is reported as stopped there.
+
+**Why:**
+- The daemon decides which flows yield a snapshot by keeping one packet count per source address, source port and
+  destination port, without the destination address ([`control_plane.py`](../control_plane.py):1359-1362). The extractor
+  does the same ([`cic_extract.py`](../ml/cic_extract.py):659-663).
+- When two flows share those three values, which of them yields a snapshot depends on the order in which the table is
+  walked. The extractor cannot reproduce the order of the sensor's map.
+- The comparator selected the map's pairs by the full address tuple, and the extractor's by the daemon's rule. The two
+  selections can therefore differ for such flows even when every counter agrees.
+- In the fourth equivalence capture (2026-12-13, no packets dropped), the end state of all 7,634 flows agreed. Departure 1
+  accepted two flows, each short of one whole packet. The check failed on 2 pairs, each a flow present in the map at a
+  poll and absent from the extractor's selection:
+  - each was a single packet whose destination address had one bit changed by the corruption that the testbed applies to
+    its lossy mobile clients (the packet's IP header checksum fails);
+  - the sensor and the extractor counted it identically, under the same address tuple;
+  - it shared its source address, source port and destination port with the connection's normal flow to the server.
+- The second and third captures each held two such flows, with no mismatch:
+  - in three of the four, the two selections agreed only because of the order in which the extractor happened to walk
+    its table;
+  - in the fourth, the corrupted packet arrived before the normal flow's packets, so both selections included it.
+
+**Data at the time:**
+- Four equivalence captures existed, and the comparison figures of all four had been read:
+  - the first was invalid (packets dropped by the kernel);
+  - the second failed under the original rule;
+  - the third failed under departure 1;
+  - the fourth failed under departures 1 and 2, on the 2 pairs above.
+- No CIC-IDS2017 capture had been extracted, no label joined to a snapshot, and no model fitted.
+- The change was written after the fourth capture had been read.
+- Departure 2 had made the fourth capture the last. This departure replaces that clause with a fifth capture, and only
+  that one.
+- The second, third and fourth captures stay failed under the rules in force when they were judged, and are reported.
+
+**Decided by:** the author, on 2026-12-13.
+
+**Effect on claims:**
+- The counters of every flow are still compared at the end state.
+- The per-poll check no longer tests the daemon's snapshot rule for flows that share a source address, source port and
+  destination port with another flow.
+- The registered experiments P1-P4 are not affected.
+
+**Implementation:** an option of [`cic_g3_compare.py`](../ml/cic_g3_compare.py), off by default (without it the
+pairs are those of departures 1 and 2), and its tests in [`test_cic_g3.py`](../tests/test_cic_g3.py), committed
+together with this section.
+
 ## References
 
 - Sharafaldin, Lashkari, Ghorbani: CIC-IDS2017, https://www.unb.ca/cic/datasets/ids-2017.html

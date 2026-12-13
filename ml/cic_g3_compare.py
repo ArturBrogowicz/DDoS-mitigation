@@ -61,8 +61,25 @@ own records of the same polls.
   with the reason, counts, mismatch totals before and after). Without the option the verdict is
   that of the original rule, unchanged.
 
+* Shared flow ids (--exclude-shared-flow-ids, off by default; design note section 14, departure
+  3): the daemon's growth rule keeps one packet count per (source address, source port,
+  destination port), without the destination address, so which of several flows that share
+  those three values yields a snapshot depends on the order in which a table is walked. With the
+  option, at each poll j a TCP flow is left out of the per-poll comparison, whatever side it is
+  on and before the presence and field comparisons, when another TCP flow with the same source
+  address, source port and destination port and another destination address is in the map's
+  table at poll j (every row of that poll, not only the flows that grew) or in the extractor's
+  table at poll j (every flow it has seen up to the read instant, its tables being those of the
+  flow set, not of its snapshots). The lost-update search leaves the same polls out of its
+  "every compared poll" test (they are those of the comparison, not of the extractor run on the
+  reduced capture). The end state is unchanged: every TCP flow of the map against the
+  extractor's state, counter by counter. A pair already excluded by the guard stays counted as
+  excluded_near; the pairs left out here are counted in excluded_shared_id (also in `excluded`)
+  and listed in the verdict section shared_flow_ids; the coverage floors count the pairs that
+  remain. Without the option the comparison, and the verdict, are those of departures 1 and 2.
+
     ml/cic_g3_compare.py --capture-dir DIR [--verdict FILE] [--accept-lost-updates
-                         [--whole-packet-losses-only]]
+                         [--whole-packet-losses-only]] [--exclude-shared-flow-ids]
 
 Prints the JSON verdict; exit 0 PASS, 1 FAIL, 2 INVALID.
 """
@@ -91,7 +108,10 @@ ACCEPTED_STATUSES = ("complete", "stopped_free_space", "teardown_error")
 RATE_FIELD = "fwd_packets_per_s"
 INT_FIELDS = ("fwd_packets", "fwd_payload_bytes", "fwd_hdr_bytes", "fwd_pkt_len_max", "init_win")
 TIME_FIELDS = ("first_seen_ns", "last_seen_ns", "duration_ns", "iat_max_ns", "iat_mean_us")
-Polls = collections.namedtuple("Polls", "header stamps grown counts last_table")
+Polls = collections.namedtuple("Polls", "header stamps grown counts last_table present",
+                               defaults=(None,))
+MAX_LISTED_POLLS = 50                # polls listed per flow in the shared-ids section
+MAX_LISTED_PARTNERS = 5              # sharing flows listed per flow
 LOST_GAP_NS = 10000                  # a lost update needs a same-flow packet this close (inclusive)
 LOST_MAX_PACKETS = 3                 # most packets a flow may have lost
 LOST_MAX_PER_MILLE = 1               # accepted flows <= 0.1 % of the flows compared at the end state
@@ -117,19 +137,21 @@ def _ip_int(text):
     return struct.unpack(">I", socket.inet_aton(text))[0]
 
 
-def load_polls(path):
-    """Polls(header, stamps, grown, counts, last_table) from the JSONL written by the capture
-    script: `grown` holds, per poll, {key: Raw} of the flows whose packet count grew since the
-    previous poll (the grew rule is applied here, on the map's own packet counts, independently
-    of the extractor); `last_table` holds every TCP flow of the last poll. A malformed record
-    raises Invalid."""
+def load_polls(path, shared_ids=False):
+    """Polls(header, stamps, grown, counts, last_table, present) from the JSONL written by the
+    capture script: `grown` holds, per poll, {key: Raw} of the flows whose packet count grew
+    since the previous poll (the grew rule is applied here, on the map's own packet counts,
+    independently of the extractor); `last_table` holds every TCP flow of the last poll. With
+    `shared_ids`, `present` maps each TCP flow to the runs [first poll, last poll] of consecutive
+    polls whose table holds it (None otherwise). A malformed record raises Invalid."""
     try:
-        return _load_polls(path)
+        return _load_polls(path, shared_ids)
     except (KeyError, IndexError, TypeError, AttributeError, ValueError, OverflowError) as e:
         raise Invalid("malformed record in %s: %s: %s" % (path, type(e).__name__, e))
 
 
-def _load_polls(path):
+def _load_polls(path, shared_ids=False):
+    present = {} if shared_ids else None
     header = None
     stamps = []
     grown = []
@@ -172,6 +194,13 @@ def _load_polls(path):
                 key = (_ip_int(row[0]), _ip_int(row[1]), row[2], row[3], IPPROTO_TCP)
                 raw = X.Raw(row[5], row[6], row[7], row[8], row[9], row[10], row[11], row[12])
                 table[key] = raw
+                if present is not None:
+                    j = len(stamps) - 1
+                    runs = present.setdefault(key, [])
+                    if runs and runs[-1][1] == j - 1:
+                        runs[-1][1] = j
+                    else:
+                        runs.append([j, j])
                 if prev.get(key, 0) >= row[8]:
                     continue
                 prev[key] = row[8]
@@ -180,7 +209,7 @@ def _load_polls(path):
             last_table = table
     if header is None or not stamps:
         raise Invalid("no poll records in %s" % path)
-    return Polls(header, stamps, grown, counts, last_table)
+    return Polls(header, stamps, grown, counts, last_table, present)
 
 
 def _flow_name(key):
@@ -248,16 +277,64 @@ def _offset_of(s):
             (s["real_after_ns"] - s["mono_after_ns"])) // 2
 
 
-def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=None):
+class _TableWatcher(X.Extractor):
+    """The extractor, noting the poll at which each flow first is in its table (departure 3). A
+    poll fires before the first packet stamped after the read is processed, so the table at a
+    poll is the flows seen up to the read instant; flows are never removed, and a flow is in
+    `dirty` at the first poll after its first packet. Nothing else is changed."""
+
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self.first_poll = {}
+
+    def _fire(self, idx, t_ns):
+        first = self.first_poll
+        for key in self.dirty:
+            first.setdefault((key[0], key[1], key[2], key[3], IPPROTO_TCP), idx)
+        return super()._fire(idx, t_ns)
+
+
+class _SharedIds:
+    """The flows that share a flow id (source address, source port, destination port) with a flow
+    of another destination address, and when each is in a table: `present` is the map's
+    {flow: [[first poll, last poll], ...]}, `first_poll` the extractor's {flow: first poll} (its
+    table only grows). Memory is a few entries per flow."""
+
+    def __init__(self, present, first_poll):
+        self.present, self.first_poll = present, first_poll
+        groups = collections.defaultdict(list)
+        for key in set(present) | set(first_poll):
+            groups[(key[0], key[2], key[3])].append(key)
+        self.groups = {fid: sorted(keys) for fid, keys in groups.items() if len(keys) > 1}
+
+    def _in_table(self, key, j):
+        first = self.first_poll.get(key)
+        return (first is not None and first <= j or
+                any(a <= j <= b for a, b in self.present.get(key, ())))
+
+    def partners(self, key, j):
+        """The other flows with the flow id of `key`, another destination address, and a place
+        in the map's table or the extractor's table at poll j."""
+        return [k for k in self.groups.get((key[0], key[2], key[3]), ())
+                if k[1] != key[1] and self._in_table(k, j)]
+
+
+def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=None,
+            shared_ids=False):
     """Run the extractor on the capture at the recorded read times and compare. Returns the
     comparison record (counts, mismatches, end state) and the extractor. With a dict `track`,
     also keeps what the lost-update search needs: the mismatches of every flow (res["log"],
-    end["log"]), the guard sets, the poll plan and the extractor's end table."""
+    end["log"]), the guard sets, the poll plan and the extractor's end table. With `shared_ids`
+    (design note section 14, departure 3; the polls must come from load_polls(.., shared_ids=True))
+    the pairs of flows that share a flow id with another flow are left out."""
     stamps, grown = polls.stamps, polls.grown
     entries = _poll_entries(stamps, guard_ms)
     last = len(stamps) - 1
     sink = X.MemorySink()
-    ext = X.Extractor(X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
+    if shared_ids and polls.present is None:
+        raise ValueError("shared_ids needs polls loaded with shared_ids=True")
+    ext = (_TableWatcher if shared_ids else X.Extractor)(
+        X.PollPlan.times(entries), sink, evict_idle=False, table_polls={last})
     with open(pcap_path, "rb") as fh:
         ext.run(X.PcapStream(fh))
     pcap_grown = collections.defaultdict(dict)
@@ -271,6 +348,12 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=
            "compared_flows": set(), "max_abs_time_diff_ns": {f: 0.0 for f in TIME_FIELDS}}
     end = {"poll": stamps[last]["poll"], "compared": 0, "mismatches_by_field":
            collections.Counter(), "mismatch_total": 0, "first": []}
+
+    shared = None
+    if shared_ids:
+        shared = _SharedIds(polls.present, ext.first_poll)
+        res["excluded_shared_id"] = 0
+        res["shared_flows"] = {}
 
     if track is not None:
         res["log"] = {}
@@ -304,6 +387,17 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=
             if key in near:
                 res["excluded_near"] += 1
                 continue
+            if shared is not None:
+                partners = shared.partners(key, j)
+                if partners:
+                    res["excluded_shared_id"] += 1
+                    rec = res["shared_flows"].setdefault(key, {"pairs": 0, "polls": [],
+                                                               "partners": set()})
+                    rec["pairs"] += 1
+                    rec["partners"].update(partners)
+                    if len(rec["polls"]) < MAX_LISTED_POLLS:
+                        rec["polls"].append(s["poll"])
+                    continue
             if key not in m or key not in p:
                 if key in near_prev:
                     res["excluded_carryover"] += 1
@@ -336,7 +430,8 @@ def compare(pcap_path, polls, guard_ms=GUARD_MS, time_tol_ms=TIME_TOL_MS, track=
             mismatch(end, end["poll"], key, f, a, b)
     res["end_state"] = end
     if track is not None:
-        track.update(entries=entries, last=last, guard_sets=sink.guard_sets, end_table=p_tab)
+        track.update(entries=entries, last=last, guard_sets=sink.guard_sets, end_table=p_tab,
+                     shared=shared)
     return res, ext
 
 
@@ -468,13 +563,17 @@ def _flow_agrees(key, sink, m_polls, m_tab, polls, track, tol_ns):
     """True when the extractor's records of `key` in `sink` agree with the map at every poll
     that the comparison does not exclude, and at the end state: the tests of `compare`, with
     the guard sets of the comparison (the exclusions depend on when packets arrive, not on
-    which of them the sensor counted)."""
+    which of them the sensor counted) and, with departure 3, its shared flow ids (those of the
+    map's table and of the extractor's table on the whole capture)."""
     stamps = polls.stamps
     guard_sets = track["guard_sets"]
+    shared = track.get("shared")
     p_polls = {idx: raw for (idx, k), raw in sink.snapshots.items() if k == key}
     for j in sorted(set(m_polls) | set(p_polls)):
         if key in guard_sets.get(j, ()):
             continue
+        if shared is not None and shared.partners(key, j):
+            continue                       # departure 3: not a compared poll
         a, b = m_polls.get(j), p_polls.get(j)
         if a is None or b is None:
             if j and key in guard_sets.get(j - 1, ()):
@@ -728,6 +827,25 @@ def lost_updates(pcap_path, polls, res, track, time_tol_ms=TIME_TOL_MS, partial=
     return section
 
 
+SHARED_RULE = ("design note section 14, departure 3: at a poll a flow is left out of the per-poll "
+               "comparison when another flow with the same source address, source port and "
+               "destination port and another destination address is in the map's table or in "
+               "the extractor's table at that poll; the end state is compared for every flow")
+
+
+def _shared_section(res):
+    """The verdict section of departure 3: the pairs left out and the flows they belong to."""
+    flows = []
+    for key in sorted(res["shared_flows"]):
+        rec = res["shared_flows"][key]
+        flows.append({"flow": _flow_name(key), "pairs_left_out": rec["pairs"],
+                      "polls": rec["polls"],
+                      "shares_ids_with": [_flow_name(k) for k in sorted(rec["partners"])
+                                          ][:MAX_LISTED_PARTNERS]})
+    return {"enabled": True, "rule": SHARED_RULE, "pairs_left_out": res["excluded_shared_id"],
+            "flows_left_out": len(flows), "flows": flows}
+
+
 def check_tcpdump(meta):
     """Reason string when the capture cannot support a verdict, else None."""
     if meta is None:
@@ -763,9 +881,10 @@ def _sha256(path):
 
 def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         time_tol_ms=TIME_TOL_MS, min_pairs=None, min_flows=None, accept_lost_updates=False,
-        whole_packet_losses_only=False):
+        whole_packet_losses_only=False, exclude_shared_flow_ids=False):
     """The verdict record for a capture directory. `whole_packet_losses_only` (with
-    `accept_lost_updates`) restricts the lost-update search to departure 1."""
+    `accept_lost_updates`) restricts the lost-update search to departure 1.
+    `exclude_shared_flow_ids` applies departure 3 (see the module docstring)."""
     if whole_packet_losses_only and not accept_lost_updates:
         raise ValueError("whole_packet_losses_only needs accept_lost_updates")
     polls = polls or os.path.join(capture_dir, POLLS_FILE)
@@ -782,6 +901,8 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
                               "extractor_idle_eviction": "off in this comparison"},
                "inputs": {"polls": os.path.abspath(polls), "pcap": os.path.abspath(pcap),
                           "meta": os.path.abspath(meta_path)}}
+    if exclude_shared_flow_ids:
+        verdict["parameters"]["exclude_shared_flow_ids"] = True
     try:
         meta = None
         if os.path.exists(meta_path):
@@ -798,9 +919,9 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         bad = check_tcpdump(meta)
         if bad:
             raise Invalid(bad)
-        loaded = load_polls(polls)
+        loaded = load_polls(polls, exclude_shared_flow_ids)
         track = {} if accept_lost_updates else None
-        res, ext = compare(pcap, loaded, guard_ms, time_tol_ms, track)
+        res, ext = compare(pcap, loaded, guard_ms, time_tol_ms, track, exclude_shared_flow_ids)
         if res["compared"] == 0:
             raise Invalid("no (flow, poll) pair could be compared (all excluded or none present)")
         if accept_lost_updates:
@@ -825,6 +946,10 @@ def run(capture_dir, polls=None, pcap=None, meta_path=None, guard_ms=GUARD_MS,
         res["excluded_carryover"], "excluded_near": res["excluded_near"],
         "excluded_carryover": res["excluded_carryover"],
     }
+    if exclude_shared_flow_ids:
+        verdict["counts"]["excluded"] += res["excluded_shared_id"]
+        verdict["counts"]["excluded_shared_id"] = res["excluded_shared_id"]
+        verdict["shared_flow_ids"] = _shared_section(res)
     verdict["extractor"] = {"packets_read": stats["packets_read"],
                             "tcp_packets_tracked": stats["tcp_packets_tracked"],
                             "flows": stats["flows"], "skipped": dict(ext.skipped),
@@ -893,13 +1018,17 @@ def main(argv=None):
                         "14, departures 1 and 2; off by default)")
     p.add_argument("--whole-packet-losses-only", action="store_true",
                    help="with --accept-lost-updates: only whole lost packets (departure 1)")
+    p.add_argument("--exclude-shared-flow-ids", action="store_true",
+                   help="leave out of the per-poll comparison the flows that share source "
+                        "address, source port and destination port with another flow (design "
+                        "note section 14, departure 3; off by default)")
     p.add_argument("--verdict", metavar="FILE", help="also write the verdict JSON here")
     args = p.parse_args(argv)
     if args.whole_packet_losses_only and not args.accept_lost_updates:
         p.error("--whole-packet-losses-only needs --accept-lost-updates")
     verdict = run(args.capture_dir, args.polls, args.pcap, args.meta, args.guard_ms,
                   args.time_tolerance_ms, args.min_pairs, args.min_flows, args.accept_lost_updates,
-                  args.whole_packet_losses_only)
+                  args.whole_packet_losses_only, args.exclude_shared_flow_ids)
     text = json.dumps(verdict, indent=2, sort_keys=True) + "\n"
     if args.verdict:
         with open(args.verdict, "w", encoding="utf-8") as fh:

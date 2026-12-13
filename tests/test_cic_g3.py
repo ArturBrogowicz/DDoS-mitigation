@@ -89,8 +89,16 @@ READS = [T0 + int((k + 0.5) * S) for k in range(1, 7)]
 
 
 def write_capture(d, packets=None, reads=READS, meta=None, tamper=None, drop_from_pcap=None,
-                  extra_rows=None, pcap_shift_ns=0, shift_fn=None, lost=(), drop_from_map=None):
+                  extra_rows=None, pcap_shift_ns=0, shift_fn=None, lost=(), drop_from_map=None,
+                  other_dst=()):
+    """`other_dst`: packets (sensor real ns, src, dst, sport, dport, payload, win) to a destination
+    other than SERVER, counted by the sensor and the pcap like the others (the sensor's table is
+    keyed by the full address tuple, so a flow of the same source and ports to another
+    destination is a flow of its own)."""
     packets = base_packets() if packets is None else packets
+    other = {}
+    for t, src, dst, sp, dp, pay, win in other_dst:
+        other.setdefault(dst, []).append((t, src, sp, dp, pay, win))
     os.makedirs(d, exist_ok=True)
     polls = os.path.join(d, K.POLLS_FILE)
     with open(polls, "w", encoding="utf-8") as fh:
@@ -102,6 +110,12 @@ def write_capture(d, packets=None, reads=READS, meta=None, tamper=None, drop_fro
             for (src, sp, dp), s in sensor_state(seen, r, lost).items():
                 rows.append([src, SERVER, sp, dp, 6, s["first"] - OFFSET, s["last"] - OFFSET,
                              s["gap"], s["pk"], s["pay"], s["hdr"], s["max"], s["win"]])
+            for dst, group in other.items():
+                group = [q for i, q in enumerate(sorted(group))
+                         if not (drop_from_map and drop_from_map(-1 - i, q))]
+                for (src, sp, dp), s in sensor_state(group, r).items():
+                    rows.append([src, dst, sp, dp, 6, s["first"] - OFFSET, s["last"] - OFFSET,
+                                 s["gap"], s["pk"], s["pay"], s["hdr"], s["max"], s["win"]])
             rows += (extra_rows or [])
             if tamper:
                 tamper(j, rows)
@@ -116,6 +130,14 @@ def write_capture(d, packets=None, reads=READS, meta=None, tamper=None, drop_fro
         ip = P.ipv4_tcp(src, SERVER, sp, dp, payload=pay, win=win, carry=False)
         shift = pcap_shift_ns + (shift_fn(src, sp) if shift_fn else 0)
         recs.append((t + TCPDUMP_LATENCY + shift, P.frame(ip)))
+    for dst, group in other.items():
+        for i, (t, src, sp, dp, pay, win) in enumerate(sorted(group)):
+            if drop_from_pcap and drop_from_pcap(-1 - i, t, src, sp):
+                continue
+            ip = P.ipv4_tcp(src, dst, sp, dp, payload=pay, win=win, carry=False)
+            recs.append((t + TCPDUMP_LATENCY + pcap_shift_ns, P.frame(ip)))
+    if other:
+        recs.sort(key=lambda rec: rec[0])
     with open(os.path.join(d, K.PCAP_FILE), "wb") as fh:
         fh.write(P.pcap_bytes(recs, nano=True))
     m = {"status": "complete",
@@ -1456,6 +1478,232 @@ class PartialLostUpdatesTest(unittest.TestCase):
         v = self.run_on()
         self.assertEqual(v["verdict"], "INVALID")
         self.assertNotIn("lost_updates", v)
+
+class SharedFlowIdsTest(unittest.TestCase):
+    """--exclude-shared-flow-ids (design note section 14, departure 3): at a poll, a flow is left
+    out of the per-poll comparison when another flow of the map's table or of the extractor's
+    table has the same source address, source port and destination port and another destination
+    address; the end state still compares every flow."""
+
+    A = "10.0.1.1"
+    CORR = "10.0.0.17"                       # SERVER (10.0.0.1) with one bit changed
+    T_BASE = T0 + int(3.2 * S)
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.d = os.path.join(self.tmp, "cap")
+
+    def corrupted(self, at=2.4, src=None, sport=40001, dport=80, dst=None):
+        """One packet of flow A's connection with the destination address corrupted; it is
+        stamped 0.1 s before the read at 2.5 s (poll 1), outside the 50 ms guard."""
+        return [(T0 + int(at * S), src or self.A, dst or self.CORR, sport, dport, 0, 1024)]
+
+    def capture(self, other=None, **kw):
+        write_capture(self.d, other_dst=self.corrupted() if other is None else other, **kw)
+        return self.d
+
+    def run_off(self, **kw):
+        return K.run(self.d, min_pairs=1, min_flows=1, **kw)
+
+    def run_on(self, **kw):
+        return K.run(self.d, min_pairs=1, min_flows=1, exclude_shared_flow_ids=True, **kw)
+
+    # ---- the case of the fourth capture -----------------------------------------------------
+
+    def test_without_the_option_the_corrupted_flow_is_a_presence_mismatch(self):
+        self.capture()
+        v = self.run_off()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["mismatches_by_field"], {"presence": 1})
+        first = v["first_mismatches"][0]
+        self.assertEqual((first["flow"], first["poll"], first["map"], first["pcap"]),
+                         ("10.0.1.1:40001->10.0.0.17:80", 1, "yes", "no"))
+        self.assertEqual(v["end_state"]["mismatch_total"], 0)
+        self.assertNotIn("excluded_shared_id", v["counts"])
+        self.assertNotIn("exclude_shared_flow_ids", v["parameters"])
+        self.assertNotIn("shared_flow_ids", v)
+
+    def test_with_the_option_the_pairs_of_both_flows_are_left_out(self):
+        self.capture()
+        off = self.run_off()
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "PASS", (v["reason"], v["first_mismatches"]))
+        c = v["counts"]
+        # the corrupted flow's pair at poll 1 and the normal flow's pairs at polls 1 to 5
+        self.assertEqual(c["excluded_shared_id"], 6)
+        self.assertEqual(c["excluded"], c["excluded_near"] + c["excluded_carryover"] + 6)
+        self.assertEqual(c["excluded_near"], off["counts"]["excluded_near"])
+        self.assertEqual(c["compared"], off["counts"]["compared"] - 6)
+        self.assertEqual(c["compared"] + c["excluded"], c["pairs_union"])
+        self.assertEqual(c["pairs_union"], off["counts"]["pairs_union"])
+        self.assertEqual(v["mismatch_total"], 0)
+        self.assertEqual(v["end_state"]["compared"], 4)
+        self.assertEqual(v["end_state"]["mismatch_total"], 0)
+        self.assertIs(v["parameters"]["exclude_shared_flow_ids"], True)
+
+    def test_the_verdict_lists_the_flows_left_out_with_their_polls(self):
+        self.capture()
+        sec = self.run_on()["shared_flow_ids"]
+        self.assertEqual(sec["pairs_left_out"], 6)
+        self.assertEqual(sec["flows_left_out"], 2)
+        self.assertIn("departure 3", sec["rule"])
+        by_flow = {f["flow"]: f for f in sec["flows"]}
+        self.assertEqual(set(by_flow), {"10.0.1.1:40001->10.0.0.17:80", "10.0.1.1:40001->10.0.0.1:80"})
+        corr = by_flow["10.0.1.1:40001->10.0.0.17:80"]
+        norm = by_flow["10.0.1.1:40001->10.0.0.1:80"]
+        self.assertEqual((corr["polls"], corr["pairs_left_out"]), ([1], 1))
+        self.assertEqual((norm["polls"], norm["pairs_left_out"]), ([1, 2, 3, 4, 5], 5))
+        self.assertEqual(corr["shares_ids_with"], ["10.0.1.1:40001->10.0.0.1:80"])
+        self.assertEqual(norm["shares_ids_with"], ["10.0.1.1:40001->10.0.0.17:80"])
+
+    def test_a_capture_without_shared_ids_is_unchanged_by_the_option(self):
+        self.capture(other=[])
+        off = self.run_off()
+        on = self.run_on()
+        self.assertEqual(on["counts"]["excluded_shared_id"], 0)
+        self.assertEqual(on["shared_flow_ids"]["flows"], [])
+        self.assertEqual(on["shared_flow_ids"]["pairs_left_out"], 0)
+        del on["counts"]["excluded_shared_id"], on["shared_flow_ids"]
+        del on["parameters"]["exclude_shared_flow_ids"]
+        self.assertEqual(json.dumps(on, sort_keys=True), json.dumps(off, sort_keys=True))
+
+    def test_option_off_by_name_is_the_default(self):
+        self.capture()
+        self.assertEqual(json.dumps(self.run_off(), sort_keys=True),
+                         json.dumps(self.run_off(exclude_shared_flow_ids=False), sort_keys=True))
+
+    # ---- the end state is unchanged ---------------------------------------------------------
+
+    def test_a_counter_difference_of_a_shared_flow_at_the_end_state_still_fails(self):
+        def tamper(j, rows):
+            for r in rows:
+                if r[1] == self.CORR and j in (3, 5):
+                    r[8] += 1                       # the packet count, at poll 3 and at the last read
+        self.capture(tamper=tamper)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["mismatch_total"], 0)           # both polls are left out
+        self.assertEqual(v["end_state"]["mismatches_by_field"], {"fwd_packets": 1})
+        self.assertEqual(v["failed_checks"], ["end_state"])
+        self.assertEqual(v["end_state"]["first_mismatches"][0]["flow"], "10.0.1.1:40001->10.0.0.17:80")
+
+    def test_a_shared_flow_missing_from_the_extractor_at_the_end_state_still_fails(self):
+        self.capture(drop_from_pcap=lambda i, t, src, sp: i < 0)
+        v = self.run_on()
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["end_state"]["mismatches_by_field"], {"presence": 1})
+
+    # ---- what shares an identity ------------------------------------------------------------
+
+    def test_a_flow_that_differs_in_source_port_destination_port_or_source_is_not_shared(self):
+        base = self.capture(other=[])
+        n_compared = self.run_off()["counts"]["compared"]
+        for what, other in (("sport", self.corrupted(sport=40099)),
+                            ("dport", self.corrupted(dport=8080)),
+                            ("src", self.corrupted(src="10.0.9.9"))):
+            write_capture(base, other_dst=other)
+            off, on = self.run_off(), self.run_on()
+            self.assertEqual(on["counts"]["excluded_shared_id"], 0, what)
+            self.assertEqual(on["shared_flow_ids"]["flows"], [], what)
+            self.assertEqual(on["counts"]["compared"], off["counts"]["compared"], what)
+            self.assertGreater(on["counts"]["compared"], n_compared, what)
+            self.assertEqual(on["verdict"], off["verdict"], what)
+
+    def test_the_sibling_may_be_in_the_map_only(self):
+        # the corrupted packet is not in the capture: the map's table holds a flow the extractor never saw
+        self.capture(drop_from_pcap=lambda i, t, src, sp: i < 0)
+        v = self.run_on()
+        self.assertEqual(v["mismatch_total"], 0)
+        self.assertEqual(v["counts"]["excluded_shared_id"], 6)
+        self.assertEqual(v["failed_checks"], ["end_state"])
+
+    def test_the_sibling_may_be_in_the_extractor_only(self):
+        # the sensor did not see the corrupted packet: only the extractor's table holds the flow
+        self.capture(drop_from_map=lambda i, q: i < 0)
+        v = self.run_on()
+        self.assertEqual(v["mismatch_total"], 0)
+        c = v["counts"]
+        self.assertEqual(c["excluded_shared_id"], 5)       # the normal flow at polls 1 to 5
+        self.assertEqual([f["flow"] for f in v["shared_flow_ids"]["flows"]],
+                         ["10.0.1.1:40001->10.0.0.1:80"])
+        self.assertEqual(v["failed_checks"], ["end_state"])
+
+    def test_a_sibling_that_appears_later_leaves_nothing_out_before_it(self):
+        self.capture(other=self.corrupted(at=5.4))         # present from poll 4 (the read at 5.5 s)
+        v = self.run_on()
+        by_flow = {f["flow"]: f["polls"] for f in v["shared_flow_ids"]["flows"]}
+        self.assertEqual(by_flow["10.0.1.1:40001->10.0.0.1:80"], [4, 5])
+
+    # ---- coverage -----------------------------------------------------------------------------
+
+    def test_the_coverage_floors_count_the_pairs_that_remain(self):
+        self.capture()
+        off = self.run_off()["counts"]
+        n, flows = off["compared"], off["compared_flows"]
+        v = K.run(self.d, min_pairs=n - 3, min_flows=flows)
+        self.assertNotIn("coverage", v["failed_checks"])
+        v = K.run(self.d, min_pairs=n - 3, min_flows=1, exclude_shared_flow_ids=True)
+        self.assertIn("coverage", v["failed_checks"])
+        self.assertEqual(v["counts"]["compared"], n - 6)
+        v = K.run(self.d, min_pairs=1, min_flows=flows, exclude_shared_flow_ids=True)
+        self.assertIn("coverage", v["failed_checks"])
+        self.assertEqual(v["counts"]["compared_flows"], flows - 1)
+        v = K.run(self.d, min_pairs=n - 6, min_flows=flows - 1, exclude_shared_flow_ids=True)
+        self.assertEqual(v["verdict"], "PASS")
+
+    # ---- with --accept-lost-updates ---------------------------------------------------------------
+
+    def lost_capture(self, tamper=None):
+        """A lost whole packet of the normal flow, 5 us after another packet of it, 1000
+        one-packet flows (the 0.1 % bound), and the corrupted flow."""
+        extra = [(self.T_BASE + 5000, self.A, 40001, 80, 7, 64240)]
+        filler = [(T0 + int(1.15 * S) + f * 1000, "10.1.%d.%d" % (f // 250, f % 250 + 1),
+                   30000 + f, 80, 5, 1024) for f in range(1000)]
+        write_capture(self.d, packets=base_packets() + filler + extra, other_dst=self.corrupted(),
+                      lost={(self.T_BASE + 5000, self.A, 40001)}, tamper=tamper)
+
+    def test_the_polls_left_out_are_not_compared_polls_of_the_lost_update_search(self):
+        def tamper(j, rows):
+            if j == 2:                              # a difference no lost packet explains, at a shared poll
+                for r in rows:
+                    if r[2] == 40001 and r[1] == SERVER:
+                        r[9] += 1
+        self.lost_capture(tamper)
+        both = dict(accept_lost_updates=True)
+        v = self.run_on(**both)
+        self.assertEqual(v["verdict"], "PASS", (v["reason"], v["lost_updates"]["rejected"]))
+        (flow,) = v["lost_updates"]["accepted"]
+        self.assertEqual(flow["flow"], "10.0.1.1:40001->10.0.0.1:80")
+        self.assertEqual(v["mismatch_total"], 0)
+        self.assertEqual(v["counts"]["excluded_shared_id"], 6)
+        v = self.run_off(**both)                   # without the option the poll counts: not explained
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertEqual(v["lost_updates"]["accepted"], [])
+        self.assertEqual(len(v["lost_updates"]["rejected"]), 1)
+
+    def test_the_option_works_without_the_lost_update_rule_and_with_the_whole_packet_rule(self):
+        self.lost_capture()
+        v = self.run_on()                           # no acceptance: the lost packet still fails
+        self.assertEqual(v["verdict"], "FAIL")
+        self.assertNotIn("lost_updates", v)
+        self.assertGreater(v["end_state"]["mismatch_total"], 0)
+        v = self.run_on(accept_lost_updates=True, whole_packet_losses_only=True)
+        self.assertEqual(v["verdict"], "PASS", v["reason"])
+        self.assertEqual(v["counts"]["excluded_shared_id"], 6)
+
+    # ---- the command line -------------------------------------------------------------------
+
+    def test_the_command_line_option(self):
+        d = self.capture()
+        with mock.patch("sys.stdout", io.StringIO()):
+            self.assertEqual(K.main(["--capture-dir", d, "--min-pairs", "1", "--min-flows", "1"]), 1)
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            rc = K.main(["--capture-dir", d, "--min-pairs", "1", "--min-flows", "1",
+                         "--exclude-shared-flow-ids"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out.getvalue())["counts"]["excluded_shared_id"], 6)
 
 
 def X_raw(first, last, iat, pk, pay=100, hdr=200, mx=50, win=64240):
