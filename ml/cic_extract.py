@@ -1004,7 +1004,10 @@ def _file_record(path):
             "sha256": _sha256_file(path)}
 
 
-def main(argv=None):
+def main(argv=None, transform=None, probe=None):
+    """`transform` is the packet hook of Extractor and `probe` its name, recorded in the manifest
+    (ml/cic_windows.py extract-size passes them); both are off by default and then the outputs
+    are those of a run without them."""
     args = parse_args(argv)
     started = time.time()
     out = os.path.abspath(args.out)
@@ -1020,6 +1023,8 @@ def main(argv=None):
         "input": {}, "filter": None, "tcpdump": None, "polls": None,
         "min_free_gib": args.min_free_gib, "status": "error",
     }
+    if probe is not None:
+        manifest["probe"] = probe
     flt = args.filter or (default_filter(args.victim) if args.victim else None)
     manifest["filter"] = flt
     path = args.capture or args.pcap
@@ -1073,7 +1078,7 @@ def main(argv=None):
         manifest["pcap"] = {"linktype": stream.linktype, "nano": stream.nano,
                             "byte_order": "little" if stream.byte_order == "<" else "big",
                             "snaplen": stream.snaplen}
-        ext = Extractor(plan, sink, min_free_mem_bytes=min_mem)
+        ext = Extractor(plan, sink, min_free_mem_bytes=min_mem, transform=transform)
         stopped = None
         stop_status = "stopped_free_space"
         try:
