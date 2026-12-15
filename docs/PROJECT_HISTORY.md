@@ -28,6 +28,7 @@ For the same reason the provenance files of several 2026-10 results keep the pat
 | [8](#phase-8-the-drift-check-fails-2026-11-05-to-11-12) | 11-05 to 11-12 | the drift check of that record fails, then gives no reading |
 | [9](#phase-9-the-laptop-re-calibration-and-p2-2026-11-13-to-11-17) | 11-13 to 11-17 | HS1, re-calibration R1-R4, P2: gate PASS, outcome NOT MET |
 | [10](#phase-10-p1-on-the-vm-2026-11-29-to-12-11) | 11-29 to 12-11 | P1: smoke, departures, ladder, point check, campaign for class C2: harm admission INVALID, no verdict |
+| [11](#phase-11-follow-up-evaluation-the-xdp-fed-gru-on-cic-ids2017-2026-12-12-to-12-14) | 12-12 to 12-14 | follow-up evaluation (not a registered experiment): the XDP-fed GRU on CIC-IDS2017; five equivalence captures, then the fits: "sensor-layer inputs suffice" |
 
 ### A note on the repository history (2026-11-29)
 
@@ -340,6 +341,65 @@ P1 is the registered experiment on the arms of the L7 v2 module ([`L7V2_DESIGN.m
   of a run that never started; counted the other way there are 8 valid blocks, with the same outcome (`recomputation/p1_verdicts.json` of the entry). No arm was named in a verdict, and classes
   C3a and C3b were not run.
 
+## Phase 11: follow-up evaluation, the XDP-fed GRU on CIC-IDS2017 (2026-12-12 to 12-14)
+
+The earlier CIC-IDS2017 GRU failed for reasons that [`ML_INVESTIGATION.md`](ML_INVESTIGATION.md) section 3.4 settles (a window out of range,
+a benign-sampling-dependent AUC, reversed feature directions). The follow-up evaluation asks whether, with inputs prepared as the
+deployed XDP sensor sees traffic and with hosts and tools held out, the GRU detects DoS tools it was not trained on, at a strict
+benign budget, better than simple controls. Its rules were written on 2026-12-12 in [`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md)
+before any flow, label value or feature of the dataset was read. It is not one of the registered experiments P1-P4 and changes
+no rule, datum or verdict of them. Everything below ran offline except the equivalence captures, which ran on the testbed. The
+entry is [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/) (its `README.md` lists every step with its commit).
+
+* **Gates.** G4 (inputs), the label part of G1 and the record part of G2 passed on 2026-12-12; the extraction parts of G1 and G2 on
+  2026-12-14 ([`gates/`](../results/2026-12-14_cic-flow-gru/gates/)); G3 is the equivalence check below.
+* **The equivalence check (G3, note section 5.3): five captures, every one reported.** Each is 600 one-second reads of the sensor's
+  flow map beside a packet capture, compared with the extractor's replay (`equivalence/attempt<n>/verdict.json`):
+
+  | Attempt | Date | Rule in force | Verdict | Figures |
+  |---|---|---|---|---|
+  | 1 | 2026-12-12 | original | INVALID | the kernel dropped 8,121,920 packets in `tcpdump`; no comparison was computed |
+  | 2 | 2026-12-12 | original | FAIL | 14 mismatches; end state 7,725 flows, 7,723 equal; two flows each one packet short in the sensor's map |
+  | 3 | 2026-12-13 | departure 1 | FAIL | 1 mismatch (the header-byte counter of one flow, 32 bytes short, its packet count equal); end state 7,659 flows |
+  | 4 | 2026-12-13 | departures 1, 2 | FAIL | 2 mismatches, both a single packet with a corrupted destination address present in the sensor's map at one poll and absent from the extractor's selection; end state 7,634 flows, 0 mismatches |
+  | 5 | 2026-12-13 | departures 1, 2, 3 | PASS | 10,993 pairs of 7,202 flows, 11 pairs of 8 flows left out under departure 3; end state 7,579 flows, 0 mismatches; 2 flows accepted as lost updates (0.026 %, bound 0.1 %); 0 kernel drops |
+
+  The three departures ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md) section 14) are each dated and **post hoc**, were decided by the
+  author after the figures of the preceding captures had been read and before the next capture, and were written when no
+  CIC-IDS2017 capture had been extracted, no label joined and no model fitted: departure 1 on 2026-12-13 09:40 UTC (a flow short
+  of a lost update is accepted, with bounds), departure 2 on 2026-12-13 17:48 UTC (a lost update may take only some of a packet's
+  counters), departure 3 on 2026-12-13 21:37 UTC (flows that share source address, source port and destination port are left out of the
+  per-poll comparison and stay in the end-state check; the fifth capture is the last). Attempts 2-4 stay failed under the rules in
+  force when they were judged.
+* **The finding behind departures 1 and 2.** The XDP program updates a flow's counters by a read-modify-write on a shared table
+  without atomic operations ([`xdp_ddos_filter.c`](../xdp_ddos_filter.c):140-156), so a packet processed at the same time as another
+  packet of its flow on another CPU can go uncounted, wholly or in some counters. In attempt 2, 2 of 7,725 flows at the end state were
+  one packet short (the lost packets were stamped 379 ns after, and most probably 249 ns before, another packet of the same flow);
+  in attempt 3 one packet's header-byte counter alone was missing; in attempt 5 the two accepted flows each lack one packet (packet
+  count and 32 header bytes, gaps of 221 and 270 ns, listed in `equivalence/attempt5/verdict.json`, `lost_updates.accepted`). The
+  extractor counts every packet and cannot reproduce such a race; the limit is stated with every result (note section 5.2).
+* **Extraction after the check passed.** The three captures (Monday, Wednesday, Friday) were extracted on 2026-12-14 at commit
+  `a4a36561`, the commit of capture 5; labels were joined (matched share 0.99837 of 2,033,622 snapshots, clock offset 0 s on all three
+  captures), and the window sets and probe arrays were built at `ddd08465` (`gates/join.json`, `gates/offsets.json`, `gates/windows/`).
+* **A change to the extractor after the check.** `ml/cic_extract.py` changed once after the equivalence check passed, at `ddd08465`:
+  `main()` gained an optional packet hook (and a probe name recorded in the manifest), off by default, which
+  `ml/cic_windows.py extract-size` passes for the size probes; outputs without it are unchanged. The base extraction ran at `a4a36561`,
+  the commit of capture 5, before that change (`git show ddd08465 -- ml/cic_extract.py`; the step table of the entry's `README.md`).
+* **The fits (2026-12-14).** Fit attempt 1 (`--jobs 3`, three fits at a time, as the note allows) ended at 10:35:58 UTC when the kernel's
+  out-of-memory killer ended a fit process: 40 of the 50 fits had finished, none was persisted, the test was not scored and no
+  outcome figure existed (`fit_attempt1/summary.json` reads `"status": "error"`; `fit_attempt1/kernel_oom_excerpt.log`). This is a
+  documented error, not an outcome. The fit was re-run unchanged except for sequential fits (`--jobs 1`; 10:38 to 18:47 UTC); this is a
+  re-run after a documented error, and no clause of the note covers it. The fits are deterministic: the 40 fit lines of folds 0-3 in
+  `fit.stderr` of both attempts are identical apart from elapsed times and order, and `groups.json` and `day_check.json` are
+  byte-identical. The attempt-1 `fit.stderr` showed the validation-side operating points of those fits before the re-run was
+  decided, and no test figure; the test was scored once, in attempt 2 (`fit/summary.json`: `"test_scored": true`).
+* **Outcome** (`fit/readings.json`, the output of `ml/cic_readings.py`): "sensor-layer inputs suffice" (DDoS, DoS GoldenEye and
+  DoS Slowhttptest); "sequence helps" not met (the shuffled GRU is within 1.89 points of the GRU on every tool); "method limited"
+  false. DoS Slowhttptest is near the margin (difference of medians 11.34; median of the per-seed differences 6.06); the GRU has no
+  operating point on DoS Hulk in 5 of 5 seeds. Scope: the CIC-IDS2017 laboratory network, scripted benign users, few attacking
+  machines, features extracted as the sensor sees traffic. Claim L6 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) gives the wording; L1 and
+  the registered verdicts are unchanged. The evaluation is described in [`EVALUATION.md`](EVALUATION.md#follow-up-evaluation-the-xdp-fed-gru-on-cic-ids2017-2026-12-14).
+
 ## What exists
 
 | Kind | What | Where |
@@ -349,8 +409,9 @@ P1 is the registered experiment on the arms of the L7 v2 module ([`L7V2_DESIGN.m
 | Code | the harm benchmark: origin, load generator, population, scenarios, executor, gate campaign, harm gate, calibrator, host check, packets, simulated host | `bench/`, `eval/harm_gate.py` |
 | Code | the L7 and P1/P3/P4 pipelines and their pre-registrations | `ml/`, `eval/p1_*.py`, `eval/p4_*.py` |
 | Tests | about 3,600 offline unit tests (3,579 at `18386ed`), one known environmental failure | `tests/`, [`GUIDE.md`](GUIDE.md) 11.5 |
-| Published results | 36 entries, 35 with `SHA256SUMS` (all pass at `4f31066`), one superseded | [`results/README.md`](../results/README.md) |
-| Claims | M1-M7, L1-L5, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
+| Published results | 44 entries on 2026-12-15, 43 with `SHA256SUMS` (all pass), one superseded (36 entries, 35 with `SHA256SUMS` at `4f31066`) | [`results/README.md`](../results/README.md) |
+| Claims | M1-M7, L1-L6, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
+| Follow-up evaluation (2026-12-12 to 2026-12-14) | the XDP-fed GRU on CIC-IDS2017 with sensor-layer inputs: five equivalence captures (1 INVALID, 2-4 FAIL, 5 PASS under departures 1-3), the gates, two fit attempts (the first ended by the kernel's memory limit, the second complete) and the readings: "sensor-layer inputs suffice", "sequence helps" not met (claim L6; phase 11) | [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/), [`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md), `ml/cic_*.py` |
 | Thesis | `thesis/main.tex` (Polish), a slide deck | `thesis/`, `presentation/` |
 | P4 entries (2026-12-05 and 2026-12-07) | smoke runs (not a result); the health step and the six-block ladder without the keep-awake loops; the same with them, where the ladder reader refused and P4 was closed as not completed (no knee, no harm figure, no outcome); a post hoc diagnosis of the controls | [`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/), [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/), [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/) |
 | P1 entries (2026-11-29 to 2026-12-11) | smoke blocks and confirmation reads (not results); health step, ladder and point check; the campaign for class C2, whose registered outcome is harm admission INVALID, 7 valid blocks of 10, no verdict (phase 10) | [`2026-11-29_p1-smoke-and-confirmation-reads`](../results/2026-11-29_p1-smoke-and-confirmation-reads/), [`2026-12-07_p1-health-ladder-points-keepawake`](../results/2026-12-07_p1-health-ladder-points-keepawake/), [`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/) |
@@ -373,6 +434,7 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 | HG3, the gate at the knee without protected arms | not run | the 2026-11-04 record was never confirmed; on the laptop only P2 (HG4) ran |
 | EXP-3, the XDP-GRU experiment | on hold since 2026-10-14, never run | the focus moved to the L7 track ([`ML_INVESTIGATION.md`](ML_INVESTIGATION.md)) |
 | P6, promotion of the L7 model | not proposed | P5c.4's verdict: no advantage |
+| The CIC-IDS2017 follow-up evaluation on another network, with real users or with several attacking machines | not run | the evaluation's scope is the CIC-IDS2017 laboratory network, scripted benign users, few attacking machines (one attacking address in all episodes) ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md) section 12; claim L6) |
 | A time-to-mitigate distribution over 10 or more default runs (M6); slow attacks around the SlowConn threshold (M7); a live `hping3 --rand-source` flood with the daemon polling; the remaining XDP parser checks (G-17) | not run | listed as open in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), "What was run on 2026-10-20 and what remains" |
 | The failure paths of the daemon's robustness fixes (raw bytes from Nginx, a full blacklist map, a real SIGTERM) and the L7 v2 arm on live traffic | checked offline only ([NOT RUN] in [`EVALUATION.md`](EVALUATION.md)) | no suite run since 2026-10-23; P2's `M_xdp` ran the fixed daemon in normal operation, with the L7 arm and the slow rule off |
 | An operating point at which the volumetric floods degrade the unprotected server | "that calibration has not been done yet" ([`EVALUATION.md`, "Settings"](EVALUATION.md#settings)) | |

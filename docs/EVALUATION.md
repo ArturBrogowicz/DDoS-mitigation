@@ -1044,6 +1044,49 @@ what they should do; a change to a rule changes its test. Mutating the threshold
 the daemon makes at least one test fail for each mutation tried but one, which is equivalent
 (`HEURISTIC_MIN_REQUESTS` is redundant under the one-second clamp).
 
+## Follow-up evaluation: the XDP-fed GRU on CIC-IDS2017 (2026-12-14)
+
+This is an evaluation separate from the registered experiments P1-P4 and from the suite's campaigns. It is specified in
+[`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md), written on 2026-12-12 before any flow, label value or feature of the dataset was
+read, and its entry is [`results/2026-12-14_cic-flow-gru/`](../results/2026-12-14_cic-flow-gru/). It changes no rule, datum or verdict of the
+registered experiments, and claim L1 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) is unchanged (claim L6 gives its wording).
+
+**Question** (note section 1). With inputs prepared as the deployed XDP sensor sees traffic, and with hosts and tools held out, does
+the XDP-fed GRU detect DoS tools it was not trained on, at a strict benign budget, better than simple controls on the same inputs?
+
+**Method.**
+* The extractor `ml/cic_extract.py` replays the packet captures of CIC-IDS2017 (Monday, Wednesday and Friday) as the sensor's
+  flow map and the daemon's snapshot rule would see them. It was accepted only after an equivalence check against the sensor on the
+  testbed (note section 5.3; five captures, the fifth judged under departures 1-3 of section 14).
+* `ml/cic_labels.py` joins the corrected flow labels to the snapshots; `ml/cic_windows.py` builds the 15-snapshot window sets and the
+  probe arrays; `ml/cic_fit.py` fits 5 folds x 2 feature variants x 5 seeds = 50 GRUs (25 epochs, 2 threads each), with HGB, logistic
+  regression, a rate threshold and a GRU on shuffled snapshots as controls, and scores the held-out tool and the benign test hosts
+  of each fold only after every fit has finished; `ml/cic_readings.py` holds the judgements of note section 9.
+* The folds hold out one DoS tool each (DDoS, DoS GoldenEye, DoS Hulk, DoS Slowhttptest, DoS Slowloris). The operating point is
+  chosen on one validation tool per fold at a budget of 0 benign validation hosts; a fit without one counts as a share of 0 (note
+  section 8.5).
+
+**Outcome** (`fit/readings.json`, in the note's words): "sensor-layer inputs suffice", on DDoS, DoS GoldenEye and DoS Slowhttptest;
+"sequence helps" not met (the shuffled GRU is within 1.89 points of the GRU on every tool); "method limited" false.
+* DoS Slowhttptest is near the margin: the difference of medians of the GRU and HGB is 11.34 points (the note marks 8 to below 12 as
+  near the margin); the median of the per-seed differences is 6.06. The note fixes the difference of medians as the compared
+  quantity, so the reading is as stated, and it does not depend on this tool.
+* On DoS Hulk the GRU has no operating point in 5 of 5 seeds (share 0); so have the shuffled GRU, HGB and the rate threshold. On DDoS
+  HGB, the logistic regression and the rate threshold have no operating point in any seed, so the GRU's difference there is a difference
+  to zeros; GoldenEye is the tool on which every control has a point except the logistic regression.
+* Across the study, 5 of 25 GRU fits (variant A, the chosen one) have no operating point.
+
+**Scope** (note section 12). The CIC-IDS2017 laboratory network, scripted benign users, few attacking machines (one attacking address
+in all episodes), features extracted as the deployed XDP sensor sees traffic; 12 benign test hosts, 5 seeds. The extractor does not
+reproduce the sensor's table limits, the daemon's other engines, banned sources or the sensor's rare lost counter updates. The
+results are not an estimate for other networks.
+
+**How it ran.** The captures, extraction, label join, windows, probes and fits ran offline; only the five equivalence captures
+needed the testbed. Equivalence attempt 1 was INVALID (packets dropped by the kernel), attempts 2-4 FAIL and attempt 5 PASS; the
+first fit attempt ended by the kernel's out-of-memory kill, a documented error with no scored test, and was re-run with one fit at a
+time. The history is in [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md), phase 11; the commands are in the entry's `commands.log` and in
+[`GUIDE.md`](GUIDE.md) section 8.
+
 ## Campaigns recorded before this harness
 
 `eval/import_legacy_campaign.py` converts the prototype-era campaigns of

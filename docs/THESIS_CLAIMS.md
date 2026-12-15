@@ -10,6 +10,11 @@ where the re-calibration froze a new record and confirmed it (HB2), and P2 gives
 claim (HB3): gate PASS, P2 outcome of M_xdp **NOT MET**, obtained after the post hoc fix of the attack's
 launch. P1 ran (2026-12-11, below) and ended without a verdict, so no claim rests on it; P3 has a claim (L5, 2026-12-09, below).
 
+**Follow-up evaluation on CIC-IDS2017 (2026-12-14).** A follow-up evaluation of the XDP-fed GRU on CIC-IDS2017 with inputs prepared as
+the sensor sees traffic, specified in `docs/CIC_FLOW_GRU_DESIGN.md` and separate from the registered experiments P1-P4, finished on
+2026-12-14 and is published as `results/2026-12-14_cic-flow-gru/`. Claim L6 gives the wording and the scope. It changes neither
+L1 nor any registered verdict.
+
 **P3 (2026-12-09).** P3, the learning curves of the L7 v2 models on entity-disjoint captures, ran at the view level and is
 published as `results/2026-12-09_p3-learning-curves/`. By the registered rule (`docs/P3_DATASET_DESIGN.md` section 6.3) the GRU curve
 is flattened at 50 % of the training entities, the HGB curve at 10 % only, the logistic-regression curve and the GRU with shuffled
@@ -89,6 +94,7 @@ setting. *Partly supported*: one half holds. *Inconclusive*: the data cannot dec
 | L3 | A sequence model is needed | Not supported |
 | L4 | Static thresholds face a collateral-damage-versus-evasion dilemma | Partly supported; scope it |
 | L5 | P3: the learning curves of the L7 v2 models (view level) | Registered outcome, supported with scope: GRU flattened at 50 %, HGB at 10 % only, LR and shuffled-order GRU not flattened, no ranking; view level only |
+| L6 | Follow-up evaluation: the XDP-fed GRU on CIC-IDS2017 with inputs prepared as the sensor sees traffic (not a registered experiment; does not change L1) | Outcome "sensor-layer inputs suffice" (on DDoS, DoS GoldenEye and DoS Slowhttptest; Slowhttptest near the margin); "sequence helps" not met; no operating point for the GRU on DoS Hulk; scope: CIC-IDS2017 laboratory network only |
 | Q1 | The results are reproducible | Supported for what is published |
 | Q2 | The L7 track was pre-registered | Supported with scope |
 | HB1 | The harm benchmark's frozen calibration record (2026-11-04) holds on the host of that time (the desktop, 2026-11-08 to 11) | Not confirmed: the drift check failed twice, then gave no reading; no claim rests on that record |
@@ -536,6 +542,46 @@ run), that the order of the requests helps, or anything for other attack familie
 chunks equals scoring on the whole set bit for bit, and the view-level age-only baseline.
 
 **Would settle the rest.** The request-level curves.
+
+### L6. Follow-up evaluation: the XDP-fed GRU on CIC-IDS2017 with sensor-layer inputs
+
+**Verdict: the outcome of the note's section 9 is "sensor-layer inputs suffice"; "sequence helps" is not met.** This is a
+follow-up evaluation specified in `docs/CIC_FLOW_GRU_DESIGN.md` on 2026-12-12, before any flow, label value or feature of the
+dataset was read. It is separate from the registered experiments P1-P4. **It does not change L1 or any registered verdict**
+(note section 12); L1 is about the suite's attacks in the deployed configuration, and this evaluation is about the GRU's detection
+of held-out DoS tools in one public dataset.
+
+**Wording.** "With inputs prepared as the deployed XDP sensor sees traffic, and with hosts and tools held out, the GRU exceeded both
+the rate threshold and the gradient-boosted trees (HGB) by at least 10 points of the held-out tool's attack polls flagged
+(difference of medians over 5 seeds), with no more benign test hosts flagged than they flag, on three of the five held-out tools:
+DDoS, DoS GoldenEye and DoS Slowhttptest. The reading fixed in the design note is 'sensor-layer inputs suffice'. DoS Slowhttptest is near the
+margin: the difference of medians is 11.34 points (the note marks 8 to below 12 as near the margin), and the median of the per-seed
+differences is 6.06. On DoS Hulk the GRU has no operating point in 5 of 5 seeds (share counted as 0), as have the shuffled GRU, HGB
+and the rate threshold. On DDoS, HGB, the logistic regression and the rate threshold have no operating point in any seed, so the
+GRU's difference is a difference to zeros. The GRU with shuffled snapshot order is within 1.89 points of the GRU on every tool, so
+'sequence helps' is not met and 'method limited' is false."
+
+**Scope** (note section 12): "CIC-IDS2017 laboratory network, scripted benign users, few attacking machines (one attacking address
+in all episodes), features extracted as the deployed XDP sensor sees traffic". Five held-out tools, 12 benign test hosts, 5
+initialisation seeds, feature variant A (7 features). The extractor does not reproduce the sensor's table limits, the daemon's
+other engines, banned sources or the sensor's rare lost counter updates, and its equivalence check passed on the fifth capture
+only, under the note's departures 1-3 (post hoc, approved by the author before the next capture). The operating points are chosen
+on one validation tool per fold at a budget of 0 benign validation hosts; the results are not an estimate for other networks.
+
+**Evidence.** `results/2026-12-14_cic-flow-gru/` (its `README.md`): `fit/readings.json` (`outcomes`, `per_tool_conditions`, `per_tool`,
+`differences`, `readings`: the output of `ml/cic_readings.py`, which holds the judgements of section 9 of the note), `fit/measures.json`,
+`fit/bootstrap.json` (GRU on the benign side, share of benign test hosts flagged 0.10 [0.00, 0.283]), the gates in `gates/` and the five
+equivalence verdicts in `equivalence/attempt1` to `attempt5/`. The run history (equivalence attempt 1 INVALID, attempts 2-4 FAIL,
+attempt 5 PASS under departures 1-3; fit attempt 1 ended by the kernel's out-of-memory kill and was re-run unchanged except for
+sequential fits) is in [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md), phase 11. How to recompute the readings:
+[`GUIDE.md`](GUIDE.md), section 8.
+
+**It does not show** that the GRU would detect these tools on another network, with benign traffic of real users or with several
+attacking machines; that the GRU helps in the deployed daemon (L1 stands); or that the order of the snapshots matters (the
+shuffled GRU matches it). The fits themselves (`fit/measures.json`) can be recomputed only from the window and probe arrays, which
+are not published; the readings are recomputed from the published fit outputs.
+
+**Would settle the rest.** A second network with real users, and attacks from several machines.
 
 ## Method claims
 

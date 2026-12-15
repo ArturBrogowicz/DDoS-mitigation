@@ -218,6 +218,13 @@ The "slow attack behavior" the model learned is nginx's timeout behavior.
   * CIC's features describe completed bidirectional flows (CICFlowMeter), not live
     forward snapshots, so the same names do not mean the same measurements (inference).
 
+*Addendum (2026-12-14).* The causes above stand. A later follow-up evaluation of the XDP-fed GRU on CIC-IDS2017, with inputs
+extracted as the deployed sensor sees traffic and with hosts and tools held out, is separate from this diagnosis and from the
+registered experiments P1-P4: its outcome is "sensor-layer inputs suffice" (DDoS, DoS GoldenEye and DoS Slowhttptest) within the
+scope of one laboratory network (claim L6 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md); entry
+[`results/2026-12-14_cic-flow-gru/`](../results/2026-12-14_cic-flow-gru/); design [`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md)).
+It does not revise the finding of this section about the earlier model and dataset.
+
 ## 4. Dataset and pipeline gaps (static analysis)
 
 **Capture (`capture_testbed_dataset.py`)**

@@ -166,6 +166,13 @@ Polish.
   (level 4, 174 addresses, 1 benign halving, CPU-only torch daemon) ended with the harm admission **INVALID**, "7 valid blocks for
   C2, fewer than 10" (blocks 3007, 3009 and 3010 counted invalid; two re-runs used): **no verdict, not V-D**. Classes C3a and C3b
   were not run (the ladder found no knee for them within the address limit of 174).
+- **A follow-up evaluation of the XDP-fed GRU on CIC-IDS2017** (`docs/CIC_FLOW_GRU_DESIGN.md`; not one of the registered experiments
+  P1-P4), with inputs extracted as the deployed sensor sees traffic, ran from 2026-12-12 to 2026-12-14 and is published in
+  `results/2026-12-14_cic-flow-gru/`. Its extractor passed the equivalence check on the fifth testbed capture only, under three
+  post hoc departures (capture 1 INVALID, captures 2-4 FAIL). The reading fixed in the design note is "sensor-layer inputs suffice" (DDoS, DoS
+  GoldenEye, DoS Slowhttptest; Slowhttptest near the margin); "sequence helps" is not met; the GRU has no operating point on DoS
+  Hulk. Scope: CIC-IDS2017 laboratory network, scripted benign users, few attacking machines (one attacking address in all episodes). It changes neither claim L1 nor any registered verdict (claim L6 of
+  `docs/THESIS_CLAIMS.md`).
 - **P4, the per-connection slow rule on profile R** (`docs/P4_SLOW_DESIGN.md`), was started and **closed as not
   completed** by its control-health rule. Four smoke runs (2026-12-05, not a result), the health step and the
   six-block ladder (levels 100, 175, 250) of 2026-12-05 and the same under keep-awake loops on 2026-12-07 are published

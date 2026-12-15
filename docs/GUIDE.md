@@ -733,6 +733,36 @@ All of this is off by default and none of it is part of a current claim of benef
   (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
+* **The CIC-IDS2017 follow-up evaluation** ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md); a follow-up evaluation, not one of P1-P4; entry
+  [`results/2026-12-14_cic-flow-gru/`](../results/2026-12-14_cic-flow-gru/)). All of it is offline except the equivalence captures
+  (`ml/cic_g3_capture.py`, root, on the testbed, under the rules of section 2; `ml/cic_g3_compare.py` compares a capture with the extractor and
+  writes `verdict.json`). The captures of CIC-IDS2017 (Monday, Wednesday and Friday) and the corrected labels come from the dataset's
+  distributors and are not in the repository.
+  * *Recompute the readings* from the published fit outputs (they read only `summary.json` and `measures.json`; `--out` keeps the
+    published file untouched):
+
+        cd results/2026-12-14_cic-flow-gru && sha256sum --quiet -c SHA256SUMS && cd ../..
+        ./venv/bin/python -B ml/cic_readings.py --fit results/2026-12-14_cic-flow-gru/fit --out "$TMPDIR/readings.json"
+        cmp "$TMPDIR/readings.json" results/2026-12-14_cic-flow-gru/fit/readings.json
+
+  * *Re-run the pipeline* from the dataset. In the entry's [`commands.log`](../results/2026-12-14_cic-flow-gru/commands.log) the data paths
+    (`pcap/...`, `labels/...`, `derived/...`) are relative to a directory `DATA` that holds the captures and the label files and receives
+    `derived/`; the commit of each step is in the entry's `README.md`. The steps in order (the log lists every call, day and tool
+    arguments repeated per day):
+
+        ml/cic_labels.py records --csv labels/<day>.csv --day <day> --out derived/records_<day> --time-format '%Y-%m-%d %H:%M:%S.%f' --duration-unit-us 1 --encoding utf-8-sig
+        ml/cic_labels.py g1-labels ...   then   ml/cic_labels.py g2-records ...
+        ml/cic_extract.py --capture pcap/<Day>-WorkingHours.pcap --victim 192.168.10.50 --out derived/snapshots_<day> --min-free-gib 8 --min-free-mem-gib 1.5 --sha256
+        ml/cic_labels.py offset ...      then   ml/cic_labels.py join ... --widen-s 1 --out derived/join
+        ml/cic_windows.py windows ...    then   ml/cic_windows.py extract-size size0.9 ... / size1.1 ...   then   ml/cic_windows.py probes ...
+        ml/cic_fit.py --windows derived/windows --probes derived/probes --out derived/fit --threads 2 --jobs 1 --min-free-mem-gib 1.5
+
+    Each is run with `./venv/bin/python -B`, the script paths relative to the repository and the data paths relative to `DATA`
+    (`commands.log` gives them as run). Use `--jobs 1`: with `--jobs 3` the first of the two published fit attempts was ended by the
+    kernel's out-of-memory killer, and the 40 fits common to both attempts are identical, so the number of fits at a time does not
+    change a number. The fits take about 6.7 h in the published run
+    (`fit/timing.json`). The windows and fits cannot be rebuilt from the published files alone: the window sets and probe arrays are
+    not published (the entry's `README.md`, "What is not published, and why").
 
 ## 9. Reproducing published results
 
