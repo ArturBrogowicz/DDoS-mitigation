@@ -14,6 +14,7 @@ is not part of the repository. Where a design note in this repository cites a de
 For the same reason the provenance files of several 2026-10 results keep the paths of the development machine's working copies
 (for example in `results/2026-10-23_expc-open-vs-closed-loop`), and two registration records (`docs/HS1_PREREG.md`,
 `docs/RECALIBRATION_2026-11_PREREG.md`) name the desktop application that was allowed to stay open but idle during a measurement.
+The pinned helper `bench/vm/paired_check.py` (lines 38 and 40) keeps a path of the development workspace in its byte-frozen form; it is documented here and not edited.
 
 | Phase | Dates | In one line |
 |---|---|---|
@@ -408,7 +409,7 @@ entry is [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/) (its `
 | Code | the namespace suite (10 scenarios, 4 modes) and the campaign tools | `test_distributed_suite.py`, `eval/` |
 | Code | the harm benchmark: origin, load generator, population, scenarios, executor, gate campaign, harm gate, calibrator, host check, packets, simulated host | `bench/`, `eval/harm_gate.py` |
 | Code | the L7 and P1/P3/P4 pipelines and their pre-registrations | `ml/`, `eval/p1_*.py`, `eval/p4_*.py` |
-| Tests | about 3,600 offline unit tests (3,579 at `18386ed`), one known environmental failure | `tests/`, [`GUIDE.md`](GUIDE.md) 11.5 |
+| Tests | 4,340 offline unit tests on 2026-12-15 (3,579 at `18386ed`), one known environmental failure | `tests/`, [`GUIDE.md`](GUIDE.md) 11.5 |
 | Published results | 44 entries on 2026-12-15, 43 with `SHA256SUMS` (all pass), one superseded (36 entries, 35 with `SHA256SUMS` at `4f31066`) | [`results/README.md`](../results/README.md) |
 | Claims | M1-M7, L1-L6, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
 | Follow-up evaluation (2026-12-12 to 2026-12-14) | the XDP-fed GRU on CIC-IDS2017 with sensor-layer inputs: five equivalence captures (1 INVALID, 2-4 FAIL, 5 PASS under departures 1-3), the gates, two fit attempts (the first ended by the kernel's memory limit, the second complete) and the readings: "sensor-layer inputs suffice", "sequence helps" not met (claim L6; phase 11) | [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/), [`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md), `ml/cic_*.py` |
@@ -436,6 +437,6 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 | P6, promotion of the L7 model | not proposed | P5c.4's verdict: no advantage |
 | The CIC-IDS2017 follow-up evaluation on another network, with real users or with several attacking machines | not run | the evaluation's scope is the CIC-IDS2017 laboratory network, scripted benign users, few attacking machines (one attacking address in all episodes) ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md) section 12; claim L6) |
 | A time-to-mitigate distribution over 10 or more default runs (M6); slow attacks around the SlowConn threshold (M7); a live `hping3 --rand-source` flood with the daemon polling; the remaining XDP parser checks (G-17) | not run | listed as open in [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), "What was run on 2026-10-20 and what remains" |
-| The failure paths of the daemon's robustness fixes (raw bytes from Nginx, a full blacklist map, a real SIGTERM) and the L7 v2 arm on live traffic | checked offline only ([NOT RUN] in [`EVALUATION.md`](EVALUATION.md)) | no suite run since 2026-10-23; P2's `M_xdp` ran the fixed daemon in normal operation, with the L7 arm and the slow rule off |
+| The failure paths of the daemon's robustness fixes (raw bytes from Nginx, a full blacklist map, a real SIGTERM) and the L7 v2 arm on live traffic | checked offline only (listed as not run in [`EVALUATION.md`](EVALUATION.md)) | no suite run since 2026-10-23; P2's `M_xdp` ran the fixed daemon in normal operation, with the L7 arm and the slow rule off |
 | An operating point at which the volumetric floods degrade the unprotected server | "that calibration has not been done yet" ([`EVALUATION.md`, "Settings"](EVALUATION.md#settings)) | |
 | vegeta as a verified generator | stays `smoke-tested` | it passed V3 in 0 of 3 repeats ([`bench/loadtools.json`](../bench/loadtools.json)) |

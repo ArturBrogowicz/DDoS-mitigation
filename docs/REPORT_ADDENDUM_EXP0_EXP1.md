@@ -1,19 +1,21 @@
 # Addendum to the review — approved follow-up experiments (EXP-0 … EXP-2b) + F-45 fix (2026-10-12)
 
-**Scope:** a chronological log of the follow-up experiments you approved on 2026-10-12 — EXP-0 (dup-MAC reproduction), EXP-1/1b/1c (unique-MAC re-runs in XDP / iptables / unprotected / nginx-limits-only), EXP-1d (calibration sweep, §J), EXP-2a (cross-mode comparison at a capacity-limited server), EXP-2b (nginx log/status tuning), EXP-5 (BCC map-iteration benchmark) — plus the **F-45** GRU-feed-stall fix. Sections A–I were written as each experiment finished; **§J–§M were added afterwards** (knee comparison, nginx tuning, F-45 validation, campaign summary). **The D1+D2 (unique veth MAC + nginx restart/orphan cleanup) and F-45 (GRU-feed stall) fixes are now committed and merged to `main` — commit `51cc21c`.** The "needs your approval" lists in §G / §H.6 / §I.6 are historical: each item was subsequently approved and carried out in the section that follows it.
+**Scope:** a chronological log of the follow-up experiments the author approved on 2026-10-12 — EXP-0 (dup-MAC reproduction), EXP-1/1b/1c (unique-MAC re-runs in XDP / iptables / unprotected / nginx-limits-only), EXP-1d (calibration sweep, §J), EXP-2a (cross-mode comparison at a capacity-limited server), EXP-2b (nginx log/status tuning), EXP-5 (BCC map-iteration benchmark) — plus the **F-45** GRU-feed-stall fix. Sections A–I were written as each experiment finished; **§J–§M were added afterwards** (knee comparison, nginx tuning, F-45 validation, campaign summary). **The D1+D2 (unique veth MAC + nginx restart/orphan cleanup) and F-45 (GRU-feed stall) fixes are now committed and merged to `main` — commit `51cc21c`.** The "needs approval" lists in §G / §H.6 / §I.6 are historical: each item was subsequently approved and carried out in the section that follows it.
 **Context:**
-* The VM had rebooted at about 08:06 UTC on 2026-10-12, which wiped `/tmp` (the 2026-10-11 CSVs and orphan Nginx workers). The baseline used below is my sha256-verified snapshot `outputs/tmp_snapshot/` (hashes unchanged).
-* `REPORT.md` and the patch had been moved by you into the repo's `docs/` (untracked). I left them untouched, so this addendum is a separate file.
+* The VM had rebooted at about 08:06 UTC on 2026-10-12, which wiped `/tmp` (the 2026-10-11 CSVs and orphan Nginx workers). The baseline used below is the review's sha256-verified snapshot `outputs/tmp_snapshot/` (hashes unchanged).
+* `REPORT.md` and the patch had been moved by the author into the repo's `docs/` (untracked). They were left untouched, so this addendum is a separate file.
 **Evidence tags** as in the main report: / (inference).
+
+*Note on the files named here: the scripts, patches and outputs of the review that are not in this repository (for example under `outputs/`, `scripts/`, `patches/`) belong to the development history, an archived private repository available from the author on request (see the note on the repository history in [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)).*
 
 ## A. How the experiments were run
 * **EXP-0** (08:10 UTC, ≈10 s, no traffic, no XDP): 3 transient netns + veth pairs, then deleted (0 left behind).
 * **EXP-1** (08:11:02 → 08:41:31 UTC):
   * `campaigns/2026-10-12_macfix_xdp/run_exp1.sh` ran 3 × `python3 <patched copy of test_distributed_suite.py>` in XDP mode, with CWD = repo.
-  * The patched copy is `patches/work/b/test_distributed_suite.py`, verified as the HEAD file plus the D1+D2 patch (byte-identical to your `docs/` copy). Running a copy instead of branching/patching the repo kept the working tree exactly as you left it (`git status` before and after shows only your two untracked `docs/` files).
+  * The patched copy is `patches/work/b/test_distributed_suite.py`, verified as the HEAD file plus the D1+D2 patch (byte-identical to the `docs/` copy). Running a copy instead of branching/patching the repo kept the working tree exactly as the author left it (`git status` before and after shows only the two untracked `docs/` files).
   * A read-only observer (`tail -F` → ms timestamps) saved every daemon log line to `daemon_log_timestamped.txt`, because the suite deletes the daemon log per scenario.
   * Results: `console.log`, the 3 CSVs + `SHA256SUMS`, `provenance.txt` (HEAD 6fc27fa, sha256 of every input), and the journal cursor.
-* **Side effects (as approved):** the suite's usual pkills, netns/bridge rebuilds, XDP attach/detach, Nginx log truncation, a `dummy_app.py` rewrite (identical content), and new `/tmp/{mitigation_performance,availability_performance,availability_raw_performance}.csv`. These now hold *only* the EXP-1 runs; move them before your next campaign, because the suite appends.
+* **Side effects (as approved):** the suite's usual pkills, netns/bridge rebuilds, XDP attach/detach, Nginx log truncation, a `dummy_app.py` rewrite (identical content), and new `/tmp/{mitigation_performance,availability_performance,availability_raw_performance}.csv`. These now hold *only* the EXP-1 runs; move them before the next campaign, because the suite appends.
 * **End state**: 0 Nginx processes and 0 netns after the final cleanup (yesterday: 72 orphan workers / 9 zombie netns), no XDP attached, no attack or backend processes.
 
 ## B. EXP-0 — duplicate MAC reproduced
@@ -46,7 +48,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 ![EXP-1 — availability by time-aligned segment, duplicate-MAC vs unique-MAC.](figures/exp1_segments.png)
 
 **Interpretation**
-* Fixing the MAC collision alone takes legit availability from ≈ 32–36 % to **100 %** under every flood, *including the first second before any ban*, with 1.5–1.6 M pps hitting `veth_server`, attackers still sharing the CPUs, and the hot core still at ~100 %. **The availability losses reported for 2026-10-11 (and every earlier run) were an artefact of the testbed's L2 defect, not of attack load or of the defence.** Shared-CPU contention, which I had listed as a possible co-cause, does not cause failures at these intensities (for this setup).
+* Fixing the MAC collision alone takes legit availability from ≈ 32–36 % to **100 %** under every flood, *including the first second before any ban*, with 1.5–1.6 M pps hitting `veth_server`, attackers still sharing the CPUs, and the hot core still at ~100 %. **The availability losses reported for 2026-10-11 (and every earlier run) were an artefact of the testbed's L2 defect, not of attack load or of the defence.** Shared-CPU contention, which had been listed as a possible co-cause, does not cause failures at these intensities (for this setup).
 * (inference) The attack rate the testbed delivers rose by ≈ 50 % (1.0–1.1 M → 1.55–1.64 M pps). With one MAC on 25 bridge ports, the FDB entry moved on almost every frame (each move also emits a netlink notification), which throttled bridge forwarding.
 * **Consequence for the thesis** (inference: needs EXP-1b):
   * With correct L2, these attacks do not degrade legit service at all in XDP mode, even before bans.
@@ -109,7 +111,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 | New | — | **F-45 (High): GRU-feed stall delays L4 bans by ~10 s** |
 | Tier-1 training data | captured on defective L2 (inference) | Still true. Re-capture after D1 is required |
 
-## G. Recommended next steps (each needs your approval)
+## G. Recommended next steps (each needs the author's approval)
 1. **EXP-1b — DONE (approved and run 2026-10-12, see §H).** ~~The same patched copy in iptables and unprotected modes, 3 runs each.~~ Command: as `run_exp1.sh`, with `MITIGATION_BACKEND=iptables` (and then `MITIGATION_MODE=none`), writing to `campaigns/2026-10-12_macfix_{iptables,unprotected}/`.
 2. If unprotected also stays ≈ 100 %, scale attacks up (more bots, `--flood` for SYN, larger HTTP floods, effective slow attacks per EXP-6) and/or pin the server to fewer CPUs until legit service degrades unprotected. Only then compare modes (EXP-2 protocol).
 3. Fix F-45 before any further benchmark: the ACK-flood blind spot will otherwise add random 10-s outliers to TTM and PASS/FAIL.
@@ -122,7 +124,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 **Run:**
 * `campaigns/run_exp1b.sh`: the same patched suite copy, 3 runs with `MITIGATION_BACKEND=iptables`, then 3 runs with `MITIGATION_MODE=none`, plus the same timestamped daemon-log observer.
 * Data: `campaigns/2026-10-12_macfix_{iptables,unprotected}/` (console, CSVs + `SHA256SUMS`, provenance with input hashes).
-* End state after each mode: 0 Nginx processes, 0 netns, no XDP attached, no duplicate-address kernel messages. The repo's tracked files are unchanged; you added `docs/REPORT_ADDENDUM_EXP0_EXP1.md` meanwhile, which predates this section.
+* End state after each mode: 0 Nginx processes, 0 netns, no XDP attached, no duplicate-address kernel messages. The repo's tracked files are unchanged; the author added `docs/REPORT_ADDENDUM_EXP0_EXP1.md` meanwhile, which predates this section.
 * Analysis: `scripts/exp1b_compare.py` → `outputs/exp1b/exp1b_summary.txt`, `latency_by_mode.txt`.
 * Charts:
 
@@ -212,7 +214,7 @@ Tables: `outputs/exp1/exp1_summary.txt`, `raw_both.csv`, `phases_both.csv`.
 | "Mitigation preserves service under attack" | **Cannot be shown with the current attacks.** Unprotected service is not degraded. |
 | "The GRU contributes detections" | **Not supported:** 0 GRU bans in 300 bot-scenarios with correct L2 |
 
-### H.6 Recommended next steps (each needs your approval)
+### H.6 Recommended next steps (each needs the author's approval)
 1. **"Nginx limits, no daemon" mode, 3 runs (≈ 35 min).** Run the patched copy with `MITIGATION_MODE=none` but the *protected* `nginx.conf`. This needs a one-line copy-level change; the suite currently couples mode=none to the unprotected config. It separates Nginx's share of the L7 latency/CPU benefit from the daemon's.
 2. **Calibrate attack intensity** until the *unprotected* server degrades: more bots, `hping3 --flood` for SYN, larger wrk floods, effective slow attacks (EXP-6), and/or confine Nginx+Gunicorn (+softirq) to 1–2 CPUs with a cgroup cpuset. Only then compare modes with ≥10 interleaved runs (EXP-2).
 3. **Report latency (p50/p95 per profile) and server CPU** as primary QoS metrics alongside success rate; success rate saturates.
@@ -285,7 +287,7 @@ An open-loop attacker at a fixed rate would not amplify like this, so the effect
 * "Protection improves availability": **refuted at these intensities** in all four modes.
 * XDP vs iptables: no difference in availability or latency. XDP keeps flood traffic out of the IP stack; iptables does not.
 
-### I.6 Next steps (each needs your approval)
+### I.6 Next steps (each needs the author's approval)
 1. **Calibrate attack strength** (the only way to make availability claims): more bots, `hping3 --flood` SYN, open-loop and closed-loop HTTP floods at several rates, effective slow attacks (EXP-6), and/or confine the server to 1–2 CPUs. Increase until the *unprotected* server degrades, then run the 4 modes × ≥10 interleaved runs (EXP-2).
 2. Configuration fixes for the Nginx-limits mode: `limit_req_log_level warn`, conditional access logging for rejected requests, `limit_req_status 429` + `$limit_req_status` in the log. Then re-measure Nginx CPU.
 3. Fix F-45 (GRU-feed stall) and D5 before any further benchmark; re-capture the Tier-1 dataset with D1.
@@ -390,7 +392,7 @@ The suite restarts the daemon for every scenario, so none of its runs could show
 
 ## M. Summary of the 2026-10-12 experiment campaign (EXP-0 … F-45)
 
-All runs used copies of the suite/daemon under `/root/project_analysis/patches/work/`; the repository's tracked files were never modified. Data in `campaigns/2026-10-12_*`, analysis in `outputs/`, charts in `figures/`, verified patches in `patches/`.
+All runs used copies of the suite/daemon under `<analysis-dir>/patches/work/`; the repository's tracked files were never modified. Data in `campaigns/2026-10-12_*`, analysis in `outputs/`, charts in `figures/`, verified patches in `patches/`.
 
 | Finding | Evidence |
 |---|---|

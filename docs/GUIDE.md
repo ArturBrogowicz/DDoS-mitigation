@@ -247,9 +247,13 @@ runner.
     venv/bin/python -m unittest discover -s tests                     # (offline) the whole suite
     venv/bin/python -m unittest tests.test_harm_gate -v               # (offline) one module
 
-The whole suite is about 3,600 tests and took about 39 minutes on the laptop VM; the commit message of `18386ed` records
-"Ran 3579 tests in 2317.345s, FAILED (failures=1, skipped=21)". The one failure is known and environmental
-([11.5](#115-the-known-unit-test-failure)). On a quieter or faster machine the suite is shorter; no test needs root or
+The whole suite has 4,340 tests (the count of test discovery, 2026-12-15) and took 3,490 s (about 58 minutes) on the laptop VM in
+its last full run, on 2026-12-15; the commit message of `18386ed` records the earlier run, "Ran 3579 tests in 2317.345s,
+FAILED (failures=1, skipped=21)". The one failure is known and environmental
+([11.5](#115-the-known-unit-test-failure)); the run of 2026-12-15 had it and three timing-dependent failures under load
+(`tests.test_loadtool_validate`, `test_a_response_that_falls_inside_the_stall_is_held_to_its_end`; `tests.test_executor_run`,
+`test_a_python_process_is_seen_once_it_runs_an_asyncio_loop_and_not_while_it_sleeps_before_it`; `tests.test_l7_gen_deadline`,
+`test_a_stuck_kind_is_ended`). Each of the three passes when run alone, and their three modules ran 468 tests OK. On a quieter or faster machine the suite is shorter; no test needs root or
 network, and the suite's import guard keeps the testbed's cleanup from running.
 
 ## 4. Offline work (no root)

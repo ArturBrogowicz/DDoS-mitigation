@@ -48,3 +48,11 @@ thesis/*.xdv
 thesis/*.lof
 thesis/*.lot
 thesis/main.pdf
+
+# secrets and editor files
+.env
+*.pem
+*.key
+*.swp
+.vscode/
+.idea/

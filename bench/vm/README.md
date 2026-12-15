@@ -5,6 +5,8 @@ calibration steps (`calibrate.py origin`, `capacity`, `ladder`, `reference`) and
 They are VM tooling. No module under `bench/` calls them; `tests/test_bench_vm_helpers.py` only
 parses them and runs `vm_step.sh --print`.
 
+Note: the packet scripts, the scratch directory and the other helper scripts named below that are not in this repository belong to the development history, an archived private repository (see the note on the repository history in [`docs/PROJECT_HISTORY.md`](../../docs/PROJECT_HISTORY.md)).
+
 | File | Lines | What it does |
 |---|---|---|
 | `vm_step.sh` | 40 | `vm_step.sh [--print] NAME -- COMMAND [ARG...]`: from the worktree root, takes a host snapshot (`s3_snapshot.sh`) and `free -m`, starts `vmstat -n 5`, runs COMMAND with its output teed to `$S/NAME_output.txt`, then takes `free -m`, a second snapshot and runs `s3_compare.sh`. Exits with COMMAND's exit code. Refuses a NAME whose output file exists (exit 9) and a malformed call (exit 64). `--print` prints the plan and runs nothing. |
@@ -52,7 +54,7 @@ the VM, so its blobs have the hashes of the second column. Those are the hashes 
 approval packet of the thesis experiments checked with `sha256sum -c` before it ran anything (for
 example lines 22-25 of the packet script `ap5b.sh` in the experiment workspace on the host). `docs/HG1C_DESIGN.md` names `vm_step.sh` by that path in its
 planned steps. In those bytes `WT` was hard-coded to the user's worktree
-`/home/artur/DDoS-mitigation/code/<worktrees>/audit-must-do-2-5` (`vm_step.sh` line 7,
+`<checkout>` (a path on the development machine; `vm_step.sh` line 7,
 `s3_snapshot.sh` line 4) and `S` to `/var/tmp/hg1c_scratch` (`vm_step.sh` line 8); the next
 commit replaced both as described under "Use".
 

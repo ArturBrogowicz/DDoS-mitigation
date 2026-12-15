@@ -1,8 +1,10 @@
 # Critical Review — ML-assisted DDoS Mitigation (XDP/eBPF + GRU + Nginx heuristics)
 
-**Repository:** `/home/artur/DDoS-mitigation/code` @ `6fc27fa` (= `origin/main`, clean tree) · **VM:** `ddos-mitigation`, Ubuntu 26.04, kernel 7.0.0-38 · **Review date:** 2026-10-11 (UTC)
-**Reviewer access:** user `artur` (uid 1000) with passwordless sudo — *not* a root login as the brief assumed. All outputs live in `/root/project_analysis/` (written via `sudo tee`); every command is in `commands.log`. Nothing in the repo was modified; no forbidden script was run; no traffic was sent; no XDP/sysctl/iptables change was made.
+**Repository:** `<checkout>` @ `6fc27fa` (= `origin/main`, clean tree) · **VM:** `ddos-mitigation`, Ubuntu 26.04, kernel 7.0.0-38 · **Review date:** 2026-10-11 (UTC)
+**Reviewer access:** an unprivileged user with passwordless sudo, *not* a root login as the brief assumed. The review's outputs were written to a working directory on the VM (`<analysis-dir>/`, via `sudo tee`) and every command to its `commands.log`. Nothing in the repo was modified; no forbidden script was run; no traffic was sent; no XDP/sysctl/iptables change was made.
 **Evidence tags:** no tag = verified by file:line, command output or computation; **(inference)** = reasoned from facts; **[SIM]** = offline simulation (synthetic inputs through the real model).
+
+*Note on the files named here: the scripts, patches and outputs of the review that are not in this repository (for example under `outputs/`, `scripts/`, `patches/`) belong to the development history, an archived private repository available from the author on request (see the note on the repository history in [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)).*
 
 ---
 
@@ -195,7 +197,7 @@ flowchart LR
 
 ## 5. ML methodology assessment (offline re-evaluation)
 
-Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.py`, `ml_retrain_ablation.py`, `ml_cross_domain.py`, `ml_yoyo_probe.py`. Outputs in `outputs/ml_*.txt|csv`. All runs used the CPU, `torch.load(weights_only=True)`, and wrote only under `/root/project_analysis`.
+Scripts: `scripts/ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.py`, `ml_retrain_ablation.py`, `ml_cross_domain.py`, `ml_yoyo_probe.py`. Outputs in `outputs/ml_*.txt|csv`. All runs used the CPU, `torch.load(weights_only=True)`, and wrote only under `<analysis-dir>`.
 
 ### 5.1 Data
 * 12,729 rows: **benign 1,378 (10.8 %) from 24 IPs; attack 11,351 (89.2 %) from 6 IPs. One IP (wrk -c50) supplies 8,862 rows (70 %)**.
@@ -276,7 +278,7 @@ The decision boundary therefore sits on client-tool and OS fingerprints.
 * Between-run SD of "during" success (n = 3): floods **12–27 pp**, HTTP 7–22, slow attacks 0.6–4.5.
 * **Minimum detectable difference with n = 3 (α .05, power .8):** SYN 43, UDP 44, ACK 45, Frag 46, Multi 55, HTTP 33, Yo-Yo 14, Low-SYN 9, R.U.D.Y. 6, Slowloris 5.5 pp.
 * Detecting Δ = 10 pp at the *current* variance would need 56–92 runs per mode. Most of that variance comes from the MAC-collision lottery (§8.3) and the random profile mix. Fix those first, then run a ≥10-run pilot per mode, interleaved and paired by seed, and recompute.
-* Treatment: cluster bootstrap over runs (and clients), or a GLMM `success ~ mode*scenario*segment + (1|run) + (1|client)`. Wilson intervals on pooled requests (used in my charts) ignore clustering and are optimistic.
+* Treatment: cluster bootstrap over runs (and clients), or a GLMM `success ~ mode*scenario*segment + (1|run) + (1|client)`. Wilson intervals on pooled requests (used in the review's charts) ignore clustering and are optimistic.
 
 ### 6.4 Proposed test plan (commands are in §13; none were run)
 1. Unit tests above (pytest; XDP tests need root and a scratch netns).
@@ -397,7 +399,7 @@ The decision boundary therefore sits on client-tool and OS fingerprints.
 | "The GRU adds detections the heuristics miss" | Co-engine in 13/60, never sole; no ablation | **Unsupported** | EXP-3 (GRU-only vs heuristics-only, sub-threshold L7 attacks) |
 | "Results are reproducible" | Training bit-identical; figures byte-identical *on this VM*; CSVs not in git; wrapper lost | **Partially** | Commit per-campaign results + command + hash (§12) |
 
-**Reproducibility verdict.** From the repository alone, *no* thesis figure can be regenerated: the source CSVs are git-ignored and the 3×3 wrapper is not saved. On this VM the PNGs are byte-identically reproducible from `/tmp` (lost at reboot) or from the untracked repo-dir copies (and from my snapshot `outputs/tmp_snapshot/`, sha256-listed). Model training *is* reproducible from `training_data/testbed_flows.csv`, but that file is git-ignored too.
+**Reproducibility verdict.** From the repository alone, *no* thesis figure can be regenerated: the source CSVs are git-ignored and the 3×3 wrapper is not saved. On this VM the PNGs are byte-identically reproducible from `/tmp` (lost at reboot) or from the untracked repo-dir copies (and from the review's snapshot `outputs/tmp_snapshot/`, sha256-listed). Model training *is* reproducible from `training_data/testbed_flows.csv`, but that file is git-ignored too.
 
 ---
 
@@ -826,7 +828,7 @@ def log_event(kind, **kw):
 
 ---
 
-## 13. Proposed experiments — **need your approval (none were run)**
+## 13. Proposed experiments — **need the author's approval (none were run as part of this review)**
 
 **Common side effects of any suite run** (`test_distributed_suite.py`):
 * system-wide `pkill -9` of `control_plane.py`, gunicorn, the Nginx master, hping3, wrk and `_dist_*`;
@@ -839,7 +841,7 @@ def log_event(kind, **kw):
 
 **Before any run, archive the current results:**
 ```bash
-sudo mkdir -p /root/campaigns/2026-10-11_baseline && sudo mv /tmp/mitigation_performance.csv /tmp/metrics_iptables.csv /tmp/metrics_unprotected.csv /tmp/availability_*.csv /root/campaigns/2026-10-11_baseline/
+sudo mkdir -p <campaigns>/2026-10-11_baseline && sudo mv /tmp/mitigation_performance.csv /tmp/metrics_iptables.csv /tmp/metrics_unprotected.csv /tmp/availability_*.csv <campaigns>/2026-10-11_baseline/
 ```
 They are also preserved in `outputs/tmp_snapshot/` with sha256 sums.
 
@@ -851,10 +853,10 @@ Expected: three identical `12:af:eb:2d:8a:f2`. The control variant uses `… pee
 
 ### EXP-1 — L2-fix A/B, XDP mode, 3 runs (≈ 36 min)
 ```bash
-cd /home/artur/DDoS-mitigation/code && git switch -c fix/unique-veth-mac
-sudo cat /root/project_analysis/patches/D1_D2_unique_mac_and_nginx_restart.patch | git apply -
+cd <checkout> && git switch -c fix/unique-veth-mac
+sudo cat <analysis-dir>/patches/D1_D2_unique_mac_and_nginx_restart.patch | git apply -
 sudo pkill -9 -f 'nginx: worker process'          # removes the 72 orphan workers / 9 zombie netns of 2026-10-11
-for i in 1 2 3; do echo "===== XDP-MACFIX run $i/3 ====="; sudo python3 test_distributed_suite.py; done 2>&1 | sudo tee /root/campaigns/macfix_xdp.log
+for i in 1 2 3; do echo "===== XDP-MACFIX run $i/3 ====="; sudo python3 test_distributed_suite.py; done 2>&1 | sudo tee <campaigns>/macfix_xdp.log
 ```
 **Prediction if F-01 is the dominant cause:** in UDP/ACK/Frag/Multi, success for requests started after the bans rises from ≈ 33 % toward the "after" level (≈ 100 %), and run-to-run SD collapses. If it does not, CPU contention dominates, and EXP-2's isolation becomes the priority.
 
@@ -866,7 +868,7 @@ for i in 1 2 3; do echo "===== XDP-MACFIX run $i/3 ====="; sudo python3 test_dis
 * **Isolation:** attackers on a separate VM (preferred) or `systemd-run --scope -p AllowedCPUs=4-7` for every bot command, with server processes `AllowedCPUs=0-3` and threaded NAPI on `veth_server` pinned to 0–3.
 * **Results:** per-campaign directory with `git rev-parse HEAD`, env, profile plan and `uname`; committed afterwards.
 ```bash
-CAMPAIGN=/root/campaigns/$(date +%F)_$(git -C /home/artur/DDoS-mitigation/code rev-parse --short HEAD); sudo mkdir -p $CAMPAIGN
+CAMPAIGN=<campaigns>/$(date +%F)_$(git -C <checkout> rev-parse --short HEAD); sudo mkdir -p $CAMPAIGN
 for blk in $(seq 1 10); do for mode in $(shuf -e xdp iptables nginxlimits none); do
   case $mode in xdp) E="";; iptables) E="MITIGATION_BACKEND=iptables";; nginxlimits) E="MITIGATION_MODE=none NGINX_PROTECTED=1";; none) E="MITIGATION_MODE=none";; esac
   sudo env $E RESULTS_DIR=$CAMPAIGN/$mode/run$blk ATTACK_DURATION=30 PROFILE_SEED=$blk python3 test_distributed_suite.py 2>&1 | sudo tee $CAMPAIGN/$mode/run$blk.log
@@ -885,7 +887,7 @@ Design in §9.5 (dual capture, rich benign mix, held-out families, 5 arms, ≥10
 
 ### EXP-5 — BCC map-iteration cost (≈ 2 min; creates one BPF map, no attach, no traffic)
 ```bash
-sudo /home/artur/DDoS-mitigation/code/venv/bin/python /root/project_analysis/scripts/bcc_iter_bench.py
+sudo <checkout>/venv/bin/python <analysis-dir>/scripts/bcc_iter_bench.py
 ```
 
 ### EXP-6 — effective slow attacks (≈ 1 h)
@@ -896,15 +898,15 @@ New scenario: `bot_1`: `hping3 -S -p 80 --flood --rand-source 10.0.0.1`; after 1
 
 ---
 
-## 14. Questions for you
+## 14. Open questions for the author (as of 2026-10-11)
 
-1. Which figures and tables will go into the thesis, and with which wording? I audited the obvious claims (§8.5), but the thesis text was not available on the VM.
-2. Was the 3×3 campaign launched from an earlier interactive session? Can you recover the exact wrapper command (env vars, ordering, pauses)? It is not on disk.
+1. Which figures and tables will go into the thesis, and with which wording? The obvious claims were audited (§8.5), but the thesis text was not available on the VM.
+2. Was the 3×3 campaign launched from an earlier interactive session? Can the exact wrapper command (env vars, ordering, pauses) be recovered? It is not on disk.
 3. Can attackers run on a separate VM or host? Is a virtio or real NIC available for native-driver XDP?
 4. In the production threat model, does this host terminate TLS? Is IPv6 in scope? Are NAT/CGNAT clients expected? (These decide §9.)
-5. May I install tools for experiments (`nghttp2-client`/h2load, `nodejs` for the chart-palette validator, `wrk2`)? These are system changes.
+5. May tools for experiments be installed (`nghttp2-client`/h2load, `nodejs` for the chart-palette validator, `wrk2`)? These are system changes.
 6. Time budget before submission: is a ~10–12 h corrected campaign (EXP-2) feasible?
-7. Was the duplicate-MAC symptom ever noticed (it is in every boot's kernel log)? Do you approve EXP-0/EXP-1 on a branch?
+7. Was the duplicate-MAC symptom ever noticed (it is in every boot's kernel log)? Are EXP-0/EXP-1 approved on a branch?
 8. Is the R.U.D.Y. error-log detector a thesis deliverable? Under the current config it never fires.
 9. Should the two-VM concept in `server/` and `attacker/` (excluded here) become the evaluation testbed? It would also remove the shared-host confound.
 10. Were any runs on 2026-10-11 discarded or aborted? The `/tmp` data shows exactly 9 clean runs since the 11:59 boot.
@@ -913,11 +915,11 @@ New scenario: `bot_1`: `hping3 -S -p 80 --flood --rand-source 10.0.0.1`; after 1
 
 ## 15. Appendix
 
-**A. Commands.** `/root/project_analysis/commands.log`: every command with a one-line purpose and timestamp, including all `sudo` reads and the transient chart view copies.
+**A. Commands.** `<analysis-dir>/commands.log`: every command with a one-line purpose and timestamp, including all `sudo` reads and the transient chart view copies.
 
-**B. Tools installed (own directory only).** `/root/project_analysis/venv`: ruff 0.17.0, pyflakes 4.0.3, clang-tidy 22.1.8 (pip wheel). Nothing system-wide. Node.js is absent, so the dataviz palette validator could not run; charts use the skill's documented pre-validated slots 1–3 unchanged (blue/orange/aqua, all-pairs CVD ΔE ≥ 9.2), with direct labels and CSV tables.
+**B. Tools installed (own directory only).** `<analysis-dir>/venv`: ruff 0.17.0, pyflakes 4.0.3, clang-tidy 22.1.8 (pip wheel). Nothing system-wide. Node.js is absent, so the dataviz palette validator could not run; charts use the skill's documented pre-validated slots 1–3 unchanged (blue/orange/aqua, all-pairs CVD ΔE ≥ 9.2), with direct labels and CSV tables.
 
-**C. Scripts written** (`/root/project_analysis/scripts/`):
+**C. Scripts written** (`<analysis-dir>/scripts/`):
 * `_runlog.sh`, `results_analysis.py`, `metrics_analysis.py`, `diagnostic_charts.py`
 * `persistent_mac_check.py`, `power_analysis.py`, `l7_parse_bench.py`
 * `ml_data_profile.py`, `ml_eval_tier1.py`, `ml_shortcut_probes.py`, `ml_retrain_ablation.py`, `ml_cross_domain.py`, `ml_yoyo_probe.py`

@@ -352,7 +352,7 @@ fields. Assertions per case:
 11. the caps and the kill switch.
 
 **A parser fixture.** The text of one real `ss -tinpH` output, recorded in server_ns during the pilot (T3), becomes a test
-fixture. It confirms the token layout of F-S3 [NOT RUN].
+fixture. It confirms the token layout of F-S3 (not run).
 
 **The admissibility replica** (pure, like `ml/l7_admissibility.py:166` `slowconn_scan`):
 - each simulated connection gains `answered` and `dribbled` fields;
