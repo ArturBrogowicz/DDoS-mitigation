@@ -1,0 +1,162 @@
+{
+ "folds": [
+  {
+   "fold": 0,
+   "test_group": 0,
+   "test_tool": 0,
+   "train_groups": [
+    2,
+    3,
+    4
+   ],
+   "train_tools": [
+    2,
+    3,
+    4
+   ],
+   "val_group": 1,
+   "val_tool": 1
+  },
+  {
+   "fold": 1,
+   "test_group": 1,
+   "test_tool": 1,
+   "train_groups": [
+    0,
+    3,
+    4
+   ],
+   "train_tools": [
+    0,
+    3,
+    4
+   ],
+   "val_group": 2,
+   "val_tool": 2
+  },
+  {
+   "fold": 2,
+   "test_group": 2,
+   "test_tool": 2,
+   "train_groups": [
+    0,
+    1,
+    4
+   ],
+   "train_tools": [
+    0,
+    1,
+    4
+   ],
+   "val_group": 3,
+   "val_tool": 3
+  },
+  {
+   "fold": 3,
+   "test_group": 3,
+   "test_tool": 3,
+   "train_groups": [
+    0,
+    1,
+    2
+   ],
+   "train_tools": [
+    0,
+    1,
+    2
+   ],
+   "val_group": 4,
+   "val_tool": 4
+  },
+  {
+   "fold": 4,
+   "test_group": 4,
+   "test_tool": 4,
+   "train_groups": [
+    1,
+    2,
+    3
+   ],
+   "train_tools": [
+    1,
+    2,
+    3
+   ],
+   "val_group": 0,
+   "val_tool": 0
+  }
+ ],
+ "groups": [
+  {
+   "benign_sequences_by_day": {
+    "friday": 36556,
+    "monday": 14005,
+    "wednesday": 36669
+   },
+   "group": 0,
+   "hosts": [
+    3232238094,
+    3232238099,
+    3232238105
+   ]
+  },
+  {
+   "benign_sequences_by_day": {
+    "friday": 22354,
+    "monday": 32776,
+    "wednesday": 35176
+   },
+   "group": 1,
+   "hosts": [
+    3232238092,
+    3232238095,
+    3232238131
+   ]
+  },
+  {
+   "benign_sequences_by_day": {
+    "friday": 22706,
+    "monday": 16391,
+    "wednesday": 21505
+   },
+   "group": 2,
+   "hosts": [
+    3232238088,
+    3232238096
+   ]
+  },
+  {
+   "benign_sequences_by_day": {
+    "friday": 16762,
+    "monday": 22297,
+    "wednesday": 18829
+   },
+   "group": 3,
+   "hosts": [
+    3232238083,
+    3232238085
+   ]
+  },
+  {
+   "benign_sequences_by_day": {
+    "friday": 15233,
+    "monday": 12597,
+    "wednesday": 17072
+   },
+   "group": 4,
+   "hosts": [
+    3232238089,
+    3232238097
+   ]
+  }
+ ],
+ "hosts_in_no_group_are_unused": true,
+ "k": 5,
+ "tools": [
+  "DDoS",
+  "DoS GoldenEye",
+  "DoS Hulk",
+  "DoS Slowhttptest",
+  "DoS Slowloris"
+ ]
+}

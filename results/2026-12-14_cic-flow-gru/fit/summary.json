@@ -1,0 +1,57 @@
+{
+ "benign_hosts_per_group": [
+  3,
+  3,
+  2,
+  2,
+  2
+ ],
+ "budget_hosts": 0,
+ "chosen_variant": "A",
+ "day_check": {
+  "auc": 0.6341442985623267,
+  "hosts_on_both": 12,
+  "monday_added_to_training": true,
+  "monday_excluded": false,
+  "sequences_monday": 55213,
+  "sequences_wednesday_friday": 115000,
+  "threshold": 0.65
+ },
+ "epochs": 25,
+ "format": 1,
+ "gate_stop": null,
+ "k": 5,
+ "no_operating_point": false,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "status": "complete",
+ "test_scored": true,
+ "thetas": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  0.95,
+  0.98,
+  0.99,
+  0.995,
+  0.999
+ ],
+ "tools": [
+  "DDoS",
+  "DoS GoldenEye",
+  "DoS Hulk",
+  "DoS Slowhttptest",
+  "DoS Slowloris"
+ ],
+ "variants": [
+  "A",
+  "B"
+ ]
+}

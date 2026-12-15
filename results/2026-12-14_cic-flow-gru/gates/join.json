@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "offsets_s": {
+    "friday": 0,
+    "monday": 0,
+    "wednesday": 0
+  },
+  "per_day": {
+    "friday": {
+      "conflicting": 0,
+      "matched_share": 0.9981010427619985,
+      "reversed_share": 0.00855037338680905,
+      "reversed_share_of_single_label": 0.008566641071877852,
+      "single_label": 1379187,
+      "snapshots": 1381811,
+      "unmatched": 2624,
+      "via_reversed": 11815
+    },
+    "monday": {
+      "conflicting": 0,
+      "matched_share": 1.0,
+      "reversed_share": 0.13474612279583598,
+      "reversed_share_of_single_label": 0.13474612279583598,
+      "single_label": 112968,
+      "snapshots": 112968,
+      "unmatched": 0,
+      "via_reversed": 15222
+    },
+    "wednesday": {
+      "conflicting": 2,
+      "matched_share": 0.9987046319614433,
+      "reversed_share": 0.01953444695393649,
+      "reversed_share_of_single_label": 0.01955978407306581,
+      "single_label": 538145,
+      "snapshots": 538843,
+      "unmatched": 696,
+      "via_reversed": 10526
+    }
+  },
+  "per_tool": {
+    "DDoS": {
+      "benign_share": 0.0057947136439806795,
+      "conflicting": 0,
+      "dropped_share": 0.0,
+      "labelled_as_tool": 282406,
+      "labelled_benign": 1646,
+      "labelled_other_attack": 0,
+      "matched_share": 1.0,
+      "other_attack_share": 0.0,
+      "single_label": 284052,
+      "snapshots": 284052,
+      "tool_share": 0.9942052863560193,
+      "unmatched": 0
+    },
+    "DoS GoldenEye": {
+      "benign_share": 0.00707331103393911,
+      "conflicting": 0,
+      "dropped_share": 0.011334341777275924,
+      "labelled_as_tool": 46073,
+      "labelled_benign": 332,
+      "labelled_other_attack": 0,
+      "matched_share": 0.9886656582227241,
+      "other_attack_share": 0.0,
+      "single_label": 46405,
+      "snapshots": 46937,
+      "tool_share": 0.981592347188785,
+      "unmatched": 532
+    },
+    "DoS Hulk": {
+      "benign_share": 0.005125647088396792,
+      "conflicting": 2,
+      "dropped_share": 6.284318269298748e-05,
+      "labelled_as_tool": 253281,
+      "labelled_benign": 1305,
+      "labelled_other_attack": 0,
+      "matched_share": 0.999937156817307,
+      "other_attack_share": 0.0,
+      "single_label": 254586,
+      "snapshots": 254602,
+      "tool_share": 0.9948115097289102,
+      "unmatched": 14
+    },
+    "DoS Slowhttptest": {
+      "benign_share": 0.7252511820330969,
+      "conflicting": 0,
+      "dropped_share": 0.0,
+      "labelled_as_tool": 11157,
+      "labelled_benign": 29451,
+      "labelled_other_attack": 0,
+      "matched_share": 1.0,
+      "other_attack_share": 0.0,
+      "single_label": 40608,
+      "snapshots": 40608,
+      "tool_share": 0.2747488179669031,
+      "unmatched": 0
+    },
+    "DoS Slowloris": {
+      "benign_share": 0.2935166908877947,
+      "conflicting": 0,
+      "dropped_share": 0.0006507168730885192,
+      "labelled_as_tool": 32541,
+      "labelled_benign": 13532,
+      "labelled_other_attack": 0,
+      "matched_share": 0.9993492831269115,
+      "other_attack_share": 0.0,
+      "single_label": 46073,
+      "snapshots": 46103,
+      "tool_share": 0.7058325922391168,
+      "unmatched": 30
+    }
+  },
+  "pooled": {
+    "conflicting": 2,
+    "matched_share": 0.9983664614171168,
+    "reversed_share": 0.018470984283214874,
+    "reversed_share_of_single_label": 0.018501206718218983,
+    "single_label": 2030300,
+    "snapshots": 2033622,
+    "unmatched": 3320,
+    "via_reversed": 37563
+  },
+  "status": "PASS",
+  "threshold": 0.95,
+  "widen_s": 1.0
+}

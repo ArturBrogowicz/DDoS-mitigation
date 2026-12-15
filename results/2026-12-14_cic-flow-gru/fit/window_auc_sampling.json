@@ -1,0 +1,5 @@
+{
+ "pooled": "all labelled test sequences of the fold pooled (benign hosts of the test group and the attack sequences of the test tool)",
+ "source_weighted": "each labelled sequence weighted by 1 / the labelled sequences of its source, so each benign host and each attacker source counts once",
+ "use": "descriptive; no reading uses it"
+}

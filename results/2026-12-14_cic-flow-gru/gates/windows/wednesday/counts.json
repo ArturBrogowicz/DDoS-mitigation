@@ -1,0 +1,161 @@
+{
+ "argv": [
+  "windows",
+  "--inventory",
+  "derived/g1_inventory.json",
+  "--offsets",
+  "derived/offsets.json",
+  "--snapshots",
+  "monday=derived/snapshots_monday",
+  "--snapshots",
+  "wednesday=derived/snapshots_wednesday",
+  "--snapshots",
+  "friday=derived/snapshots_friday",
+  "--labels",
+  "monday=derived/join",
+  "--labels",
+  "wednesday=derived/join",
+  "--labels",
+  "friday=derived/join",
+  "--out",
+  "derived/windows"
+ ],
+ "attack_windows_per_tool": {
+  "DDoS": 0,
+  "DoS GoldenEye": 43180,
+  "DoS Hulk": 247319,
+  "DoS Slowhttptest": 6652,
+  "DoS Slowloris": 5672
+ },
+ "benign_hosts_with_a_benign_sequence": {
+  "count": 12,
+  "hosts": [
+   "192.168.10.12",
+   "192.168.10.14",
+   "192.168.10.15",
+   "192.168.10.16",
+   "192.168.10.17",
+   "192.168.10.19",
+   "192.168.10.25",
+   "192.168.10.3",
+   "192.168.10.5",
+   "192.168.10.51",
+   "192.168.10.8",
+   "192.168.10.9"
+  ]
+ },
+ "day": "wednesday",
+ "drop_reasons": {
+  "attacker_label_not_episode_tool": 78819,
+  "attacker_not_inside_one_episode": 7697,
+  "conflicting_snapshot": 20,
+  "source_unclassified": 31,
+  "unmatched_snapshot": 2082
+ },
+ "episodes": [
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 27510,
+   "end_ns": 1499264086907502000,
+   "id": 0,
+   "index": 0,
+   "start_ns": 1499263803231753000,
+   "tool": "DoS GoldenEye"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 15670,
+   "end_ns": 1499264408915718000,
+   "id": 1,
+   "index": 1,
+   "start_ns": 1499264244955230000,
+   "tool": "DoS GoldenEye"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 247319,
+   "end_ns": 1499263303402013000,
+   "id": 2,
+   "index": 0,
+   "start_ns": 1499262203194704000,
+   "tool": "DoS Hulk"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 2856,
+   "end_ns": 1499260803279044000,
+   "id": 3,
+   "index": 0,
+   "start_ns": 1499260537936810000,
+   "tool": "DoS Slowhttptest"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 2867,
+   "end_ns": 1499261394405201000,
+   "id": 4,
+   "index": 1,
+   "start_ns": 1499260930675771000,
+   "tool": "DoS Slowhttptest"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 929,
+   "end_ns": 1499261764416699000,
+   "id": 5,
+   "index": 2,
+   "start_ns": 1499261537440245000,
+   "tool": "DoS Slowhttptest"
+  },
+  {
+   "attack_sources": [
+    "172.16.0.1"
+   ],
+   "attack_windows": 5672,
+   "end_ns": 1499260262609409000,
+   "id": 6,
+   "index": 0,
+   "start_ns": 1499258934539220000,
+   "tool": "DoS Slowloris"
+  }
+ ],
+ "format": 1,
+ "inputs": {
+  "inventory_tools": [
+   "DDoS",
+   "DoS GoldenEye",
+   "DoS Hulk",
+   "DoS Slowhttptest",
+   "DoS Slowloris"
+  ],
+  "join": {
+   "matched_share": 0.9983664614171168,
+   "status": "PASS"
+  },
+  "offset_s": 0,
+  "snapshot_rows": 538843
+ },
+ "status": "complete",
+ "tool": {
+  "file": "cic_windows.py",
+  "sha256": "451be3b5f05878a354aa9acb3ba7f258d28f96b82b6234083e747f62b93cc7ad"
+ },
+ "windows": {
+  "attack": 302823,
+  "benign": 129251,
+  "dropped": 88649,
+  "total": 520723
+ }
+}

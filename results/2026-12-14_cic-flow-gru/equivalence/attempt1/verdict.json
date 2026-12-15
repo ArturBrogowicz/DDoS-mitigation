@@ -1,0 +1,51 @@
+{
+  "capture_status": "complete",
+  "extractor_sha256": "6ce064d951ff32237087aa9e34a416458c0d80ac67879a3dbc45764da15f9e5f",
+  "inputs": {
+    "meta": "/var/tmp/cic_g3/attempt1/capture_meta.json",
+    "pcap": "/var/tmp/cic_g3/attempt1/server.pcap",
+    "pcap_sha256": "6feb3495e176c2aaa7563de848a9cb830e1cff753859c73b289328a5b1a0a27a",
+    "polls": "/var/tmp/cic_g3/attempt1/flow_polls.jsonl",
+    "polls_sha256": "e9a2817b7b0ef127c6c2764b2683807209e9e8d003dfe460f519dae98a64413e"
+  },
+  "parameters": {
+    "accepted_capture_statuses": [
+      "complete",
+      "stopped_free_space",
+      "teardown_error"
+    ],
+    "extractor_idle_eviction": "off in this comparison",
+    "guard_ms": 50.0,
+    "integer_fields": [
+      "fwd_packets",
+      "fwd_payload_bytes",
+      "fwd_hdr_bytes",
+      "fwd_pkt_len_max",
+      "init_win"
+    ],
+    "min_flows": 100,
+    "min_pairs": 1000,
+    "rate_field": "fwd_packets_per_s",
+    "time_fields": [
+      "first_seen_ns",
+      "last_seen_ns",
+      "duration_ns",
+      "iat_max_ns",
+      "iat_mean_us"
+    ],
+    "time_tolerance_ms": 1.0
+  },
+  "reason": "tcpdump reported 8121920 packets dropped by kernel",
+  "tcpdump": {
+    "nano": true,
+    "returncode": 0,
+    "summary": {
+      "captured": 39618315,
+      "dropped_by_interface": null,
+      "dropped_by_kernel": 8121920,
+      "received_by_filter": 87573771
+    },
+    "version": "tcpdump version 4.99.6"
+  },
+  "verdict": "INVALID"
+}

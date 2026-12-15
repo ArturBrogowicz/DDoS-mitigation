@@ -1,0 +1,12 @@
+{
+ "chosen": "A",
+ "passes_gate": {
+  "A": true,
+  "B": true
+ },
+ "rule": "higher median validation share (a fit with no operating point counts as 0) among the variants that pass the probe gate; ties go to B",
+ "validation_share_median": {
+  "A": 1.0,
+  "B": 0.9760809567617296
+ }
+}

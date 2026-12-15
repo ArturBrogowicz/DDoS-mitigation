@@ -1,0 +1,47 @@
+{
+  "definition": "record start minus capture time, whole seconds; capture time = record time - offset",
+  "details": {
+    "friday": {
+      "candidate_records": 2240,
+      "matched_flows": 2101,
+      "max_s": 0.0,
+      "median_s": 0.0,
+      "min_s": 0.0,
+      "offset_s": 0,
+      "records_used": 2101,
+      "required_records": 100,
+      "status": "PASS",
+      "unique_tuple_records": 2101
+    },
+    "monday": {
+      "candidate_records": 1973,
+      "matched_flows": 1973,
+      "max_s": 0.0,
+      "median_s": 0.0,
+      "min_s": 0.0,
+      "offset_s": 0,
+      "records_used": 1973,
+      "required_records": 100,
+      "status": "PASS",
+      "unique_tuple_records": 1973
+    },
+    "wednesday": {
+      "candidate_records": 8443,
+      "matched_flows": 2297,
+      "max_s": 0.0,
+      "median_s": 0.0,
+      "min_s": 0.0,
+      "offset_s": 0,
+      "records_used": 2297,
+      "required_records": 100,
+      "status": "PASS",
+      "unique_tuple_records": 2297
+    }
+  },
+  "format_version": 1,
+  "offsets_s": {
+    "friday": 0,
+    "monday": 0,
+    "wednesday": 0
+  }
+}

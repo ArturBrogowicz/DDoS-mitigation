@@ -1,0 +1,393 @@
+{
+  "days": [
+    "friday",
+    "monday",
+    "wednesday"
+  ],
+  "episodes": [
+    {
+      "day": "friday",
+      "end": "2017-07-07 19:16:12.217066",
+      "end_us": 1499454972217066,
+      "index": 0,
+      "records": 95144,
+      "start": "2017-07-07 18:56:31.796937",
+      "start_us": 1499453791796937,
+      "tool": "DDoS"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 14:14:46.907502",
+      "end_us": 1499264086907502,
+      "index": 0,
+      "records": 4496,
+      "start": "2017-07-05 14:10:03.231753",
+      "start_us": 1499263803231753,
+      "tool": "DoS GoldenEye"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 14:20:08.915718",
+      "end_us": 1499264408915718,
+      "index": 1,
+      "records": 3071,
+      "start": "2017-07-05 14:17:24.955230",
+      "start_us": 1499264244955230,
+      "tool": "DoS GoldenEye"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 14:01:43.402013",
+      "end_us": 1499263303402013,
+      "index": 0,
+      "records": 158468,
+      "start": "2017-07-05 13:43:23.194704",
+      "start_us": 1499262203194704,
+      "tool": "DoS Hulk"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 13:20:03.279044",
+      "end_us": 1499260803279044,
+      "index": 0,
+      "records": 702,
+      "start": "2017-07-05 13:15:37.936810",
+      "start_us": 1499260537936810,
+      "tool": "DoS Slowhttptest"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 13:29:54.405201",
+      "end_us": 1499261394405201,
+      "index": 1,
+      "records": 813,
+      "start": "2017-07-05 13:22:10.675771",
+      "start_us": 1499260930675771,
+      "tool": "DoS Slowhttptest"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 13:36:04.416699",
+      "end_us": 1499261764416699,
+      "index": 2,
+      "records": 225,
+      "start": "2017-07-05 13:32:17.440245",
+      "start_us": 1499261537440245,
+      "tool": "DoS Slowhttptest"
+    },
+    {
+      "day": "wednesday",
+      "end": "2017-07-05 13:11:02.609409",
+      "end_us": 1499260262609409,
+      "index": 0,
+      "records": 3859,
+      "start": "2017-07-05 12:48:54.539220",
+      "start_us": 1499258934539220,
+      "tool": "DoS Slowloris"
+    }
+  ],
+  "format_version": 1,
+  "inputs": {
+    "friday": {
+      "rows_dropped": {
+        "bad_address": 0,
+        "bad_duration": 0,
+        "bad_port": 0,
+        "bad_protocol": 0,
+        "bad_start": 0
+      },
+      "rows_kept": 547557,
+      "sha256": "ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0"
+    },
+    "monday": {
+      "rows_dropped": {
+        "bad_address": 0,
+        "bad_duration": 0,
+        "bad_port": 0,
+        "bad_protocol": 0,
+        "bad_start": 0
+      },
+      "rows_kept": 371624,
+      "sha256": "51fe5dc962626efb4ae70dce0303072fb780da0932822b651202ee9c2fbc1aff"
+    },
+    "wednesday": {
+      "rows_dropped": {
+        "bad_address": 0,
+        "bad_duration": 0,
+        "bad_port": 0,
+        "bad_protocol": 0,
+        "bad_start": 0
+      },
+      "rows_kept": 496641,
+      "sha256": "bf46c5f3c792e8817381f724511229569606918eaf07ac986d7a2592b6341bc2"
+    }
+  },
+  "label_strings": [
+    {
+      "label": "BENIGN",
+      "records": 979288,
+      "role": "benign"
+    },
+    {
+      "label": "Botnet",
+      "records": 736,
+      "role": "other_attack"
+    },
+    {
+      "label": "Botnet - Attempted",
+      "records": 4067,
+      "role": "unknown"
+    },
+    {
+      "label": "DDoS",
+      "records": 95144,
+      "role": "tool"
+    },
+    {
+      "label": "DoS GoldenEye",
+      "records": 7567,
+      "role": "tool"
+    },
+    {
+      "label": "DoS GoldenEye - Attempted",
+      "records": 80,
+      "role": "unknown"
+    },
+    {
+      "label": "DoS Hulk",
+      "records": 158468,
+      "role": "tool"
+    },
+    {
+      "label": "DoS Hulk - Attempted",
+      "records": 581,
+      "role": "unknown"
+    },
+    {
+      "label": "DoS Slowhttptest",
+      "records": 1740,
+      "role": "tool"
+    },
+    {
+      "label": "DoS Slowhttptest - Attempted",
+      "records": 3368,
+      "role": "unknown"
+    },
+    {
+      "label": "DoS Slowloris",
+      "records": 3859,
+      "role": "tool"
+    },
+    {
+      "label": "DoS Slowloris - Attempted",
+      "records": 1847,
+      "role": "unknown"
+    },
+    {
+      "label": "Heartbleed",
+      "records": 11,
+      "role": "other_attack"
+    },
+    {
+      "label": "Portscan",
+      "records": 159066,
+      "role": "other_attack"
+    }
+  ],
+  "labels": {
+    "friday": {
+      "attempted_test_matches": 4067,
+      "effective_labels": {
+        "BENIGN": 292611,
+        "Botnet": 736,
+        "DDoS": 95144,
+        "Portscan": 159066
+      },
+      "negative_duration_records": 0,
+      "raw_labels": {
+        "BENIGN": 288544,
+        "Botnet": 736,
+        "Botnet - Attempted": 4067,
+        "DDoS": 95144,
+        "Portscan": 159066
+      },
+      "records": 547557,
+      "relabelled_records": 4067
+    },
+    "monday": {
+      "attempted_test_matches": 0,
+      "effective_labels": {
+        "BENIGN": 371624
+      },
+      "negative_duration_records": 0,
+      "raw_labels": {
+        "BENIGN": 371624
+      },
+      "records": 371624,
+      "relabelled_records": 0
+    },
+    "wednesday": {
+      "attempted_test_matches": 5876,
+      "effective_labels": {
+        "BENIGN": 324996,
+        "DoS GoldenEye": 7567,
+        "DoS Hulk": 158468,
+        "DoS Slowhttptest": 1740,
+        "DoS Slowloris": 3859,
+        "Heartbleed": 11
+      },
+      "negative_duration_records": 0,
+      "raw_labels": {
+        "BENIGN": 319120,
+        "DoS GoldenEye": 7567,
+        "DoS GoldenEye - Attempted": 80,
+        "DoS Hulk": 158468,
+        "DoS Hulk - Attempted": 581,
+        "DoS Slowhttptest": 1740,
+        "DoS Slowhttptest - Attempted": 3368,
+        "DoS Slowloris": 3859,
+        "DoS Slowloris - Attempted": 1847,
+        "Heartbleed": 11
+      },
+      "records": 496641,
+      "relabelled_records": 5876
+    }
+  },
+  "non_tcp_records_towards_victim": {
+    "BENIGN": 139,
+    "Portscan": 27
+  },
+  "other_attack_labels": [
+    "Botnet",
+    "Heartbleed",
+    "Portscan"
+  ],
+  "parameters": {
+    "attempted_test": {
+      "clear_values": [
+        "-1"
+      ],
+      "label_regex": null,
+      "text": "attempted if the Attempted Category text is not one of [\"-1\"]"
+    },
+    "benign_label": "BENIGN",
+    "clock": "record",
+    "episode_gap_s": 120,
+    "min_tools": 3,
+    "tools_listed": [
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS Slowloris"
+    ],
+    "victim_protocol": 6
+  },
+  "source_counts": {
+    "all_days": {
+      "attacker": 1,
+      "benign": 15,
+      "excluded": 0
+    },
+    "attackers_with_other_attack_records": 1,
+    "per_day": {
+      "friday": {
+        "attacker": 1,
+        "benign": 13,
+        "excluded": 0
+      },
+      "monday": {
+        "attacker": 0,
+        "benign": 12,
+        "excluded": 0
+      },
+      "wednesday": {
+        "attacker": 1,
+        "benign": 13,
+        "excluded": 0
+      }
+    }
+  },
+  "sources": {
+    "attacker": [
+      "172.16.0.1"
+    ],
+    "benign": [
+      "172.16.0.2",
+      "192.168.10.1",
+      "192.168.10.12",
+      "192.168.10.14",
+      "192.168.10.15",
+      "192.168.10.16",
+      "192.168.10.17",
+      "192.168.10.19",
+      "192.168.10.25",
+      "192.168.10.3",
+      "192.168.10.5",
+      "192.168.10.51",
+      "192.168.10.8",
+      "192.168.10.9",
+      "198.252.206.25"
+    ],
+    "excluded": []
+  },
+  "status": "PASS",
+  "stop_reasons": [],
+  "tools": {
+    "dropped": {},
+    "k": 5,
+    "kept": [
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS Slowloris"
+    ],
+    "listed": [
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS Slowloris"
+    ],
+    "order": "ascending by label string, code point"
+  },
+  "tuple_counts": {
+    "friday": {
+      "forward_records": 256467,
+      "forward_tcp_records": 256423,
+      "reversed_records": 6969,
+      "reversed_tcp_records": 1810
+    },
+    "monday": {
+      "forward_records": 2086,
+      "forward_tcp_records": 1973,
+      "reversed_records": 4532,
+      "reversed_tcp_records": 775
+    },
+    "wednesday": {
+      "forward_records": 180086,
+      "forward_tcp_records": 180077,
+      "reversed_records": 6690,
+      "reversed_tcp_records": 688
+    }
+  },
+  "unknown_labels": [
+    "Botnet - Attempted",
+    "DoS GoldenEye - Attempted",
+    "DoS Hulk - Attempted",
+    "DoS Slowhttptest - Attempted",
+    "DoS Slowloris - Attempted"
+  ],
+  "victim": "192.168.10.50",
+  "victim_candidates": [
+    {
+      "address": "192.168.10.50",
+      "records": 266778,
+      "tools": 5
+    }
+  ],
+  "warnings": [
+    "label strings that are neither the benign string, a listed tool nor a declared other attack: ['Botnet - Attempted', 'DoS GoldenEye - Attempted', 'DoS Hulk - Attempted', 'DoS Slowhttptest - Attempted', 'DoS Slowloris - Attempted']"
+  ]
+}
