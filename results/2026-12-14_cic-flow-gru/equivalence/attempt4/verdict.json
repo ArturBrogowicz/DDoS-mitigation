@@ -1,0 +1,212 @@
+{
+  "capture_status": "complete",
+  "counts": {
+    "compared": 10995,
+    "compared_flows": 7258,
+    "excluded": 5413,
+    "excluded_carryover": 137,
+    "excluded_near": 5276,
+    "map_pairs": 16260,
+    "non_tcp_rows_ignored": 0,
+    "pairs_union": 16408,
+    "pcap_pairs": 16255,
+    "polls": 600,
+    "tcp_flow_rows": 2400589
+  },
+  "end_state": {
+    "compared": 7634,
+    "first_mismatches": [],
+    "flows_map": 7634,
+    "flows_pcap": 7634,
+    "mismatch_total": 0,
+    "mismatches_by_field": {},
+    "poll": 599
+  },
+  "extractor": {
+    "flows": 7634,
+    "info": {
+      "caplen_below_origlen": 14,
+      "reordered_clamped": 42,
+      "udp_packets": 0,
+      "vlan_tagged": 0
+    },
+    "packets_read": 625786,
+    "skipped": {
+      "ihl_below_5": 0,
+      "non_ipv4": 0,
+      "other_l4": 0,
+      "tcp_header_beyond_packet": 0,
+      "truncated_ip": 0,
+      "truncated_l2": 0
+    },
+    "tcp_packets_tracked": 625786
+  },
+  "extractor_sha256": "6ce064d951ff32237087aa9e34a416458c0d80ac67879a3dbc45764da15f9e5f",
+  "failed_checks": [
+    "mismatch"
+  ],
+  "first_mismatches": [
+    {
+      "field": "presence",
+      "flow": "10.0.1.21:42506->11.0.0.1:80",
+      "map": "yes",
+      "pcap": "no",
+      "poll": 143
+    },
+    {
+      "field": "presence",
+      "flow": "10.0.1.19:42042->10.8.0.1:80",
+      "map": "yes",
+      "pcap": "no",
+      "poll": 406
+    }
+  ],
+  "inputs": {
+    "meta": "/var/tmp/cic_g3/attempt4/capture_meta.json",
+    "pcap": "/var/tmp/cic_g3/attempt4/server.pcap",
+    "pcap_sha256": "c38f7b1d0fc113940ac9bd0cb74c7ca1cefa4367c8013ef4e72f24c27d9ff69c",
+    "polls": "/var/tmp/cic_g3/attempt4/flow_polls.jsonl",
+    "polls_sha256": "d7625df2635f66ef254e2867c3277be623309d93e57a267e820c398ef1dec877"
+  },
+  "lost_updates": {
+    "accepted": [
+      {
+        "candidate_packets": 4,
+        "deficit": {
+          "header_bytes": 32,
+          "largest_payload": 0,
+          "packets": 1,
+          "payload_bytes": 34
+        },
+        "explained_by": "departure 1",
+        "flow": "10.0.2.1:51004->10.0.0.1:80",
+        "mismatches_explained": {
+          "end_state": 3,
+          "per_poll": 3
+        },
+        "removed_packets": [
+          {
+            "capture_packet_no": 409668,
+            "flow_packet_no": 120,
+            "gap_to_nearest_neighbour_ns": 426,
+            "header_bytes": 32,
+            "ip_length": 86,
+            "payload_bytes": 34,
+            "tcp_flag_names": "PA",
+            "tcp_flags": 24,
+            "timestamp_ns": 1797196034225554437
+          }
+        ],
+        "subset_cap_hit": false,
+        "subsets_examined": 1,
+        "subsets_replayed": 1
+      },
+      {
+        "candidate_packets": 2,
+        "deficit": {
+          "header_bytes": 32,
+          "largest_payload": 0,
+          "packets": 1,
+          "payload_bytes": 34
+        },
+        "explained_by": "departure 1",
+        "flow": "10.0.2.1:56474->10.0.0.1:80",
+        "mismatches_explained": {
+          "end_state": 3,
+          "per_poll": 3
+        },
+        "removed_packets": [
+          {
+            "capture_packet_no": 205794,
+            "flow_packet_no": 675,
+            "gap_to_nearest_neighbour_ns": 190,
+            "header_bytes": 32,
+            "ip_length": 86,
+            "payload_bytes": 34,
+            "tcp_flag_names": "PA",
+            "tcp_flags": 24,
+            "timestamp_ns": 1797195853565421183
+          }
+        ],
+        "subset_cap_hit": false,
+        "subsets_examined": 1,
+        "subsets_replayed": 1
+      }
+    ],
+    "bound_exceeded": false,
+    "bounds": {
+      "max_gap_ns": 10000,
+      "max_packets_per_flow": 3,
+      "max_share_of_end_state_flows": 0.001,
+      "max_subsets_per_flow": 100000
+    },
+    "counts": {
+      "accepted": 2,
+      "end_state_flows_compared": 7634,
+      "flows_with_integer_mismatch": 2,
+      "rejected": 0
+    },
+    "enabled": true,
+    "mismatch_total_after": {
+      "end_state": 0,
+      "per_poll": 2
+    },
+    "mismatch_total_before": {
+      "end_state": 6,
+      "per_poll": 8
+    },
+    "rejected": [],
+    "rule": "departures 1 and 2 (whole-packet and partial losses)"
+  },
+  "max_abs_time_difference_ns": {
+    "duration_ns": 112470.0,
+    "first_seen_ns": 94342.0,
+    "iat_max_ns": 114495.0,
+    "iat_mean_us": 23508.99999999092,
+    "last_seen_ns": 114475.0
+  },
+  "mismatch_total": 2,
+  "mismatches_by_field": {
+    "presence": 2
+  },
+  "parameters": {
+    "accepted_capture_statuses": [
+      "complete",
+      "stopped_free_space",
+      "teardown_error"
+    ],
+    "extractor_idle_eviction": "off in this comparison",
+    "guard_ms": 50.0,
+    "integer_fields": [
+      "fwd_packets",
+      "fwd_payload_bytes",
+      "fwd_hdr_bytes",
+      "fwd_pkt_len_max",
+      "init_win"
+    ],
+    "min_flows": 100,
+    "min_pairs": 1000,
+    "rate_field": "fwd_packets_per_s",
+    "time_fields": [
+      "first_seen_ns",
+      "last_seen_ns",
+      "duration_ns",
+      "iat_max_ns",
+      "iat_mean_us"
+    ],
+    "time_tolerance_ms": 1.0
+  },
+  "reason": "2 mismatches",
+  "tcpdump": {
+    "nano": true,
+    "returncode": 0,
+    "summary": {
+      "captured": 625786,
+      "dropped_by_interface": null,
+      "dropped_by_kernel": 0,
+      "received_by_filter": 1236371
+    },
+    "version": "tcpdump version 4.99.6"
+  },
+  "verdict": "FAIL"
+}

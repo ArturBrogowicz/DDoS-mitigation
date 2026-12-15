@@ -1,0 +1,112 @@
+{
+  "argv": [
+    "--capture",
+    "pcap/Monday-WorkingHours.pcap",
+    "--victim",
+    "192.168.10.50",
+    "--out",
+    "derived/snapshots_monday",
+    "--min-free-gib",
+    "8",
+    "--min-free-mem-gib",
+    "1.5",
+    "--sha256"
+  ],
+  "counts": {
+    "evicted_sources": 1746,
+    "first_poll_ns": 1499083071000000000,
+    "first_ts_ns": 1499083070624731000,
+    "flows": 2236,
+    "grid_polls": 28998,
+    "last_poll_ns": 1499112068000000000,
+    "last_ts_ns": 1499112068145890000,
+    "packets_read": 80096,
+    "polls_fired": 5195,
+    "polls_with_snapshots": 4115,
+    "snapshot_rows": 112968,
+    "snapshots": 112968,
+    "tcp_packets_tracked": 72999
+  },
+  "filter": "ip and dst host 192.168.10.50",
+  "format_version": 1,
+  "free_bytes_at_end": 27627352064,
+  "free_bytes_at_start": 27628158976,
+  "idle_eviction": {
+    "enabled": true,
+    "evicted_sources": 1746,
+    "timeout_s": 60.0
+  },
+  "info": {
+    "caplen_below_origlen": 0,
+    "reordered_clamped": 2,
+    "udp_packets": 7097,
+    "vlan_tagged": 0
+  },
+  "input": {
+    "bytes": 10822507416,
+    "path": "pcap/Monday-WorkingHours.pcap",
+    "sha256": "f6eac599358f216b074338813a1cf7be3cc4e91d116e13efc0dc71f2cca11972",
+    "stdin": false
+  },
+  "min_free_gib": 8.0,
+  "min_free_mem_gib": 1.5,
+  "outputs": [
+    {
+      "bytes": 645959,
+      "name": "snapshots.parquet",
+      "sha256": "2add6bae558774d34062d83036576d03ae4b6d2d5d27f416db85e07732f8122f"
+    },
+    {
+      "bytes": 15701,
+      "name": "evictions.parquet",
+      "sha256": "1e275c32443cf9783d342aa09b9b435c777957f4f2df6924de37940e6455959b"
+    }
+  ],
+  "pcap": {
+    "byte_order": "little",
+    "linktype": 1,
+    "nano": true,
+    "snaplen": 262144
+  },
+  "polls": {
+    "mode": "seconds",
+    "step_s": 1
+  },
+  "seconds": 19.683,
+  "skipped": {
+    "ihl_below_5": 0,
+    "non_ipv4": 0,
+    "other_l4": 0,
+    "tcp_header_beyond_packet": 0,
+    "truncated_ip": 0,
+    "truncated_l2": 0
+  },
+  "skipped_total": 0,
+  "status": "complete",
+  "tcpdump": {
+    "argv": [
+      "tcpdump",
+      "-r",
+      "pcap/Monday-WorkingHours.pcap",
+      "--nano",
+      "-w",
+      "-",
+      "ip and dst host 192.168.10.50"
+    ],
+    "nano": true,
+    "returncode": 0,
+    "stderr_tail": "reading from file pcap/Monday-WorkingHours.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n",
+    "stopped_by_extractor": false,
+    "version": "tcpdump version 4.99.6"
+  },
+  "tool": {
+    "file": "cic_extract.py",
+    "sha256": "6ce064d951ff32237087aa9e34a416458c0d80ac67879a3dbc45764da15f9e5f",
+    "versions": {
+      "numpy": "2.4.6",
+      "pyarrow": "24.0.0",
+      "python": "3.14.4"
+    }
+  },
+  "truncated_tail": false
+}

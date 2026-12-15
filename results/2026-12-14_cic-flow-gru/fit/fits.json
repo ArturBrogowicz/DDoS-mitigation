@@ -1,0 +1,2344 @@
+[
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 0,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 1,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 2,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 3,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 4,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 322,
+   "val_share": 0.7470997679814385
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 353,
+   "val_share": 0.8190255220417634
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 355,
+   "val_share": 0.8236658932714617
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 353,
+   "val_share": 0.8190255220417634
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 339,
+   "val_share": 0.7865429234338747
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 353,
+   "val_share": 0.8190255220417634
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.9,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 343,
+   "val_share": 0.7958236658932715
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 353,
+   "val_share": 0.8190255220417634
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 336,
+   "val_share": 0.7795823665893271
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 353,
+   "val_share": 0.8190255220417634
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 65,
+   "val_share": 0.10093167701863354
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 0,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 65,
+   "val_share": 0.10093167701863354
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 1,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 65,
+   "val_share": 0.10093167701863354
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 2,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 65,
+   "val_share": 0.10093167701863354
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 3,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 65,
+   "val_share": 0.10093167701863354
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 4,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.95,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.95,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 8,
+   "theta": 0.9,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 8,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.95,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 2,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 3,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1087,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "A"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.9,
+   "val_benign_over": 5,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 0,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 5,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 1,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.95,
+   "val_benign_over": 5,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 2,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 5,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 3,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 0,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.98,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 424,
+   "val_pairs_flagged": 424,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": "zero_share",
+  "rate_operating_point": null,
+  "seed": 4,
+  "training": {
+   "candidates": 423035,
+   "candidates_attack": 259643,
+   "kept": 106652,
+   "kept_attack": 16652,
+   "kept_benign": 90000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 316383,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 229,
+   "val_share": 0.531322505800464
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 382,
+   "val_share": 0.8863109048723898
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.9,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 281,
+   "val_share": 0.6519721577726219
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 100,
+   "val_share": 0.23201856148491878
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 345,
+   "val_share": 0.8004640371229699
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.98,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 101,
+   "val_share": 0.23433874709976799
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.7,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 302,
+   "val_share": 0.7006960556844548
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 381,
+   "val_share": 0.8839907192575406
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 1,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 283,
+   "val_share": 0.6566125290023201
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 380,
+   "val_share": 0.8816705336426914
+  },
+  "lr_no_operating_point_reason": "budget",
+  "lr_operating_point": null,
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 4,
+   "c": 219.58450317382812,
+   "sign": "above",
+   "val_benign_over": 10396,
+   "val_hosts_flagged": 0,
+   "val_pairs": 431,
+   "val_pairs_flagged": 7,
+   "val_share": 0.016241299303944315
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 464638,
+   "candidates_attack": 274618,
+   "kept": 116812,
+   "kept_attack": 16599,
+   "kept_benign": 100213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 347773,
+   "removed_identical_to_validation_or_test": 53
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 78,
+   "val_share": 0.12111801242236025
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 0,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 78,
+   "val_share": 0.12111801242236025
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 1,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 78,
+   "val_share": 0.12111801242236025
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 2,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 78,
+   "val_share": 0.12111801242236025
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 3,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 2,
+  "gru_no_operating_point_reason": "budget",
+  "gru_operating_point": null,
+  "hgb_no_operating_point_reason": "budget",
+  "hgb_operating_point": null,
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 1,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 644,
+   "val_pairs_flagged": 78,
+   "val_share": 0.12111801242236025
+  },
+  "rate_no_operating_point_reason": "budget",
+  "rate_operating_point": null,
+  "seed": 4,
+  "training": {
+   "candidates": 533584,
+   "candidates_attack": 311146,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 403371,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 3,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.999,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.6,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 477,
+   "val_share": 1.0
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 2200.347412109375,
+   "sign": "above",
+   "val_benign_over": 30,
+   "val_hosts_flagged": 0,
+   "val_pairs": 477,
+   "val_pairs_flagged": 5,
+   "val_share": 0.010482180293501049
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 790931,
+   "candidates_attack": 552793,
+   "kept": 130213,
+   "kept_attack": 20000,
+   "kept_benign": 110213,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 660710,
+   "removed_identical_to_validation_or_test": 8
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.8,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1061,
+   "val_share": 0.9760809567617296
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1029,
+   "val_share": 0.9466421343146274
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1082,
+   "val_share": 0.9954001839926403
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 0,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1060,
+   "val_share": 0.9751609935602575
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1029,
+   "val_share": 0.9466421343146274
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1082,
+   "val_share": 0.9954001839926403
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 1,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.7,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1061,
+   "val_share": 0.9760809567617296
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.98,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1029,
+   "val_share": 0.9466421343146274
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1082,
+   "val_share": 0.9954001839926403
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 2,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.9,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1066,
+   "val_share": 0.9806807727690893
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.995,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1029,
+   "val_share": 0.9466421343146274
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1082,
+   "val_share": 0.9954001839926403
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 3,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ },
+ {
+  "fold": 4,
+  "gru_no_operating_point_reason": null,
+  "gru_operating_point": {
+   "admissible": 10,
+   "theta": 0.7,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1054,
+   "val_share": 0.9696412143514259
+  },
+  "hgb_no_operating_point_reason": null,
+  "hgb_operating_point": {
+   "admissible": 10,
+   "theta": 0.99,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1029,
+   "val_share": 0.9466421343146274
+  },
+  "lr_no_operating_point_reason": null,
+  "lr_operating_point": {
+   "admissible": 10,
+   "theta": 0.5,
+   "val_benign_over": 0,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 1082,
+   "val_share": 0.9954001839926403
+  },
+  "rate_no_operating_point_reason": null,
+  "rate_operating_point": {
+   "admissible": 2,
+   "c": 1559.67822265625,
+   "sign": "above",
+   "val_benign_over": 3155,
+   "val_hosts_flagged": 0,
+   "val_pairs": 1087,
+   "val_pairs_flagged": 937,
+   "val_share": 0.8620055197792088
+  },
+  "seed": 4,
+  "training": {
+   "candidates": 505947,
+   "candidates_attack": 297151,
+   "kept": 121652,
+   "kept_attack": 21652,
+   "kept_benign": 100000,
+   "monday_included": true,
+   "removed_both_labels": 0,
+   "removed_by_cap": 384295,
+   "removed_identical_to_validation_or_test": 0
+  },
+  "variant": "B"
+ }
+]

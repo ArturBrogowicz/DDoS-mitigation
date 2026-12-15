@@ -1,0 +1,286 @@
+{
+  "capture_status": "complete",
+  "counts": {
+    "compared": 10993,
+    "compared_flows": 7202,
+    "excluded": 5353,
+    "excluded_carryover": 90,
+    "excluded_near": 5252,
+    "excluded_shared_id": 11,
+    "map_pairs": 16237,
+    "non_tcp_rows_ignored": 0,
+    "pairs_union": 16346,
+    "pcap_pairs": 16243,
+    "polls": 600,
+    "tcp_flow_rows": 2373389
+  },
+  "end_state": {
+    "compared": 7579,
+    "first_mismatches": [],
+    "flows_map": 7579,
+    "flows_pcap": 7579,
+    "mismatch_total": 0,
+    "mismatches_by_field": {},
+    "poll": 599
+  },
+  "extractor": {
+    "flows": 7579,
+    "info": {
+      "caplen_below_origlen": 18,
+      "reordered_clamped": 69,
+      "udp_packets": 0,
+      "vlan_tagged": 0
+    },
+    "packets_read": 615843,
+    "skipped": {
+      "ihl_below_5": 1,
+      "non_ipv4": 0,
+      "other_l4": 0,
+      "tcp_header_beyond_packet": 0,
+      "truncated_ip": 0,
+      "truncated_l2": 0
+    },
+    "tcp_packets_tracked": 615842
+  },
+  "extractor_sha256": "6ce064d951ff32237087aa9e34a416458c0d80ac67879a3dbc45764da15f9e5f",
+  "failed_checks": [],
+  "first_mismatches": [],
+  "inputs": {
+    "meta": "/var/tmp/cic_g3/attempt5/capture_meta.json",
+    "pcap": "/var/tmp/cic_g3/attempt5/server.pcap",
+    "pcap_sha256": "7ee97816fa2caba2b3eedd47ce2ed8070689c40ba662dbfb1b511b5fcda5406a",
+    "polls": "/var/tmp/cic_g3/attempt5/flow_polls.jsonl",
+    "polls_sha256": "edfd37ba0314f0ea88c7c72360d0130fea808feb4f0dd2d79d79e2f89c9384f6"
+  },
+  "lost_updates": {
+    "accepted": [
+      {
+        "candidate_packets": 4,
+        "deficit": {
+          "header_bytes": 32,
+          "largest_payload": 0,
+          "packets": 1,
+          "payload_bytes": 0
+        },
+        "explained_by": "departure 1",
+        "flow": "10.0.2.1:36488->10.0.0.1:80",
+        "mismatches_explained": {
+          "end_state": 2,
+          "per_poll": 0
+        },
+        "removed_packets": [
+          {
+            "capture_packet_no": 475565,
+            "flow_packet_no": 230,
+            "gap_to_nearest_neighbour_ns": 221,
+            "header_bytes": 32,
+            "ip_length": 52,
+            "payload_bytes": 0,
+            "tcp_flag_names": "A",
+            "tcp_flags": 16,
+            "timestamp_ns": 1797200520544023914
+          }
+        ],
+        "subset_cap_hit": false,
+        "subsets_examined": 1,
+        "subsets_replayed": 1
+      },
+      {
+        "candidate_packets": 6,
+        "deficit": {
+          "header_bytes": 32,
+          "largest_payload": 0,
+          "packets": 1,
+          "payload_bytes": 0
+        },
+        "explained_by": "departure 1",
+        "flow": "10.0.2.2:60836->10.0.0.1:80",
+        "mismatches_explained": {
+          "end_state": 2,
+          "per_poll": 2
+        },
+        "removed_packets": [
+          {
+            "capture_packet_no": 494989,
+            "flow_packet_no": 31,
+            "gap_to_nearest_neighbour_ns": 270,
+            "header_bytes": 32,
+            "ip_length": 52,
+            "payload_bytes": 0,
+            "tcp_flag_names": "A",
+            "tcp_flags": 16,
+            "timestamp_ns": 1797200533851503998
+          }
+        ],
+        "subset_cap_hit": false,
+        "subsets_examined": 1,
+        "subsets_replayed": 1
+      }
+    ],
+    "bound_exceeded": false,
+    "bounds": {
+      "max_gap_ns": 10000,
+      "max_packets_per_flow": 3,
+      "max_share_of_end_state_flows": 0.001,
+      "max_subsets_per_flow": 100000
+    },
+    "counts": {
+      "accepted": 2,
+      "end_state_flows_compared": 7579,
+      "flows_with_integer_mismatch": 2,
+      "rejected": 0
+    },
+    "enabled": true,
+    "mismatch_total_after": {
+      "end_state": 0,
+      "per_poll": 0
+    },
+    "mismatch_total_before": {
+      "end_state": 4,
+      "per_poll": 2
+    },
+    "rejected": [],
+    "rule": "departures 1 and 2 (whole-packet and partial losses)"
+  },
+  "max_abs_time_difference_ns": {
+    "duration_ns": 230242.0,
+    "first_seen_ns": 139549.0,
+    "iat_max_ns": 230522.0,
+    "iat_mean_us": 69578.9999999979,
+    "last_seen_ns": 230448.0
+  },
+  "mismatch_total": 0,
+  "mismatches_by_field": {},
+  "parameters": {
+    "accepted_capture_statuses": [
+      "complete",
+      "stopped_free_space",
+      "teardown_error"
+    ],
+    "exclude_shared_flow_ids": true,
+    "extractor_idle_eviction": "off in this comparison",
+    "guard_ms": 50.0,
+    "integer_fields": [
+      "fwd_packets",
+      "fwd_payload_bytes",
+      "fwd_hdr_bytes",
+      "fwd_pkt_len_max",
+      "init_win"
+    ],
+    "min_flows": 100,
+    "min_pairs": 1000,
+    "rate_field": "fwd_packets_per_s",
+    "time_fields": [
+      "first_seen_ns",
+      "last_seen_ns",
+      "duration_ns",
+      "iat_max_ns",
+      "iat_mean_us"
+    ],
+    "time_tolerance_ms": 1.0
+  },
+  "reason": "every compared pair and the end state agree, 2 flows accepted as lost updates of the sensor",
+  "shared_flow_ids": {
+    "enabled": true,
+    "flows": [
+      {
+        "flow": "10.0.1.19:39358->10.0.0.1:80",
+        "pairs_left_out": 2,
+        "polls": [
+          439,
+          441
+        ],
+        "shares_ids_with": [
+          "10.0.1.19:39358->10.8.0.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.19:58798->10.0.0.1:80",
+        "pairs_left_out": 1,
+        "polls": [
+          94
+        ],
+        "shares_ids_with": [
+          "10.0.1.19:58798->14.0.0.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.19:39358->10.8.0.1:80",
+        "pairs_left_out": 1,
+        "polls": [
+          439
+        ],
+        "shares_ids_with": [
+          "10.0.1.19:39358->10.0.0.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.19:58798->14.0.0.1:80",
+        "pairs_left_out": 1,
+        "polls": [
+          94
+        ],
+        "shares_ids_with": [
+          "10.0.1.19:58798->10.0.0.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.20:50396->10.0.0.1:80",
+        "pairs_left_out": 3,
+        "polls": [
+          176,
+          177,
+          178
+        ],
+        "shares_ids_with": [
+          "10.0.1.20:50396->10.0.1.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.20:50396->10.0.1.1:80",
+        "pairs_left_out": 1,
+        "polls": [
+          176
+        ],
+        "shares_ids_with": [
+          "10.0.1.20:50396->10.0.0.1:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.24:44708->10.0.0.1:80",
+        "pairs_left_out": 1,
+        "polls": [
+          441
+        ],
+        "shares_ids_with": [
+          "10.0.1.24:44708->10.0.0.33:80"
+        ]
+      },
+      {
+        "flow": "10.0.1.24:44708->10.0.0.33:80",
+        "pairs_left_out": 1,
+        "polls": [
+          441
+        ],
+        "shares_ids_with": [
+          "10.0.1.24:44708->10.0.0.1:80"
+        ]
+      }
+    ],
+    "flows_left_out": 8,
+    "pairs_left_out": 11,
+    "rule": "design note section 14, departure 3: at a poll a flow is left out of the per-poll comparison when another flow with the same source address, source port and destination port and another destination address is in the map's table or in the extractor's table at that poll; the end state is compared for every flow"
+  },
+  "tcpdump": {
+    "nano": true,
+    "returncode": 0,
+    "summary": {
+      "captured": 615843,
+      "dropped_by_interface": null,
+      "dropped_by_kernel": 0,
+      "received_by_filter": 1215891
+    },
+    "version": "tcpdump version 4.99.6"
+  },
+  "verdict": "PASS"
+}

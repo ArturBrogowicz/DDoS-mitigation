@@ -1,0 +1,77 @@
+{
+ "argv": [
+  "windows",
+  "--inventory",
+  "derived/g1_inventory.json",
+  "--offsets",
+  "derived/offsets.json",
+  "--snapshots",
+  "monday=derived/snapshots_monday",
+  "--snapshots",
+  "wednesday=derived/snapshots_wednesday",
+  "--snapshots",
+  "friday=derived/snapshots_friday",
+  "--labels",
+  "monday=derived/join",
+  "--labels",
+  "wednesday=derived/join",
+  "--labels",
+  "friday=derived/join",
+  "--out",
+  "derived/windows"
+ ],
+ "attack_windows_per_tool": {
+  "DDoS": 0,
+  "DoS GoldenEye": 0,
+  "DoS Hulk": 0,
+  "DoS Slowhttptest": 0,
+  "DoS Slowloris": 0
+ },
+ "benign_hosts_with_a_benign_sequence": {
+  "count": 12,
+  "hosts": [
+   "192.168.10.12",
+   "192.168.10.14",
+   "192.168.10.15",
+   "192.168.10.16",
+   "192.168.10.17",
+   "192.168.10.19",
+   "192.168.10.25",
+   "192.168.10.3",
+   "192.168.10.5",
+   "192.168.10.51",
+   "192.168.10.8",
+   "192.168.10.9"
+  ]
+ },
+ "day": "monday",
+ "drop_reasons": {},
+ "episodes": [],
+ "format": 1,
+ "inputs": {
+  "inventory_tools": [
+   "DDoS",
+   "DoS GoldenEye",
+   "DoS Hulk",
+   "DoS Slowhttptest",
+   "DoS Slowloris"
+  ],
+  "join": {
+   "matched_share": 0.9983664614171168,
+   "status": "PASS"
+  },
+  "offset_s": 0,
+  "snapshot_rows": 112968
+ },
+ "status": "complete",
+ "tool": {
+  "file": "cic_windows.py",
+  "sha256": "451be3b5f05878a354aa9acb3ba7f258d28f96b82b6234083e747f62b93cc7ad"
+ },
+ "windows": {
+  "attack": 0,
+  "benign": 98066,
+  "dropped": 0,
+  "total": 98066
+ }
+}

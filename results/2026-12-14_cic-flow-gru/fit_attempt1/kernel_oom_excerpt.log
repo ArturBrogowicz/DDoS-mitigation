@@ -1,0 +1,41 @@
+Dec 14 10:35:58 ddos-mitigation kernel: python invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0
+Dec 14 10:35:58 ddos-mitigation kernel: Mem-Info:
+Dec 14 10:35:58 ddos-mitigation kernel: active_anon:632945 inactive_anon:1103847 isolated_anon:0
+                                         active_file:1196 inactive_file:3081 isolated_file:0
+                                         unevictable:2408 dirty:0 writeback:0
+                                         slab_reclaimable:62636 slab_unreclaimable:29190
+                                         mapped:256969 shmem:377685 pagetables:8093
+                                         sec_pagetables:0 bounce:0
+                                         kernel_misc_reclaimable:0
+                                         free:40135 free_pcp:1 free_cma:188
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 active_anon:2531780kB inactive_anon:4415388kB active_file:4784kB inactive_file:12324kB unevictable:9632kB isolated(anon):0kB isolated(file):0kB mapped:1027876kB dirty:0kB writeback:0kB shmem:1510740kB shmem_thp:0kB shmem_pmdmapped:0kB anon_thp:1894400kB kernel_stack:4432kB pagetables:32372kB sec_pagetables:0kB all_unreclaimable? no Balloon:0kB gpu_active:19232kB gpu_reclaim:0kB
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 DMA free:14336kB boost:0kB min:192kB low:240kB high:288kB reserved_highatomic:0KB free_highatomic:0KB active_anon:0kB inactive_anon:0kB active_file:0kB inactive_file:0kB unevictable:0kB writepending:0kB zspages:0kB present:15992kB managed:15360kB mlocked:0kB bounce:0kB free_pcp:0kB local_pcp:0kB free_cma:0kB
+Dec 14 10:35:58 ddos-mitigation kernel: lowmem_reserve[]: 0 2991 7407 7407 7407
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 DMA32 free:66476kB boost:43008kB min:64668kB low:70080kB high:75492kB reserved_highatomic:0KB free_highatomic:0KB active_anon:883404kB inactive_anon:1987952kB active_file:568kB inactive_file:2444kB unevictable:0kB writepending:0kB zspages:0kB present:3653568kB managed:3063744kB mlocked:0kB bounce:0kB free_pcp:0kB local_pcp:0kB free_cma:800kB
+Dec 14 10:35:58 ddos-mitigation kernel: lowmem_reserve[]: 0 0 4415 4415 4415
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 Normal free:79728kB boost:51200kB min:96924kB low:108352kB high:119780kB reserved_highatomic:0KB free_highatomic:0KB active_anon:1648376kB inactive_anon:2427436kB active_file:4188kB inactive_file:9912kB unevictable:9632kB writepending:0kB zspages:0kB present:4718592kB managed:4521748kB mlocked:9632kB bounce:0kB free_pcp:244kB local_pcp:0kB free_cma:0kB
+Dec 14 10:35:58 ddos-mitigation kernel: lowmem_reserve[]: 0 0 0 0 0
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 DMA: 0*4kB 0*8kB 0*16kB 0*32kB 0*64kB 0*128kB 0*256kB 0*512kB 0*1024kB 1*2048kB (M) 3*4096kB (M) = 14336kB
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 DMA32: 712*4kB (UEC) 698*8kB (UEC) 609*16kB (UEC) 722*32kB (UE) 202*64kB (UE) 63*128kB (UE) 14*256kB (UE) 0*512kB 0*1024kB 0*2048kB 0*4096kB = 65856kB
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 Normal: 1551*4kB (UMEC) 1135*8kB (UMEC) 677*16kB (UMEC) 462*32kB (UME) 360*64kB (UE) 110*128kB (UE) 6*256kB (UE) 2*512kB (U) 0*1024kB 0*2048kB 0*4096kB = 80580kB
+Dec 14 10:35:58 ddos-mitigation kernel: Node 0 hugepages_total=0 hugepages_free=0 hugepages_surp=0 hugepages_size=2048kB
+Dec 14 10:35:58 ddos-mitigation kernel: 383676 total pagecache pages
+Dec 14 10:35:58 ddos-mitigation kernel: 0 pages in swap cache
+Dec 14 10:35:58 ddos-mitigation kernel: Free swap  = 0kB
+Dec 14 10:35:58 ddos-mitigation kernel: Total swap = 0kB
+Dec 14 10:35:58 ddos-mitigation kernel: 2097038 pages RAM
+Dec 14 10:35:58 ddos-mitigation kernel: 0 pages HighMem/MovableOnly
+Dec 14 10:35:58 ddos-mitigation kernel: 196825 pages reserved
+Dec 14 10:35:58 ddos-mitigation kernel: 0 pages cma reserved
+Dec 14 10:35:58 ddos-mitigation kernel: 0 pages hwpoisoned
+Dec 14 10:35:58 ddos-mitigation kernel: Memory cgroup min protection 0kB -- low protection 0kB
+Dec 14 10:35:58 ddos-mitigation kernel: [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+Dec 14 10:35:58 ddos-mitigation kernel: [  57931]  1000 57931  2259451   427710   171990      731    254989  5259264        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  57938]  1000 57938     5458     2197     1592      605         0    77824        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  60555]  1000 60555  1680000   691121   442595      778    247748  7745536        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  60563]  1000 60563  1619308   630310   381781      781    247748  7249920        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  60586]  1000 60586     5458     2181     1592      589         0    77824        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  60592]  1000 60592  1430505   548630   300150      732    247748  6512640        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: [  60601]  1000 60601     5458     2188     1591      597         0    81920        0             0 python
+Dec 14 10:35:58 ddos-mitigation kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/user.slice/user-1000.slice/session-1.scope,task=python,pid=60555,uid=1000
+Dec 14 10:35:58 ddos-mitigation kernel: Out of memory: Killed process 60555 (python) total-vm:6720000kB, anon-rss:1770380kB, file-rss:3112kB, shmem-rss:990992kB, UID:1000 pgtables:7564kB oom_score_adj:0

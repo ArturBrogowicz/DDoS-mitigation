@@ -1,0 +1,258 @@
+{
+  "capture_status": "complete",
+  "counts": {
+    "compared": 11164,
+    "compared_flows": 7361,
+    "excluded": 5352,
+    "excluded_carryover": 113,
+    "excluded_near": 5239,
+    "map_pairs": 16398,
+    "non_tcp_rows_ignored": 0,
+    "pairs_union": 16516,
+    "pcap_pairs": 16392,
+    "polls": 600,
+    "tcp_flow_rows": 2423176
+  },
+  "end_state": {
+    "compared": 7725,
+    "first_mismatches": [
+      {
+        "field": "fwd_packets",
+        "flow": "10.0.2.3:57606->10.0.0.1:80",
+        "map": 14,
+        "pcap": 15,
+        "poll": 599
+      },
+      {
+        "field": "fwd_payload_bytes",
+        "flow": "10.0.2.3:57606->10.0.0.1:80",
+        "map": 172,
+        "pcap": 183,
+        "poll": 599
+      },
+      {
+        "field": "fwd_hdr_bytes",
+        "flow": "10.0.2.3:57606->10.0.0.1:80",
+        "map": 464,
+        "pcap": 496,
+        "poll": 599
+      },
+      {
+        "field": "iat_mean_us",
+        "flow": "10.0.2.3:57606->10.0.0.1:80",
+        "map": 16931687.065,
+        "pcap": 15722280.805285713,
+        "poll": 599
+      },
+      {
+        "field": "fwd_packets",
+        "flow": "10.0.2.1:44224->10.0.0.1:80",
+        "map": 1019,
+        "pcap": 1020,
+        "poll": 599
+      },
+      {
+        "field": "fwd_hdr_bytes",
+        "flow": "10.0.2.1:44224->10.0.0.1:80",
+        "map": 32616,
+        "pcap": 32648,
+        "poll": 599
+      }
+    ],
+    "flows_map": 7725,
+    "flows_pcap": 7725,
+    "mismatch_total": 6,
+    "mismatches_by_field": {
+      "fwd_hdr_bytes": 2,
+      "fwd_packets": 2,
+      "fwd_payload_bytes": 1,
+      "iat_mean_us": 1
+    },
+    "poll": 599
+  },
+  "extractor": {
+    "flows": 7725,
+    "info": {
+      "caplen_below_origlen": 19,
+      "reordered_clamped": 47,
+      "udp_packets": 0,
+      "vlan_tagged": 0
+    },
+    "packets_read": 629950,
+    "skipped": {
+      "ihl_below_5": 0,
+      "non_ipv4": 0,
+      "other_l4": 0,
+      "tcp_header_beyond_packet": 0,
+      "truncated_ip": 0,
+      "truncated_l2": 0
+    },
+    "tcp_packets_tracked": 629950
+  },
+  "extractor_sha256": "6ce064d951ff32237087aa9e34a416458c0d80ac67879a3dbc45764da15f9e5f",
+  "failed_checks": [
+    "mismatch",
+    "end_state"
+  ],
+  "first_mismatches": [
+    {
+      "field": "fwd_packets",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 7,
+      "pcap": 8,
+      "poll": 329
+    },
+    {
+      "field": "fwd_payload_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 86,
+      "pcap": 97,
+      "poll": 329
+    },
+    {
+      "field": "fwd_hdr_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 232,
+      "pcap": 264,
+      "poll": 329
+    },
+    {
+      "field": "iat_mean_us",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 872367.2011666667,
+      "pcap": 747743.437,
+      "poll": 329
+    },
+    {
+      "field": "fwd_packets",
+      "flow": "10.0.2.1:44224->10.0.0.1:80",
+      "map": 1019,
+      "pcap": 1020,
+      "poll": 338
+    },
+    {
+      "field": "fwd_hdr_bytes",
+      "flow": "10.0.2.1:44224->10.0.0.1:80",
+      "map": 32616,
+      "pcap": 32648,
+      "poll": 338
+    },
+    {
+      "field": "fwd_packets",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 12,
+      "pcap": 13,
+      "poll": 539
+    },
+    {
+      "field": "fwd_payload_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 161,
+      "pcap": 172,
+      "poll": 539
+    },
+    {
+      "field": "fwd_hdr_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 400,
+      "pcap": 432,
+      "poll": 539
+    },
+    {
+      "field": "iat_mean_us",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 19555091.701181818,
+      "pcap": 17925500.675249998,
+      "poll": 539
+    },
+    {
+      "field": "fwd_packets",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 14,
+      "pcap": 15,
+      "poll": 544
+    },
+    {
+      "field": "fwd_payload_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 172,
+      "pcap": 183,
+      "poll": 544
+    },
+    {
+      "field": "fwd_hdr_bytes",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 464,
+      "pcap": 496,
+      "poll": 544
+    },
+    {
+      "field": "iat_mean_us",
+      "flow": "10.0.2.3:57606->10.0.0.1:80",
+      "map": 16931687.065,
+      "pcap": 15722280.805285713,
+      "poll": 544
+    }
+  ],
+  "inputs": {
+    "meta": "/var/tmp/cic_g3/attempt2/capture_meta.json",
+    "pcap": "/var/tmp/cic_g3/attempt2/server.pcap",
+    "pcap_sha256": "f687913363c6d565513d94c283c04669670fbaf4046ae32381f066a34c207926",
+    "polls": "/var/tmp/cic_g3/attempt2/flow_polls.jsonl",
+    "polls_sha256": "8a7092dc46fcfd41fd88a9a17fb1544356053b0b4fe0f988f803a47cb8333c6c"
+  },
+  "max_abs_time_difference_ns": {
+    "duration_ns": 139355.0,
+    "first_seen_ns": 139365.0,
+    "iat_max_ns": 86492.0,
+    "iat_mean_us": 1629591025.9318204,
+    "last_seen_ns": 46216.0
+  },
+  "mismatch_total": 14,
+  "mismatches_by_field": {
+    "fwd_hdr_bytes": 4,
+    "fwd_packets": 4,
+    "fwd_payload_bytes": 3,
+    "iat_mean_us": 3
+  },
+  "parameters": {
+    "accepted_capture_statuses": [
+      "complete",
+      "stopped_free_space",
+      "teardown_error"
+    ],
+    "extractor_idle_eviction": "off in this comparison",
+    "guard_ms": 50.0,
+    "integer_fields": [
+      "fwd_packets",
+      "fwd_payload_bytes",
+      "fwd_hdr_bytes",
+      "fwd_pkt_len_max",
+      "init_win"
+    ],
+    "min_flows": 100,
+    "min_pairs": 1000,
+    "rate_field": "fwd_packets_per_s",
+    "time_fields": [
+      "first_seen_ns",
+      "last_seen_ns",
+      "duration_ns",
+      "iat_max_ns",
+      "iat_mean_us"
+    ],
+    "time_tolerance_ms": 1.0
+  },
+  "reason": "14 mismatches; 6 end-state mismatches",
+  "tcpdump": {
+    "nano": true,
+    "returncode": 0,
+    "summary": {
+      "captured": 629950,
+      "dropped_by_interface": null,
+      "dropped_by_kernel": 0,
+      "received_by_filter": 1244270
+    },
+    "version": "tcpdump version 4.99.6"
+  },
+  "verdict": "FAIL"
+}

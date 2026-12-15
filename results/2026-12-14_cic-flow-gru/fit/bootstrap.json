@@ -1,0 +1,24 @@
+{
+ "estimable": true,
+ "false_alarm_rate": {
+  "ci95": [
+   0.0,
+   0.0037456426281141813
+  ],
+  "point": 0.0016511127063890882
+ },
+ "hosts": 12,
+ "hosts_flagged_share": {
+  "ci95": [
+   0.0,
+   0.2833333333333333
+  ],
+  "point": 0.1
+ },
+ "interval": "percentile 95 %, attack side has none",
+ "method": "gru",
+ "note": "a fit with no operating point raises no flag and enters as zeros; the attack side has no interval, only the per-seed spread",
+ "resamples": 2000,
+ "seeds": 5,
+ "variant": "A"
+}

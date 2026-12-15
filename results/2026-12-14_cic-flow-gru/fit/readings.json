@@ -1,0 +1,512 @@
+{
+ "differences": {
+  "DDoS": {
+   "gru_vs_better_of_rate_and_hgb": {
+    "difference_of_medians_points": 100.0,
+    "max_points": 100.0,
+    "median_of_seed_differences_points": 100.0,
+    "min_points": 100.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 100.0,
+     "1": 100.0,
+     "2": 100.0,
+     "3": 100.0,
+     "4": 100.0
+    }
+   },
+   "gru_vs_gru_shuffled": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": 0.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    }
+   },
+   "gru_vs_hgb": {
+    "difference_of_medians_points": 100.0,
+    "max_points": 100.0,
+    "median_of_seed_differences_points": 100.0,
+    "min_points": 100.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 100.0,
+     "1": 100.0,
+     "2": 100.0,
+     "3": 100.0,
+     "4": 100.0
+    }
+   },
+   "gru_vs_rate": {
+    "difference_of_medians_points": 100.0,
+    "max_points": 100.0,
+    "median_of_seed_differences_points": 100.0,
+    "min_points": 100.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 100.0,
+     "1": 100.0,
+     "2": 100.0,
+     "3": 100.0,
+     "4": 100.0
+    }
+   }
+  },
+  "DoS GoldenEye": {
+   "gru_vs_better_of_rate_and_hgb": {
+    "difference_of_medians_points": 65.094339622,
+    "max_points": 68.867924528,
+    "median_of_seed_differences_points": 65.094339622,
+    "min_points": 22.641509434,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 54.009433962,
+     "1": 68.867924528,
+     "2": 65.094339622,
+     "3": 68.867924528,
+     "4": 22.641509434
+    }
+   },
+   "gru_vs_gru_shuffled": {
+    "difference_of_medians_points": 1.886792452,
+    "max_points": 1.886792452,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": -0.471698113,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.471698113,
+     "1": 0.0,
+     "2": 1.886792452,
+     "3": 0.0,
+     "4": -0.471698113
+    }
+   },
+   "gru_vs_hgb": {
+    "difference_of_medians_points": 65.094339622,
+    "max_points": 68.867924528,
+    "median_of_seed_differences_points": 65.094339622,
+    "min_points": 22.641509434,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 54.009433962,
+     "1": 68.867924528,
+     "2": 65.094339622,
+     "3": 68.867924528,
+     "4": 22.641509434
+    }
+   },
+   "gru_vs_rate": {
+    "difference_of_medians_points": 96.226415094,
+    "max_points": 100.0,
+    "median_of_seed_differences_points": 96.226415094,
+    "min_points": 51.41509434,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 85.141509434,
+     "1": 100.0,
+     "2": 96.226415094,
+     "3": 100.0,
+     "4": 51.41509434
+    }
+   }
+  },
+  "DoS Hulk": {
+   "gru_vs_better_of_rate_and_hgb": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": 0.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    }
+   },
+   "gru_vs_gru_shuffled": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": 0.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    }
+   },
+   "gru_vs_hgb": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": 0.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    }
+   },
+   "gru_vs_rate": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": 0.0,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0
+    }
+   }
+  },
+  "DoS Slowhttptest": {
+   "gru_vs_better_of_rate_and_hgb": {
+    "difference_of_medians_points": 11.335403726,
+    "max_points": 31.832298136,
+    "median_of_seed_differences_points": 6.055900621,
+    "min_points": -10.559006211,
+    "near_margin": true,
+    "per_seed_points": {
+     "0": 31.832298136,
+     "1": -10.559006211,
+     "2": 6.055900621,
+     "3": 2.639751553,
+     "4": 23.757763975
+    }
+   },
+   "gru_vs_gru_shuffled": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 1.708074534,
+    "median_of_seed_differences_points": 0.310559006,
+    "min_points": -0.465838509,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.931677019,
+     "2": 1.708074534,
+     "3": -0.465838509,
+     "4": 0.310559006
+    }
+   },
+   "gru_vs_hgb": {
+    "difference_of_medians_points": 11.335403726,
+    "max_points": 31.832298136,
+    "median_of_seed_differences_points": 6.055900621,
+    "min_points": -10.559006211,
+    "near_margin": true,
+    "per_seed_points": {
+     "0": 31.832298136,
+     "1": -10.559006211,
+     "2": 6.055900621,
+     "3": 2.639751553,
+     "4": 23.757763975
+    }
+   },
+   "gru_vs_rate": {
+    "difference_of_medians_points": 86.02484472,
+    "max_points": 98.447204969,
+    "median_of_seed_differences_points": 86.02484472,
+    "min_points": 78.726708075,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 86.02484472,
+     "1": 89.440993789,
+     "2": 80.745341615,
+     "3": 78.726708075,
+     "4": 98.447204969
+    }
+   }
+  },
+  "DoS Slowloris": {
+   "gru_vs_better_of_rate_and_hgb": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 98.951781971,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": -0.209643606,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": -0.209643606,
+     "3": 0.0,
+     "4": 98.951781971
+    }
+   },
+   "gru_vs_gru_shuffled": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 0.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": -0.209643606,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": -0.209643606,
+     "3": 0.0,
+     "4": 0.0
+    }
+   },
+   "gru_vs_hgb": {
+    "difference_of_medians_points": 0.0,
+    "max_points": 100.0,
+    "median_of_seed_differences_points": 0.0,
+    "min_points": -0.209643606,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 0.0,
+     "1": 0.0,
+     "2": -0.209643606,
+     "3": 0.0,
+     "4": 100.0
+    }
+   },
+   "gru_vs_rate": {
+    "difference_of_medians_points": 98.951781971,
+    "max_points": 98.951781971,
+    "median_of_seed_differences_points": 98.951781971,
+    "min_points": 98.742138365,
+    "near_margin": false,
+    "per_seed_points": {
+     "0": 98.951781971,
+     "1": 98.951781971,
+     "2": 98.742138365,
+     "3": 98.951781971,
+     "4": 98.951781971
+    }
+   }
+  }
+ },
+ "format": 1,
+ "gru_fits": {
+  "total": 25,
+  "without_operating_point": 5
+ },
+ "inputs_sha256": {
+  "measures.json": "ea45a0038b7d9cd99f312d58f3cd757a8daafa2f46c3871633339766537d5f41",
+  "summary.json": "e5ec08f3a4ea60200f6a057577e3a4c27992d286f00591bb3e6c88e23c9cb2a8"
+ },
+ "margin_points": 10,
+ "near_margin_points": [
+  8,
+  12
+ ],
+ "outcomes": [
+  "sensor-layer inputs suffice"
+ ],
+ "per_tool": {
+  "DDoS": {
+   "gru": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 100.0
+   },
+   "gru_shuffled": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 100.0
+   },
+   "hgb": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "lr": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "rate": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   }
+  },
+  "DoS GoldenEye": {
+   "gru": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 96.226415094
+   },
+   "gru_shuffled": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 94.339622642
+   },
+   "hgb": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 31.132075472
+   },
+   "lr": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "rate": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 0.0
+   }
+  },
+  "DoS Hulk": {
+   "gru": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "gru_shuffled": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "hgb": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   },
+   "lr": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 85.382830626
+   },
+   "rate": {
+    "fits_without_operating_point": 5,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 0.0
+   }
+  },
+  "DoS Slowhttptest": {
+   "gru": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 86.02484472
+   },
+   "gru_shuffled": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 86.02484472
+   },
+   "hgb": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 74.689440994
+   },
+   "lr": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 25.155279503
+   },
+   "rate": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 1,
+    "seeds": 5,
+    "share_points": 0.0
+   }
+  },
+  "DoS Slowloris": {
+   "gru": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 100.0
+   },
+   "gru_shuffled": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 100.0
+   },
+   "hgb": {
+    "fits_without_operating_point": 1,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 100.0
+   },
+   "lr": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 94.339622642
+   },
+   "rate": {
+    "fits_without_operating_point": 0,
+    "hosts_flagged": 0,
+    "seeds": 5,
+    "share_points": 1.048218029
+   }
+  }
+ },
+ "per_tool_conditions": {
+  "DDoS": {
+   "gru_benign_hosts_flagged_no_more": true,
+   "gru_exceeds_rate_and_hgb": true,
+   "gru_exceeds_shuffled": false,
+   "gru_exceeds_the_better_of_rate_and_hgb": true
+  },
+  "DoS GoldenEye": {
+   "gru_benign_hosts_flagged_no_more": true,
+   "gru_exceeds_rate_and_hgb": true,
+   "gru_exceeds_shuffled": false,
+   "gru_exceeds_the_better_of_rate_and_hgb": true
+  },
+  "DoS Hulk": {
+   "gru_benign_hosts_flagged_no_more": true,
+   "gru_exceeds_rate_and_hgb": false,
+   "gru_exceeds_shuffled": false,
+   "gru_exceeds_the_better_of_rate_and_hgb": false
+  },
+  "DoS Slowhttptest": {
+   "gru_benign_hosts_flagged_no_more": true,
+   "gru_exceeds_rate_and_hgb": true,
+   "gru_exceeds_shuffled": false,
+   "gru_exceeds_the_better_of_rate_and_hgb": true
+  },
+  "DoS Slowloris": {
+   "gru_benign_hosts_flagged_no_more": true,
+   "gru_exceeds_rate_and_hgb": false,
+   "gru_exceeds_shuffled": false,
+   "gru_exceeds_the_better_of_rate_and_hgb": false
+  }
+ },
+ "readings": {
+  "method_limited": false,
+  "sensor_layer_inputs_suffice": true,
+  "sequence_helps": false
+ },
+ "test_scored": true,
+ "variant": "A"
+}

@@ -1,0 +1,17 @@
+{
+  "benign_hosts": 13,
+  "check": "G2 records",
+  "days": [
+    "wednesday",
+    "friday"
+  ],
+  "format_version": 1,
+  "g1_status": "PASS",
+  "k": 5,
+  "per_day": {
+    "friday": 10,
+    "wednesday": 13
+  },
+  "required": 10,
+  "status": "PASS"
+}

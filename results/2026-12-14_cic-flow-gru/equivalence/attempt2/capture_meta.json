@@ -1,0 +1,645 @@
+{
+  "args": {
+    "bots": 6,
+    "first_wave": 10.0,
+    "flood_delay_ms": 5,
+    "legit_per_profile": 6,
+    "min_free_gib": 8.0,
+    "out": "/var/tmp/cic_g3/attempt2",
+    "plan": false,
+    "poll_interval": 1.0,
+    "quiet_seconds": 20.0,
+    "seconds": 600.0,
+    "snaplen": 160,
+    "tcpdump": "tcpdump",
+    "tcpdump_buffer_kib": 262144,
+    "wave_period": 150.0,
+    "wave_seconds": 100.0
+  },
+  "flow_columns": [
+    "src_ip",
+    "dst_ip",
+    "src_port",
+    "dst_port",
+    "proto",
+    "first_seen_ns",
+    "last_seen_ns",
+    "iat_max_ns",
+    "fwd_packets",
+    "fwd_payload_bytes",
+    "fwd_hdr_bytes",
+    "fwd_pkt_len_max",
+    "init_win"
+  ],
+  "flow_polls_jsonl_bytes": 226469934,
+  "format_version": 1,
+  "free_bytes_at_end": 33006190592,
+  "free_bytes_at_start": 33521119232,
+  "launches": [
+    {
+      "launch": {
+        "bot": 1,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 6,
+        "pid": 27293,
+        "real_ns": 1797113286570737265
+      },
+      "launched_at_poll": 10,
+      "planned_start_s": 10.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 2,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 4,
+        "pid": 27294,
+        "real_ns": 1797113286571174792
+      },
+      "launched_at_poll": 10,
+      "planned_start_s": 10.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 3,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 8,
+        "pid": 27343,
+        "real_ns": 1797113290494188015
+      },
+      "launched_at_poll": 14,
+      "planned_start_s": 14.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 4,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 30,
+        "pid": 27344,
+        "real_ns": 1797113290494542598
+      },
+      "launched_at_poll": 14,
+      "planned_start_s": 14.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 5,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 10,
+        "pid": 27377,
+        "real_ns": 1797113294479640392
+      },
+      "launched_at_poll": 18,
+      "planned_start_s": 18.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 6,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 20,
+        "pid": 27378,
+        "real_ns": 1797113294480057131
+      },
+      "launched_at_poll": 18,
+      "planned_start_s": 18.0,
+      "wave": 0
+    },
+    {
+      "launch": {
+        "bot": 1,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 6,
+        "pid": 28566,
+        "real_ns": 1797113436502486197
+      },
+      "launched_at_poll": 160,
+      "planned_start_s": 160.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 2,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 4,
+        "pid": 28567,
+        "real_ns": 1797113436503183651
+      },
+      "launched_at_poll": 160,
+      "planned_start_s": 160.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 3,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 8,
+        "pid": 28604,
+        "real_ns": 1797113440499159515
+      },
+      "launched_at_poll": 164,
+      "planned_start_s": 164.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 4,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 30,
+        "pid": 28605,
+        "real_ns": 1797113440499501685
+      },
+      "launched_at_poll": 164,
+      "planned_start_s": 164.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 5,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 10,
+        "pid": 28643,
+        "real_ns": 1797113444501900784
+      },
+      "launched_at_poll": 168,
+      "planned_start_s": 168.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 6,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 20,
+        "pid": 28644,
+        "real_ns": 1797113444502576407
+      },
+      "launched_at_poll": 168,
+      "planned_start_s": 168.0,
+      "wave": 1
+    },
+    {
+      "launch": {
+        "bot": 1,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 6,
+        "pid": 29823,
+        "real_ns": 1797113586520033654
+      },
+      "launched_at_poll": 310,
+      "planned_start_s": 310.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 2,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 4,
+        "pid": 29824,
+        "real_ns": 1797113586520369521
+      },
+      "launched_at_poll": 310,
+      "planned_start_s": 310.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 3,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 8,
+        "pid": 29860,
+        "real_ns": 1797113590522309466
+      },
+      "launched_at_poll": 314,
+      "planned_start_s": 314.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 4,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 30,
+        "pid": 29861,
+        "real_ns": 1797113590522714236
+      },
+      "launched_at_poll": 314,
+      "planned_start_s": 314.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 5,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 10,
+        "pid": 29896,
+        "real_ns": 1797113594521368382
+      },
+      "launched_at_poll": 318,
+      "planned_start_s": 318.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 6,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 20,
+        "pid": 29897,
+        "real_ns": 1797113594521672860
+      },
+      "launched_at_poll": 318,
+      "planned_start_s": 318.0,
+      "wave": 2
+    },
+    {
+      "launch": {
+        "bot": 1,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 6,
+        "pid": 31091,
+        "real_ns": 1797113736726856453
+      },
+      "launched_at_poll": 460,
+      "planned_start_s": 460.0,
+      "wave": 3
+    },
+    {
+      "launch": {
+        "bot": 2,
+        "kind": "wrk",
+        "length_s": 100,
+        "parameter": 4,
+        "pid": 31092,
+        "real_ns": 1797113736727524099
+      },
+      "launched_at_poll": 460,
+      "planned_start_s": 460.0,
+      "wave": 3
+    },
+    {
+      "launch": {
+        "bot": 3,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 8,
+        "pid": 31127,
+        "real_ns": 1797113740554345033
+      },
+      "launched_at_poll": 464,
+      "planned_start_s": 464.0,
+      "wave": 3
+    },
+    {
+      "launch": {
+        "bot": 4,
+        "kind": "slowloris",
+        "length_s": 96,
+        "parameter": 30,
+        "pid": 31128,
+        "real_ns": 1797113740554742855
+      },
+      "launched_at_poll": 464,
+      "planned_start_s": 464.0,
+      "wave": 3
+    },
+    {
+      "launch": {
+        "bot": 5,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 10,
+        "pid": 31162,
+        "real_ns": 1797113744549602366
+      },
+      "launched_at_poll": 468,
+      "planned_start_s": 468.0,
+      "wave": 3
+    },
+    {
+      "launch": {
+        "bot": 6,
+        "kind": "rudy",
+        "length_s": 92,
+        "parameter": 20,
+        "pid": 31163,
+        "real_ns": 1797113744549907605
+      },
+      "launched_at_poll": 468,
+      "planned_start_s": 468.0,
+      "wave": 3
+    }
+  ],
+  "notes": [
+    "flow ports are in host order",
+    "first_seen_ns and last_seen_ns are CLOCK_MONOTONIC (bpf_ktime_get_ns)",
+    "packet stamps in server.pcap are CLOCK_REALTIME"
+  ],
+  "plan": {
+    "bots": 6,
+    "files": [
+      "flow_polls.jsonl",
+      "server.pcap",
+      "tcpdump.stderr.txt",
+      "capture_meta.json",
+      "scripts/"
+    ],
+    "flood": {
+      "connections": [
+        6,
+        4
+      ],
+      "delay_ms": 5,
+      "max_requests_per_s": 2000.0,
+      "max_requests_per_s_per_connection": 200.0,
+      "threads": 1
+    },
+    "legit_clients": 24,
+    "poll_interval_s": 1.0,
+    "polls": 600,
+    "quiet_seconds": 20.0,
+    "seconds": 600.0,
+    "tcpdump": [
+      "ip",
+      "netns",
+      "exec",
+      "server_ns",
+      "tcpdump",
+      "-i",
+      "veth_server",
+      "-Q",
+      "in",
+      "-Z",
+      "root",
+      "-s",
+      "160",
+      "-B",
+      "262144",
+      "--nano",
+      "-w",
+      "/var/tmp/cic_g3/attempt2/server.pcap",
+      "tcp"
+    ],
+    "tcpdump_buffer_kib": 262144,
+    "timestamp_precision": "nano",
+    "traffic_seconds": 580.0,
+    "waves": [
+      {
+        "actions": [
+          {
+            "bot": 1,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 6
+          },
+          {
+            "bot": 2,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 4
+          },
+          {
+            "bot": 3,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 8
+          },
+          {
+            "bot": 4,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 30
+          },
+          {
+            "bot": 5,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 10
+          },
+          {
+            "bot": 6,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 20
+          }
+        ],
+        "duration_s": 100.0,
+        "start_s": 10.0
+      },
+      {
+        "actions": [
+          {
+            "bot": 1,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 6
+          },
+          {
+            "bot": 2,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 4
+          },
+          {
+            "bot": 3,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 8
+          },
+          {
+            "bot": 4,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 30
+          },
+          {
+            "bot": 5,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 10
+          },
+          {
+            "bot": 6,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 20
+          }
+        ],
+        "duration_s": 100.0,
+        "start_s": 160.0
+      },
+      {
+        "actions": [
+          {
+            "bot": 1,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 6
+          },
+          {
+            "bot": 2,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 4
+          },
+          {
+            "bot": 3,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 8
+          },
+          {
+            "bot": 4,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 30
+          },
+          {
+            "bot": 5,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 10
+          },
+          {
+            "bot": 6,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 20
+          }
+        ],
+        "duration_s": 100.0,
+        "start_s": 310.0
+      },
+      {
+        "actions": [
+          {
+            "bot": 1,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 6
+          },
+          {
+            "bot": 2,
+            "kind": "wrk",
+            "length_s": 100,
+            "offset_s": 0,
+            "parameter": 4
+          },
+          {
+            "bot": 3,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 8
+          },
+          {
+            "bot": 4,
+            "kind": "slowloris",
+            "length_s": 96,
+            "offset_s": 4,
+            "parameter": 30
+          },
+          {
+            "bot": 5,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 10
+          },
+          {
+            "bot": 6,
+            "kind": "rudy",
+            "length_s": 92,
+            "offset_s": 8,
+            "parameter": 20
+          }
+        ],
+        "duration_s": 100.0,
+        "start_s": 460.0
+      }
+    ]
+  },
+  "planned_polls": 600,
+  "polls_written": 600,
+  "run_end_mono_ns": 22095938466935,
+  "run_end_real_ns": 1797113876865474142,
+  "run_start_mono_ns": 21495548505285,
+  "run_start_real_ns": 1797113276475505458,
+  "server_pcap_bytes": 71836065,
+  "status": "complete",
+  "tcpdump": {
+    "argv": [
+      "ip",
+      "netns",
+      "exec",
+      "server_ns",
+      "tcpdump",
+      "-i",
+      "veth_server",
+      "-Q",
+      "in",
+      "-Z",
+      "root",
+      "-s",
+      "160",
+      "-B",
+      "262144",
+      "--nano",
+      "-w",
+      "/var/tmp/cic_g3/attempt2/server.pcap",
+      "tcp"
+    ],
+    "nano": true,
+    "pid": 27174,
+    "returncode": 0,
+    "stderr_tail": "tcpdump: listening on veth_server, link-type EN10MB (Ethernet), snapshot length 160 bytes\n629950 packets captured\n1244270 packets received by filter\n0 packets dropped by kernel\n",
+    "summary": {
+      "captured": 629950,
+      "dropped_by_interface": null,
+      "dropped_by_kernel": 0,
+      "received_by_filter": 1244270
+    },
+    "version": "tcpdump version 4.99.6"
+  },
+  "teardown_errors": [],
+  "traffic_stopped_at_poll": 580,
+  "traffic_stopped_real_ns": 1797113856670842367
+}
