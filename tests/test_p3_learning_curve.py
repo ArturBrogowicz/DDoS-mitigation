@@ -190,7 +190,7 @@ class SelectThenScoreTest(unittest.TestCase):
         self.assertEqual(sel["label"], None if age["reading"] == "near chance" else "age-assisted")
         self.assertEqual(res["age_only_ip_ua"]["reading"], age["reading"])
         self.assertIn("eval_recall", res["age_only_ip_ua"])
-        self.assertIn("age-only baseline (D-040)", LC.summary_md(res))
+        self.assertIn("age-only baseline registered on 2026-10-31", LC.summary_md(res))
         art = os.path.join(sel_dir, sel["fits"][0]["artifact"])
         with open(art, "ab") as fh:                              # an altered model is refused
             fh.write(b"x")

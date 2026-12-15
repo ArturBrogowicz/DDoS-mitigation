@@ -704,7 +704,7 @@ class ControlHealthTest(unittest.TestCase):
         self.assertTrue(self.summarize("C", self.metrics(95.0), loose)["control_reasons"], "the floor is pinned")
         for arm in ("Cp", "C_M", "M_pc_loris"):
             self.assertIsNone(self.summarize(arm, self.metrics(80.0))["control_reasons"])
-        with self.assertRaisesRegex(ValueError, "D-046"):
+        with self.assertRaisesRegex(ValueError, "needs the calibration its health is judged under"):
             self.summarize("C", self.metrics(99.5), cal=None)
 
     def test_the_class_floor_needs_20_judged_requests(self):

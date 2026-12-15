@@ -253,7 +253,7 @@ def summarize(block, arm, valid, metrics, level_metrics, ban_events, roles, slow
     control_reasons, control_small = None, None
     if arm == CONTROL:
         if cal is None:
-            raise ValueError("a record of C needs the calibration its health is judged under (D-046)")
+            raise ValueError("a record of C needs the calibration its health is judged under")
         control_reasons, control_small = control_health(metrics, cal)
     return {"block": block, "arm": arm, "attempt": attempt, "valid": bool(valid), "Q": metrics["Q"],
             "p95_s": metrics["p95_s"],
@@ -298,14 +298,14 @@ def _blocks(runs):
         raise ValueError("a record names its block's settings (scale, halvings, T, F, K, calibration, code)")
     if len(kinds) > 1:
         raise ValueError(f"the records hold {len(kinds)} different settings of scale, halvings, T, F, K, calibration or "
-                         "code: a campaign holds one (review T-047 P-08)")
+                         "code: a campaign holds one")
     families = settings_families(runs[0]["settings"]) if runs else FAMILIES
     arms, needed = arms_of(families), needed_arms(families)
     for r in runs:
         if r["arm"] not in ARMS:
             raise ValueError(f"unknown arm {r['arm']!r}")
         if r["arm"] not in arms:
-            raise ValueError(f"block {r['block']}: a record of {r['arm']}, in a campaign of the families {list(families)} (D-069)")
+            raise ValueError(f"block {r['block']}: a record of {r['arm']}, in a campaign of the families {list(families)}")
         if r["block"] not in BLOCK_SEEDS:
             raise ValueError(f"block {r['block']!r} is not an evaluation seed")
         try:
@@ -326,19 +326,19 @@ def _blocks(runs):
     for block, arms in by.items():
         attempts = sorted({r["attempt"] for rs in arms.values() for r in rs})
         if attempts != list(range(1, len(attempts) + 1)):
-            raise ValueError(f"block {block}: attempts {attempts}, not 1, 2, ... (D-050)")
+            raise ValueError(f"block {block}: attempts {attempts}, not 1, 2, ...")
         at = {a: {r["arm"]: r for rs in arms.values() for r in rs if r["attempt"] == a} for a in attempts}
         lacking = {a: [arm for arm in needed if not (arm in at[a] and at[a][arm]["valid"])] for a in attempts}
         complete = [a for a in attempts if not lacking[a]]
         if any(a != attempts[-1] for a in complete):
             raise ValueError(f"block {block}: attempt {complete[0] + 1} follows attempt {complete[0]}, whose every needed "
-                             "arm was valid and whose C was healthy (D-050)")
+                             "arm was valid and whose C was healthy")
         reruns += len(attempts) - 1
         picks[block] = complete[-1] if complete else None
         judged[block] = at[picks[block]] if complete else {}
         superseded += [{"block": block, "attempt": a, "invalid_or_missing": lacking[a]} for a in attempts if a != picks[block]]
     if reruns > MAX_RERUNS:
-        raise ValueError(f"{reruns} re-runs in the campaign, at most {MAX_RERUNS} (D-050)")
+        raise ValueError(f"{reruns} re-runs in the campaign, at most {MAX_RERUNS}")
     return judged, by, picks, sorted(superseded, key=lambda x: (x["block"], x["attempt"]))
 
 
@@ -552,11 +552,11 @@ def no_knee_verdict(knees):
     M7. ValueError for a record without statuses or an incomplete ladder: there is no reading yet."""
     results = knees.get("results")
     if not results:
-        raise ValueError("not a record of eval/p4_ladder.py with its statuses (D-074)")
+        raise ValueError("not a record of eval/p4_ladder.py with its statuses")
     fam = {}
     for f, r in results.items():
         if r["status"] == "incomplete":
-            raise ValueError(f"{f}: the ladder is incomplete, level {r['next_level']} runs next (D-073 (1)): no reading yet")
+            raise ValueError(f"{f}: the ladder is incomplete, level {r['next_level']} runs next: no reading yet")
         gone = [{"level": n, "status": "not reachable", "why": r.get("why_not_reachable")} for n in r.get("not_reachable", ())]
         if r["status"] == "no knee":
             reading = NO_HARM.format(name=FAMILY_NAMES[f], top=r["top"]) + " (D-074, rule A): no validation and no campaign"
@@ -580,10 +580,10 @@ def main(argv=None):
     ap.add_argument("runs", nargs="?", help="JSON Lines, one run record per line")
     ap.add_argument("--json", help="write the full verdict here")
     ap.add_argument("--dry-run", action="store_true", help="allow records under a calibration that is not frozen; labelled")
-    ap.add_argument("--knees", help="without runs: the ladder's record (eval/p4_ladder.py --out), for D-074's rule A")
+    ap.add_argument("--knees", help="without runs: the ladder's record (eval/p4_ladder.py --out), for the rule that reads a ladder without a knee")
     args = ap.parse_args(argv)
     if (args.runs is None) == (args.knees is None):
-        ap.error("give the campaign's run records, or --knees for a ladder without a knee (D-074)")
+        ap.error("give the campaign's run records, or --knees for a ladder without a knee")
     if args.knees:
         try:
             with open(args.knees, encoding="utf-8") as fh:

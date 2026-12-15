@@ -982,7 +982,7 @@ class RunnerTest(unittest.TestCase):
         self.assertTrue(stands_in(), "the same plan: reused")
         for label, pins, said in (("other", {**P.PIN_PLAN, "legit": "5"},
                                    "made with attack 3-6, daemon 2, legit 5, server 0-1, and this step runs with attack 3-6, daemon 2, legit 7, server 0-1"),
-                                  ("none", None, r"no pin plan on record, read as the plan of before 2026-10-31 \(D-032\), server 0-1, daemon 2, legit 6, attack 3-5,7")):
+                                  ("none", None, r"no pin plan on record, read as the plan of before 2026-10-31, server 0-1, daemon 2, legit 6, attack 3-5,7")):
             with self.subTest(label):
                 K.write_json(path, {**made, "pins": pins} if pins else {k: v for k, v in made.items() if k != "pins"})
                 with self.assertRaisesRegex(K.CalibrationStop, said):

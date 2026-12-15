@@ -352,7 +352,7 @@ def check_campaign(root, cal, frozen, cut=False):
         raise SettingsError(f"{', '.join(unsaid)} do not record whether they ran the cut, so --cut cannot be checked against them")
     unsaid = [name for name in names if "live_classes" not in settings[name]]
     if unsaid:
-        raise SettingsError(f"{', '.join(unsaid)} do not record which classes they ran (D-074), so the analysis cannot tell what to judge")
+        raise SettingsError(f"{', '.join(unsaid)} do not record which classes they ran, so the analysis cannot tell what to judge")
     for name in names[1:]:
         differ = sorted(k for k in set(settings[name]) | set(settings[names[0]]) if settings[name].get(k) != settings[names[0]].get(k))
         if differ:
@@ -753,7 +753,7 @@ def main(argv=None):
     ap.add_argument("--health", action="store_true", help="the halving rule's next step, frozen factor or refusal")
     ap.add_argument("--points", action="store_true", help="the frozen operating points on the pilot's benign traffic")
     ap.add_argument("--health-decision", action="append", default=[], metavar="DIR=ACTION:TEXT",
-                    help="a step the rule stopped at: fire or repeat it, by a dated decision (D-058)")
+                    help="a step the rule stopped at: fire or repeat it, by a dated decision")
     ap.add_argument("--min-halvings", type=int, default=0, help="--health, --points: the halvings of the rule's first step, so that no step "
                     "runs below it (default 0; docs/P1_MEMORY_DEPARTURE_2026-12.md); recorded in the health file")
     ap.add_argument("--out", required=True)

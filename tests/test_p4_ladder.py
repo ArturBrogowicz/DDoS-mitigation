@@ -69,7 +69,7 @@ class KneeTest(LadderCase):
         with contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(L.main([self.root, "--calibration", R.PLACEHOLDER, "--out", out]), 2)
         self.assertIn("loris 100: repeat l100r2 on seed 9101 has no sound attempt", err.getvalue())
-        self.assertIn("re-run it, with its reason (D-067)", err.getvalue())
+        self.assertIn("re-run it, with its reason", err.getvalue())
         self.assertFalse(os.path.exists(out))
         self.run_level("loris", 100, 2, attempt=2)
         self.assertEqual(self.read()["levels"]["loris"], 100, "its re-run counts")
@@ -131,7 +131,7 @@ class KneeTest(LadderCase):
         with contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(L.main([self.root, "--calibration", R.PLACEHOLDER, "--out", out]), 2)
         self.assertIn("loris 100: repeat l100r1 on seed 9101 has no sound attempt", err.getvalue())
-        self.assertIn("its C was unhealthy (D-073 (3))", err.getvalue())
+        self.assertIn("its C was unhealthy:", err.getvalue())
         self.assertFalse(os.path.exists(out))
 
     def test_a_ladder_holds_one_halving_count_one_record_and_both_families(self):

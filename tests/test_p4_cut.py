@@ -81,7 +81,7 @@ class PlanTest(unittest.TestCase):
                                     families=LORIS),
                lambda: R.plan_block("campaign", 3101, "/r", sources={"loris": 100}, thresholds=POINT, families=("read",))]
         for make in bad:
-            with self.assertRaisesRegex(R.PlanError, "D-069|families"):
+            with self.assertRaisesRegex(R.PlanError, "families"):
                 make()
 
     def test_the_command_line_runs_the_cut_by_default(self):
@@ -92,7 +92,7 @@ class PlanTest(unittest.TestCase):
         self.assertNotIn("_post", out.getvalue())
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(R.main([*base, "--post", "5"]), 2)
-        self.assertIn("D-069", err.getvalue())
+        self.assertIn("--families", err.getvalue())
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(R.main([*base, "--post", "5", "--families", "loris,post"]), 0)
         self.assertIn("run M_pc_post", out.getvalue())

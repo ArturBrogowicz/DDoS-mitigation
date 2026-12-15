@@ -277,7 +277,7 @@ class ValidationDaemonTest(unittest.TestCase):
                 bad.pop("daemon")
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(bad, fh)
-            with self.assertRaisesRegex(ValueError, "D-035"):
+            with self.assertRaisesRegex(ValueError, "runs the daemon as"):
                 V.load_run(path)
 
     def polls(self, banned, enforce=False):

@@ -158,7 +158,7 @@ class HealthPhaseTest(unittest.TestCase):
         # a factor file is refused for another root, or when the health index it read has changed.
         self.health()
         self.read()                                                     # writes self.out, frozen in self.root
-        with tempfile.TemporaryDirectory() as other,                 self.assertRaisesRegex(R.PlanError, r"was produced under the root .* not .*D-080"):
+        with tempfile.TemporaryDirectory() as other,                 self.assertRaisesRegex(R.PlanError, r"was produced under the root .* not .*: a ladder"):
             R.plan_block("ladder", 9101, other, sources={"loris": 100}, family="loris", label="l100r1", families=LORIS, health=self.out)
         R.plan_block("ladder", 9101, self.root, sources={"loris": 100}, family="loris", label="l100r1", families=LORIS, health=self.out)
         with open(os.path.join(self.root, "index.jsonl"), "a", encoding="utf-8") as fh:   # the health phase changed
@@ -203,7 +203,7 @@ class LadderControlTest(unittest.TestCase):
     def test_the_repeat_reads_as_missing_until_it_is_re_run(self):
         self.run_level(100, 1, harm=lambda _t: True)
         self.run_level(100, 2)
-        with self.assertRaisesRegex(ValueError, r"loris 100: repeat l100r1 .* no sound attempt.*its C was unhealthy \(D-073 \(3\)\)"):
+        with self.assertRaisesRegex(ValueError, r"loris 100: repeat l100r1 .* no sound attempt.*its C was unhealthy: "):
             L.knees(self.root, R.PLACEHOLDER)
         self.run_level(100, 1, attempt=2)                                  # the unhealthy C is its reason (check_attempt)
         rec = L.knees(self.root, R.PLACEHOLDER)
@@ -221,7 +221,7 @@ class LadderControlTest(unittest.TestCase):
         self.assertEqual(cap, 2)
         for attempt in range(1, cap + 2):                   # attempts 1..cap+1, each C unhealthy, all allowed (cap re-runs)
             self.run_level(100, 1, harm=lambda _t: True, attempt=attempt)
-        with self.assertRaisesRegex(R.PlanError, r"at most 2 re-runs for an unhealthy C \(D-080\); the repeat has no sound attempt"):
+        with self.assertRaisesRegex(R.PlanError, r"at most 2 re-runs for an unhealthy C; the repeat has no sound attempt"):
             self.run_level(100, 1, harm=lambda _t: True, attempt=cap + 2)
         with self.assertRaisesRegex(ValueError, "loris 100: repeat l100r1 .* no sound attempt"):
             L.knees(self.root, R.PLACEHOLDER)

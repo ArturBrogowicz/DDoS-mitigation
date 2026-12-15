@@ -171,7 +171,7 @@ def describe(scn, cal, scenario_sha, opts):
             rule = "no frozen record: a dry run may take any level, and the gate gives it no verdict"
         elif opts.modes:
             times = HG4_KNEE_MULTIPLE.get(scn.family, 1)
-            rule = ("with protected arms (HG4) " + (f"{scn.family} runs at {times} x the frozen knee (D-071)" if times != 1 else
+            rule = ("with protected arms (HG4) " + (f"{scn.family} runs at {times} x the frozen knee" if times != 1 else
                                                     "the frozen knee") + "; `run` refuses any other level")
         else:
             rule = ("the design allows the frozen knee and, as the one further confirmation after a failure, 2 x the knee; "
@@ -243,11 +243,11 @@ def load_state(out, fp):
             raise TypeError("not a campaign record")
     except (OSError, ValueError, TypeError) as exc:
         raise CampaignError(f"{path} cannot be read ({os.path.getsize(path)} bytes, {type(exc).__name__}: {exc}): the campaign's state "
-                            "is lost, so it is not resumed; set the directory aside (T-092 R-1) and start the campaign anew in "
+                            "is lost, so it is not resumed; set the directory aside and start the campaign anew in "
                             "another") from exc
     if "pins" not in state["fingerprint"]:
         raise CampaignError(f"{out} records no pin plan: it was started before campaigns recorded theirs, and is read as the plan "
-                            f"of before 2026-10-31 (D-032), {pins_text(P.PIN_PLAN_BEFORE_D032)}, while this campaign would run "
+                            f"of before 2026-10-31, {pins_text(P.PIN_PLAN_BEFORE_D032)}, while this campaign would run "
                             f"with {pins_text(fp['pins'])}; a campaign resumes only as it began. Use another directory for "
                             "another campaign.")
     before = {"modes": [], "confirmation": None, "host_check": False,         # a campaign of before HG4 had no modes (nor pins: refused
@@ -495,7 +495,7 @@ def spec_problem(scn, opts):
     """Why this spec may not be planned or run as the campaign is asked for, or None: an HG4 spec without protected arms."""
     if scn.id in HG4_ONLY_SPECS and not opts.modes:
         hg3 = HG4_ONLY_SPECS[scn.id]
-        return (f"{scn.id} is HG4's spec and runs only with protected arms (--modes; D-071, D-077); without them use {hg3}, and "
+        return (f"{scn.id} is HG4's spec and runs only with protected arms (--modes); without them use {hg3}, and "
                 f"{hg3} with --confirm-2x-knee for HG3's further confirmation at 2 x the knee")
     return None
 
@@ -518,12 +518,12 @@ def level_problem(scn, cal, opts):
         if level == times * knee:
             return None
         return (f"{scn.id} is at level {level:g}; with protected arms (HG4) {scn.family} runs at "
-                + (f"{times} x its frozen knee of {knee:g}, so {times * knee:g} (D-071)" if times != 1 else f"its frozen knee, {knee:g}"))
+                + (f"{times} x its frozen knee of {knee:g}, so {times * knee:g}" if times != 1 else f"its frozen knee, {knee:g}"))
     if level == knee or (opts.confirm_2x_knee and level == 2 * knee):
         return None
     return (f"{scn.id} is at level {level:g}, and the frozen knee of {scn.family} is {knee:g}: the design (7.2 step 6) allows only the knee "
             "and, as the one further confirmation after a failure, 2 x the knee, which --confirm-2x-knee asks for"
-            + (f"; with protected arms (--modes) this family runs at {HG4_KNEE_MULTIPLE[scn.family]} x the knee (D-071)"
+            + (f"; with protected arms (--modes) this family runs at {HG4_KNEE_MULTIPLE[scn.family]} x the knee"
                if scn.family in HG4_KNEE_MULTIPLE else ""))
 
 

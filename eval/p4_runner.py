@@ -207,7 +207,7 @@ def arm_spec(arm, phase, families=OUT.FAMILIES):
     """(nginx configuration, daemon mode or None, family or None) of an arm in a phase, of a block that runs `families`."""
     family = OUT.arm_family(arm)
     if family is not None and family not in families:
-        raise PlanError(f"{arm} attacks with {family}, and this block runs the families {list(families)} (D-069: --families)")
+        raise PlanError(f"{arm} attacks with {family}, and this block runs the families {list(families)} (--families)")
     if arm == OUT.PROTECTED and phase in ("campaign", "smoke"):
         return CONF_LIMITS, "pc", None                # R + the deployed limits + M_pc's daemon, no attack
     if phase == "health":
@@ -270,7 +270,7 @@ def check_phase(phase, seed, sources, thresholds, family=None, families=OUT.FAMI
         if any(sources.values()) or family is not None:
             raise PlanError("a health step runs the rule's two controls, without attack")
     if phase == "ladder" and family not in families:
-        raise PlanError(f"a ladder needs --family {' or '.join(families)}" + (f" ({family} is fenced by D-069: --families)" if family else ""))
+        raise PlanError(f"a ladder needs --family {' or '.join(families)}" + (f" ({family} is fenced by --families)" if family else ""))
     if phase in ("validation", "campaign"):
         for f in families:
             if sources[f] not in PT.FAMILIES[f]["levels"]:
@@ -452,10 +452,10 @@ def load_factor(health, calibration, root):
     if rec.get("calibration_sha256") != sha256_file(calibration):
         raise PlanError(f"{health} was read on another calibration record than {calibration}")
     if rec.get("root") != os.path.abspath(root):
-        raise PlanError(f"{health} was produced under the root {rec.get('root')}, not {os.path.abspath(root)} (D-080, T078-08): a ladder "
+        raise PlanError(f"{health} was produced under the root {rec.get('root')}, not {os.path.abspath(root)}: a ladder "
                         "runs at its own root's factor")
     if rec.get("index_digest") != p4_health.health_index_digest(root):
-        raise PlanError(f"{health}'s health index digest does not match {root}'s: the health phase changed since it was frozen (D-080, T078-08)")
+        raise PlanError(f"{health}'s health index digest does not match {root}'s: the health phase changed since it was frozen")
     if rec.get("decision") != "frozen":
         raise PlanError(f"the benign mix has no frozen factor in {health} ({rec.get('decision')}): {rec.get('why')}")
     return rec["benign_halvings"]
@@ -480,7 +480,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
         raise PlanError(str(exc)) from None
     fenced = sorted(f for f in OUT.FAMILIES if f not in families and sources.get(f))
     if fenced:
-        raise PlanError(f"--{fenced[0]} {sources[fenced[0]]}: this block runs the families {list(families)} (D-069: --families)")
+        raise PlanError(f"--{fenced[0]} {sources[fenced[0]]}: this block runs the families {list(families)} (--families)")
     if selection and phase != "campaign":
         raise PlanError(f"{phase}: --selection is the campaign's: the validation's choice of T, F and K")
     if knees and phase not in ("validation", "campaign"):
@@ -490,7 +490,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     if health:
         factor = load_factor(health, calibration, root)
         if halvings is not None and halvings != factor:
-            raise PlanError(f"{phase}: --halvings {halvings}, and the halving rule's factor is {factor} ({health}, D-073 (3))")
+            raise PlanError(f"{phase}: --halvings {halvings}, and the halving rule's factor is {factor} ({health})")
         halvings = factor
     halvings = 0 if halvings is None else halvings
     if phase == "health":
@@ -502,7 +502,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     record, status = read_record(calibration)
     limit = timer_limit(record, timer_limit_ms)
     if label and phase in ("campaign", "validation"):
-        raise PlanError(f"{phase}: no --label: it would give another arm order in another directory (review T-047 P-13)")
+        raise PlanError(f"{phase}: no --label: it would give another arm order in another directory")
     role = check_phase(phase, seed, sources, thresholds, family, families) if phase != "smoke" else "pilot"
     if phase == "smoke":
         PT.check_seed(seed, "pilot")
@@ -512,7 +512,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
         sources = {f: (n if f == family else 0) for f, n in sources.items()}
         if label not in ladder_labels(sources[family]):
             raise PlanError(f"ladder: the label {label!r} is not one of {ladder_labels(sources[family])}: eval/p4_ladder.py reads the repeat "
-                            f"from it, and §5's ladder has {LADDER_REPEATS} repeats a level (review T-063 T063-05)")
+                            f"from it, and §5's ladder has {LADDER_REPEATS} repeats a level")
     pop = PT.build_plan(seed, role, halvings=halvings, loris=sources["loris"], post=sources["post"])
     wanted = tuple(arms) if arms else phase_arms(phase, family, families)
     order = block_order(phase, seed, wanted, label)
@@ -543,7 +543,7 @@ def describe(block):
               + (f"; knees {block['knees']}" if block["phase"] in ("validation", "campaign") else ""))]
     if block["calibration_status"] != "frozen" and block["phase"] in ("validation", "campaign"):
         lines.append(f"  NOT FROZEN: {'a real host refuses this campaign' if block['phase'] == 'campaign' else 'no campaign can follow this validation'}"
-                     " (T-052b; the campaign must name the validation's record, and a frozen one)")
+                     " (the campaign must name the validation's record, and a frozen one)")
     for r in block["runs"]:
         d = r["daemon"]
         lines.append(f"  run {r['arm']}: nginx {r['nginx']['conf']}, daemon "
@@ -1181,17 +1181,17 @@ def check_knees(block, host):
     families = block["families"]
     read = OUT.check_families(rec.get("family_set") or OUT.FAMILIES)
     if read != tuple(families):
-        raise PlanError(f"{block['phase']}: {path} read the ladder of the families {list(read)}, and this block runs {list(families)} (D-069)")
+        raise PlanError(f"{block['phase']}: {path} read the ladder of the families {list(read)}, and this block runs {list(families)}")
     none = sorted(f for f in families if levels.get(f) is None)
     if none:
         res = (rec.get("results") or {}).get(none[0]) or {}
         if res.get("status") == "no knee":
-            why = (f"up to {res['top']} sources: P4 reads it as a result, not harmful on R up to {res['top']} sources (D-074, rule A), "
+            why = (f"up to {res['top']} sources: P4 reads it as a result, not harmful on R up to {res['top']} sources, "
                    "and no validation and no campaign run")
         elif res.get("status") == "incomplete":
-            why = f"the ladder is incomplete: level {res['next_level']} runs next (D-073 (1))"
+            why = f"the ladder is incomplete: level {res['next_level']} runs next"
         else:
-            why = "nothing runs across it (D-074)"
+            why = "nothing runs across it"
         raise PlanError(f"{block['phase']}: {', '.join(none)} has no knee in {path}: {why}")
     typed = {f: block["sources"][f] for f in families}
     if typed != {f: levels[f] for f in families}:
@@ -1207,7 +1207,7 @@ def check_health(block, host):
     a host that measures they need the file. Only a host that measures nothing may go without it, as with check_knees."""
     if block["phase"] not in ("ladder", "validation", "campaign") or block.get("health") or getattr(host, "simulated", False):
         return
-    raise PlanError(f"{block['phase']}: --health must name the halving rule's frozen factor (eval/p4_health.py --out, D-073 (3))")
+    raise PlanError(f"{block['phase']}: --health must name the halving rule's frozen factor (eval/p4_health.py --out)")
 
 
 def check_health_order(block):
@@ -1226,10 +1226,10 @@ def check_health_order(block):
         return
     if res["decision"] != "run":
         raise PlanError(f"health: the rule is {res['decision']} ({res.get('why')}), and no further step runs "
-                        "(ml/p4_prereg.json next_step, D-080, T078-07)")
+                        "(ml/p4_prereg.json next_step)")
     if res.get("next_halvings") != block["halvings"]:
         raise PlanError(f"health: the rule's next step runs at {res['next_halvings']} halvings, not {block['halvings']} "
-                        "(ml/p4_prereg.json next_step, D-080, T078-07)")
+                        "(ml/p4_prereg.json next_step)")
 
 
 def check_ladder_order(block):
@@ -1313,7 +1313,7 @@ def check_attempt(block):
         other = sorted({x["block"] for x in rows if x["phase"] == "ladder" and x["label"] == block["label"] and x["block"] != seed})
         if other:
             raise PlanError(f"ladder {block['label']} ran on seed {other[0]}: a repeat is re-run on its own seed, with a reason, not rolled "
-                            f"again on {seed} (review T-063 T063-05)")
+                            f"again on {seed}")
     if next_attempt == 1 or phase in ("smoke", "health"):          # a health step's re-runs are the rule's (eval/p4_health.py)
         return
     last = {x["arm"]: x for x in mine if x["attempt"] == next_attempt - 1}
@@ -1328,7 +1328,7 @@ def check_attempt(block):
             why = ["an unhealthy C"]
     if not why:
         raise PlanError(f"{phase} block {seed}: attempt {next_attempt - 1} had every needed arm valid and a healthy C, and "
-                        "D-050 allows no re-run of it")
+                        "the campaign's re-run rule allows no re-run of it")
     if phase == "ladder" and why == ["an unhealthy C"]:             # cap the unhealthy-C re-runs of this repeat
         cap = cal["gate"]["max_reruns"]
         unhealthy = 0
@@ -1338,11 +1338,11 @@ def check_attempt(block):
                 unhealthy += 1
         if unhealthy > cap:
             raise PlanError(f"ladder {block['label']} on seed {seed}: {unhealthy} attempts had an unhealthy C, at most {cap} re-runs for an "
-                            "unhealthy C (D-080); the repeat has no sound attempt (D-067)")
+                            "unhealthy C; the repeat has no sound attempt")
     if phase == "campaign":
         reruns = {(x["block"], x["attempt"]) for x in rows if x["phase"] == "campaign" and x["attempt"] > 1}
         if len(reruns) >= OUT.MAX_RERUNS:
-            raise PlanError(f"the campaign already holds {len(reruns)} re-runs, at most {OUT.MAX_RERUNS} (D-050)")
+            raise PlanError(f"the campaign already holds {len(reruns)} re-runs, at most {OUT.MAX_RERUNS}")
 
 
 def run_block(host, block):
@@ -1505,7 +1505,7 @@ def main(argv=None, host=None):
     ap.add_argument("--post", type=int, default=0, help="slow-POST sources (a ladder level; the knee)")
     ap.add_argument("--family", choices=OUT.FAMILIES, help="the ladder's family")
     ap.add_argument("--families", default=",".join(OUT.CUT_FAMILIES), choices=("loris", "loris,post"),
-                    help="the families the block runs (D-069: Slowloris only, the default; loris,post: the design's two)")
+                    help="the families the block runs (Slowloris only, the default; loris,post: the design's two)")
     ap.add_argument("--label", default="", help="a ladder's level and repeat, a smoke run's name; refused elsewhere")
     ap.add_argument("--arms", help="smoke only: the runs, comma-separated (C, U_loris, U_post, C_M)")
     ap.add_argument("--halvings", type=int, help="smoke, health: how often the halving rule of §4.2 has fired; elsewhere --health's")

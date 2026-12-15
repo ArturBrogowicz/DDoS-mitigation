@@ -128,13 +128,13 @@ def _check(cls, inputs, pre):
         raise VerdictError(f"{cls}: harm per block is missing for {sorted(set(live) - set(harm))}")
     if inputs.get("admitted"):
         if inputs.get("admitted_on") not in ("Q", "latency"):
-            raise VerdictError(f"{cls}: an admitted class must say what admitted it, 'Q' or 'latency' (D-051)")
+            raise VerdictError(f"{cls}: an admitted class must say what admitted it, 'Q' or 'latency'")
         caught = (inputs.get("detection") or {}).get("caught") or {}
         missing = {GRU, HGB, SHUF, RSTAR} - set(caught)
         if missing:
             raise VerdictError(f"{cls}: every GRU contrast is reported, and the replay lacks {sorted(missing)}")
     if not all(isinstance(v, dict) for v in harm.values()):
-        raise VerdictError(f"{cls}: harm is keyed by block, {{arm: {{block: Q}}}} (D-054, T048-12)")
+        raise VerdictError(f"{cls}: harm is keyed by block, {{arm: {{block: Q}}}}")
     if len({frozenset(v) for v in harm.values()}) > 1:
         raise VerdictError(f"{cls}: every arm needs Q for the same blocks, got " + str({a: sorted(v) for a, v in sorted(harm.items())}))
     if inputs.get("detection") is not None:
