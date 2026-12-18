@@ -239,7 +239,7 @@ next packet waits for the 30-min uptime gate and repeats its pre-checks; a boot 
 
 (arithmetic) Re-calibration (R1-R3): 238-325 min, **4.0-5.4 h**; confirmation 0.7-0.8 h; P2 2.0-2.7 h; **all: 6.7-8.9 h of packets**, plus
 a 30-min uptime hold after every boot. The one large saving would be shorter ladders (for example levels 1/2 to 8, about 30 min less), a
-departure from design 7.2 step 3 that I do not recommend: on the old host the levels 1/8 to 1/2 had harm of at most 0.18, but a
+departure from design 7.2 step 3 that is not recommended: on the old host the levels 1/8 to 1/2 had harm of at most 0.18, but a
 knee is the lowest level that passes, and only the full ladder shows it.
 
 ### 6.3 Windows and dates (estimate)

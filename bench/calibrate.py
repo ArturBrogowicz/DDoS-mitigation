@@ -953,7 +953,7 @@ def said_pins(pins):
     plan (`population.PIN_PLAN_BEFORE_D032`), and is read as that, as `gate_campaign.load_state` reads a campaign's."""
     if pins:
         return GC.pins_text(dict(sorted(pins.items())))         # a record's keys are sorted on disk: both sides of a refusal read alike
-    return f"no pin plan on record, read as the plan of before 2026-10-31 (D-032), {GC.pins_text(P.PIN_PLAN_BEFORE_D032)}"
+    return f"no pin plan on record, read as the plan of before 2026-10-31, {GC.pins_text(P.PIN_PLAN_BEFORE_D032)}"
 
 
 def done_with_other_pins(plan):

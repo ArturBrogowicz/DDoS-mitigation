@@ -72,7 +72,7 @@ def _repeats(root, rows, named):
         family = next(a[2:] for a in meta["order"] if a.startswith("U_"))
         one = next(iter(arms.values()))
         if one["label"] not in R.ladder_labels(meta["sources"][family]):
-            raise ValueError(f"{block_dir}: the label {one['label']!r} is not one of {R.ladder_labels(meta['sources'][family])} (T063-05)")
+            raise ValueError(f"{block_dir}: the label {one['label']!r} is not one of {R.ladder_labels(meta['sources'][family])}")
         repeats.setdefault((family, meta["sources"][family], one["block"], one["label"]), []).append((one["attempt"], arms))
     return repeats, halvings, families
 
@@ -116,11 +116,11 @@ def _ladder(root, record_path):
     if len(halvings) != 1:
         raise ValueError(f"the ladder ran at {sorted(halvings)} halvings: a ladder holds one")
     if len(family_sets) != 1:
-        raise ValueError(f"the ladder's blocks name the families {sorted(list(x) for x in family_sets)}: a ladder holds one setting (D-069)")
+        raise ValueError(f"the ladder's blocks name the families {sorted(list(x) for x in family_sets)}: a ladder holds one setting")
     family_set = family_sets.pop()
     stray = sorted({f for f, *_rest in repeats} - set(family_set))
     if stray:
-        raise ValueError(f"the ladder holds runs of {stray}, and its blocks run the families {list(family_set)} (D-069)")
+        raise ValueError(f"the ladder holds runs of {stray}, and its blocks run the families {list(family_set)}")
     harms, missing, controls = _harms(root, repeats, cal, family_set)
     return status, named, halvings.pop(), family_set, harms, missing, controls
 
@@ -140,11 +140,11 @@ def next_allowed(root, record_path, family, level):
         harms = {}
     short = [n for n in lower if len(harms.get(n, ())) < REPEATS]
     if short:
-        raise ValueError(f"{family} {level} runs only once every lower level has {REPEATS} sound repeats and none is a knee (D-073 (1)): "
+        raise ValueError(f"{family} {level} runs only once every lower level has {REPEATS} sound repeats and none is a knee: "
                          f"{short} {'has' if len(short) == 1 else 'have'} not")
     k = CAL.knee(sorted((n, harms[n]) for n in lower), 1.0, REPEATS)
     if k["level"] is not None:
-        raise ValueError(f"{family} {level}: {int(k['level'])} is the knee, and a level above the knee does not run (D-073 (1))")
+        raise ValueError(f"{family} {level}: {int(k['level'])} is the knee, and a level above the knee does not run")
 
 
 def _result(f, harms, missing, gone, controls=()):
@@ -162,11 +162,11 @@ def _result(f, harms, missing, gone, controls=()):
         sick = next((c["reasons"][0] for c in reversed(controls) if (c.get("family"), c.get("level"), c["seed"], c["label"]) == (f, n, seed, label)
                      and c["reasons"]), None)
         raise ValueError(f"{f} {n}: repeat {label} on seed {seed} has no sound attempt, so no knee is read across it: re-run it, with its "
-                         f"reason (D-067)" + (f"; its C was unhealthy (D-073 (3)): {sick}" if sick else "")
+                         f"reason" + (f"; its C was unhealthy: {sick}" if sick else "")
                          + (f"; also {[(h[0], h[2], h[1]) for h in holes[1:]]}" if holes[1:] else ""))
     short = [n for n in ran if level is None and len(harms.get(n, ())) < REPEATS]
     if short:
-        raise ValueError(f"{f}: no level passes, but level(s) {short} have fewer than {REPEATS} sound repeats, so no knee is not read either (D-067)")
+        raise ValueError(f"{f}: no level passes, but level(s) {short} have fewer than {REPEATS} sound repeats, so no knee is not read either")
     skipped = [n for n in ladder if level is not None and n < level and len(harms.get(n, ())) < REPEATS]
     if skipped:
         raise ValueError(f"{f}: the knee would be {level}, but level(s) {skipped} under it have not run {REPEATS} repeats")
@@ -190,19 +190,19 @@ def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None
         for n in spec["levels"]:
             if n != ladder[-1] or len(ladder) <= PT.ALWAYS_RUN:
                 raise ValueError(f"--unreachable {n}: only {f}'s top, {ladder[-1]}, above its first {PT.ALWAYS_RUN} levels, can be named not "
-                                 "reachable, by P4-S s2's feasibility reading (D-073 (5))")
+                                 "reachable, by P4-S s2's feasibility reading")
             if n in harms.get(f, {}) or n in missing.get(f, {}):
-                raise ValueError(f"--unreachable {n}: {f} {n} has run, so it is not 'not reachable' (D-073 (5))")
+                raise ValueError(f"--unreachable {n}: {f} {n} has run, so it is not 'not reachable'")
         if not re.search(r"\d{4}-\d{2}-\d{2}", spec.get("why") or ""):
-            raise ValueError("--unreachable needs --why naming the dated reading that found the level not reachable (D-073 (5))")
+            raise ValueError("--unreachable needs --why naming the dated reading that found the level not reachable")
         if not spec.get("s2"):
-            raise ValueError("--unreachable needs --s2 naming the P4-S s2 run directory the reading comes from (D-080, T078-06)")
+            raise ValueError("--unreachable needs --s2 naming the P4-S s2 run directory the reading comes from")
         started = spec.get("s2_started")
         if started is None:
-            raise ValueError(f"--unreachable: the P4-S s2 run {spec['s2']} has no run.json with a started_utc (D-080)")
+            raise ValueError(f"--unreachable: the P4-S s2 run {spec['s2']} has no run.json with a started_utc")
         if ladder_start is not None and started > ladder_start:
             raise ValueError(f"--unreachable: the P4-S s2 reading is dated {started}, after the ladder's first run {ladder_start}: a "
-                             "'not reachable' is read before the ladder, not after its data (D-080, T078-06)")
+                             "'not reachable' is read before the ladder, not after its data")
 
 
 def knees(root, record_path, unreachable=None):
@@ -247,9 +247,9 @@ def said(f, res):
     if res["status"] == "knee":
         return f"  {f}: the knee is {res['level']} sources"
     if res["status"] == "incomplete":
-        return f"  {f}: no knee yet: level {res['next_level']} runs next (D-073 (1)){gone}"
+        return f"  {f}: no knee yet: level {res['next_level']} runs next{gone}"
     return (f"  {f}: no knee up to {res['top']} sources: {name} below the default rules' thresholds did not harm profile R up to {res['top']} "
-            f"sources (D-074, rule A): no validation and no campaign{gone}")
+            f"sources: no validation and no campaign{gone}")
 
 
 def main(argv=None):
@@ -258,9 +258,9 @@ def main(argv=None):
     ap.add_argument("--calibration", required=True, help="the record the ladder ran under")
     ap.add_argument("--out", required=True)
     ap.add_argument("--unreachable", type=int, action="append", default=[], metavar="LEVEL",
-                    help="loris's top, not reachable by P4-S s2's feasibility reading (D-073 (5)); needs --why")
+                    help="loris's top, not reachable by P4-S s2's feasibility reading; needs --why")
     ap.add_argument("--family", default="loris", choices=OUT.FAMILIES, help="the family of --unreachable")
-    ap.add_argument("--s2", help="the P4-S s2 run directory the --unreachable reading comes from (D-080, T078-06)")
+    ap.add_argument("--s2", help="the P4-S s2 run directory the --unreachable reading comes from")
     ap.add_argument("--why", help="the dated reading that found --unreachable's level not reachable")
     args = ap.parse_args(argv)
     unreachable = ({args.family: {"levels": sorted(set(args.unreachable)), "why": args.why, "s2": args.s2}}
@@ -268,7 +268,7 @@ def main(argv=None):
     if (args.why or args.s2) and not args.unreachable:
         ap.error("--why and --s2 go with --unreachable")
     if args.unreachable and not args.s2:
-        ap.error("--unreachable needs --s2 naming the P4-S s2 run directory (D-080, T078-06)")
+        ap.error("--unreachable needs --s2 naming the P4-S s2 run directory")
     try:
         rec = knees(args.root, args.calibration, unreachable)
     except (ValueError, OSError, KeyError) as exc:

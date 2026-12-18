@@ -20,7 +20,9 @@ capture pipeline and the learning curves). The form follows `docs/HG1C_DESIGN.md
 - **(estimate)**: arithmetic on claimed inputs.
 - **(proposal)**: a value or rule set here. It is frozen by a commit before the data it judges (section 13).
 - **(assumption)**: a model value that no source supports. It is declared, not measured.
-- **[NOT RUN]**: needs a VM workload.
+- **not run**: needs a VM workload.
+
+*Note on superseded versions: the earlier versions of the verdict and rule registrations named below (`ml/l7v2_verdict_prereg.json`, `ml/l7v2_verdict_prereg_v2.json`, `ml/l7v2_verdict_prereg_v3.json`, `ml/l7v2_rules_prereg.json`, `ml/l7v2_rules_prereg_v2.json`) and the commits cited belong to the development history, an archived private repository (see the note on the repository history in [`PROJECT_HISTORY.md`](PROJECT_HISTORY.md)); this repository holds the current versions.*
 
 ## 1. Decisions for the user, and the findings
 
@@ -1137,7 +1139,7 @@ Plans outside the band in views A-C:
   - The last row is an illustration, not a measured load: slow non-page requests change about a third of the windows.
   - The operating points stay on the evaluator's windows, so **on a loaded capture live decisions can differ from
     offline ones**. The report sizes the window difference per run; how many decisions it changes is not computed.
-    How large the difference is under real load is [NOT RUN].
+    How large the difference is under real load has not been run.
 
 **Not addressed:** the offline review's INFO items F04 (a token-count tell for C3b, behaviour rather than age) and F07 (the age-only
 baseline's held-out FP per kind).
@@ -1194,7 +1196,7 @@ arm alike (view arms and R*):
 - **Level 2:** when an XDP ban has ended, level 2 applies again as it did the first time (30 s of sending, the CGNAT guard,
   the 20-per-minute cap), and its `ban` carries `renewal`. A level-1 miss is tracked through its ban the same way, as it has
   no line to fall back on.
-- **Tested** on fakes for both arm kinds and through the daemon's real ban path (`tests/test_l7_deny_renewal.py`). [NOT RUN]
+- **Tested** on fakes for both arm kinds and through the daemon's real ban path (`tests/test_l7_deny_renewal.py`). It has not been run
   on the testbed.
 
 ## As built: the P1 runner (2026-11-02, branch `feat/l7v2-runner`)

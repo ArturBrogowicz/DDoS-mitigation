@@ -57,7 +57,7 @@ detector, and it does not change any detector, threshold or model.
    on it and tested against it (x0.5 / x2); L3/L4 harm may be unproducible on veth;
    slow-connection harm needs a regime far above today's socket counts (6.4); nothing here is
    built to make a learned model win.
-7. **What I need.** Decisions D1-D12 (section 15); D4 is decided (2026-10-22). The two that
+7. **Decisions needed.** Decisions D1-D12 (section 15); D4 is decided (2026-10-22). The two that
    move cost most: D6 (first-wave scope) and D11 (EXP-C first, on the legacy origin).
 
 ## 1. The problem
@@ -435,14 +435,14 @@ the analytic value of V4, which does not depend on any tool.
 
 | Generator | Role | For | Against |
 |---|---|---|---|
-| **In-repo asyncio** (`bench/loadgen.py`, new; stdlib) | primary: legit populations, L7 families, one source address per identity, seeds, scope lock, our per-request record schema | one engine for legit and attack load; deterministic schedules; reviewable | Python: a ceiling of a few thousand requests/s per core (to be measured); must itself pass the verification |
+| **In-repo asyncio** (`bench/loadgen.py`, new; stdlib) | primary: legit populations, L7 families, one source address per identity, seeds, scope lock, the project's per-request record schema | one engine for legit and attack load; deterministic schedules; reviewable | Python: a ceiling of a few thousand requests/s per core (to be measured); must itself pass the verification |
 | **wrk2** (`giltene/wrk2` @ `44a94c1`; Apache-2.0): **unavailable on this OS** | was: high-rate constant-throughput driver, the reference implementation of the correction | `-R` total rate, HdrHistogram latency, efficient C | builds (GCC 15.2, OpenSSL 3.5.5) but exits at the start of every run with `PANIC: unprotected error in call to Lua API (attempt to index a nil value)`; its bundled LuaJIT is 2.0.3 (2014) and the default-branch head is a 2019 merge; cause not diagnosed, no retry made (E.3) |
 | **vegeta** (v12.13.0, release binary; MIT [verify]) | open-loop constant-rate driver with many targets | `-laddr`, JSON and HDR reports, PGP-signed checksum file | its README defines latency as the time taken for a response to be read, so the correction semantics are for the verification to establish |
 | **k6** (v2.3.0, release binary; AGPL-3.0 [verify]) | scenario-rich open-model driver (`constant-arrival-rate`, `ramping-arrival-rate`) | arrival-rate executors, thresholds, JS scripting for sessions | heaviest per request; v2 is a recent major version; checksums but no signature; reports anonymous usage on every run unless given `--no-usage-report` |
 
 **Provisioning rules for every external tool.**
 
-* Pinned versions (above), each in its own new directory under `/home/artur/loadtools/`, outside
+* Pinned versions (above), each in its own new directory under `<loadtools>/`, outside
   the repository; binaries are never committed. No external tool is put on `PATH` under the
   name `wrk` (the suite calls `wrk`); `/usr/bin/wrk` was checksummed before and after Stage 1 and
   is unchanged.
@@ -662,7 +662,7 @@ the others live:
 | Phase | Work | Files (working names) | Effort | VM time | Gate to proceed |
 |---|---|---|---|---|---|
 | **HG0** | this review | `docs/BENCHMARK_HARM_DESIGN.md` | - | none | the user's decisions D1-D12 |
-| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `/home/artur/loadtools/` (outside the repo), manifest | S, no repo code | done: about 3 min | the user's go on the exact commands (given) |
+| **HG1a-0** external tools | Stage 1 of Appendix E: packages, pinned downloads, wrk2 build, V0 and V1. **Done 2026-10-22**: vegeta and k6 installed and smoke-tested, wrk2 unavailable (E.3) | `<loadtools>/` (outside the repo), manifest | S, no repo code | done: about 3 min | the user's go on the exact commands (given) |
 | **HG1a** generators | wrapper with scope lock and provenance; verification harness (two loopback origins, V2-V7, analysis); in-repo asyncio engine (schedules, intended-time latency, validity flags, records); a per-bot rate and tool setting for the HTTP flood (default unchanged) | `bench/loadtools.py`, `bench/loadtool_validate.py`, `bench/loadgen.py`, a setting in `test_distributed_suite.py` and `eval/run_campaign.py`, tests | 6-8 days | V2-V7 for vegeta, k6 and `wrk`, then for the in-repo engine: about 0.65 h | tests and ruff green; every generator verified or documented as unfit |
 | **EXP-C** | section 8.5, driven by a verified generator | a campaign | S | about 3.5 h | HYP-5 and HYP-6 reported |
 | **HG1b** offline build | cost-calibrated origin; populations and seed namespaces; scenario specification and `--plan`; harm-gate analysis (time-resolved metrics, placebo, HRR); calibration runner and freeze file | `bench/origin.py`, `bench/population.py`, `bench/calibrate.py`, `eval/harm_gate.py`, tests | 8-11 days | none | tests and ruff green; golden `--plan` files |
@@ -887,7 +887,7 @@ Commands, run one block at a time and stopped at the first failure. `$T` is a sc
 outside the repository (a temporary directory), `$L` the tools directory.
 
 ```bash
-T=<scratch directory>; L=/home/artur/loadtools
+T=<scratch directory>; L=<loadtools>
 
 # 0. preflight: baseline of the existing wrk, package list, two HEAD requests
 uptime
@@ -989,13 +989,13 @@ nginx -p $S -c $S/nginx.conf -e $S/error.log -s stop
 `gcc-15` toolchain, `make`, `libssl-dev`, `zlib1g-dev` and their dependencies; the exact list is
 `$T/pkgs.diff` and goes into the manifest); nothing is upgraded or removed. Outbound HTTPS goes to
 `github.com`, `api.github.com`, the release-asset hosts and the Ubuntu mirrors.
-`/home/artur/loadtools/` grew by 133 MB (estimate: 250 MB). Loopback traffic lasted about a minute
+`<loadtools>/` grew by 133 MB (estimate: 250 MB). Loopback traffic lasted about a minute
 in total. Not touched: namespaces, the bridge, XDP, iptables, sysctl, the suite, any tracked file
 of the repository; `/usr/bin/wrk` is checksummed before and after.
 
-**To undo.** `rm -rf /home/artur/loadtools`; `sudo apt-get remove --purge` with the package names
+**To undo.** `rm -rf <loadtools>`; `sudo apt-get remove --purge` with the package names
 in `$T/pkgs.diff` (not `autoremove`, which could take other packages with it). After Stage 1 the
-same list is in `/home/artur/loadtools/stage1-record/pkgs.diff` and in apt's own log.
+same list is in `<loadtools>/stage1-record/pkgs.diff` and in apt's own log.
 
 **Failure handling.** A failed download, checksum, signature or commit check stops the procedure and
 is reported; nothing is retried silently. A wrk2 build failure keeps `build.log`, gets one retry
@@ -1047,7 +1047,7 @@ No such process is left running.
    surfaces as this panic. The bundled LuaJIT (2.0.3, 2014) built with GCC 15 is the suspect; this
    was not tested. Decision (2026-10-22): record wrk2 as unavailable on this OS and do not retry.
    Its directory and build log stay as evidence; the manifest lists it as `unavailable`.
-3. The evidence is kept in `/home/artur/loadtools/stage1-record/` (apt logs, package lists, the
+3. The evidence is kept in `<loadtools>/stage1-record/` (apt logs, package lists, the
    Nginx configuration and k6 script used, the three tools' smoke outputs). It is not yet in the
    manifest or in `results/`.
 4. k6 sends an anonymous usage report each time it runs unless `--no-usage-report` (or
@@ -1055,7 +1055,7 @@ No such process is left running.
    sent (the VM has outbound HTTPS). According to k6's documentation it holds an installation ID,
    the k6 version, VU, duration and iteration settings, OS and architecture, the imported modules
    and outputs, and the build origin; no target address and no script content. This side effect was
-   not in the approved list and I had not foreseen it. The wrapper of 8.4 always passes the flag.
+   not in the approved list and had not been foreseen. The wrapper of 8.4 always passes the flag.
 
 ## Appendix F: verification sessions of the load generators (HG1a)
 
@@ -1209,14 +1209,13 @@ timeout -s INT 3600 ./venv/bin/python bench/loadtool_validate.py run --yes \
   and as many goroutines or VUs at a time (the first run reached 4,637 VUs without trouble); the
   1-minute load average rises well above the gate's 0.3 and takes minutes to fall; output of about
   7-10 MB under `/var/tmp/loadtool_validation/` (raw tool output is dropped). No root, no packages, no sysctl, XDP, iptables or namespaces, no
-  external traffic (proxy variables are stripped; k6 runs with `--no-usage-report`). Afterwards I
-  check for leftover processes and listening ports and that `/usr/bin/wrk` and the tool binaries
-  are unchanged. Nothing else is run on the VM during C2, including my unit tests; please do the
-  same.
+  external traffic (proxy variables are stripped; k6 runs with `--no-usage-report`). Afterwards
+  leftover processes and listening ports are checked, and so is that `/usr/bin/wrk` and the tool binaries
+  are unchanged. Nothing else is run on the VM during C2, including the unit tests.
 * **Stop rules.** Stop and report on an infrastructure error or a leftover process; a tool that
   fails a job is a result, not a stop. If the timer probe after the run is far worse than before,
   the session is reported as suspect, not re-run silently.
-* **What I expect (a guess, not a criterion).** V1 and V2 pass for all three; V4 passes for the three
+* **Expected outcome (a guess, not a criterion).** V1 and V2 pass for all three; V4 passes for the three
   subjects and the control; V5 shows vegeta's silent cap again; V3 is the least predictable (F.5):
   vegeta fails again if the lateness is on the client, the others depend on the moment; V7 holds
   to 10,000/s for the engine (at about 90 % of a core, above the 70 % validity limit), and to
@@ -1294,7 +1293,7 @@ What the run showed (unless tagged):
 
 ### F.8 The V3 repeat session (2026-10-22)
 
-Part of decision O2: V3 alone, three repeats per tool, all must pass, with an unscored warm-up job that I
+Part of decision O2: V3 alone, three repeats per tool, all must pass, with an unscored warm-up job that was
 added because both earlier vegeta V3 jobs were the first on the scripted origin's CPUs after ten idle
 minutes (`--repeats 3 --warmup`, added in `d373c7d`). Run 15:11:51-15:17:35 UTC on loopback without root;
 exit 0, nothing left over, binaries unchanged. Published as
@@ -1324,7 +1323,7 @@ every job (+0.5 to +0.7 ms). What it showed (unless tagged):
 By the rule of 8.4 (a generator that fails only V3-V6 is verified with restrictions), the engine is
 unchanged, k6 would carry "no latency claims at millisecond precision", and vegeta "no latency or overload
 claims". Nothing enforces notes, and an overload experiment driven by vegeta would silently lose offered
-load (V5), so my recommendation is: k6 stays `verified` with the restriction in its notes; vegeta stays
+load (V5), so the recommendation is: k6 stays `verified` with the restriction in its notes; vegeta stays
 `smoke-tested` with the repeat recorded in its notes, since k6 and the engine already drive open-loop load.
 
 * **O1b** The statuses of k6 and vegeta after the repeat (above). Notes only, if the user agrees; no status changes.

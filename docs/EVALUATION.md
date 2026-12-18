@@ -261,7 +261,7 @@ Every error the daemon survives is written as a `daemon_error` event and a conso
   worker that ends early is reported.
 * `BackendBindTest`: the suite's gunicorn bind.
 
-[NOT RUN] The live path needs the testbed: nginx writing raw bytes, a real full map, a real SIGTERM.
+Not run on the testbed, which the live path needs: nginx writing raw bytes, a real full map, a real SIGTERM.
 
 Known limits:
 
@@ -287,7 +287,7 @@ anchored at the start of the line and takes the field up to the `, server: ` tha
 ends lines at LF only, as nginx does, so a CR inside a field cannot start a forged line. A field that is not
 an IPv4 address is skipped and reported (`daemon_error`, `where` `error_log`). Thresholds, window, keying,
 the ban path and the ban event are unchanged. `RudyClientFieldTest` in `tests/test_daemon_rudy_client.py`
-checks this offline, and each of its tests fails on the daemon before the fix. [NOT RUN] on the testbed,
+checks this offline, and each of its tests fails on the daemon before the fix. It was not run on the testbed,
 where the rule does not fire at all: nginx 1.28.3 never writes "while reading client request body". The
 string is in neither its sources nor the installed `/usr/sbin/nginx`, an HTTP/1.1 body timeout ends in a 408
 without an error-log line (`src/http/ngx_http_request_body.c:276-282`), and none of the VM's error logs of
@@ -442,7 +442,7 @@ holds 5 runs and hand steps, about 0.75 h, which would add about 0.5 h. The same
 the slow_pc liveness bound also on the validation runs; M7 states its claim and names an invalid family; "seeded
 order" is each block's runs in a seeded order; `/upload` is class C6 doing C2's work until a measured C6 cost exists.
 
-**When the limits refuse, by simulation [computed, NOT RUN].**
+**When the limits refuse, by simulation (computed, not run).**
 `ml/l7_admissibility`, limit_req at 30 r/s with a burst of 100, 10 seeds of the 270-s run: CGNAT-24 is refused mean 62
 and at most 207 of about 3,190 requests in the attack window and none in the level window, 120-240 s; CGNAT-12 none in
 either (at most 69 in the baseline). The refusals follow the pools' cold first views, whose arrivals end at 60 s. So in

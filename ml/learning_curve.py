@@ -755,7 +755,7 @@ def summary_md(res):
             lines.append(f"| {m} | {f} | {e[0]} | [{e[1]}, {e[2]}] | {n} |")
     if res.get("age_only_ip_ua"):
         a = res["age_only_ip_ua"]
-        lines += ["", (f"label: **{res.get('label') or 'none'}**; the (IP, UA)-key age-only baseline (D-040): validation "
+        lines += ["", (f"label: **{res.get('label') or 'none'}**; the (IP, UA)-key age-only baseline registered on 2026-10-31: validation "
                        f"AUC {a['val_auc']} ({a['reading']}), evaluation recall at its point {a['eval_recall']}")]
     lines += ["", f"score wall {res['score_wall_s']} s"]
     return "\n".join(lines) + "\n"

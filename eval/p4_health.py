@@ -132,7 +132,7 @@ def main(argv=None):
     ap.add_argument("--calibration", required=True, help="the record the health phase ran under")
     ap.add_argument("--out", required=True)
     ap.add_argument("--health-decision", action="append", default=[], metavar="DIR=ACTION:TEXT",
-                    help="D-058: fire the rule at a stopped step, or take it as no reading (repeat); TEXT names the dated decision")
+                    help="fire the rule at a stopped step, or take it as no reading (repeat); TEXT names the dated decision")
     args = ap.parse_args(argv)
     decisions = {}
     try:

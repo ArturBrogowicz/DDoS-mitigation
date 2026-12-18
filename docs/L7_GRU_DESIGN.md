@@ -1,5 +1,7 @@
 # Design & implementation plan: moving the GRU to Nginx request logs (L7)
 
+*Naming: the names P1-P6 in this document are the phases of the L7 track of 2026-10 and are unrelated to the registered programmes P1-P4 of the thesis.*
+
 **Latest (2026-10-20).** The track closed on 2026-10-16 with the pre-registered verdict *no
 advantage* at P5c.4; P6 (promotion) is not proposed. An independent review on 2026-10-19
 re-ran every published analysis, verdict report and model of this track and reproduced them
@@ -668,7 +670,7 @@ trainer (reader): `manifest.json` (format, seed, duration, IP→label map, attac
 provenance) + `access.log`. `validate_manifest()` rejects malformed manifests; labels come
 from the plan, never a model.
 
-**`ml/capture_l7.py`** — the orchestrator. Reuses the suite's topology primitives
+**`ml/capture_l7.py`** — the capture driver. Reuses the suite's topology primitives
 (bridge, server ns, per-client ns, netem), starts the app + capture nginx (no daemon),
 runs the seeded plan (benign for the whole capture, each attacker in its window), and
 writes the dataset with provenance (git commit, seeds, input SHA-256s, the calibration
@@ -1196,8 +1198,8 @@ exactly). The remaining six are kinds the P4 model never trained on (R16).
 
 Relax the specific thresholds that collide with realistic benign, to the measured benign
 worst-case (P5c.1) plus a margin. **Candidate** profile (exact values frozen in the P5c.2
-commit after P5c.1 measures the real peaks; the L4 flood/SYN engines are left untouched — we
-relax only the L7 / connection thresholds that false-ban benign):
+commit after P5c.1 measures the real peaks; the L4 flood/SYN engines are left untouched; only
+the L7 / connection thresholds that false-ban benign are relaxed):
 
 | Threshold | Now | Candidate relaxed | Benign driver | Security cost |
 |---|---|---|---|---|
@@ -1328,7 +1330,7 @@ the working protocol.
 | **P5** ✓ | Online evaluation in **shadow** (`ml/eval_l7.py`, §7.1): runs A–D, candidate vs with-size, benign soak, `XDP_GRU=0`, H1b threshold sweep | `results/2026-10-16_l7-p5-eval/` | **Done 2026-10-16. Verdict: marginal value NOT shown** — GRU 3/3 fast sub-threshold at 0 benign FP, but a static 10 rps limit matches it; P6 not proposed |
 | **P5b** | Benign-overlap re-test (§7.2, pre-registered): rate-overlapping benign kinds + hard negatives, benign admissibility gate (closes R10), baselines B0–B4; re-capture → retrain → shadow eval | §7.2 | **Approved 2026-10-16** (held-out `api_bulk`, 5 seeds, FP ≤ 5 %). **P5b.0 built** (§7.2.2): gate rejects both NAT kinds (SlowConn) and the 60-asset page (rate rule) under the *default* thresholds → **superseded by P5c**, which relaxes them |
 | **P5c** | Re-calibrated overlap (§7.3, pre-registered): realistic high-rate benign as the benchmark; **relax** the deterministic thresholds to tolerate it; re-capture + retrain + evaluate; show whether the GRU catches fast sub-threshold abuse the relaxed threshold misses | §7.3 | **Approved 2026-10-16.** **P5c.1 done** (default heuristics banned a 60-asset page load and both CGNAT gateways; R17 found) → P5c.2 re-calibrate → P5c.3 capture+retrain → P5c.4 eval. GRU scope limited to the fast niche; slow families an open gap (R1) |
-| **P6** | `ml/promote_l7.py`: install a vetted model (+ optionally make the relaxed profile the default) | promoted model | **Explicit approval;** only if P5c shows value at acceptable FP |
+| **P6** | `ml/promote_l7.py` (planned; not part of this repository): install a vetted model (+ optionally make the relaxed profile the default) | promoted model | **Explicit approval;** only if P5c shows value at acceptable FP |
 
 Verification threads through every phase: shadow mode (P1–P2) means the L7 engine can be
 observed on real/replayed traffic *before* it is ever allowed to ban, which directly

@@ -223,7 +223,7 @@ class ProtectedCampaignTest(CampaignCase):
                 self.run_campaign(out="old", blocks=1, modes=modes)
             text = str(ctx.exception)
             self.assertIn("records no pin plan", text)
-            self.assertIn("before 2026-10-31 (D-032), server 0-1, daemon 2, legit 6, attack 3-5,7", text)
+            self.assertIn("before 2026-10-31, server 0-1, daemon 2, legit 6, attack 3-5,7", text)
             self.assertIn("would run with " + GC.pins_text(X.pins_for(GC.kinds_of(self.options(modes=modes)))), text)
         self.assertEqual(sorted(os.listdir(os.path.join(self.tmp.name, "old"))), listed)
         with open(path, encoding="utf-8") as fh:
@@ -938,11 +938,11 @@ class CalibrationTest(CampaignCase):
         xdp, limits, plain = self.options(modes=("xdp",)), self.options(modes=("limits", "xdp")), self.options()
         for opts in (xdp, limits):
             self.assertIsNone(GC.level_problem(hg4, cal, opts))
-            self.assertIn("with protected arms (HG4) cheap_static_flood runs at 2 x its frozen knee of 4, so 8 (D-071)",
+            self.assertIn("with protected arms (HG4) cheap_static_flood runs at 2 x its frozen knee of 4, so 8",
                           GC.level_problem(hg3, cal, opts))
         for level in (1, 4, 6, 16):
             self.assertIsNotNone(GC.level_problem(dataclasses.replace(hg4, intensity={**hg4.intensity, "level": level}), cal, xdp), level)
-        self.assertIn("with protected arms (--modes) this family runs at 2 x the knee (D-071)", GC.level_problem(hg4, cal, plain))
+        self.assertIn("with protected arms (--modes) this family runs at 2 x the knee", GC.level_problem(hg4, cal, plain))
         self.assertIsNone(GC.level_problem(hg3, cal, plain), "HG3 at the knee")
         self.assertIsNone(GC.level_problem(self.scenario_at("knee"), cal, xdp), "search with protected arms at its knee")
         self.assertIn("runs at its frozen knee, 2", GC.level_problem(self.scenario_at(8), cal, xdp))
@@ -950,7 +950,7 @@ class CalibrationTest(CampaignCase):
         with self.assertRaisesRegex(GC.CampaignError, "runs at 2 x its frozen knee of 4, so 8"):
             self.run_campaign(scn=hg3, cal=cal, modes=("xdp",))
         self.assertFalse(os.path.exists(self.path()), "refused before anything is made")
-        self.assertIn("level rule   with protected arms (HG4) cheap_static_flood runs at 2 x the frozen knee (D-071)",
+        self.assertIn("level rule   with protected arms (HG4) cheap_static_flood runs at 2 x the frozen knee",
                       GC.describe(hg4, cal, SPEC_SHA, xdp))
 
     def test_hg4s_cheap_spec_is_refused_without_arms_and_names_the_spec_to_use(self):
@@ -959,7 +959,7 @@ class CalibrationTest(CampaignCase):
         cal["knees"] = {"cheap_static_flood": 4.0}      # the shipped HG4 spec is at level 8, twice this knee (K8)
         path = os.path.join(REPO, "bench", "scenarios", "cheap_static_flood_hg4.json")
         hg4 = SC.load(path)
-        said = ("cheap_static_flood_hg4 is HG4's spec and runs only with protected arms (--modes; D-071, D-077); without them use "
+        said = ("cheap_static_flood_hg4 is HG4's spec and runs only with protected arms (--modes); without them use "
                 "cheap_static_flood, and cheap_static_flood with --confirm-2x-knee for HG3's further confirmation at 2 x the knee")
         for opts in (self.options(), self.options(confirm_2x_knee=True)):
             self.assertEqual(GC.spec_problem(hg4, opts), said)
@@ -998,7 +998,7 @@ class CalibrationTest(CampaignCase):
         old = C.load(os.path.join(REPO, "bench", "calibration", "ddos-mitigation-2026-11-04.json"))
         self.assertIn("attack level 8.0", GC.describe(SC.load(hg4_path), new, "0" * 64, xdp))
         self.assertIn("WARNING: `run` refuses this: cheap_static_flood_hg4 is at level 8; with protected arms (HG4) cheap_static_flood "
-                      "runs at 2 x its frozen knee of 2, so 4 (D-071).", GC.describe(SC.load(hg4_path), old, "0" * 64, xdp))
+                      "runs at 2 x its frozen knee of 2, so 4.", GC.describe(SC.load(hg4_path), old, "0" * 64, xdp))
 
     def test_a_dry_run_on_a_placeholder_may_take_any_level_and_gets_no_verdict(self):
         cal = CF.placeholder_with_knees()

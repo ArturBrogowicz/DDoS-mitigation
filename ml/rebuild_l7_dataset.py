@@ -2,7 +2,7 @@
 """Rebuild a P3 dataset version from its manifests (docs/P3_DATASET_DESIGN.md §4.6). Offline, read only on the
 store; it writes only into --out.
 
-    ./venv/bin/python ml/rebuild_l7_dataset.py /home/artur/datasets/l7/2026-11-v1 --out <dir>
+    ./venv/bin/python ml/rebuild_l7_dataset.py <store>/2026-11-v1 --out <dir>
 
 1. verifies the version's SHA256SUMS and every manifest (schema 2, its own manifest_sha256, its files' sizes and
    hashes) and stops on the first kind of mismatch, before anything is derived;

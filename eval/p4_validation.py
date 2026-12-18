@@ -69,7 +69,7 @@ def load_run(manifest_path):
     if not isinstance(roles, dict) or not all(isinstance(r, str) and r for r in roles.values()):
         raise ValueError(f"{manifest_path}: roles must map each address to a non-empty string")
     if m.get("daemon") != VALIDATION_DAEMON:
-        raise ValueError(f"{manifest_path}: a validation run runs the daemon as {VALIDATION_DAEMON} (D-035), "
+        raise ValueError(f"{manifest_path}: a validation run runs the daemon as {VALIDATION_DAEMON}, "
                          f"the manifest says {m.get('daemon')!r}")
     where = os.path.dirname(os.path.abspath(manifest_path))
     try:
@@ -96,7 +96,7 @@ def families_of(root, rows):
         except (OSError, ValueError, KeyError):
             continue
     if len(seen) > 1:
-        raise ValueError(f"the validation's blocks run the families {sorted(list(x) for x in seen)}: one setting (D-069)")
+        raise ValueError(f"the validation's blocks run the families {sorted(list(x) for x in seen)}: one setting")
     return seen.pop() if seen else p4_outcome.FAMILIES
 
 
@@ -187,11 +187,11 @@ def score_run(polls, roles, grid=slow_pc.GRID, ttl_s=slow_pc.BAN_TTL_S):
     for p in polls:
         t, items = p["t"], [tuple(i) for i in p.get("l7", ())]
         if p.get("enforce"):
-            raise ValueError(f"the rule enforced at t={t}: a validation run records it in shadow (D-035)")
+            raise ValueError(f"the rule enforced at t={t}: a validation run records it in shadow")
         foreign = sorted(ip for ip in p.get("banned", ()) if roles.get(ip) != ATTACK)
         if foreign:
             raise ValueError(f"the daemon had banned addresses that are not attackers' at t={t}: {foreign[:5]} "
-                             "(D-035: such a record is refused, its benign sockets would go unjudged)")
+                             "(such a record is refused, its benign sockets would go unjudged)")
         if p.get("ss") is None:
             for d in dets.values():
                 d.skip(t, items)

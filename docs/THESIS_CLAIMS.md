@@ -73,7 +73,7 @@ evidence points the other way. M3's advantage of the daemon holds against both a
 
 **Tags.** A statement without a tag is recomputed from files in this repository (paths given). **(inference)**
 reasoned from code or design, not measured. **(claimed)** stated in an earlier document with no
-data in `results/`. **[NOT RUN]** needs a VM workload and explicit approval.
+data in `results/`. **not run** needs a VM workload and explicit approval.
 
 **Verdicts.** *Supported*: holds as worded. *Supported with scope*: holds only in the stated
 setting. *Partly supported*: one half holds. *Inconclusive*: the data cannot decide.
@@ -362,7 +362,7 @@ IP fragmentation 2.6, UDP 2.4). The slow scenarios differ by at most 1.3 (R.U.D.
 The 3.82 s of the SYN rule is one bot of the multi-vector scenario in one tolerant run (the other
 four bots of that run: 0.13-0.41 s) (inference: it competes with a 0.85 M pps flood for the server's CPUs; not examined).
 
-**Would settle a single number.** A distribution over at least 10 default-profile runs [NOT RUN];
+**Would settle a single number.** A distribution over at least 10 default-profile runs (not run);
 seven complete runs bound it.
 
 ### M7. Slow attacks are mitigated
@@ -822,7 +822,7 @@ effects of a suite run"), one after another, from the audit worktree at commit 6
 | EXP-B, tolerant profile | `sudo env HEURISTIC_PROFILE=tolerant python3 eval/run_campaign.py --modes xdp --runs 3 --seed-base 200 --out /var/tmp/ddos_campaigns/20261020_tolerant-suite` | 33 min | `2026-10-20_expb-tolerant-profile-suite`: prediction held (M7, L4) |
 | EXP-A, knee with 10 paired blocks | `sudo python3 eval/run_campaign.py --operating-point knee --scenarios 4 --runs 10 --attack-duration 30 --seed-base 100` | 62 min | `2026-10-20_expa-knee-10-blocks`: three contrasts supported (M2, M3, M4) |
 
-Still open [NOT RUN], each needing a VM workload and the user's approval, or offline work:
+Still open (not run), each needing a VM workload and the user's approval, or offline work:
 * A distribution of the time to mitigate over at least 10 default-profile runs (M6).
 * Slow attacks around and below the SlowConn threshold (M7).
 * A live `hping3 --rand-source` flood with the daemon polling, and the remaining G-17 checks

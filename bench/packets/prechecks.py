@@ -103,7 +103,7 @@ def check_frozen(at_commit, here, record=None):
 def check_host(facts, first):
     """The kernel release, MemTotal and the PC (CPU model, VirtualBox host version) are the session's (or, before its first step, the
     programme's): calibration.host_problems."""
-    return C.host_problems(first, facts, "the session" if "first_step" in first else "the programme's host (D2, D-096)")
+    return C.host_problems(first, facts, "the session" if "first_step" in first else "the programme's host")
 
 
 def describe_host(facts):
@@ -347,9 +347,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--packet", required=True, choices=PACKETS)
     ap.add_argument("--session", required=True)
-    ap.add_argument("--minutes", type=float, default=180.0, help="how late the packet can end: packet.sh's PACKET_MIN (T-117 N-2)")
+    ap.add_argument("--minutes", type=float, default=180.0, help="how late the packet can end: packet.sh's PACKET_MIN")
     ap.add_argument("--record", default=None, help="the frozen record a packet after the freeze uses")
-    ap.add_argument("--commit", required=True, help="the pinned commit (a packet runs at one: T-105 F5)")
+    ap.add_argument("--commit", required=True, help="the pinned commit (a packet runs at one)")
     args = ap.parse_args(argv)
     bad = 0
     for name, reasons in run_all(args.packet, args.session, args.minutes, args.record, args.commit):
