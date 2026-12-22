@@ -416,7 +416,7 @@ class RootTest(unittest.TestCase):
         R.run_block(F.FakeHost(), plan("smoke", 9101, self.root, arms=["C"], label="a"))
         with self.assertRaisesRegex(R.PlanError, "holds blocks of the study p4b"):
             R.run_block(F.FakeHost(), R.plan_block("smoke", 9101, self.root, arms=["C"], label="b"))
-        R.run_block(F.FakeHost(), plan("smoke", 9101, self.root, arms=["C"], label="c"))
+        R.run_block(F.FakeHost(), plan("smoke", 9101, self.root, arms=["C_M"], label="c", thresholds=SMOKE_POINT))
         other = os.path.join(self.root, "p4")
         R.run_block(F.FakeHost(), R.plan_block("smoke", 9101, other, arms=["C"], label="b"))
         with self.assertRaisesRegex(R.PlanError, "holds blocks of the study p4,"):
@@ -503,7 +503,7 @@ class AttemptTest(unittest.TestCase):
             R.check_attempt(block)
 
     def test_the_trial_has_one_repeat_of_a_run(self):
-        rows = [self.row("C", a, True, "smoke", 9101, "s1") for a in (1, 2)]
+        rows = [self.row("C", a, False, "smoke", 9101, "s1") for a in (1, 2)]
         self.check(rows[:1], plan("smoke", 9101, arms=["C"], label="s1", attempt=2))
         with self.assertRaisesRegex(R.PlanError, "whatever the label"):
             self.check(rows, plan("smoke", 9101, arms=["C"], label="s1", attempt=3))
@@ -514,10 +514,33 @@ class AttemptTest(unittest.TestCase):
                 self.row("U_loris", 1, True, "smoke", 9101, "a")]
         with self.assertRaisesRegex(R.PlanError, "C_M has run 2 times"):
             self.check(rows, plan("smoke", 9101, arms=["C_M"], label="c", thresholds=SMOKE_POINT))
-        self.check(rows, plan("smoke", 9101, arms=["U_loris"], sources={"loris": 500}, label="c"))       # its first repeat
+        self.check(rows, plan("smoke", 9101, arms=["U_loris"], sources={"loris": 500}, label="c"))       # its first repeat, C_M being invalid
         with self.assertRaisesRegex(R.PlanError, "C_M has run 2 times"):                                # a block holding it among others
             self.check(rows, plan("smoke", 9101, arms=["C", "C_M"], label="d", thresholds=SMOKE_POINT))
         self.check(rows, R.plan_block("smoke", 9101, "/r", arms=["C_M"], label="c", thresholds=SMOKE_POINT))
+
+    def test_nothing_is_repeated_while_the_trial_has_no_defect(self):
+        def smoke(arm, valid=True, reasons=(), attempt=1):
+            return {**self.row(arm, attempt, valid, "smoke", 9101, "a"), "reasons": list(reasons)}
+        def again(arm):
+            loris = PB.SMOKE_SOURCES[arm]
+            return plan("smoke", 9101, arms=[arm], sources={"loris": loris}, label="b", **({"thresholds": SMOKE_POINT} if arm in ("C_M", "M_pc_loris") else {}))
+        whole = [smoke(a) for a in PB.SMOKE_SOURCES]
+        def signs(ok):
+            return mock.patch("p4_smoke.enforcement", return_value={"both_signs": ok})
+        for arm in PB.SMOKE_SOURCES:
+            with self.subTest(arm=arm), signs(True), self.assertRaisesRegex(R.PlanError, "no defect to correct"):
+                self.check(whole, again(arm))
+            with self.subTest(arm=arm), signs(False):               # a sign is missing: the corrected trial may be repeated, every run of it
+                self.check(whole, again(arm))
+        with self.assertRaisesRegex(R.PlanError, "no defect to correct"):        # M_pc_loris has not run yet
+            self.check(whole[:3], again("U_loris"))
+        self.check(whole[:2], again("U_loris"))                                 # a first run is no repeat
+        late = smoke("U_loris", False, ["x was launched 11.0 s late (more than 10 s)"])
+        with self.assertRaisesRegex(R.PlanError, "no defect to correct"):        # not reachable is a reading, not a defect
+            self.check([smoke("C"), late], again("C"))
+        with mock.patch("p4_smoke.enforcement", side_effect=OSError("gone")):   # an unreadable record is a missing sign
+            self.check(whole, again("M_pc_loris"))
 
     def test_a_block_with_an_invalid_run_is_repeated_at_most_twice(self):
         for phase, seed, kw in (("validation", 4001, {"sources": KNEE}),

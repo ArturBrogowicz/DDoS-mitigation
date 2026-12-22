@@ -1426,6 +1426,8 @@ def check_attempt(block):
             if ran > PB.SMOKE_REPEATS:
                 raise PlanError(f"smoke: {arm} has run {ran} times in {block['root']}, whatever the label: the trial has one repeat of a run "
                                 f"({PB.NOT_COMPLETED_ENFORCEMENT})")
+            if ran and trial_defect(block["root"]) is None:
+                raise PlanError(f"smoke: {arm} has run in {block['root']} and the trial has no defect to correct: its runs are not repeated")
     if next_attempt == 1 or phase in ("smoke", "health"):          # a health step's re-runs are the rule's (eval/p4_health.py)
         return
     if p4b and phase in ("ladder", "validation"):                   # P4b: a block with an invalid run is repeated at most twice
@@ -1528,6 +1530,27 @@ def trial_not_reachable(root):
     """Whether the root's newest trial run of U_loris found 500 sources not reachable."""
     runs = [x for x in read_index(root) if x["phase"] == "smoke" and x["arm"] == "U_loris"]
     return bool(runs) and not_reachable(runs[-1])
+
+
+def trial_defect(root):
+    """What the trial's one correction may answer (docs/P4B_DESIGN.md section 6): the newest run of an arm is invalid, for more than 500 sources
+    not being reachable, or the newest valid M_pc_loris lacks a sign of enforcement. None: the trial has no defect, and none of its runs is
+    repeated, so that a valid run is never made again to read otherwise."""
+    import p4_smoke
+    rows = [x for x in read_index(root) if x["phase"] == "smoke"]
+    for arm in PB.SMOKE_SOURCES:
+        runs = [x for x in rows if x["arm"] == arm]
+        if not runs:
+            continue
+        if not (u_loris_500_counts(runs[-1]) if arm == "U_loris" else runs[-1]["valid"]):
+            return f"the newest run of {arm} is invalid"
+        if arm == "M_pc_loris":
+            try:
+                if not p4_smoke.enforcement(os.path.join(root, runs[-1]["dir"]))["both_signs"]:
+                    return "M_pc_loris lacks a sign of enforcement"
+            except (OSError, ValueError, KeyError) as exc:
+                return f"the record of M_pc_loris cannot be read: {exc}"
+    return None
 
 
 def check_trial(block, host):

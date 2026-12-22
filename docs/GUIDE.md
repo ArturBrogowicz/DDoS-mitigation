@@ -740,8 +740,8 @@ All of this is off by default and none of it is part of a current claim of benef
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
 * **P4b** ([`P4B_DESIGN.md`](P4B_DESIGN.md), registered on 2026-12-22): a separate study of the same rule after P4 was closed. It uses P4's tools with
-  `--study p4b`, a root of its own (`--root`), `--keep-awake` and `--timer-limit-ms 100`; the runner refuses a step that section 6 of the design does not
-  allow. Phases: `--phase smoke --seed 9101 --arms C,C_M` (then `--arms U_loris --loris 500`, then `--arms M_pc_loris --loris 250`), `health` on the seeds 9101-9106,
+  `--study p4b`, a root of its own (`--root`), `--keep-awake` and `--timer-limit-ms 100`; the runner enforces the order and the limits of section 6 of the
+  design that a program can check; the kernel log, the dated correction and the dates of phases 3 and 4 are the operator's. Phases: `--phase smoke --seed 9101 --arms C,C_M` (then `--arms U_loris --loris 500`, then `--arms M_pc_loris --loris 250`), `health` on the seeds 9101-9106,
   `ladder`, `validation`, `campaign`. Readers: `eval/p4_smoke.py enforcement` and `reachable`, `eval/p4_health.py`, `eval/p4_ladder.py`,
   `eval/p4_validation.py`, `eval/p4_outcome.py`, and `eval/p4b_report.py` for the figures that are reported and not judged. `eval/p4b_basis.py all` recomputes the
   figures of the registration.
