@@ -13,7 +13,13 @@ server-side Q of at least 99 % stops the rule for a dated decision (--health-dec
 The file is bound to the calibration record by its sha256. Exit 0 when a factor is frozen or the next step is named, 1 when the rule refuses
 or stops, 2 when the steps cannot be read.
 
-    ./venv/bin/python eval/p4_health.py ROOT --calibration REC --out health.json [--health-decision DIR=fire:TEXT]
+P4b (docs/P4B_DESIGN.md section 6, phase 2; `--study p4b`, or a root whose blocks are P4b's) has no halving. Its health phase is C and C' on each
+of the six pilot seeds in ascending order (ml/p4b_traffic.health_rule): the file, format "p4b-health/1", says "run" (and the next seed), "passed"
+(the ladder, the validation and the campaign need it, and run at 0 halvings), or "ended" with the registered name, "not completed: control
+health" at the first unhealthy control, "not completed: invalid runs" when a block is still invalid after its two repeats; "refused" for a
+step the order does not allow. The server-side guard does not apply. Exit 0 for "run" and "passed", 1 otherwise, 2 when the steps cannot be read.
+
+    ./venv/bin/python eval/p4_health.py ROOT --calibration REC --out health.json [--health-decision DIR=fire:TEXT] [--study p4b]
 """
 import argparse
 import json
@@ -29,8 +35,10 @@ for _p in (HERE, REPO, os.path.join(REPO, "ml"), os.path.join(REPO, "bench")):
 import p4_outcome as OUT
 import p4_runner as R
 import p4_traffic as PT
+import p4b_traffic as PB
 
 FORMAT = "p4-health/1"
+FORMAT_P4B = "p4b-health/1"
 
 
 def control_reading(run_dir, cal):
@@ -56,8 +64,9 @@ def control_reading(run_dir, cal):
     return {"sound": True, "Q": m["Q"], "reasons": reasons, "small_classes": small, "server_q": (server or {}).get("Q")}
 
 
-def health_step(root, block_dir, rows, cal):
-    """One step of the rule (an attempt of a health block): its two controls' readings, whether both gave one, their reasons and server Q."""
+def health_step(root, block_dir, rows, cal, study="p4"):
+    """One step of the rule (an attempt of a health block): its two controls' readings, whether both gave one, their reasons and server Q.
+    A step of P4b also names its seed and whether a valid control was read unhealthy (even when the other control was not valid)."""
     with open(os.path.join(root, block_dir, "block.json"), encoding="utf-8") as fh:
         meta = json.load(fh)
     step = {"dir": block_dir, "halvings": meta["halvings"], "sound": True, "controls": {}, "reasons": [], "server_q": []}
@@ -75,6 +84,9 @@ def health_step(root, block_dir, rows, cal):
             continue
         step["reasons"].append(reading["reasons"])
         step["server_q"].append(reading["server_q"])
+    if study == PB.STUDY:
+        step["seed"] = meta["seed"]
+        step["unhealthy"] = any(c.get("sound") and c["reasons"] for c in step["controls"].values())
     return step
 
 
@@ -107,9 +119,23 @@ def health_index_digest(root):
     return hashlib.sha256("".join(lines).encode()).hexdigest()
 
 
-def health_result(root, calibration, decisions=None):
+def root_study(root, study=None):
+    """The study of a root: its blocks' (a root holds one), or `study` when named, which must be theirs; P4 for a root with no block."""
+    found = R.root_studies(root)
+    if len(found) > 1:
+        raise ValueError(f"{root} holds blocks of the studies {sorted(found)}: a root holds one study")
+    if study is not None and found and found != {study}:
+        raise ValueError(f"{root} holds blocks of the study {found.pop()}, not of {study}")
+    return study or (found.pop() if found else "p4")
+
+
+def health_result(root, calibration, decisions=None, study=None):
     """The rule over its steps in the order they ran (ROOT/index.jsonl): the health file, bound to the calibration record and to the root and
-    health index it read."""
+    health index it read. `study`: "p4b" for P4b's rule (ml/p4b_traffic.health_rule), which has no decisions to take; by default that of the
+    root's blocks."""
+    study = root_study(root, study)
+    if study == PB.STUDY and decisions:
+        raise ValueError("P4b's health phase has no dated decision: its first unhealthy control ends the study")
     cal, status = R.read_record(calibration)
     rows = [x for x in R.read_index(root) if x["phase"] == "health"]
     dirs = []
@@ -120,6 +146,11 @@ def health_result(root, calibration, decisions=None):
         with open(os.path.join(root, block_dir, "block.json"), encoding="utf-8") as fh:
             if json.load(fh)["calibration_sha256"] != R.sha256_file(calibration):
                 raise ValueError(f"{block_dir} ran under another calibration record than {calibration}")
+    if study == PB.STUDY:
+        steps = [health_step(root, d, rows, cal, study) for d in dirs]
+        return {"format": FORMAT_P4B, **R.study_keys(study), "calibration_sha256": R.sha256_file(calibration), "calibration_status": status,
+                "root": os.path.abspath(root), "index_digest": health_index_digest(root), "rule": "docs/P4B_DESIGN.md section 6, phase 2",
+                **PB.health_rule(steps), "steps": steps}
     steps = [health_step(root, d, rows, cal) for d in dirs]
     return {"format": FORMAT, "calibration_sha256": R.sha256_file(calibration), "calibration_status": status,
             "root": os.path.abspath(root), "index_digest": health_index_digest(root),
@@ -131,6 +162,7 @@ def main(argv=None):
     ap.add_argument("root", help="the runner's root: index.jsonl and the health phase's runs")
     ap.add_argument("--calibration", required=True, help="the record the health phase ran under")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--study", choices=R.STUDIES, help="the study of the root (default: that of its blocks; p4b needs it on a root with no block)")
     ap.add_argument("--health-decision", action="append", default=[], metavar="DIR=ACTION:TEXT",
                     help="fire the rule at a stopped step, or take it as no reading (repeat); TEXT names the dated decision")
     args = ap.parse_args(argv)
@@ -138,7 +170,7 @@ def main(argv=None):
     try:
         for text in args.health_decision:
             decisions.update(parse_health_decision(text))
-        res = health_result(args.root, args.calibration, decisions)
+        res = health_result(args.root, args.calibration, decisions, args.study)
     except (ValueError, OSError, KeyError) as exc:
         print(f"[-] {exc}", file=sys.stderr)
         return 2
@@ -146,7 +178,7 @@ def main(argv=None):
         json.dump(res, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print(f"{res['decision']}: {res['why']}")
-    return 0 if res["decision"] in ("frozen", "run") else 1
+    return 0 if res["decision"] in ("frozen", "run", "passed") else 1
 
 
 if __name__ == "__main__":

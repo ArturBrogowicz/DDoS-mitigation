@@ -106,6 +106,12 @@ judges: no knee at the extended top is a reported result, rule A. When eval/p4_l
 thresholds did not harm profile R up to N sources" with each level's figures, and M7 "not applicable: no harmful attack"; no validation and
 no campaign run. A level not reachable is named as such and never reads as no harm. An incomplete ladder gives no reading.
 
+P4b (docs/P4B_DESIGN.md, sections 5 to 7): its records name the study and the cap in their settings (eval/p4_runner.py block_settings), and
+are judged by the criteria above, unchanged. Every verdict printed or written for them names P4b, profile R with buffered uploads and the cap
+(`scope`; `verdict` of each family; the M7 line), so that a figure never reads as P4's or as profile R's with streamed uploads; the records of both
+studies together, or of a study with another cap, are refused. `no_knee_verdict` reads a ladder of P4b the same way, "did not harm profile R with
+buffered uploads up to N sources".
+
 A run of C states its health in its record: "control_reasons" is control_health's list, empty when it is healthy. A
 record of C without it is refused, and C's "valid" stays what the run's own checks said, the outcome adding the health.
 
@@ -131,10 +137,12 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 sys.path.insert(0, os.path.join(REPO, "eval"))
+sys.path.insert(0, os.path.join(REPO, "ml"))
 import harm_gate as HG
 import run_level_stats as RLS
 
 import l7_backend
+import p4b_traffic as PB
 import slow_pc
 
 # ── pinned against docs/P4_SLOW_DESIGN.md §10 (tests/test_p4_outcome.py) ──
@@ -164,6 +172,34 @@ C_M_COLLATERAL_ROLES = ("cgnat", "tpcw_browsing", "search_user")
 SCOPE = "profile R, {families} at this scale, this testbed"
 FAMILY_NAMES = {"loris": "Slowloris", "post": "slow POST"}
 CUT_FAMILIES = ("loris",)        # the families P4 runs; FAMILIES stays the design's, whose code stays tested
+P4B_SCOPE = "P4b: profile R with buffered uploads, at most {cap} address bans in any 60 s"
+
+
+def study_of(settings):
+    """The study a record's settings name; P4's carry none."""
+    return (settings or {}).get("study", "p4")
+
+
+def check_study(settings_list):
+    """The study and cap of the records' settings: one study, and for P4b the study's own cap. Returns (study, cap or None)."""
+    studies = {(study_of(s), (s or {}).get("max_bans_per_min")) for s in settings_list}
+    if len({st for st, _cap in studies}) > 1:
+        raise ValueError(f"the records are of both studies, {sorted(st for st, _cap in studies)}: one study at a time")
+    (study, cap), *rest = sorted(studies, key=str) or [("p4", None)]
+    if rest:
+        raise ValueError(f"the records of {study} name different caps: {sorted(str(c) for _s, c in studies)}")
+    if study == "p4" and cap is not None:
+        raise ValueError(f"records of P4 name a cap, {cap}")
+    if study == PB.STUDY and cap != PB.MAX_BANS_PER_MIN:
+        raise ValueError(f"records of {PB.STUDY} name the cap {cap!r}, not {PB.MAX_BANS_PER_MIN}")
+    if study not in ("p4", PB.STUDY):
+        raise ValueError(f"unknown study {study!r}")
+    return study, cap
+
+
+def scope_of(settings):
+    """What every verdict of P4b names (P4B_SCOPE); None for P4."""
+    return P4B_SCOPE.format(cap=PB.MAX_BANS_PER_MIN) if study_of(settings) == PB.STUDY else None
 
 
 def check_families(families):
@@ -293,6 +329,8 @@ def enough(count, n):
 
 def _blocks(runs):
     by = {}
+    if runs:
+        check_study([r.get("settings") for r in runs])
     kinds = {json.dumps(r.get("settings"), sort_keys=True) for r in runs}
     if "null" in kinds:
         raise ValueError("a record names its block's settings (scale, halvings, T, F, K, calibration, code)")
@@ -536,7 +574,12 @@ def outcome(runs, dry_run=False):
         m7 = invalid(min(fam[f]["valid_blocks_if_invalid"] for f in lacking))
     else:
         m7 = "not supported"
-    return {"M7": m7, "families_run": list(families), "dry_run": settings.get("calibration_status") != "frozen",
+    scope = scope_of(settings)
+    if scope:                                       # P4b: no verdict without its study, its server and its cap
+        m7 = f"{m7} ({scope})" if not qualified else m7.replace("profile R,", f"{scope},", 1)
+        for f in families:
+            fam[f]["verdict"] = f"{fam[f]['status']} ({scope})"
+    return {**({"study": PB.STUDY, "max_bans_per_min": PB.MAX_BANS_PER_MIN, "scope": scope} if scope else {}), "M7": m7, "families_run": list(families), "dry_run": settings.get("calibration_status") != "frozen",
             "calibration": {k: settings.get(f"calibration_{k}") for k in ("status", "sha256")}, "families": fam, "bans_by_arm": bans_by_arm(runs), "t_mit_s": T_MIT_S,
             "limits_cost": limits_cost(blocks), "unhealthy_controls": unhealthy_controls(every),
             "small_control_classes": small_control_classes(every),
@@ -545,6 +588,7 @@ def outcome(runs, dry_run=False):
 
 
 NO_HARM = "{name} below the default rules' thresholds did not harm profile R up to {top} sources"
+NO_HARM_P4B = "{name} below the default rules' thresholds did not harm profile R with buffered uploads up to {top} sources"
 
 
 def no_knee_verdict(knees):
@@ -553,6 +597,8 @@ def no_knee_verdict(knees):
     results = knees.get("results")
     if not results:
         raise ValueError("not a record of eval/p4_ladder.py with its statuses")
+    check_study([knees])
+    scope = scope_of(knees)
     fam = {}
     for f, r in results.items():
         if r["status"] == "incomplete":
@@ -562,6 +608,8 @@ def no_knee_verdict(knees):
             reading = NO_HARM.format(name=FAMILY_NAMES[f], top=r["top"]) + " (D-074, rule A): no validation and no campaign"
         else:
             reading = f"a knee at {r['level']} sources: the campaign judges it"
+        if scope and r["status"] == "no knee":
+            reading = NO_HARM_P4B.format(name=FAMILY_NAMES[f], top=r["top"]) + ": no validation and no campaign"
         fam[f] = {"status": r["status"], "reading": reading, "top": r.get("top"), "knee": r.get("level"), "not_reachable": gone,
                   "levels": (knees.get("families") or {}).get(f, {}).get("rows")}
     if all(x["status"] == "no knee" for x in fam.values()):
@@ -572,7 +620,12 @@ def no_knee_verdict(knees):
         m7 = f"no campaign: {noknee} has no knee, which eval/p4_runner.py refuses (check_knees, D-074); a family with a knee is not run on its own"
     else:
         m7 = "the campaign's: every family has a knee"
-    return {"M7": m7, "families": fam, "halvings": knees.get("halvings"), "calibration_sha256": knees.get("calibration_sha256")}
+    if scope:
+        if all(x["status"] == "no knee" for x in fam.values()):
+            m7 = "not applicable: no harmful attack"
+        m7 = f"{m7} ({scope})"
+    return {**({"study": PB.STUDY, "max_bans_per_min": PB.MAX_BANS_PER_MIN, "scope": scope} if scope else {}), "M7": m7, "families": fam,
+            "halvings": knees.get("halvings"), "calibration_sha256": knees.get("calibration_sha256")}
 
 
 def main(argv=None):
@@ -593,7 +646,7 @@ def main(argv=None):
             return 2
         print(f"M7: {res['M7']}")
         for f, r in res["families"].items():
-            print(f"  {FAMILY_NAMES[f]}: {r['reading']}")
+            print(f"  {FAMILY_NAMES[f]}: {r['reading']}" + (f" ({res['scope']})" if res.get("scope") else ""))
             for g in r["not_reachable"]:
                 print(f"    {g['level']} sources: not reachable ({g['why']}), which is not no harm")
             for level, harms in r["levels"] or ():
@@ -613,7 +666,7 @@ def main(argv=None):
         print(f"DRY RUN: the calibration record is {res['calibration']['status']}: figures, not a result")
     print(f"M7: {res['M7']}" + (" (dry run)" if res["dry_run"] else ""))
     for f, r in res["families"].items():
-        print(f"  {FAMILY_NAMES[f]}: {r['status']}")
+        print(f"  {FAMILY_NAMES[f]}: {r.get('verdict', r['status'])}")
     for f, r in res["families"].items():
         for block, attempt, arm, why in r["mitigation"]["ban_records_unreadable"]:
             print(f"  {FAMILY_NAMES[f]}: (c) cannot be met: the ban record of {arm}, block {block} attempt {attempt}: {why}")

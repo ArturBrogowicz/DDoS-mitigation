@@ -135,12 +135,16 @@ for _p in (REPO, os.path.join(REPO, "ml"), HERE, os.path.join(REPO, "bench")):
 import keepawake as KA
 import p4_outcome as OUT
 import p4_traffic as PT
+import p4b_traffic as PB
 
 import slow_pc
 
 FORMAT = "p4-run/1"
 PHASES = ("smoke", "health", "ladder", "validation", "campaign")
 HEALTH_FORMAT = "p4-health/1"     # eval/p4_health.py --out
+STUDIES = ("p4", PB.STUDY)         # --study: P4 (docs/P4_SLOW_DESIGN.md) or P4b (docs/P4B_DESIGN.md)
+HEALTH_FORMATS = {"p4": HEALTH_FORMAT, PB.STUDY: "p4b-health/1"}
+DEFAULT_ROOT = "/var/tmp/p4_runs"
 SERVER_NS, SERVER_IP, BRIDGE, SERVER_VETH_HOST_END = "server_ns", "10.0.0.1", "ddos_br0", "veth_srv_br"
 NS_PREFIX, MAX_ALIASES, SUBNET_MASK = "p4n", 80, "/16"
 # The runner too: its popen, curl and reads, and the ip and curl processes it starts, keep off the CPUs of the
@@ -153,9 +157,14 @@ CONF_R = "nginx_profile_r.conf"
 CONF_LIMITS = "nginx_profile_r_limits.conf"
 GUNICORN_CONF = "gunicorn_profile_r.py"
 PROFILE_FILES = (CONF_R, CONF_LIMITS, GUNICORN_CONF)
+# P4b: profile R with buffered uploads (docs/P4B_DESIGN.md section 3), and its own traffic among the code whose hash is recorded
+CONF_RB = "nginx_profile_rb.conf"
+CONF_RB_LIMITS = "nginx_profile_rb_limits.conf"
+CONFS = {"p4": (CONF_R, CONF_LIMITS), PB.STUDY: (CONF_RB, CONF_RB_LIMITS)}
 # What a verdict's runs depend on, hashed in every run's provenance: the daemon under test included.
 CODE_FILES = ("control_plane.py", "slow_pc.py", "ban_events.py", "xdp_ddos_filter.c", "l7_backend.py", "l7_webapp.py",
               "bench/origin.py", "ml/l7_benign.py", "ml/l7_gen.py", "ml/p4_traffic.py")
+CODE_FILES_P4B = CODE_FILES + ("ml/p4b_traffic.py",)
 GEN = os.path.join(REPO, "ml", "l7_gen.py")
 DAEMON = os.path.join(REPO, "control_plane.py")
 PYTHON = os.path.join(REPO, "venv", "bin", "python")
@@ -183,6 +192,7 @@ STALL_BOUND_S = 10.0               # never_sent_after_s (ml/l7v2_prereg.json), p
 # DAEMON_ENV); MITIGATION_BACKEND is XDP in every P4 arm
 DAEMON_BASE_ENV = {"XDP_GRU": "0", "GRU_ONLY": "0", "L7_SHADOW": "0", "L7_MODEL": "", "L7_RECORD": "",
                    "MITIGATION_BACKEND": "xdp", "SLOW_PC_KILL_FILE": KILL_FILE}
+CAP_ENV = "SLOW_PC_MAX_BANS_PER_MIN"       # P4b: the cap on address bans in any 60 s, set for every daemon the study starts
 DAEMON_MODE_KEYS = ("HEURISTIC_PROFILE", "SLOW_PC", "SLOW_PC_ENFORCE")   # recorded in slow_pc_manifest.json
 DAEMON_MODES = {
     "default": {"HEURISTIC_PROFILE": "default", "SLOW_PC": "0"},
@@ -201,34 +211,54 @@ class PlanError(ValueError):
     """The run or block cannot be planned as asked."""
 
 
+def study_of(x):
+    """The study a block, a run's plan, a manifest or a block's settings belong to: P4's records carry no key."""
+    return (x or {}).get("study", "p4")
+
+
+def study_keys(study):
+    """What a P4b block, run plan, manifest and block.json add (the study and its cap); P4's carry no such keys, so that its
+    records and settings compare as they always did (as keep_awake's)."""
+    return {"study": study, "max_bans_per_min": PB.MAX_BANS_PER_MIN} if study == PB.STUDY else {}
+
+
+def traffic(study):
+    """The module whose plan a study runs: ml/p4_traffic.py, or P4b's (ml/p4b_traffic.py)."""
+    return PB if study == PB.STUDY else PT
+
+
 # --- arms ----------------------------------------------------------------------------------------
 
-def arm_spec(arm, phase, families=OUT.FAMILIES):
-    """(nginx configuration, daemon mode or None, family or None) of an arm in a phase, of a block that runs `families`."""
+def arm_spec(arm, phase, families=OUT.FAMILIES, study="p4"):
+    """(nginx configuration, daemon mode or None, family or None) of an arm in a phase, of a block that runs `families`. The
+    trial of P4b also enforces against an attack: its M_pc_loris is the only M_pc run a smoke may name."""
+    conf_r, conf_limits = CONFS[study]
     family = OUT.arm_family(arm)
     if family is not None and family not in families:
         raise PlanError(f"{arm} attacks with {family}, and this block runs the families {list(families)} (--families)")
     if arm == OUT.PROTECTED and phase in ("campaign", "smoke"):
-        return CONF_LIMITS, "pc", None                # R + the deployed limits + M_pc's daemon, no attack
+        return conf_limits, "pc", None                # R + the deployed limits + M_pc's daemon, no attack
+    if study == PB.STUDY and phase == "smoke" and arm == "M_pc_loris":
+        return conf_limits, "pc", family
     if phase == "health":
         if arm not in PT.prereg()["halving"]["controls"]:
             raise PlanError(f"a health step runs the halving rule's two controls {PT.prereg()['halving']['controls']}, not {arm!r}")
-        return CONF_R, None, None
+        return conf_r, None, None
     if phase in ("validation", "smoke"):
         if arm not in slow_pc.VALIDATION_RUNS:
             raise PlanError(f"{phase} runs are {slow_pc.VALIDATION_RUNS}, not {arm!r}")
-        return CONF_R, "shadow", family
+        return conf_r, "shadow", family
     if phase == "ladder":
         if arm not in ("C", "U_loris", "U_post"):
             raise PlanError(f"a ladder runs C and U_<family>, not {arm!r}")
-        return CONF_R, None, family
+        return conf_r, None, family
     if arm not in OUT.ARMS:
         raise PlanError(f"unknown arm {arm!r} (have {OUT.ARMS})")
     if arm.startswith("M_def_"):
-        return CONF_LIMITS, "default", family
+        return conf_limits, "default", family
     if arm.startswith("M_pc_"):
-        return CONF_LIMITS, "pc", family
-    return CONF_R, None, family
+        return conf_limits, "pc", family
+    return conf_r, None, family
 
 
 LADDER_REPEATS = 2           # §5: "the lowest level that harms in 2 of 2 repeats"
@@ -259,13 +289,16 @@ def phase_arms(phase, family=None, families=OUT.FAMILIES):
     return ("C", f"U_{family}")
 
 
-def check_phase(phase, seed, sources, thresholds, family=None, families=OUT.FAMILIES):
+def check_phase(phase, seed, sources, thresholds, family=None, families=OUT.FAMILIES, study="p4"):
     """What each phase needs, so that no run judges data on a setting that was not frozen."""
     role = {"smoke": "pilot", "health": "pilot", "ladder": "pilot", "validation": "val", "campaign": "eval"}[phase]
-    PT.check_seed(seed, role)
+    traffic(study).check_seed(seed, role)
+    if phase == "health" and study == PB.STUDY:
+        if seed not in PB.HEALTH_SEEDS:
+            raise PlanError(f"a health step of P4b runs on one of the pilot seeds {PB.HEALTH_SEEDS}, not on {seed}")
     if phase == "health":
         rule = PT.prereg()["halving"]
-        if seed != rule["seed"]:
+        if study == "p4" and seed != rule["seed"]:
             raise PlanError(f"a health step runs on the halving rule's pilot seed {rule['seed']}, not on {seed} (ml/p4_prereg.json)")
         if any(sources.values()) or family is not None:
             raise PlanError("a health step runs the rule's two controls, without attack")
@@ -383,8 +416,10 @@ def launches_of(ents, out, python):
     return out_
 
 
-def daemon_env(mode, out, thresholds):
+def daemon_env(mode, out, thresholds, study="p4"):
     env = {**DAEMON_BASE_ENV, **DAEMON_MODES[mode], "BAN_EVENTS": os.path.join(out, "ban_events.jsonl")}
+    if study == PB.STUDY:
+        env[CAP_ENV] = str(PB.MAX_BANS_PER_MIN)          # every daemon of the study, whatever its mode
     if mode in ("pc", "shadow"):
         env["SLOW_PC_RECORD"] = os.path.join(out, "slow_pc.jsonl.gz")
     if mode == "pc":
@@ -392,21 +427,23 @@ def daemon_env(mode, out, thresholds):
     return env
 
 
-def plan_run(pop, phase, arm, out, *, thresholds=None, calibration=PLACEHOLDER, python=PYTHON, families=OUT.FAMILIES):
+def plan_run(pop, phase, arm, out, *, thresholds=None, calibration=PLACEHOLDER, python=PYTHON, families=OUT.FAMILIES, study="p4"):
     """One run as data: everything execute_run() does, and nothing it does not."""
-    conf, mode, family = arm_spec(arm, phase, families)
+    conf, mode, family = arm_spec(arm, phase, families, study)
     if mode == "pc" and thresholds is None:
         raise PlanError(f"{arm} runs M_pc's daemon: it needs --thresholds T,F,K")
     ents = [dict(e) for e in pop["entities"]
             if e["role"] == "benign" or (family is not None and e["schedule"]["phase"] == family)]
     nss = namespaces(ents)
-    files = {name: sha256_file(os.path.join(REPO, name)) for name in PROFILE_FILES}
+    profile_files = PROFILE_FILES if study == "p4" else (*CONFS[study], GUNICORN_CONF)
+    files = {name: sha256_file(os.path.join(REPO, name)) for name in profile_files}
+    code_files = CODE_FILES_P4B if study == PB.STUDY else CODE_FILES
     launches = launches_of(ents, out, python)
     conf_path = os.path.join(REPO, conf)
     daemon = None
     if mode is not None:
         daemon = {"mode": mode, "argv": ["taskset", "-c", PINS["daemon"], python, "-u", DAEMON],
-                  "env": daemon_env(mode, out, thresholds), "cwd": REPO, "log": os.path.join(out, "daemon.log")}
+                  "env": daemon_env(mode, out, thresholds, study), "cwd": REPO, "log": os.path.join(out, "daemon.log")}
     return {
         "format": FORMAT, "phase": phase, "seed": pop["seed"], "seed_role": pop["seed_role"], "arm": arm,
         "family": family, "out": out, "timeline": dict(PT.TIMELINE), "sources": dict(pop["sources"]),
@@ -424,7 +461,8 @@ def plan_run(pop, phase, arm, out, *, thresholds=None, calibration=PLACEHOLDER, 
                        "slow_pc_sha256": sha256_file(os.path.join(REPO, "slow_pc.py")),
                        "p4_traffic_sha256": sha256_file(os.path.join(REPO, "ml", "p4_traffic.py")),
                        "l7_gen_sha256": sha256_file(GEN), "pins": dict(PINS), "population": pop["version"],
-                       "code_sha256": {name: sha256_file(os.path.join(REPO, name)) for name in CODE_FILES}},
+                       "code_sha256": {name: sha256_file(os.path.join(REPO, name)) for name in code_files}},
+        **study_keys(study),
     }
 
 
@@ -438,17 +476,18 @@ def read_record(path):
     return rec, status
 
 
-def load_factor(health, calibration, root):
+def load_factor(health, calibration, root, study="p4"):
     """The frozen factor of the halving rule from the health file (eval/p4_health.py --out), bound to the calibration record in use and to
-    the root and health index it read; a file without a factor, or of another root, is refused, and the refusal says why."""
+    the root and health index it read; a file without a factor, or of another root, is refused, and the refusal says why. P4b has no
+    factor: its file says "passed", and the study runs at 0 halvings."""
     import p4_health
     try:
         with open(health, encoding="utf-8") as fh:
             rec = json.load(fh)
     except (OSError, ValueError) as exc:
         raise PlanError(f"the health file {health}: {exc}") from None
-    if rec.get("format") != HEALTH_FORMAT:
-        raise PlanError(f"{health} is not a {HEALTH_FORMAT} file (eval/p4_health.py --out)")
+    if rec.get("format") != HEALTH_FORMATS[study]:
+        raise PlanError(f"{health} is not a {HEALTH_FORMATS[study]} file (eval/p4_health.py --out)")
     if rec.get("calibration_sha256") != sha256_file(calibration):
         raise PlanError(f"{health} was read on another calibration record than {calibration}")
     if rec.get("root") != os.path.abspath(root):
@@ -456,28 +495,66 @@ def load_factor(health, calibration, root):
                         "runs at its own root's factor")
     if rec.get("index_digest") != p4_health.health_index_digest(root):
         raise PlanError(f"{health}'s health index digest does not match {root}'s: the health phase changed since it was frozen")
+    if study == PB.STUDY:
+        if rec.get("decision") != "passed":
+            raise PlanError(f"{health}: the health phase of P4b has not passed ({rec.get('decision')}): {rec.get('why')}")
+        return 0
     if rec.get("decision") != "frozen":
         raise PlanError(f"the benign mix has no frozen factor in {health} ({rec.get('decision')}): {rec.get('why')}")
     return rec["benign_halvings"]
 
 
+def check_p4b(phase, seed, sources, halvings, thresholds, arms, families):
+    """What P4b fixes before a block is planned (docs/P4B_DESIGN.md section 6): Slowloris only, no halving, and a trial of the four
+    runs on seed 9101 at 20, 16, 6 with the attack's own level (U_loris 500 sources, M_pc_loris 250)."""
+    if tuple(families) != OUT.CUT_FAMILIES:
+        raise PlanError(f"P4b runs Slowloris only (--families {','.join(OUT.CUT_FAMILIES)}), not {list(families)}")
+    if halvings not in (None, 0):
+        raise PlanError(f"--halvings {halvings}: P4b has no halving of the benign mix")
+    if phase != "smoke":
+        return
+    if seed != PB.SMOKE_SEED:
+        raise PlanError(f"the trial of P4b runs on seed {PB.SMOKE_SEED}, not on {seed}")
+    if not arms or set(arms) - set(PB.SMOKE_SOURCES):
+        raise PlanError(f"the trial of P4b runs {list(PB.SMOKE_SOURCES)} (--arms), not {arms}")
+    wanted = {PB.SMOKE_SOURCES[a] for a in arms}
+    if wanted != {sources["loris"]}:
+        raise PlanError(f"the trial's {', '.join(arms)} run at {sorted(wanted)} Slowloris sources, not {sources['loris']}: one block "
+                        "holds the runs of one level")
+    if thresholds is not None and tuple(thresholds) != PB.SMOKE_POINT:
+        raise PlanError(f"the trial of P4b runs at T, F, K = {PB.SMOKE_POINT}, not {tuple(thresholds)}")
+
+
+def check_seed_map(seed, level, label):
+    """P4b's ladder runs a level's repeat on the registered seed (ml/p4b_traffic.ladder_seed); `label` is one of ladder_labels(level)."""
+    index, repeat = PB.FAMILIES["loris"]["levels"].index(level), int(label.rsplit("r", 1)[1])
+    want = PB.ladder_seed(index, repeat)
+    if seed != want:
+        raise PlanError(f"ladder: {label} runs on pilot seed {want} (9101 + ((2i + r - 1) mod 6), i the level's index, r the repeat), not on {seed}")
+
+
 def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thresholds=None, family=None,
                arms=None, label="", calibration=PLACEHOLDER, python=PYTHON, selection=None, knees=None, families=OUT.FAMILIES,
-               health=None, timer_limit_ms=None, keep_awake=False):
+               health=None, timer_limit_ms=None, keep_awake=False, study="p4"):
     """One block's runs, in their seeded order, as data. `selection`: the campaign's record of the validation, which run_block
     checks (check_selection); `knees`: the validation's and the campaign's record of the ladder (check_knees); a plan can be printed
     without them. `families`: what the block runs; a fenced family's sources must be 0. `health`: the halving rule's frozen
     factor (eval/p4_health.py --out), whose factor a ladder, a validation and a campaign run at; a typed `halvings` must be
     it, and a host that measures refuses them without it (check_health). `timer_limit_ms`: the timer gate's limit, the record's
     validity.timer_p99_ms unless it is given (docs/TIMER_GATE_DEPARTURE_2026-12.md). `keep_awake`: every run of the block runs
-    under the keep-awake loops of bench/keepawake.py, which a root holds for all its blocks of one kind (run_block)."""
+    under the keep-awake loops of bench/keepawake.py, which a root holds for all its blocks of one kind (run_block). `study`: "p4"
+    or "p4b" (docs/P4B_DESIGN.md): P4b's files, plan, cap and checks; a P4 block carries none of its keys."""
     sources = {"loris": 0, "post": 0, **(sources or {})}
+    if study not in STUDIES:
+        raise PlanError(f"unknown study {study!r} (have {STUDIES})")
     if phase not in PHASES:
         raise PlanError(f"unknown phase {phase!r}")
     try:
         families = OUT.check_families(families)
     except ValueError as exc:
         raise PlanError(str(exc)) from None
+    if study == PB.STUDY:
+        check_p4b(phase, seed, sources, halvings, thresholds, arms, families)
     fenced = sorted(f for f in OUT.FAMILIES if f not in families and sources.get(f))
     if fenced:
         raise PlanError(f"--{fenced[0]} {sources[fenced[0]]}: this block runs the families {list(families)} (--families)")
@@ -488,7 +565,7 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     if health and phase not in ("ladder", "validation", "campaign"):
         raise PlanError(f"{phase}: --health is the ladder's, the validation's and the campaign's: the halving rule's frozen factor")
     if health:
-        factor = load_factor(health, calibration, root)
+        factor = load_factor(health, calibration, root, study)
         if halvings is not None and halvings != factor:
             raise PlanError(f"{phase}: --halvings {halvings}, and the halving rule's factor is {factor} ({health})")
         halvings = factor
@@ -503,9 +580,9 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     limit = timer_limit(record, timer_limit_ms)
     if label and phase in ("campaign", "validation"):
         raise PlanError(f"{phase}: no --label: it would give another arm order in another directory")
-    role = check_phase(phase, seed, sources, thresholds, family, families) if phase != "smoke" else "pilot"
+    role = check_phase(phase, seed, sources, thresholds, family, families, study) if phase != "smoke" else "pilot"
     if phase == "smoke":
-        PT.check_seed(seed, "pilot")
+        traffic(study).check_seed(seed, "pilot")
         if thresholds is not None and tuple(thresholds) not in slow_pc.GRID:
             raise PlanError("smoke: --thresholds T,F,K must be a point of slow_pc.GRID")
     if phase == "ladder":                        # the ladder's runs carry only the family under test
@@ -513,13 +590,15 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
         if label not in ladder_labels(sources[family]):
             raise PlanError(f"ladder: the label {label!r} is not one of {ladder_labels(sources[family])}: eval/p4_ladder.py reads the repeat "
                             f"from it, and §5's ladder has {LADDER_REPEATS} repeats a level")
-    pop = PT.build_plan(seed, role, halvings=halvings, loris=sources["loris"], post=sources["post"])
+        if study == PB.STUDY:
+            check_seed_map(seed, sources[family], label)
+    pop = traffic(study).build_plan(seed, role, halvings=halvings, loris=sources["loris"], post=sources["post"])
     wanted = tuple(arms) if arms else phase_arms(phase, family, families)
     order = block_order(phase, seed, wanted, label)
     name = f"b{seed}_a{attempt}" + (f"_{label}" if label else "")
     bdir = os.path.join(root, phase, name)
     runs = [plan_run(pop, phase, arm, os.path.join(bdir, arm), thresholds=thresholds, calibration=calibration,
-                     python=python, families=families) for arm in order]
+                     python=python, families=families, study=study) for arm in order]
     for run in runs:
         run["timer_limit_ms"] = limit
         run["timer_limit_is_override"] = limit != record["validity"]["timer_p99_ms"]
@@ -528,19 +607,22 @@ def plan_block(phase, seed, root, *, attempt=1, sources=None, halvings=None, thr
     return {"phase": phase, "seed": seed, "attempt": attempt, "label": label, "dir": bdir, "root": root,
             "order": order, "sources": sources, "halvings": halvings, "thresholds": thresholds, "families": families, "health": health,
             "calibration": calibration, "calibration_status": status, "timer_limit_ms": limit,
-            "timer_limit_record_ms": record["validity"]["timer_p99_ms"], "keep_awake": bool(keep_awake), "selection": selection, "knees": knees, "runs": runs}
+            "timer_limit_record_ms": record["validity"]["timer_p99_ms"], "keep_awake": bool(keep_awake), "selection": selection, "knees": knees, "runs": runs,
+            **study_keys(study)}
 
 
 def describe(block):
     """The text of --plan."""
-    lines = [f"P4 {block['phase']} block {block['seed']} attempt {block['attempt']}: {block['dir']}",
+    p4b = study_of(block) == PB.STUDY
+    lines = [f"{'P4b' if p4b else 'P4'} {block['phase']} block {block['seed']} attempt {block['attempt']}: {block['dir']}",
              (f"families {list(block['families'])}; order {block['order']}; sources {block['sources']}; halvings {block['halvings']}; "
               f"thresholds {block['thresholds']}; calibration {block['calibration']} ({block['calibration_status']})"
               + (f"; timer limit {block['timer_limit_ms']:g} ms" if block["timer_limit_ms"] == block["timer_limit_record_ms"] else
                  f"; timer limit {block['timer_limit_ms']:g} ms (set by --timer-limit-ms; the record's is {block['timer_limit_record_ms']:g} ms)")
               + ("; keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)" if block["keep_awake"] else "")
               + (f"; selection {block['selection']}" if block["phase"] == "campaign" else "")
-              + (f"; knees {block['knees']}" if block["phase"] in ("validation", "campaign") else ""))]
+              + (f"; knees {block['knees']}" if block["phase"] in ("validation", "campaign") else "")
+              + (f"; profile R with buffered uploads, at most {PB.MAX_BANS_PER_MIN} address bans in any 60 s" if p4b else ""))]
     if block["calibration_status"] != "frozen" and block["phase"] in ("validation", "campaign"):
         lines.append(f"  NOT FROZEN: {'a real host refuses this campaign' if block['phase'] == 'campaign' else 'no campaign can follow this validation'}"
                      " (the campaign must name the validation's record, and a frozen one)")
@@ -936,7 +1018,7 @@ def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), tim
     if plan["daemon"] and plan["daemon"]["mode"] in ("pc", "shadow"):
         write_json(os.path.join(out, "slow_pc_manifest.json"),
                    {"seed": plan["seed"], "arm": plan["arm"], "record": "slow_pc.jsonl.gz", "roles": plan["roles"],
-                    "daemon": {k: plan["daemon"]["env"][k] for k in DAEMON_MODE_KEYS}})
+                    "daemon": {k: plan["daemon"]["env"][k] for k in DAEMON_MODE_KEYS}, **study_keys(study_of(plan))})
     return {"ok": ok, "reasons": reasons, "started": started, "ended": ended}
 
 
@@ -1063,6 +1145,12 @@ def checks(host, plan, t0, launched):
             reasons.append("the daemon's ban events are gone: no ban can be excluded")
         elif garbled:
             reasons.append(f"{garbled} lines of the ban events cannot be read: each could be a ban")
+        if study_of(plan) == PB.STUDY and events is not None:
+            caps = [e["thresholds"].get("slow_pc_max_bans_per_min") if isinstance(e.get("thresholds"), dict) else None
+                    for e in events if e.get("kind") == "start"]
+            if not caps or any(c != plan["max_bans_per_min"] for c in caps):
+                reasons.append(f"the daemon's start event does not carry thresholds.slow_pc_max_bans_per_min = {plan['max_bans_per_min']} "
+                               f"(it says {caps or 'no start event'}): the rule ran under another cap")
         if d["mode"] in ("pc", "shadow"):
             rec = d["env"]["SLOW_PC_RECORD"]
             if not os.path.isfile(rec) or os.path.getsize(rec) == 0:
@@ -1092,7 +1180,7 @@ def manifest(plan, t0):
             "timeline": {**plan["timeline"], "t0_wall": t0}, "entities": plan["entities"],
             "ip_map": l7_dataset.ip_map_from_entities(plan["entities"]), "roles": plan["roles"],
             "namespaces": plan["namespaces"], "sources": plan["sources"], "halvings": plan["halvings"],
-            "provenance": plan["provenance"]}
+            "provenance": plan["provenance"], **study_keys(study_of(plan))}
 
 
 def index_line(block, run, event, **fields):
@@ -1142,7 +1230,7 @@ def block_settings(block):
             "thresholds": list(block["thresholds"]) if block["thresholds"] else None,
             "calibration_sha256": sha256_file(block["calibration"]), "calibration_status": block["calibration_status"],
             "timer_limit_ms": block["timer_limit_ms"], "code_sha256": code,
-            **({"keep_awake": True} if block["keep_awake"] else {}),
+            **({"keep_awake": True} if block["keep_awake"] else {}), **study_keys(study_of(block)),
             "selection_sha256": sha256_file(block["selection"]) if block.get("selection") else None,
             "health_sha256": sha256_file(block["health"]) if block.get("health") else None,
             "knees_sha256": sha256_file(block["knees"]) if block.get("knees") else None}
@@ -1178,6 +1266,8 @@ def check_knees(block, host):
         levels, halvings, record = rec["levels"], rec["halvings"], rec["calibration_sha256"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise PlanError(f"{path} is not a record of eval/p4_ladder.py: {exc!r}") from None
+    if study_of(rec) != study_of(block):
+        raise PlanError(f"{block['phase']}: {path} is a ladder of the study {study_of(rec)}, and this block is of {study_of(block)}")
     families = block["families"]
     read = OUT.check_families(rec.get("family_set") or OUT.FAMILIES)
     if read != tuple(families):
@@ -1219,9 +1309,15 @@ def check_health_order(block):
         return
     import p4_health
     try:
-        res = p4_health.health_result(block["root"], block["calibration"])
+        res = p4_health.health_result(block["root"], block["calibration"], **({"study": PB.STUDY} if study_of(block) == PB.STUDY else {}))
     except (ValueError, OSError, KeyError) as exc:
         raise PlanError(f"health: {exc}") from None
+    if study_of(block) == PB.STUDY:                       # P4b's rule (ml/p4b_traffic.health_rule): the next seed, or the end
+        if res["decision"] != "run":
+            raise PlanError(f"health: P4b's health phase is {res['decision']} ({res.get('ended') or res.get('why')}), and no further step runs")
+        if res["next_seed"] != block["seed"]:
+            raise PlanError(f"health: the next step runs on seed {res['next_seed']}, not on {block['seed']} ({res.get('why')})")
+        return
     if res["decision"] == "stopped":
         return
     if res["decision"] != "run":
@@ -1259,6 +1355,9 @@ def check_selection(block):
         point, detector, theirs = sel["selection"]["point"], sel["slow_pc_sha256"], sel["settings"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise PlanError(f"{path} is not a record of eval/p4_validation.py --json: {exc!r}") from None
+    if study_of(sel) != study_of(block) or sel.get("max_bans_per_min") != study_keys(study_of(block)).get("max_bans_per_min"):
+        raise PlanError(f"campaign: {path} is a validation of the study {study_of(sel)} with the cap {sel.get('max_bans_per_min', 'of P4')}, "
+                        f"and this campaign is of {study_of(block)} (cap {block.get('max_bans_per_min', 'of P4')})")
     if point is None:
         raise PlanError(f"{path}: the validation chose no point: the rule fails its budget (§6.4), and no campaign follows")
     if tuple(point) != tuple(block["thresholds"]):
@@ -1266,7 +1365,8 @@ def check_selection(block):
     if detector != sha256_file(os.path.join(REPO, "slow_pc.py")):
         raise PlanError(f"{path}: the validation scored another slow_pc.py (§13 row 3)")
     mine = block_settings(block)
-    differ = sorted(k for k in ("sources", "halvings", "calibration_sha256", "knees_sha256") if mine[k] != theirs.get(k))
+    differ = sorted(k for k in ("sources", "halvings", "calibration_sha256", "knees_sha256", *study_keys(study_of(block)))
+                    if mine[k] != theirs.get(k))
     if differ:
         raise PlanError(f"campaign: {', '.join(differ)} differ from the validation's ({path})")
 
@@ -1314,8 +1414,21 @@ def check_attempt(block):
         if other:
             raise PlanError(f"ladder {block['label']} ran on seed {other[0]}: a repeat is re-run on its own seed, with a reason, not rolled "
                             f"again on {seed}")
+    p4b = study_of(block) == PB.STUDY
+    if p4b and phase == "smoke":                    # labels are free text: each arm's attempts are counted over the whole root
+        for arm in block["order"]:
+            ran = sum(1 for x in rows if x["phase"] == "smoke" and x["arm"] == arm)
+            if ran > PB.SMOKE_REPEATS:
+                raise PlanError(f"smoke: {arm} has run {ran} times in {block['root']}, whatever the label: the trial has one repeat of a run "
+                                f"({PB.NOT_COMPLETED_ENFORCEMENT})")
     if next_attempt == 1 or phase in ("smoke", "health"):          # a health step's re-runs are the rule's (eval/p4_health.py)
         return
+    if p4b and phase in ("ladder", "validation"):                   # P4b: a block with an invalid run is repeated at most twice
+        invalid = sum(1 for a in range(1, next_attempt)
+                      if any(not any(x["attempt"] == a and x["arm"] == arm and x["valid"] for x in mine) for arm in block["order"]))
+        if invalid > PB.MAX_REPEATS:
+            raise PlanError(f"{phase} block {seed}: {invalid} attempts had an invalid run, and a block is repeated at most {PB.MAX_REPEATS} "
+                            f"times ({PB.NOT_COMPLETED_INVALID})")
     last = {x["arm"]: x for x in mine if x["attempt"] == next_attempt - 1}
     needed = OUT.needed_arms(block["families"]) if phase == "campaign" else block["order"]
     why = [arm for arm in needed if arm not in last or not last[arm]["valid"]]
@@ -1338,16 +1451,99 @@ def check_attempt(block):
                 unhealthy += 1
         if unhealthy > cap:
             raise PlanError(f"ladder {block['label']} on seed {seed}: {unhealthy} attempts had an unhealthy C, at most {cap} re-runs for an "
-                            "unhealthy C; the repeat has no sound attempt")
+                            "unhealthy C; the repeat has no sound attempt" + (f" ({PB.NOT_COMPLETED_HEALTH})" if p4b else ""))
     if phase == "campaign":
         reruns = {(x["block"], x["attempt"]) for x in rows if x["phase"] == "campaign" and x["attempt"] > 1}
         if len(reruns) >= OUT.MAX_RERUNS:
             raise PlanError(f"the campaign already holds {len(reruns)} re-runs, at most {OUT.MAX_RERUNS}")
 
 
+def root_studies(root):
+    """The studies of the blocks ROOT holds (their block.json, in any phase, smoke included); P4's carry no study."""
+    found = set()
+    for phase in PHASES:
+        base = os.path.join(root, phase)
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else ():
+            path = os.path.join(base, name, "block.json")
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as fh:
+                    found.add(study_of(json.load(fh)))
+    return found
+
+
+def check_study(block):
+    """A root holds one study: a block of the other one is refused, whatever the phase."""
+    other = sorted(root_studies(block["root"]) - {study_of(block)})
+    if other:
+        raise PlanError(f"{block['phase']} block {block['seed']}: {block['root']} holds blocks of the study {other[0]}, and this block is "
+                        f"of {study_of(block)}: a root holds one study")
+
+
+def check_conditions(block, host):
+    """P4b on a host that measures runs under the keep-awake loops and the 100-ms timer gate (docs/KEEPAWAKE_DEPARTURE_2026-12.md,
+    docs/TIMER_GATE_DEPARTURE_2026-12.md), which are options; a simulated host is exempt, as with check_frozen."""
+    if study_of(block) != PB.STUDY or getattr(host, "simulated", False):
+        return
+    if not block["keep_awake"]:
+        raise PlanError("P4b: --keep-awake is required on a host that measures")
+    if block["timer_limit_ms"] != PB.TIMER_LIMIT_MS:
+        raise PlanError(f"P4b: --timer-limit-ms {PB.TIMER_LIMIT_MS:g} is required on a host that measures, not {block['timer_limit_ms']:g}")
+
+
+def check_deadline(block, host):
+    """P4b's last dates (section 6), read through the host's clock: no step of the health phase starts after LAST_HEALTH_START, and
+    the campaign's first block not after LAST_CAMPAIGN_START; a later block of the campaign is not held to it."""
+    if study_of(block) != PB.STUDY:
+        return
+    if block["phase"] == "health" and PB.late(PB.LAST_HEALTH_START, host.time()):
+        raise PlanError(f"health: no step starts after {PB.LAST_HEALTH_START} ({PB.NOT_COMPLETED_TIME})")
+    if block["phase"] == "campaign" and PB.late(PB.LAST_CAMPAIGN_START, host.time()) \
+            and not any(x["phase"] == "campaign" for x in read_index(block["root"])):
+        raise PlanError(f"campaign: the first block does not start after {PB.LAST_CAMPAIGN_START} ({PB.NOT_COMPLETED_TIME})")
+
+
+def u_loris_500_counts(row):
+    """Whether an index row of the trial's U_loris run at 500 sources counts for phase 2 to start: it is valid. Kept apart, because the rule for a
+    run that is invalid only because 500 sources were not reachable has yet to be decided."""
+    return bool(row["valid"])
+
+
+def check_trial(block, host):
+    """P4b's health phase starts on a host that measures only once its root holds a valid trial run of each of the four arms and the newest valid
+    M_pc_loris shows both signs of enforcement (eval/p4_smoke.py enforcement); the refusal names what is missing. Checked before the first health
+    step only; a simulated host is exempt, as with check_conditions."""
+    if study_of(block) != PB.STUDY or block["phase"] != "health" or getattr(host, "simulated", False):
+        return
+    rows = read_index(block["root"])
+    if any(x["phase"] == "health" for x in rows):
+        return
+    import p4_smoke
+    missing = []
+    for arm in PB.SMOKE_SOURCES:
+        ok = [x for x in rows if x["phase"] == "smoke" and x["arm"] == arm and (u_loris_500_counts(x) if arm == "U_loris" else x["valid"])]
+        if not ok:
+            missing.append(f"a valid trial run of {arm}")
+        elif arm == "M_pc_loris":
+            try:
+                signs = p4_smoke.enforcement(os.path.join(block["root"], ok[-1]["dir"]))
+            except (OSError, ValueError, KeyError) as exc:
+                missing.append(f"a readable record of the newest valid M_pc_loris run ({ok[-1]['dir']}): {exc}")
+            else:
+                if not signs["both_signs"]:
+                    missing.append(f"both signs of enforcement in the newest valid M_pc_loris run ({ok[-1]['dir']}): sign (i) "
+                                   f"{signs['sign_i_a_closed_attack_connection_is_gone']}, sign (ii) "
+                                   f"{signs['sign_ii_an_attack_address_banned_by_l4_slowconn_pc']}")
+    if missing:
+        raise PlanError(f"health: the trial is not complete in {block['root']}: missing {'; '.join(missing)}")
+
+
 def run_block(host, block):
     """Every run of a block in its order; each in ROOT/index.jsonl before it begins and when it ends, valid or not."""
     check_frozen(block, host)
+    check_study(block)
+    check_conditions(block, host)
+    check_deadline(block, host)
+    check_trial(block, host)
     check_keep_awake(block)
     check_attempt(block)
     check_knees(block, host)
@@ -1365,7 +1561,7 @@ def run_block(host, block):
                {"block": block["seed"], "attempt": block["attempt"], "seed": block["seed"], "phase": block["phase"],
                 "calibration_sha256": sha256_file(cal), "timeline": dict(PT.TIMELINE), "order": block["order"],
                 "sources": block["sources"], "halvings": block["halvings"], "thresholds": block["thresholds"],
-                "families": list(block["families"]), "settings": block_settings(block)})
+                "families": list(block["families"]), "settings": block_settings(block), **study_keys(study_of(block))})
     results = []
     with open(os.path.join(block["root"], "index.jsonl"), "a", encoding="utf-8") as idx:
         for run in block["runs"]:
@@ -1519,7 +1715,9 @@ def main(argv=None, host=None):
     ap.add_argument("--keep-awake", action="store_true", help="run one keep-awake loop on every CPU from before each run's timer gate to "
                     "after its last process (bench/keepawake.py); recorded in every run and in the block's settings, and one root holds "
                     "one setting for its health steps, ladder and campaign")
-    ap.add_argument("--root", default="/var/tmp/p4_runs")
+    ap.add_argument("--study", choices=STUDIES, default="p4", help="p4 (default), or p4b: the study of docs/P4B_DESIGN.md, which "
+                    "needs --root, and on a host that measures --keep-awake and --timer-limit-ms 100")
+    ap.add_argument("--root", help=f"the runner's root, one study each (default for p4: {DEFAULT_ROOT}; p4b has none)")
     ap.add_argument("--python", default=PYTHON)
     ap.add_argument("--plan", action="store_true", help="print the plan and exit (offline)")
     ap.add_argument("--summarize", nargs=2, metavar=("ROOT", "OUT_JSONL"))
@@ -1538,14 +1736,17 @@ def main(argv=None, host=None):
         ap.error("--phase and --seed are required")
     if args.arms and args.phase != "smoke":
         ap.error("--arms is for smoke runs only")
+    if args.root is None and args.study == PB.STUDY:
+        ap.error("--study p4b needs --root: its blocks must not meet P4's")
+    root = args.root or DEFAULT_ROOT
     try:
-        block = plan_block(args.phase, args.seed, args.root, attempt=args.attempt,
+        block = plan_block(args.phase, args.seed, root, attempt=args.attempt,
                            sources={"loris": args.loris, "post": args.post}, halvings=args.halvings,
                            thresholds=args.thresholds, family=args.family,
                            arms=args.arms.split(",") if args.arms else None, label=args.label,
                            calibration=args.calibration, python=args.python, selection=args.selection, knees=args.knees,
                            families=tuple(args.families.split(",")), health=args.health,
-                           timer_limit_ms=args.timer_limit_ms, keep_awake=args.keep_awake)
+                           timer_limit_ms=args.timer_limit_ms, keep_awake=args.keep_awake, study=args.study)
     except (PlanError, PT.PlanError) as exc:
         print(f"[-] {exc}", file=sys.stderr)
         return 2

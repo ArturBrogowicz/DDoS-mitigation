@@ -42,9 +42,15 @@ settings (eval/p4_outcome.validation_runs): (C, U_loris) under the cut to Slowlo
 The share of attacking addresses banned within SECONDARY_DEADLINE_S of their first connection, the T_mit
 of the design note before its re-registration, is reported next to each point; it is not used.
 
+P4b (docs/P4B_DESIGN.md section 4 and 6, phase 4): the replay of a P4b root applies that study's cap on address bans, 500 in any 60 s,
+where P4's is slow_pc.MAX_BANS_PER_MIN = 20. The module's value is set only for the duration of the scoring and restored after it, an error
+included (capped()); the manifests and the blocks' settings name the study and the cap, the record names them, and a validation of runs of
+both studies, or of another cap, is refused. The campaign refuses a record of another study or cap (eval/p4_runner.py check_selection).
+
     ./venv/bin/python eval/p4_validation.py ROOT [--json OUT]       # ROOT holds index.jsonl and the runs
 """
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -54,6 +60,7 @@ sys.path.insert(0, REPO)
 import ban_events
 import slow_pc
 
+sys.path.insert(0, os.path.join(REPO, "ml"))
 ATTACK, SLOW_UPLOADER = "attack", "slow_uploader"
 VALIDATION_DAEMON = {"HEURISTIC_PROFILE": "tolerant", "SLOW_PC": "1", "SLOW_PC_ENFORCE": "0"}
 SECONDARY_DEADLINE_S = 30.0
@@ -80,7 +87,7 @@ def load_run(manifest_path):
     if not checks.get("ok"):
         raise ValueError(f"{manifest_path}: an invalid run is not scored: {checks.get('reasons')}")
     record = os.path.join(where, m["record"])
-    return {"seed": m["seed"], "arm": m["arm"], "roles": dict(roles),
+    return {"seed": m["seed"], "arm": m["arm"], "roles": dict(roles), "study": m.get("study", "p4"), "max_bans_per_min": m.get("max_bans_per_min"),
             "polls": slow_pc.read_record(record), "manifest": manifest_path, "record": record}
 
 
@@ -158,6 +165,28 @@ def roles_without_a_socket(polls, roles):
     return sorted(wanted)
 
 
+def study_and_cap(settings):
+    """(study, cap) of the validation's settings: P4's carry neither (the cap is slow_pc.MAX_BANS_PER_MIN, as the rule was frozen), P4b's name
+    the study and its cap, which must be the study's own (ml/p4b_traffic.py)."""
+    study = settings.get("study", "p4")
+    if study == "p4":
+        if settings.get("max_bans_per_min") is not None:
+            raise ValueError(f"the settings of a P4 validation name a cap, {settings['max_bans_per_min']}")
+        return study, None
+    import p4b_traffic
+    if study != p4b_traffic.STUDY or settings.get("max_bans_per_min") != p4b_traffic.MAX_BANS_PER_MIN:
+        raise ValueError(f"the settings name the study {study!r} with the cap {settings.get('max_bans_per_min')!r}, not {p4b_traffic.STUDY!r} with "
+                         f"{p4b_traffic.MAX_BANS_PER_MIN}")
+    return study, p4b_traffic.MAX_BANS_PER_MIN
+
+
+def check_study(runs, study, cap):
+    """Every run of the validation was made by the study, under the cap, that its settings name."""
+    mixed = sorted({(r["study"], r["max_bans_per_min"]) for r in runs} - {(study, cap)}, key=str)
+    if mixed:
+        raise ValueError(f"the validation's blocks are of the study {study} (cap {cap}), and runs of {mixed} are among them: one study")
+
+
 def check_runs(runs, families=None):
     """The validation set must be exactly the frozen seeds x runs of its families (both when not given), no run missing and none
     extra, each with a socket of every benign role."""
@@ -230,12 +259,27 @@ def score_run(polls, roles, grid=slow_pc.GRID, ttl_s=slow_pc.BAN_TTL_S):
     return out
 
 
-def score(runs, grid=slow_pc.GRID):
+@contextlib.contextmanager
+def capped(cap):
+    """slow_pc.MAX_BANS_PER_MIN set to `cap` (None: left as it is) while the scoring runs, and put back after it, an error included: the
+    detector reads the module's value at every poll, and the tests pin it at import."""
+    was = slow_pc.MAX_BANS_PER_MIN
+    if cap is not None:
+        slow_pc.MAX_BANS_PER_MIN = cap
+    try:
+        yield
+    finally:
+        slow_pc.MAX_BANS_PER_MIN = was
+
+
+def score(runs, grid=slow_pc.GRID, cap=None):
     """Sum the runs' counts per point: ({point: slow_pc.Outcome}, {point: banned within
-    SECONDARY_DEADLINE_S})."""
+    SECONDARY_DEADLINE_S}), the detector under `cap` bans in any 60 s when given (see capped)."""
     totals = {pt: dict.fromkeys((*slow_pc.Outcome._fields, "secondary_banned"), 0) for pt in grid}
     for run in runs:
-        for pt, counts in score_run(run["polls"], run["roles"], grid).items():
+        with capped(cap):
+            counts_of = score_run(run["polls"], run["roles"], grid)
+        for pt, counts in counts_of.items():
             for k, v in counts.items():
                 totals[pt][k] += v
     outcomes = {pt: slow_pc.Outcome(*(c[k] for k in slow_pc.Outcome._fields)) for pt, c in totals.items()}
@@ -252,10 +296,12 @@ def main(argv=None):
         runs = [load_run(m) for m in manifests]
         check_runs(runs, validation_families(args.root))
         settings = settings_of(manifests)
+        study, cap = study_and_cap(settings)
+        check_study(runs, study, cap)
     except ValueError as exc:
         print(f"[-] {exc}", file=sys.stderr)
         return 2
-    outcomes, secondary = score(runs)
+    outcomes, secondary = score(runs, cap=cap)
     sel = slow_pc.select_thresholds(outcomes)
     if sel.point is None:
         print("no grid point meets the constraints: the rule fails its budget (§6.4)")
@@ -264,7 +310,8 @@ def main(argv=None):
         o = outcomes[sel.point]
         print(f"chosen T={t} s, F={f} B/s, K={k}: {o.attack_banned_in_time}/{o.attack_addresses} attacking "
               f"addresses banned within {slow_pc.DEADLINE_S:g} s ({secondary[sel.point]} within "
-              f"{SECONDARY_DEADLINE_S:g} s); {sel.feasible} of {len(slow_pc.GRID)} points meet the constraints")
+              f"{SECONDARY_DEADLINE_S:g} s); {sel.feasible} of {len(slow_pc.GRID)} points meet the constraints"
+              + (f" (P4b, at most {cap} address bans in any 60 s)" if cap else ""))
     if args.json:
         record = {
             "selection": {"point": sel.point, "share": None if sel.share is None else str(sel.share),
@@ -277,7 +324,8 @@ def main(argv=None):
             "runs": [{"seed": r["seed"], "arm": r["arm"], "polls": len(r["polls"]),
                       "manifest_sha256": ban_events.file_sha256(r["manifest"]),
                       "record_sha256": ban_events.file_sha256(r["record"])} for r in runs],
-            "slow_pc_sha256": ban_events.file_sha256(os.path.join(REPO, "slow_pc.py"))}
+            "slow_pc_sha256": ban_events.file_sha256(os.path.join(REPO, "slow_pc.py")),
+            **({"study": study, "max_bans_per_min": cap} if cap else {})}
         with open(args.json, "w", encoding="utf-8") as fh:
             json.dump(record, fh, indent=1)
     return 0 if sel.point is not None else 2
