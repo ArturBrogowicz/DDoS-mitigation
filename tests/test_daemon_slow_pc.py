@@ -55,6 +55,10 @@ def access(d, records, dt=0.01):
 
 
 class SlowPcCase(unittest.TestCase):
+    def setUp(self):
+        # SLOW_PC_MAX_BANS_PER_MIN sets slow_pc's module constant for the daemon's process: put it back
+        self.addCleanup(setattr, P, "MAX_BANS_PER_MIN", P.MAX_BANS_PER_MIN)
+
     def daemon(self, **env):
         d = H.Daemon(env)
         self.addCleanup(d.close)
@@ -448,6 +452,53 @@ class EnforceTest(SlowPcCase):
         self.assertEqual(len(d.events("slow_pc_close")), 540)
         self.assertEqual(len(d.events("slow_pc_capped")[1]["ips"]), 50)
 
+
+
+class BanCapVariableTest(SlowPcCase):
+    """SLOW_PC_MAX_BANS_PER_MIN (default 20, the cap slow_pc.py froze) is set for the daemon's process only when it is given."""
+
+    @staticmethod
+    def world(t):
+        return "".join(loris(f"10.2.0.{a + 1}", 53000 + i, t) for a in range(90) for i in range(6))
+
+    def test_the_default_is_the_frozen_cap(self):
+        d = self.daemon(**ENFORCE)
+        self.assertEqual(d.SLOW_PC_MAX_BANS_PER_MIN, 20)
+        self.assertEqual(P.MAX_BANS_PER_MIN, 20)
+        self.run_world(d, 10, self.world)
+        self.assertEqual(len(d.bans()), 20)
+
+    def test_500_bans_all_90_addresses_where_20_stops_at_20(self):
+        d = self.daemon(**ENFORCE, SLOW_PC_MAX_BANS_PER_MIN="500")
+        self.assertEqual((d.SLOW_PC_MAX_BANS_PER_MIN, P.MAX_BANS_PER_MIN), (500, 500))
+        self.run_world(d, 10, self.world)
+        self.assertEqual(len(d.bans()), 90)
+        self.assertEqual([c for c in d.events("slow_pc_capped") if c["what"] == "ban"], [])
+        self.assertEqual(len({b["ip"] for b in d.bans()}), 90)
+
+    def test_a_value_that_is_not_a_positive_integer_stops_the_daemon_at_start(self):
+        for value in ("0", "-5"):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                self.daemon(SLOW_PC="1", SLOW_PC_MAX_BANS_PER_MIN=value)
+        for value in ("many", "2.5", ""):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.daemon(SLOW_PC="1", SLOW_PC_MAX_BANS_PER_MIN=value)
+        self.assertEqual(P.MAX_BANS_PER_MIN, 20)
+
+    def test_the_start_event_holds_the_cap(self):
+        from test_daemon_robustness import MainRun
+        for env, cap in (({"SLOW_PC": "1"}, 20), ({"SLOW_PC": "1", "SLOW_PC_MAX_BANS_PER_MIN": "500"}, 500)):
+            with self.subTest(cap=cap):
+                d = self.daemon(**env)
+                main = MainRun(d)
+
+                def tailer(_path, d=d):
+                    d.stop_event.set()
+                    return
+                    yield                                       # a generator, like the real one
+                main.run(tailer)
+                [start] = d.events("start")
+                self.assertEqual(start["thresholds"]["slow_pc_max_bans_per_min"], cap)
 
 
 class DocumentationTest(unittest.TestCase):
