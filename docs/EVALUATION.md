@@ -316,6 +316,10 @@ held 94.0 % of the judged requests miss their SLO, 3,064 of 3,260, both days poo
 [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/),
 [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/).
 
+**Follow-up (2026-12-22): P4b.** A separate study of the same rule was registered in `docs/P4B_DESIGN.md` after P4 was closed, post hoc with
+respect to P4. It changes the control's traffic and server (buffered uploads, fixed links of the two CGNAT addresses) and the rule's cap on bans
+(500 in any 60 s). P4 stays closed as not completed, and its figures are not pooled with P4b's.
+
 **Profile R**, a named configuration of the system under test (D-S1, D-S2). Every P4 arm runs on it, and in
 P4 "unprotected" means R, not the hardened configurations above; results on R do not transfer to them, nor
 the reverse.
@@ -351,6 +355,7 @@ minute are carried out (the rest is logged as capped).
 | `SLOW_PC_ENFORCE` | 0 | 1 = also close (`ss -K`, one filter per connection, at most 32 per call) and ban (XDP, then `ss -K dst`) |
 | `SLOW_PC_KILL_FILE` | `/run/l7v2/kill` | while it exists, the rule runs in shadow (read every poll); so it does with `GRU_ONLY=1` |
 | `SLOW_PC_T`, `SLOW_PC_F`, `SLOW_PC_K` | 20, 16, 6 | a point of the frozen grid, or the daemon stops at start. The default is the grid's most conservative point, a placeholder until the validation runs choose |
+| `SLOW_PC_MAX_BANS_PER_MIN` | 20 | the most address bans in any 60 s, a positive integer. The default is the rule's frozen cap (`slow_pc.MAX_BANS_PER_MIN`); P4b sets 500 (`docs/P4B_DESIGN.md`, section 4) |
 | `SLOW_PC_RECORD` | (none) | a gzip file that receives every poll's input (the `ss` text, the access-log items, the banned addresses), for `slow_pc.read_record()` and `slow_pc.replay()` |
 
 **Frozen before any data** (§6.4, §13 row 3): the grid T in {5, 10, 15, 20} s, F in {16, 64, 256, 1024} B/s,
@@ -684,7 +689,7 @@ at the run directory; standalone default `/var/log/ddos/ban_events.jsonl`; `""` 
 
 | `kind` | Fields |
 |---|---|
-| `start` | `pid`, `backend`, `gru_only`, `xdp_gru`, `interface`, `model`, `model_sha256`, `scaler_sha256`, `xdp_sha256`, `thresholds`; since P4 also `slow_pc`, `slow_pc_enforce`, `slow_pc_sha256`, and `slow_pc_t_s`, `slow_pc_f_bps`, `slow_pc_k` in `thresholds`; since L7 v2 also `l7_enforce`, `l7_enforce_sha256`, `l7_arm`, `l7_selection_sha256` |
+| `start` | `pid`, `backend`, `gru_only`, `xdp_gru`, `interface`, `model`, `model_sha256`, `scaler_sha256`, `xdp_sha256`, `thresholds`; since P4 also `slow_pc`, `slow_pc_enforce`, `slow_pc_sha256`, and `slow_pc_t_s`, `slow_pc_f_bps`, `slow_pc_k` in `thresholds`; since P4b also `slow_pc_max_bans_per_min` in `thresholds`; since L7 v2 also `l7_enforce`, `l7_enforce_sha256`, `l7_arm`, `l7_selection_sha256` |
 | `ban` | `ip`, `engine`, `reason`, `backend`, `enforced`, `ttl_s`, `value`, `threshold`; plus `bytes` (`l4_slowconn`), `error_ratio` (`l7_rate`), `hits` (`gru`), `ua_keys` (`l4_slowconn_pc`: `value` is the address's closes within 60 s, `threshold` K) |
 | `unban` | `ip`, `backend`, `age_s`; `lifted_by` `l7_kill` when the L7 v2 arm's kill switch lifted it |
 | `suppress_on`, `suppress_off` | `syn_delta`, `pkt_delta`: the GRU pause during volumetric floods (observed once per 1-s poll) |
@@ -693,7 +698,7 @@ at the run directory; standalone default `/var/log/ddos/ban_events.jsonl`; `""` 
 | `slow_pc_close` | `ip`, `port`, `local`, `sport`, `age_s`, `bytes_received`, `bytes_acked`, `segs_after`, `streak`, `ua_keys`, `enforced`: a connection the per-connection rule closed (`enforced` true) or would have closed (shadow) |
 | `slow_pc_would_ban` | `ip`, `value` (closes within 60 s), `threshold` (K), `ua_keys`: a ban the rule decided in shadow |
 | `slow_pc_close_retry` | `ip`, `port`, `local`, `sport`, `attempt`, `gave_up`: a closed connection still there at the next poll, closed again (`attempt` 2 or 3) or, after the last retry, given up (`gave_up` true; P4-06). A connection that ended between the read and the kill is gone, not an error, and the exit status of `ss -K` decides nothing |
-| `slow_pc_capped` | `what` (`close` or `ban`), `n`, `cap`, and for bans `ips` (at most 50): decisions held back by the caps of 500 closes per poll and 20 bans per minute |
+| `slow_pc_capped` | `what` (`close` or `ban`), `n`, `cap`, and for bans `ips` (at most 50): decisions held back by the caps of 500 closes per poll and 20 bans per minute (or `SLOW_PC_MAX_BANS_PER_MIN`) |
 | `l7_enforce_arm` | `armed`, `reason` (why not), `arm`, `arm_kind`, `model`, `selection_sha256`, `valid_for_claims`, `level`, `threshold`, `consecutive`: the L7 v2 arm attached to the shadow thread's engine (`L7_ENFORCE=1` only, as every kind below). R* adds `rule_arm`, `stat_threshold`, `calibration_sha256`, and every decision event of R* (and its `ban`) adds `rule_arm`, `statistic`, `stat_threshold` and `users_seen` (the session ids seen under the key so far), with `sid_h` null |
 | `l7_deny` | `ip`, `ua_h`, `sid_h`, `arm`, `threshold`, `consecutive`, `p`, `t_poll`, `level` (1), `shared` (a case-insensitive twin's line covers it), `key_age_s`, `active`, `ttl_s`: a key denied at nginx |
 | `l7_deny_renew` | the key fields, `level` (1), `why` (`sending`, `xdp_banned`), `renewal` (the count), `denied` (false for a tracked miss), `last_request_s`, `ttl_s`, `active`: a deny's TTL started again |

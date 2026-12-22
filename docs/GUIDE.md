@@ -451,6 +451,7 @@ Read by [`control_plane.py`](../control_plane.py) (line numbers at `4f31066`); t
 | `SLOW_PC`, `SLOW_PC_ENFORCE` | `0`, `0` | the per-connection slow rule in shadow; 1 also closes and bans | 198, 199 |
 | `SLOW_PC_KILL_FILE`, `SLOW_PC_RECORD` | `/run/l7v2/kill`, none | its kill switch; a gzip file of every poll's input | 200, 201 |
 | `SLOW_PC_T`, `SLOW_PC_F`, `SLOW_PC_K` | 20, 16, 6 | a point of the frozen grid, else the daemon stops | 202-204 |
+| `SLOW_PC_MAX_BANS_PER_MIN` | 20 | the most address bans of the rule in any 60 s; P4b sets 500 ([`P4B_DESIGN.md`](P4B_DESIGN.md)) | added 2026-12-22 |
 
 The suite's own settings (operating point, attack duration, seeds, flood tool, CPUs) are in [`EVALUATION.md`,
 "Settings"](EVALUATION.md#settings); the modes are `MITIGATION_MODE=none`, `NGINX_PROTECTED=1` and `MITIGATION_BACKEND`
@@ -488,6 +489,7 @@ reboot ([11.4](#114-stale-namespaces-or-processes-after-a-crash)).
 | [`nginx_unprotected.conf`](../nginx_unprotected.conf) | suite mode `unprotected`; harm benchmark `C`, `Cp`, `U` (pinned by its sha256); P1's C, C', U (`l7_conf.unprotected`) |
 | [`nginx_l7capture.conf`](../nginx_l7capture.conf) | `ml/capture_l7.py` (the l7json log to a lossless file) |
 | [`nginx_profile_r.conf`](../nginx_profile_r.conf), [`nginx_profile_r_limits.conf`](../nginx_profile_r_limits.conf) | P4's profile R (`eval/p4_runner.py`; [`EVALUATION.md`, "P4"](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
+| [`nginx_profile_rb.conf`](../nginx_profile_rb.conf), [`nginx_profile_rb_limits.conf`](../nginx_profile_rb_limits.conf) | P4b's server: profile R with buffered uploads (`eval/p4_runner.py --study p4b`; [`P4B_DESIGN.md`](P4B_DESIGN.md)) |
 
 `ml/eval_l7.py` and `ml/smoke_l7.py` render their own copies of `nginx.conf` with the L7 socket sink.
 
@@ -737,6 +739,12 @@ All of this is off by default and none of it is part of a current claim of benef
   (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
+* **P4b** ([`P4B_DESIGN.md`](P4B_DESIGN.md), registered on 2026-12-22): a separate study of the same rule after P4 was closed. It uses P4's tools with
+  `--study p4b`, a root of its own (`--root`), `--keep-awake` and `--timer-limit-ms 100`; the runner refuses a step that section 6 of the design does not
+  allow. Phases: `--phase smoke --seed 9101 --arms C,C_M` (then `--arms U_loris --loris 500`, then `--arms M_pc_loris --loris 250`), `health` on the seeds 9101-9106,
+  `ladder`, `validation`, `campaign`. Readers: `eval/p4_smoke.py enforcement` and `reachable`, `eval/p4_health.py`, `eval/p4_ladder.py`,
+  `eval/p4_validation.py`, `eval/p4_outcome.py`, and `eval/p4b_report.py` for the figures that are reported and not judged. `eval/p4b_basis.py all` recomputes the
+  figures of the registration.
 * **The CIC-IDS2017 follow-up evaluation** ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md); a follow-up evaluation, not one of P1-P4; entry
   [`results/2026-12-14_cic-flow-gru/`](../results/2026-12-14_cic-flow-gru/)). All of it is offline except the equivalence captures
   (`ml/cic_g3_capture.py`, root, on the testbed, under the rules of section 2; `ml/cic_g3_compare.py` compares a capture with the extractor and
