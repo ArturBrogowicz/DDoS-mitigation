@@ -203,4 +203,9 @@ Approved by the author on 2026-12-22 at 16:53 UTC, with a ban cap of 500 per 60 
 
 | Date (UTC) | Change | Reason | Data that existed |
 |---|---|---|---|
-| - | none | - | - |
+| 2026-12-22 (1) | **Correction of a figure.** Section 4, slots left to the attack at the strictest point with a cap of 500, if 800 or 1,000 slots are assumed: 382-493 at 250 sources, not 433-505 | The figure given was that of one seed, not of five (`eval/p4b_basis.py simulation`) | no P4b run; no rule uses the figure |
+| 2026-12-22 (2) | **Sign (i) of enforcement (section 6) is made stricter.** It holds if, among the attack connections that the rule closed at an age of at most 50 s, at least half are absent from the next recorded poll. If there is no such close, the sign is missing | As written, the sign can hold when the rule closes nothing, because nginx itself cuts an unfinished header after 60 s. In the smoke runs of 2026-12-05, where the rule only recorded its decisions, 31 of 817 and 98 of 2,428 such connections were absent from the next poll. Up to an age of 50 s they were 1 of 513 and 4 of 1,482 | no P4b run; the two published smoke runs |
+| 2026-12-22 (3) | **The trial run with 500 sources may be invalid for one reason.** If it is invalid only because a launch was more than 10 s late or fewer than 900 connections opened, it is not repeated: 500 is "not reachable", the ladder's top is 400, and phase 1 needs the other three runs to be valid | Section 6 asks for four valid runs, and the runner marks exactly these two cases as invalid. The rule for "not reachable" could then never be used | no P4b run |
+| 2026-12-22 (4) | **Disclosure.** A check of the code printed, for the seeds 4001 and 3101, how many legitimate clients of each kind had each link. It printed no addresses and no schedules, and no run was made. No rule was changed because of it | Section 2 says that the draws of the evaluation seeds were not inspected. That was true when the text was approved | counts of links for two seeds |
+
+Rows (1) to (4) were approved by the author on 2026-12-22 at 18:11 UTC, before any P4b run.
