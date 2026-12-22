@@ -47,8 +47,8 @@ def write_run(root, polls, events, roles=None, meta=None, name="run"):
     return d
 
 
-def close(ip, port, t, enforced=True):
-    return {"t_wall": t, "kind": "slow_pc_close", "enforced": enforced, "ip": ip, "port": port, "local": "10.0.0.1", "sport": 80}
+def close(ip, port, t, enforced=True, age=30.0):
+    return {"t_wall": t, "kind": "slow_pc_close", "enforced": enforced, "ip": ip, "port": port, "local": "10.0.0.1", "sport": 80, "age_s": age}
 
 
 def ban(ip, t, engine="l4_slowconn_pc"):
@@ -136,24 +136,36 @@ class SignTest(Case):
                                                "unknown": {"banned": ["10.0.7.7"], "closed": [], "closed_connections": 0}})
         self.assertNotIn("attack", legit)
 
-    def test_the_early_closes_are_reported_and_judge_nothing(self):
+    def test_sign_i_needs_half_of_the_closes_up_to_50_s_to_be_gone(self):
         def closed(port, age, t=2.0):
-            return {**close(ATTACK, port, t), "age_s": age}
+            return close(ATTACK, port, t, age=age)
         polls = [(1.0, [(ATTACK, p) for p in (1, 2, 3, 4)]), (3.0, [(ATTACK, 3), (ATTACK, 4)])]
         d = self.run_of(polls, [closed(1, 20.0), closed(2, 50.0), closed(3, 50.1), closed(4, 80.0), ban(ATTACK, 2.0)])
         res = S.enforcement(d)
-        self.assertEqual(S.EARLY_CLOSE_AGE_S, 50.0)
-        self.assertEqual(res["reported_not_judged"], {"attack_connections_closed_at_an_age_up_to_s": 50.0, "closed": 2, "gone_at_the_next_poll": 2,
-                                                      "share_gone": 1.0})
+        self.assertEqual((S.EARLY_CLOSE_AGE_S, S.EARLY_GONE_SHARE_MIN), (50.0, 0.5))
+        self.assertEqual(res["early_closes"], {"age_up_to_s": 50.0, "closed": 2, "gone_at_the_next_poll": 2, "share_gone": 1.0,
+                                               "share_needed": 0.5})
         self.assertEqual((res["attack_connections_closed"], res["attack_connections_gone_at_the_next_poll"], res["both_signs"]), (4, 2, True))
         polls = [(1.0, [(ATTACK, p) for p in (1, 2)]), (3.0, [(ATTACK, 1)])]
         d = self.run_of(polls, [closed(1, 10.0), closed(2, 10.0), ban(ATTACK, 2.0)], name="b")
         res = S.enforcement(d)
-        self.assertEqual((res["reported_not_judged"]["closed"], res["reported_not_judged"]["gone_at_the_next_poll"],
-                          res["reported_not_judged"]["share_gone"]), (2, 1, 0.5))
-        self.assertTrue(res["both_signs"], "sign (i) is the registered one: one connection gone is enough")
-        d = self.run_of([(1.0, [(ATTACK, 1)]), (3.0, [])], [close(ATTACK, 1, 2.0), ban(ATTACK, 2.0)], name="c")        # no age_s in the event
-        self.assertEqual(S.enforcement(d)["reported_not_judged"]["share_gone"], None)
+        self.assertEqual((res["early_closes"]["closed"], res["early_closes"]["gone_at_the_next_poll"], res["early_closes"]["share_gone"]),
+                         (2, 1, 0.5))
+        self.assertTrue(res["both_signs"], "exactly half is enough")
+        polls = [(1.0, [(ATTACK, p) for p in (1, 2, 3)]), (3.0, [(ATTACK, 1), (ATTACK, 2)])]
+        d = self.run_of(polls, [closed(1, 10.0), closed(2, 10.0), closed(3, 10.0), ban(ATTACK, 2.0)], name="c")
+        res = S.enforcement(d)
+        self.assertEqual((res["attack_connections_gone_at_the_next_poll"], res["sign_i_a_closed_attack_connection_is_gone"]), (1, False))
+        self.assertEqual(self.main("enforcement", d)[0], 1)
+
+    def test_a_close_that_nginxs_own_cut_could_explain_is_no_sign(self):
+        for name, age in (("late", 58.6), ("no_age", None)):
+            with self.subTest(age=age):
+                ev = close(ATTACK, 1, 2.0, age=age)
+                d = self.run_of([(1.0, [(ATTACK, 1)]), (3.0, [])], [{k: v for k, v in ev.items() if v is not None}, ban(ATTACK, 2.0)], name=name)
+                res = S.enforcement(d)
+                self.assertEqual((res["attack_connections_gone_at_the_next_poll"], res["early_closes"]["share_gone"],
+                                  res["sign_i_a_closed_attack_connection_is_gone"]), (1, None, False))
 
     def test_it_reads_nothing_but_the_three_files(self):
         d = self.run_of([(1.0, [(ATTACK, 41000)]), (2.0, [])], [close(ATTACK, 41000, 1.0), ban(ATTACK, 1.0)])

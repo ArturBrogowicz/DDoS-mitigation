@@ -369,9 +369,39 @@ class TrialTest(unittest.TestCase):
             R.check_trial(R.plan_block("health", 9101, root, sources={}, families=LORIS), TR.HostThatMeasures())
             R.check_trial(plan("smoke", 9101, root, arms=["C"]), TR.HostThatMeasures())
 
-    def test_the_500_source_condition_is_one_function(self):
-        self.assertTrue(R.u_loris_500_counts({"valid": True}))
-        self.assertFalse(R.u_loris_500_counts({"valid": False}))
+    LATE = "tpcw_browsing_3 was launched 14.2 s late (more than 10 s)"
+    FEW = "the attack opened 712 of its 3000 connections, under the floor of 900 (as registered)"
+
+    def test_a_500_source_run_invalid_only_for_not_being_reachable_counts(self):
+        def counts(valid, *reasons):
+            return R.u_loris_500_counts({"valid": valid, "reasons": list(reasons)})
+        self.assertTrue(counts(True))
+        self.assertTrue(counts(False, self.LATE))
+        self.assertTrue(counts(False, self.LATE, self.FEW))
+        self.assertFalse(counts(False, self.LATE, "nginx was not alive at the end of the run"))
+        self.assertFalse(counts(False, "the attack opened 712 of its 1500 connections, under the floor of 750"))
+        self.assertFalse(counts(False))
+
+    def test_the_two_reasons_are_the_ones_the_runner_writes(self):
+        stall = {"views_over_bound": 0, "no_records": [], "largest_launch_lag_s": 14.2, "late_launch": "tpcw_browsing_3"}
+        self.assertTrue(R.not_reachable({"valid": False, "reasons": R.stall_reasons(stall)}))
+        with tempfile.TemporaryDirectory() as root:
+            [(_arm, res)] = R.run_block(F.FakeHost(attack_opened_share=0.2, modelled_attackers=1),
+                                        plan("smoke", 9101, root, arms=["U_loris"], sources={"loris": 500}, label="t2"))
+            self.assertFalse(res["ok"])
+            row = R.read_index(root)[-1]
+            self.assertTrue(R.not_reachable(row), row["reasons"])
+
+    def test_not_reachable_lets_the_health_phase_start_is_not_repeated_and_ends_the_ladder_at_400(self):
+        gone = {**next(x for x in self.rows if x["arm"] == "U_loris"), "valid": False, "reasons": [self.FEW]}
+        rows = [*(x for x in self.rows if x["arm"] != "U_loris"), gone]
+        self.check(rows)
+        with mock.patch.object(R, "read_index", return_value=rows):
+            with self.assertRaisesRegex(R.PlanError, "500 sources are not reachable.*not repeated"):
+                R.check_attempt(plan("smoke", 9101, self.root, arms=["U_loris"], sources={"loris": 500}, label="t9"))
+            top = plan("ladder", PB.ladder_seed(5, 1), self.root, sources={"loris": 500}, family="loris", label="l500r1")
+            with self.assertRaisesRegex(R.PlanError, "the ladder's top is 400"):
+                R.check_ladder_order(top)
 
 
 class RootTest(unittest.TestCase):

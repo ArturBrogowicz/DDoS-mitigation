@@ -124,6 +124,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import types
 
@@ -1335,6 +1336,8 @@ def check_ladder_order(block):
         return
     import p4_ladder
     family = next(a[2:] for a in block["order"] if a.startswith("U_"))
+    if study_of(block) == PB.STUDY and block["sources"][family] == PB.SMOKE_SOURCES["U_loris"] and trial_not_reachable(block["root"]):
+        raise PlanError(f"ladder: {block['sources'][family]} sources are not reachable (the trial's U_loris run): the ladder's top is 400")
     try:
         p4_ladder.next_allowed(block["root"], block["calibration"], family, block["sources"][family])
     except (ValueError, OSError, KeyError) as exc:
@@ -1416,6 +1419,8 @@ def check_attempt(block):
                             f"again on {seed}")
     p4b = study_of(block) == PB.STUDY
     if p4b and phase == "smoke":                    # labels are free text: each arm's attempts are counted over the whole root
+        if "U_loris" in block["order"] and trial_not_reachable(block["root"]):
+            raise PlanError(f"smoke: {PB.SMOKE_SOURCES['U_loris']} sources are not reachable (the U_loris run already made); it is not repeated")
         for arm in block["order"]:
             ran = sum(1 for x in rows if x["phase"] == "smoke" and x["arm"] == arm)
             if ran > PB.SMOKE_REPEATS:
@@ -1502,10 +1507,27 @@ def check_deadline(block, host):
         raise PlanError(f"campaign: the first block does not start after {PB.LAST_CAMPAIGN_START} ({PB.NOT_COMPLETED_TIME})")
 
 
+# the two reasons, as stall_reasons() and checks() write them, that make the trial's 500-source run "not reachable"
+NOT_REACHABLE_REASONS = (re.compile(r" was launched [\d.]+ s late \(more than 10 s\)$"),
+                         re.compile(r"^the attack opened \d+ of its \d+ connections, under the floor of 900\b"))
+
+
+def not_reachable(row):
+    """Whether an index row of the trial's U_loris run is invalid only because a launch was more than 10 s late or fewer than 900 connections
+    opened: 500 sources are then not reachable, and the ladder's top is 400 (docs/P4B_DESIGN.md section 13, row (3) of 2026-12-22)."""
+    reasons = row.get("reasons") or []
+    return not row["valid"] and bool(reasons) and all(any(p.search(r) for p in NOT_REACHABLE_REASONS) for r in reasons)
+
+
 def u_loris_500_counts(row):
-    """Whether an index row of the trial's U_loris run at 500 sources counts for phase 2 to start: it is valid. Kept apart, because the rule for a
-    run that is invalid only because 500 sources were not reachable has yet to be decided."""
-    return bool(row["valid"])
+    """Whether an index row of the trial's U_loris run at 500 sources counts for phase 2 to start: it is valid, or not_reachable()."""
+    return bool(row["valid"]) or not_reachable(row)
+
+
+def trial_not_reachable(root):
+    """Whether the root's newest trial run of U_loris found 500 sources not reachable."""
+    runs = [x for x in read_index(root) if x["phase"] == "smoke" and x["arm"] == "U_loris"]
+    return bool(runs) and not_reachable(runs[-1])
 
 
 def check_trial(block, host):
