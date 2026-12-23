@@ -95,7 +95,7 @@ class UnreachableTest(LadderRoot):
     read as it is."""
 
     def smoke_run(self, name="b9101_a1_s2", arm="U_loris", sources=500, study="p4b", started="2026-12-23T09:00:00Z", lag=2.0, opened=2900,
-                  block_study="p4b"):
+                  block_study="p4b", other_reasons=()):
         d = os.path.join(self.root, "smoke", name, arm)
         os.makedirs(d)
         man = {"phase": "smoke", "arm": arm, "sources": {"loris": sources, "post": 0}, **({"study": study} if study != "p4" else {})}
@@ -106,6 +106,12 @@ class UnreachableTest(LadderRoot):
                        "attack": {"planned": 3000, "opened": opened}}, fh)
         with open(os.path.join(self.root, "smoke", name, "block.json"), "w", encoding="utf-8") as fh:
             json.dump({"block": 9101, "study": block_study, "settings": {"study": block_study}}, fh)
+        reasons = [*([f"x was launched {lag:.1f} s late (more than 10 s)"] if lag > 10 else []),
+                   *([f"the attack opened {opened} of its 3000 connections, under the floor of 900"] if opened < 900 else []), *other_reasons]
+        row = {"phase": "smoke", "block": 9101, "attempt": 1, "label": name, "arm": arm, "dir": f"smoke/{name}/{arm}", "block_dir": f"smoke/{name}"}
+        with open(os.path.join(self.root, "index.jsonl"), "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"event": "started", **row, "started_utc": started}) + "\n")
+            fh.write(json.dumps({"event": "ended", **row, "valid": not reasons, "reasons": reasons, "ended_utc": started}) + "\n")
         return d
 
     def knees(self, s2, oom=None, **kw):
@@ -143,6 +149,18 @@ class UnreachableTest(LadderRoot):
                          (True, note, 2.0, 2900))
         self.assertEqual(rec["results"]["loris"]["not_reachable"], [500])
 
+    def test_a_run_invalid_for_another_reason_too_does_not_say_not_reachable(self):
+        d = self.smoke_run(lag=11.0, other_reasons=["nginx was not alive at the end of the run"])
+        with self.assertRaisesRegex(ValueError, "invalid for more than"):
+            self.knees(d)
+
+    def test_only_the_newest_trial_run_is_read(self):
+        old = self.smoke_run(name="b9101_a1_s2", lag=11.0)
+        new = self.smoke_run(name="b9101_a1_s2b", lag=12.0)
+        with self.assertRaisesRegex(ValueError, "not the newest"):
+            self.knees(old)
+        self.assertEqual(self.knees(new)["results"]["loris"]["not_reachable"], [500])
+
     def test_the_note_is_p4bs_only(self):
         other = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, other, True)
@@ -178,7 +196,7 @@ class UnreachableTest(LadderRoot):
 
     def test_the_reading_must_be_dated_before_the_ladder(self):
         d = self.smoke_run(started="2026-12-25T09:00:00Z", lag=11.0)
-        with open(os.path.join(self.root, "index.jsonl"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(self.root, "index.jsonl"), "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"event": "started", "phase": "ladder", "block": 9101, "attempt": 1, "label": "l100r1", "arm": "C",
                                  "dir": "x", "block_dir": "x", "started_utc": "2026-12-24T10:00:00Z"}) + "\n")
         with self.assertRaisesRegex(ValueError, "after the ladder's first run"):

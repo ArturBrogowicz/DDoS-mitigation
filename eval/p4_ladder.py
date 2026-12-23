@@ -206,6 +206,14 @@ def check_s2_run(root, s2_dir):
         raise ValueError(f"--s2 {s2_dir} is a run of {got}, not of {want} (the trial's U_loris at {want[3]} sources)")
 
 
+def newest_trial_run(root, s2_dir):
+    """P4b: the index row of the run `--s2` names, which must be the newest U_loris run of the root's trial, the one the runner reads too."""
+    runs = [x for x in R.read_index(root) if x["phase"] == "smoke" and x["arm"] == "U_loris"]
+    if not runs or os.path.abspath(os.path.join(root, runs[-1]["dir"])) != os.path.abspath(s2_dir):
+        raise ValueError(f"--s2 {s2_dir} is not the newest U_loris run of the trial ({runs[-1]['dir'] if runs else 'the index holds none'})")
+    return runs[-1]
+
+
 def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None):
     """--unreachable names only a ladder's top, above its always-run levels, that has not run, with a dated reading from a
     P4-S s2 run whose run.json (`s2_started`) is dated no later than the ladder's first run (`ladder_start`)."""
@@ -229,6 +237,9 @@ def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None
                              f"most {reading['launch_lag_limit_s']:g}, {reading['connections_opened']} connections opened of at least "
                              f"{reading['connections_opened_minimum']}); only a dated out-of-memory note of the kernel log (--oom, YYYY-MM-DD) "
                              "makes it not reachable")
+        if reading is not None and not reading["both_hold"] and not reading["only_not_reachable"] and not spec.get("oom"):
+            raise ValueError(f"--unreachable {spec['levels'][0]}: the trial's run is invalid for more than a late launch or too few connections, "
+                             "so it does not say whether 500 sources are reachable")
         started = spec.get("s2_started")
         if started is None:
             raise ValueError(f"--unreachable: the P4-S s2 run {spec['s2']} has no run.json with a started_utc")
@@ -252,7 +263,8 @@ def knees(root, record_path, unreachable=None):
             s2_dir = s2 if os.path.isabs(s2) else os.path.join(root, s2)
             if study == PB.STUDY:
                 check_s2_run(root, s2_dir)
-                spec["reading"] = {**SMOKE.reachable(s2_dir), "oom_note": spec.get("oom")}
+                row = newest_trial_run(root, s2_dir)
+                spec["reading"] = {**SMOKE.reachable(s2_dir), "only_not_reachable": R.not_reachable(row), "oom_note": spec.get("oom")}
             try:
                 with open(os.path.join(s2_dir, "run.json"), encoding="utf-8") as fh:
                     spec["s2_started"] = json.load(fh).get("started_utc")
