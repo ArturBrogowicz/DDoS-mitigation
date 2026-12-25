@@ -5,6 +5,7 @@ asks for them. Nothing here touches the machine: no namespace, no socket, no pro
 The model, as far as the runner's outputs need it:
   * nginx starts as the real one does: `popen` with no pipe gives a launcher that returns at once, or exits 1 with its message on
     its stderr (`nginx_fails`), or never returns (`nginx_hangs`); `run`, which captures its output, comes back only at its 120-s timeout, with -1;
+  * gunicorn's starts, in turn: the text it refuses with (`gunicorn_start_texts`, None: it starts) and, for later starts, `gunicorn_refuses`;
   * the stack answers its readiness probe and stub_status (except over `stub_fails`, seconds of the run: slots exhausted);
   * a generator (ml/l7_gen.py) exits 0 at the end of its duration, or `gen_late[its address]` seconds later (or `gen_code`
     for the entities named in `gen_fails`). A benign plan-kind generator writes its client-side rows (ml/l7_gen.py --records) at its exit, from
@@ -91,7 +92,7 @@ class FakeHost(X.Host):
                  garbled_bans=False, ban_file_lost=False, gen_stall=None, runner_stall=None, gunicorn_refuses=None,
                  gunicorn_dies=None, nginx_gone=False, nginx_hangs=False, ip_batch_fails=False, netem_fails=False, timer_p99=2.0,
                  interrupt_at=None, logs_rotate_at=None, interrupt_again=False, logs_rotate_at_clock=None, daemon_cap="env",
-                 bans=(), would_bans=()):
+                 bans=(), would_bans=(), gunicorn_start_texts=(), interrupt_on_sleep=None):
         self.t = 0.0
         self.bans, self.would_bans = list(bans), list(would_bans)   # (address, engine) the daemon bans at its start; addresses its rule only records
         self.daemon_cap = daemon_cap            # "env": what the daemon's SLOW_PC_MAX_BANS_PER_MIN says; None: not in its start event
@@ -109,6 +110,9 @@ class FakeHost(X.Host):
         self.runner_stall = runner_stall        # (seconds of the run, seconds): one of the runner's own sleeps overruns by that
         self.gunicorn_refuses = gunicorn_refuses  # text: gunicorn's master writes it to its log and exits 1 at once, before it serves
         self.gunicorn_dies = gunicorn_dies      # (seconds of the run, its exit code, what its log says then)
+        self.gunicorn_start_texts = list(gunicorn_start_texts)   # per start of gunicorn, in turn: a text it refuses with, or None; later starts: gunicorn_refuses
+        self.gunicorn_started = 0
+        self.interrupt_on_sleep = interrupt_on_sleep    # a sleep of exactly this many seconds raises Ctrl-C, once
         self.nginx_gone, self.gunicorn = nginx_gone, None   # nginx_gone: its -s quit fails, as for a master that has died
         self.nginx_hangs = nginx_hangs          # its launcher never returns
         self.interrupt_at = interrupt_at        # seconds of the run: Ctrl-C reaches the runner in its sleep
@@ -143,6 +147,9 @@ class FakeHost(X.Host):
         heapq.heappush(self.events, (t, next(self.seq), fn))
 
     def sleep(self, seconds):
+        if self.interrupt_on_sleep is not None and seconds == self.interrupt_on_sleep:
+            self.interrupt_on_sleep = None
+            raise KeyboardInterrupt("signal 2")
         if self.interrupt_at is not None and self.run_t0 is not None and self.t - self.run_t0 >= self.interrupt_at:
             self.interrupt_at = None
             raise KeyboardInterrupt("signal 15")
@@ -258,8 +265,11 @@ class FakeHost(X.Host):
                 self.end(p, 0)
         if "gunicorn" in text:
             self.gunicorn = p
-            if self.gunicorn_refuses:
-                self._gunicorn_stops(p, 1, self.gunicorn_refuses)
+            start, self.gunicorn_started = self.gunicorn_started, self.gunicorn_started + 1
+            p.started_at = self.t
+            refuses = self.gunicorn_start_texts[start] if start < len(self.gunicorn_start_texts) else self.gunicorn_refuses
+            if refuses:
+                self._gunicorn_stops(p, 1, refuses)
         return p
 
     def _gunicorn_stops(self, p, code, text):
