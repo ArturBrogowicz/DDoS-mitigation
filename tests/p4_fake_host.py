@@ -90,8 +90,10 @@ class FakeHost(X.Host):
                  gen_late=None, stub_fails=None, ss_fails=None, attack_fails=False, attack_opened_share=1.0, no_socket_of=(),
                  garbled_bans=False, ban_file_lost=False, gen_stall=None, runner_stall=None, gunicorn_refuses=None,
                  gunicorn_dies=None, nginx_gone=False, nginx_hangs=False, ip_batch_fails=False, netem_fails=False, timer_p99=2.0,
-                 interrupt_at=None, logs_rotate_at=None, interrupt_again=False, logs_rotate_at_clock=None, daemon_cap="env"):
+                 interrupt_at=None, logs_rotate_at=None, interrupt_again=False, logs_rotate_at_clock=None, daemon_cap="env",
+                 bans=(), would_bans=()):
         self.t = 0.0
+        self.bans, self.would_bans = list(bans), list(would_bans)   # (address, engine) the daemon bans at its start; addresses its rule only records
         self.daemon_cap = daemon_cap            # "env": what the daemon's SLOW_PC_MAX_BANS_PER_MIN says; None: not in its start event
         self.root, self.netns, self.stack_ready, self.nginx_fails = root, list(netns), stack_ready, nginx_fails
         self.kill_file, self.kill_appears_at = kill_file, kill_appears_at
@@ -435,6 +437,11 @@ class FakeHost(X.Host):
             cap = self.cap_of(p) if self.daemon_cap == "env" else self.daemon_cap
             self._emit(p, "start", heuristic_profile=p.env.get("HEURISTIC_PROFILE"), slow_pc=p.env.get("SLOW_PC"),
                        **({} if cap is None else {"thresholds": {"slow_pc_max_bans_per_min": cap}}))
+            for ip, engine in self.bans:
+                self.banned[ip] = self.time() + slow_pc.BAN_TTL_S
+                self._emit(p, "ban", ip=ip, engine=engine, enforced=True, value=1)
+            for ip in self.would_bans:
+                self._emit(p, "slow_pc_would_ban", ip=ip, value=6)
             if self.garbled_bans:
                 with open(p.env["BAN_EVENTS"], "a", encoding="utf-8") as fh:
                     fh.write('{"kind": "ban", "ip": "10.0\n42\n')
@@ -481,7 +488,7 @@ class FakeHost(X.Host):
             self.detector.closed([(c.ip, c.port, c.local, c.sport) for c in res.closes])
             for b in res.bans:
                 self.banned[b.ip] = now + slow_pc.BAN_TTL_S
-                self._emit(p, "ban", ip=b.ip, engine="l4_slowconn_pc", value=b.closes)
+                self._emit(p, "ban", ip=b.ip, engine="l4_slowconn_pc", enforced=True, value=b.closes)
                 for key in [k for k, s in self.socks.items() if s["ip"] == b.ip]:
                     del self.socks[key]
         self._emit(p, "slow_pc_poll", mode="enforce" if enforce else "shadow", polls=1, ss_failed=0, sockets=len(self.socks))

@@ -19,6 +19,8 @@ import p4_fake_host as F
 import p4_outcome as OUT
 import p4_runner as R
 import p4_traffic as PT
+import p4_validation as V
+import p4b_report as REP
 import p4b_traffic as PB
 import test_p4_runner as TR
 
@@ -491,6 +493,220 @@ class DaemonCapTest(unittest.TestCase):
         self.assertEqual(host.cap_of(mock.Mock(env={})), slow_pc.MAX_BANS_PER_MIN)
         self.run_m_pc()
         self.assertEqual(slow_pc.MAX_BANS_PER_MIN, 20, "restored after the polls")
+
+
+def address_of(block, role, arm="U_loris"):
+    """The first address of the run's labels that has `role`."""
+    roles = next(r["roles"] for r in block["runs"] if r["arm"] == arm)
+    return sorted(ip for ip, x in roles.items() if x == role)[0]
+
+
+def slurp(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def add_event(root, row_dir, **event):
+    """Append an event to the ban events a run left, as the daemon would have written it."""
+    with open(os.path.join(root, row_dir, "ban_events.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"t_wall": 1.0, **event}) + "\n")
+
+
+class ForeignBansTest(unittest.TestCase):
+    """docs/P4B_DESIGN.md section 13, 2026-12-24 (5): the daemon's ban of an address that is not an attacker's makes a validation run invalid."""
+    ROLES = {"10.0.0.1": "attack", "10.0.0.2": "api_bulk", "10.0.0.3": "cgnat"}
+
+    def test_only_what_the_daemon_enforced_counts(self):
+        events = [{"kind": "ban", "ip": "10.0.0.1", "engine": "l4_slowconn_pc", "enforced": True},      # an attacker's
+                  {"kind": "ban", "ip": "10.0.0.2", "engine": "l4_lowsyn", "enforced": True},
+                  {"kind": "ban", "ip": "10.0.0.3", "engine": "l4_syn", "enforced": False},             # the backend failed: no ban
+                  {"kind": "slow_pc_would_ban", "ip": "10.0.0.3", "value": 6},                          # the shadow rule only recorded it
+                  {"kind": "slow_pc_close", "ip": "10.0.0.3", "enforced": True}, {"kind": "start"}]
+        self.assertEqual(R.foreign_bans(events, self.ROLES), ["10.0.0.2"])
+        self.assertEqual(R.foreign_bans(events[:1] + events[2:], self.ROLES), [])
+        self.assertEqual(R.foreign_bans([], self.ROLES), [])
+        self.assertEqual(R.foreign_bans(None, self.ROLES), [])
+
+    def test_an_address_without_a_role_counts_and_so_does_a_poll(self):
+        events = [{"kind": "ban", "ip": "10.9.9.9", "engine": "l4_syn", "enforced": True}]
+        self.assertEqual(R.foreign_bans(events, self.ROLES), ["10.9.9.9"])
+        polls = [{"t": 1.0, "banned": ["10.0.0.1"]}, {"t": 2.0, "banned": ["10.0.0.3", "10.0.0.1"]}, {"t": 3.0}]
+        self.assertEqual(R.foreign_bans([], self.ROLES, polls), ["10.0.0.3"])
+        self.assertEqual(R.foreign_bans(events, self.ROLES, polls), ["10.0.0.3", "10.9.9.9"])
+
+    def test_the_reason_names_the_addresses_with_role_and_engine(self):
+        events = [{"kind": "ban", "ip": "10.0.0.2", "engine": "l4_lowsyn", "enforced": True}]
+        why = R.foreign_ban_reason(["10.0.0.2", "10.9.9.9"], self.ROLES, events)
+        for part in ("10.0.0.2 (api_bulk, l4_lowsyn)", "10.9.9.9 (no role)", "reader refuses", "docs/P4B_DESIGN.md section 13, 2026-12-24 (5)"):
+            self.assertIn(part, why)
+
+    def test_the_runner_and_the_reader_agree(self):
+        cases = {"an attacker": ["10.0.0.1"], "a benign address": ["10.0.0.2"], "an address without a role": ["10.9.9.9"], "nothing": [],
+                 "attacker and benign": ["10.0.0.1", "10.0.0.3"]}
+        for name, banned in cases.items():
+            polls = [{"t": 1.0, "ss": None, "banned": []}, {"t": 2.0, "ss": None, "banned": banned}]
+            foreign = R.foreign_bans([], self.ROLES, polls)
+            with self.subTest(name):
+                if foreign:
+                    with self.assertRaisesRegex(ValueError, "not attackers"):
+                        V.score_run(polls, self.ROLES)
+                else:
+                    V.score_run(polls, self.ROLES)
+
+
+class ForeignBanRunTest(unittest.TestCase):
+    """What a run, the index and the repeat rule do with such a ban."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def validation(self, seed=4001, attempt=1, root=None, **host):
+        block = plan("validation", seed, root or self.root, sources=KNEE, attempt=attempt)
+        return block, R.run_block(F.FakeHost(poll_every_s=5.0, modelled_attackers=4, **host), block)
+
+    def invalidate(self, seed=4001, attempt=1, arm="U_loris", engine="l4_lowsyn"):
+        """What the attempt of 2026-12-24 looked like: valid in the index, a legitimate address banned in its events."""
+        block = plan("validation", seed, self.root, sources=KNEE)
+        add_event(self.root, f"validation/b{seed}_a{attempt}/{arm}", kind="ban", ip=address_of(block, "api_bulk"), engine=engine, enforced=True)
+
+    def test_a_validation_run_with_a_benign_address_banned_is_invalid(self):
+        ip = address_of(plan("validation", 4001, self.root, sources=KNEE), "api_bulk")
+        for engine in ("l4_lowsyn", "l4_slowconn_pc"):
+            with self.subTest(engine=engine):
+                _b, res = self.validation(root=tempfile.mkdtemp(dir=self.root), bans=[(ip, engine)])
+                self.assertEqual([r["ok"] for _a, r in res], [False, False])
+                for _a, r in res:
+                    self.assertRegex(" ".join(r["reasons"]), "banned .*api_bulk, " + engine)
+                    self.assertIn("section 13, 2026-12-24 (5)", " ".join(r["reasons"]))
+
+    def test_an_address_without_a_role_banned_is_invalid(self):
+        _b, res = self.validation(bans=[("10.99.99.99", "l4_syn")])
+        self.assertEqual([r["ok"] for _a, r in res], [False, False])
+        self.assertIn("10.99.99.99 (no role", " ".join(res[0][1]["reasons"]))
+
+    def test_the_rules_own_decisions_and_the_attackers_bans_leave_it_valid(self):
+        block = plan("validation", 4001, self.root, sources=KNEE)
+        for name, host, want in (("would-ban of a benign address", {"would_bans": [address_of(block, "api_bulk")]}, [True, True]),
+                                 ("ban of an attacker", {"bans": [(address_of(block, "attack"), "l4_slowconn_pc")]}, [True, False]),   # C has no attacker
+                                 ("nothing", {}, [True, True])):
+            with self.subTest(name):
+                root = tempfile.mkdtemp(dir=self.root)
+                res = R.run_block(F.FakeHost(poll_every_s=5.0, modelled_attackers=4, **host), plan("validation", 4001, root, sources=KNEE))
+                self.assertEqual([r["ok"] for _a, r in res], want, res)
+
+    def test_p4_the_trial_the_ladder_and_the_campaign_keep_their_behaviour(self):
+        def ban_of(block):
+            return {"bans": [(address_of(block, "api_bulk", arm=block["order"][0]), "l4_lowsyn")]}
+        p4 = R.plan_block("validation", 4001, os.path.join(self.root, "p4"), sources={"loris": 100}, families=LORIS)
+        smoke = plan("smoke", 9101, self.root, arms=["C"], label="t")
+        ladder = plan("ladder", 9101, self.root, sources=KNEE, family="loris", label="l100r1")
+        campaign = plan("campaign", 3101, self.root, sources=KNEE, thresholds=POINT, arms=["C"], selection=p4b_selection(self.root))
+        for name, block in (("P4 validation", p4), ("trial", smoke), ("ladder", ladder), ("campaign", campaign)):
+            with self.subTest(name):
+                host = host_at(PB.LAST_CAMPAIGN_START, 60, poll_every_s=5.0, modelled_attackers=4, **ban_of(block))
+                res = R.run_block(host, block)
+                self.assertTrue(all(r["ok"] for _a, r in res), res)
+        rows = R.read_index(self.root)
+        self.assertTrue(rows and all(x["valid"] for x in rows))
+
+    def test_the_index_reads_an_earlier_attempt_as_invalid_and_rewrites_nothing(self):
+        self.validation(4001)
+        self.validation(4002)
+        files = [os.path.join(self.root, "index.jsonl"), os.path.join(self.root, "validation", "b4001_a1", "U_loris", "run.json")]
+        before = [slurp(f) for f in files]
+        self.assertTrue(all(x["valid"] for x in R.read_index(self.root)))
+        self.invalidate(4001)
+        rows = {(x["block"], x["arm"]): x for x in R.read_index(self.root)}
+        bad = rows[(4001, "U_loris")]
+        self.assertFalse(bad["valid"])
+        self.assertTrue(bad["ended"])
+        self.assertRegex(" ".join(bad["reasons"]), "api_bulk, l4_lowsyn.*reader refuses")
+        self.assertEqual([k for k, x in rows.items() if x["valid"]], [(4001, "C"), (4002, "U_loris"), (4002, "C")])
+        self.assertEqual(before, [slurp(f) for f in files])
+
+    def test_the_index_leaves_the_row_as_its_line_says_when_it_cannot_tell(self):
+        self.validation(4001)
+        run = os.path.join(self.root, "validation", "b4001_a1", "U_loris")
+        block = plan("validation", 4001, self.root, sources=KNEE)
+        ip = address_of(block, "api_bulk")
+
+        def valid():
+            return next(x for x in R.read_index(self.root) if x["arm"] == "U_loris")["valid"]
+        add_event(self.root, "validation/b4001_a1/U_loris", kind="slow_pc_would_ban", ip=ip, value=6)
+        add_event(self.root, "validation/b4001_a1/U_loris", kind="ban", ip=ip, engine="l4_syn", enforced=False)
+        add_event(self.root, "validation/b4001_a1/U_loris", kind="ban", ip=address_of(block, "attack"), engine="l4_slowconn_pc", enforced=True)
+        self.assertTrue(valid(), "only the rule's records, a failed ban and an attacker's")
+        add_event(self.root, "validation/b4001_a1/U_loris", kind="ban", ip=ip, engine="l4_lowsyn", enforced=True)
+        self.assertFalse(valid())
+        path = os.path.join(run, "slow_pc_manifest.json")
+        with open(path, encoding="utf-8") as fh:
+            man = json.load(fh)
+        for name, key in (("another study", "study"), ("no roles", "roles")):
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({k: v for k, v in man.items() if k != key}, fh)
+            self.assertTrue(valid(), name)
+        os.remove(os.path.join(run, "slow_pc_manifest.json"))
+        self.assertTrue(valid(), "no manifest")
+        with open(os.path.join(run, "slow_pc_manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(man, fh)
+        os.rename(os.path.join(run, "ban_events.jsonl"), os.path.join(run, "ban_events.moved"))
+        self.assertTrue(valid(), "no ban events")
+        with open(os.path.join(run, "ban_events.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write("not json\n")
+        self.assertTrue(valid(), "unreadable ban events")
+
+    def test_only_a_validation_row_of_p4b_is_read_that_way(self):
+        smoke = plan("smoke", 9101, self.root, arms=["C"], label="t")
+        R.run_block(F.FakeHost(), smoke)
+        add_event(self.root, "smoke/b9101_a1_t/C", kind="ban", ip=address_of(smoke, "api_bulk", arm="C"), engine="l4_lowsyn", enforced=True)
+        self.assertTrue(all(x["valid"] for x in R.read_index(self.root)))
+        other = os.path.join(self.root, "p4")
+        p4 = R.plan_block("validation", 4001, other, sources={"loris": 100}, families=LORIS)
+        R.run_block(F.FakeHost(poll_every_s=5.0, modelled_attackers=4), p4)
+        add_event(other, "validation/b4001_a1/U_loris", kind="ban", ip=address_of(p4, "api_bulk"), engine="l4_lowsyn", enforced=True)
+        self.assertTrue(all(x["valid"] for x in R.read_index(other)))
+
+    def test_the_repeat_rule_counts_such_an_attempt(self):
+        self.validation(4001)
+        self.validation(4002)
+        self.invalidate(4001)
+        R.check_attempt(plan("validation", 4001, self.root, sources=KNEE, attempt=2))
+        with self.assertRaisesRegex(R.PlanError, "had every needed arm valid"):             # a seed without such a ban is not repeated
+            R.check_attempt(plan("validation", 4002, self.root, sources=KNEE, attempt=2))
+        self.validation(4001, 2)
+        with self.assertRaisesRegex(R.PlanError, "had every needed arm valid"):
+            R.check_attempt(plan("validation", 4001, self.root, sources=KNEE, attempt=3))
+
+    def test_at_most_twice(self):
+        for a in (1, 2, 3):
+            self.validation(4001, a)
+            self.invalidate(4001, a)
+        with self.assertRaisesRegex(R.PlanError, "not completed: invalid runs"):
+            R.check_attempt(plan("validation", 4001, self.root, sources=KNEE, attempt=4))
+
+    def test_the_reader_judges_the_later_valid_attempt(self):
+        self.validation(4001)
+        self.validation(4002)
+        self.invalidate(4002)
+        with self.assertRaisesRegex(ValueError, "seed 4002: no attempt"):       # nothing valid: it says so and scores nothing
+            V.runs_from_index(self.root)
+        self.validation(4002, 2)
+        self.invalidate(4001)
+        self.validation(4001, 2)
+        manifests, attempts = V.runs_from_index(self.root)
+        self.assertEqual(attempts, [{"seed": 4001, "judged": 2, "superseded": [1]}, {"seed": 4002, "judged": 2, "superseded": [1]}])
+        self.assertTrue(all("_a2" in m for m in manifests))
+
+    def test_the_report_lists_it_as_invalid_with_its_reason(self):
+        self.validation(4001)
+        self.invalidate(4001)
+        rep = REP.report(self.root)
+        [bad] = rep["invalid_runs"]
+        self.assertEqual((bad["arm"], bad["phase"]), ("U_loris", "validation"))
+        self.assertRegex(" ".join(bad["reasons"]), "reader refuses")
+        self.assertIn("INVALID", "\n".join(REP.lines(rep)))
 
 
 class AttemptTest(unittest.TestCase):

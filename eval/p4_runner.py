@@ -1119,6 +1119,28 @@ def opened_floor(planned):
     return ATTACK_MIN_OPENED_SHARE * min(planned, ATTACK_OPENED_CAP)
 
 
+def foreign_bans(events, roles, polls=()):
+    """The addresses the daemon banned that are not an attacker's (the reader's test, eval/p4_validation.score_run: an address without a
+    role counts): those of an enforced "ban" event and those in `banned` of a recorded poll. A decision that the shadow rule only
+    recorded (slow_pc_would_ban, or a ban that was not enforced) does not count: its false alarms are scored, not refused."""
+    import p4_validation
+    found = {e["ip"] for e in events or () if e.get("kind") == "ban" and e.get("enforced") and isinstance(e.get("ip"), str)}
+    found.update(ip for p in polls for ip in p.get("banned", ()))
+    return sorted(ip for ip in found if roles.get(ip) != p4_validation.ATTACK)
+
+
+def foreign_ban_reason(addresses, roles, events):
+    """Why a run with such a ban is invalid: the addresses with their role and engine where known (docs/P4B_DESIGN.md §13, 2026-12-24 (5))."""
+    engines = {}
+    for e in events or ():
+        if e.get("kind") == "ban" and e.get("enforced") and e.get("engine"):
+            engines.setdefault(e.get("ip"), set()).add(e["engine"])
+    named = [f"{ip} ({', '.join([roles.get(ip) or 'no role', *sorted(engines.get(ip, ()))])})" for ip in addresses[:5]]
+    more = f" and {len(addresses) - 5} more" if len(addresses) > 5 else ""
+    return (f"the daemon banned {', '.join(named)}{more}, not an attacker's address: the reader refuses such a record, its benign "
+            "sockets would go unjudged (docs/P4B_DESIGN.md section 13, 2026-12-24 (5))")
+
+
 def checks(host, plan, t0, launched):
     """The validity checks of a run that ran (see the module docstring)."""
     if t0 is None:
@@ -1164,12 +1186,16 @@ def checks(host, plan, t0, launched):
                                f"{SLOW_PC_POLL_GAP_S:g} s, D-035)")
             if d["mode"] == "pc" and any(e.get("mode") != "enforce" for e in polls):
                 reasons.append("the per-connection rule did not enforce throughout an enforcing run")
-            if plan["phase"] == "validation" and os.path.isfile(rec):
+            if plan["phase"] == "validation":
                 import p4_validation
-                missing = p4_validation.roles_without_a_socket(slow_pc.read_record(rec), plan["roles"])
+                recorded = slow_pc.read_record(rec) if os.path.isfile(rec) else None       # read once, 13 to 15 MB
+                missing = p4_validation.roles_without_a_socket(recorded, plan["roles"]) if recorded is not None else None
                 if missing:
                     reasons.append(f"no socket of {', '.join(missing)} in the rule's record: the constraints on them would hold "
                                    "by construction (review T-047 P-09)")
+                foreign = foreign_bans(events, plan["roles"], recorded or ()) if study_of(plan) == PB.STUDY else None
+                if foreign:
+                    reasons.append(foreign_ban_reason(foreign, plan["roles"], events))
     return reasons
 
 
@@ -1219,7 +1245,27 @@ def read_index(root):
             rows.append(by[key])
         else:
             by[key].update(ended=True, valid=x["valid"], reasons=x["reasons"], ended_utc=x["ended_utc"])
+    for row in rows:
+        if row["phase"] == "validation" and row["valid"]:
+            why = earlier_foreign_ban(os.path.join(root, row["dir"]))
+            if why:
+                row.update(valid=False, reasons=[*row["reasons"], *why])
     return rows
+
+
+def earlier_foreign_ban(run_dir):
+    """The reason (as a list) if a P4b validation run that its index line calls valid holds a ban that the reader refuses (section 13,
+    2026-12-24 (5)): the attempt made before the runner checked it. The files on disk are not changed; a file that is missing or cannot
+    be read leaves the line as it is. Only the ban events are read: the rule's records are large."""
+    try:
+        with open(os.path.join(run_dir, "slow_pc_manifest.json"), encoding="utf-8") as fh:
+            man = json.load(fh)
+        roles, study = man["roles"], man.get("study")
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    events, _garbled = read_ban_events(os.path.join(run_dir, "ban_events.jsonl"))
+    foreign = foreign_bans(events, roles) if study == PB.STUDY and isinstance(roles, dict) else None
+    return [foreign_ban_reason(foreign, roles, events)] if foreign else []
 
 
 def block_settings(block):
