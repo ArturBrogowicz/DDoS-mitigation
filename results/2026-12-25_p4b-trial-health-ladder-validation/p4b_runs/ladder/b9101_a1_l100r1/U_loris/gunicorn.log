@@ -1,0 +1,16 @@
+[2026-12-24 12:05:28 +0000] [5954] [INFO] Starting gunicorn 26.2.0
+[2026-12-24 12:05:32 +0000] [5954] [INFO] Listening at: http://127.0.0.1:8080 (5954)
+[2026-12-24 12:05:32 +0000] [5954] [INFO] Using worker: sync
+[2026-12-24 12:05:32 +0000] [5968] [INFO] Booting worker with pid: 5968
+[2026-12-24 12:05:32 +0000] [5969] [INFO] Booting worker with pid: 5969
+[2026-12-24 12:05:32 +0000] [5970] [INFO] Booting worker with pid: 5970
+[2026-12-24 12:05:32 +0000] [5971] [INFO] Booting worker with pid: 5971
+[2026-12-24 12:05:32 +0000] [5973] [INFO] Booting worker with pid: 5973
+[2026-12-24 12:05:32 +0000] [5954] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-24 12:10:13 +0000] [5954] [INFO] Handling signal: term
+[2026-12-24 12:10:13 +0000] [5970] [INFO] Worker exiting (pid: 5970)
+[2026-12-24 12:10:13 +0000] [5969] [INFO] Worker exiting (pid: 5969)
+[2026-12-24 12:10:13 +0000] [5968] [INFO] Worker exiting (pid: 5968)
+[2026-12-24 12:10:13 +0000] [5973] [INFO] Worker exiting (pid: 5973)
+[2026-12-24 12:10:13 +0000] [5971] [INFO] Worker exiting (pid: 5971)
+[2026-12-24 12:10:13 +0000] [5954] [INFO] Shutting down: Master

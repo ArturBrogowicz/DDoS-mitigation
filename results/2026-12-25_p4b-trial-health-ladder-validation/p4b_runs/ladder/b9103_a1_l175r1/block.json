@@ -1,0 +1,48 @@
+{
+ "attempt": 1,
+ "block": 9103,
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "families": [
+  "loris"
+ ],
+ "halvings": 0,
+ "max_bans_per_min": 500,
+ "order": [
+  "C",
+  "U_loris"
+ ],
+ "phase": "ladder",
+ "seed": 9103,
+ "settings": {
+  "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+  "calibration_status": "frozen",
+  "code_sha256": "bcbb0e5507b7909c9debc30e6cb843b07f7dd24789cff1bed02b49f66931c616",
+  "families": [
+   "loris"
+  ],
+  "halvings": 0,
+  "health_sha256": "c1a1feff82219c40c32b406e8523e7f1df6ef31266b7f31adb19ceb7a03985a8",
+  "keep_awake": true,
+  "knees_sha256": null,
+  "max_bans_per_min": 500,
+  "selection_sha256": null,
+  "sources": {
+   "loris": 175,
+   "post": 0
+  },
+  "study": "p4b",
+  "thresholds": null,
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "loris": 175,
+  "post": 0
+ },
+ "study": "p4b",
+ "thresholds": null,
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

@@ -1,0 +1,421 @@
+{
+ "study": "p4b",
+ "max_bans_per_min": 500,
+ "scope": "P4b: profile R with buffered uploads, at most 500 address bans in any 60 s",
+ "M7": "not supported (P4b: profile R with buffered uploads, at most 500 address bans in any 60 s)",
+ "families_run": [
+  "loris"
+ ],
+ "dry_run": false,
+ "calibration": {
+  "status": "frozen",
+  "sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4"
+ },
+ "families": {
+  "loris": {
+   "status": "mitigated with collateral",
+   "harm": {
+    "valid_blocks": 10,
+    "gate_Q": {
+     "n": 10,
+     "evaluable": true,
+     "mean": 20.662128684907312,
+     "lo": 17.05006480031634,
+     "hi": 24.274192569498286,
+     "same_sign_share": 1.0,
+     "floor": 10.0,
+     "mean_ok": true,
+     "interval_ok": true,
+     "share_ok": true,
+     "passed": true
+    },
+    "gate_p95": {
+     "n": 10,
+     "evaluable": true,
+     "mean": 0.1351508053571487,
+     "lo": 0.08560936914221655,
+     "hi": 0.18469224157208086,
+     "same_sign_share": 1.0,
+     "floor": 1.0,
+     "mean_ok": false,
+     "interval_ok": true,
+     "share_ok": true,
+     "passed": false
+    },
+    "placebo_passes": false,
+    "blocks_individually": 10,
+    "harmful": true
+   },
+   "mitigation": {
+    "valid_blocks": 10,
+    "recovery_s": [
+     51,
+     38,
+     42,
+     39,
+     54,
+     40,
+     41,
+     49,
+     50,
+     37
+    ],
+    "recovery_onset_s": [
+     2,
+     1,
+     2,
+     4,
+     2,
+     2,
+     2,
+     3,
+     1,
+     10
+    ],
+    "recovered_in_time": 10,
+    "a": true,
+    "level_blocks": 10,
+    "level_mean_ok": true,
+    "b": true,
+    "benign_banned": [
+     [
+      3108,
+      "10.0.21.12",
+      "crawler_polite"
+     ]
+    ],
+    "benign_banned_c_m": [
+     [
+      3109,
+      "10.0.31.130",
+      "cgnat"
+     ]
+    ],
+    "ban_records_unreadable": [],
+    "c": false,
+    "benign_closed": 0,
+    "attempts": 10,
+    "vs_m_def": {
+     "n": 9,
+     "decision": "too few blocks (9 < 10)",
+     "left_out": [
+      {
+       "block": 3110,
+       "why": [
+        "p4:3110:0 was still running 10 s after its end: stopped"
+       ]
+      }
+     ]
+    }
+   },
+   "valid_blocks_if_invalid": null,
+   "verdict": "mitigated with collateral (P4b: profile R with buffered uploads, at most 500 address bans in any 60 s)"
+  }
+ },
+ "bans_by_arm": {
+  "M_def_loris": {
+   "tpcw_browsing": 95,
+   "search_user": 22,
+   "cgnat": 7,
+   "attack": 1
+  },
+  "M_pc_loris": {
+   "attack": 2500,
+   "crawler_polite": 1
+  },
+  "C_M": {
+   "cgnat": 1
+  }
+ },
+ "t_mit_s": 90.0,
+ "limits_cost": {
+  "blocks": [
+   {
+    "block": 3101,
+    "Q_C": 100.0,
+    "Q_C_M": 100.0,
+    "q_level_C_M": 100.0,
+    "dQ_pp": 0.0,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3102,
+    "Q_C": 100.0,
+    "Q_C_M": 100.0,
+    "q_level_C_M": 100.0,
+    "dQ_pp": 0.0,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3103,
+    "Q_C": 99.7455039022735,
+    "Q_C_M": 99.7615397717595,
+    "q_level_C_M": 99.55456570155901,
+    "dQ_pp": -0.016035869486003662,
+    "refused_C": 0,
+    "refused_C_M": 67,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3104,
+    "Q_C": 99.8154555940023,
+    "Q_C_M": 99.83811285846438,
+    "q_level_C_M": 99.69352014010508,
+    "dQ_pp": -0.02265726446208305,
+    "refused_C": 0,
+    "refused_C_M": 26,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3105,
+    "Q_C": 99.67465753424658,
+    "Q_C_M": 99.67515814669174,
+    "q_level_C_M": 99.3821138211382,
+    "dQ_pp": -0.0005006124451654159,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3106,
+    "Q_C": 100.0,
+    "Q_C_M": 100.0,
+    "q_level_C_M": 100.0,
+    "dQ_pp": 0.0,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3107,
+    "Q_C": 99.9389964922983,
+    "Q_C_M": 99.92360580595874,
+    "q_level_C_M": 99.86338797814207,
+    "dQ_pp": 0.015390686339557647,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3108,
+    "Q_C": 99.87126673532441,
+    "Q_C_M": 99.87129987129987,
+    "q_level_C_M": 100.0,
+    "dQ_pp": -3.313597545684388e-05,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3109,
+    "Q_C": 99.8896490840874,
+    "Q_C_M": 99.88950276243094,
+    "q_level_C_M": 99.79131886477462,
+    "dQ_pp": 0.00014632165645878104,
+    "refused_C": 0,
+    "refused_C_M": 0,
+    "benign_banned_C_M": [
+     "10.0.31.130"
+    ],
+    "benign_closed_C_M": 0
+   },
+   {
+    "block": 3110,
+    "Q_C": 99.8470012239902,
+    "Q_C_M": 99.8776758409786,
+    "q_level_C_M": 99.76580796252928,
+    "dQ_pp": -0.030674616988392245,
+    "refused_C": 0,
+    "refused_C_M": 35,
+    "benign_banned_C_M": [],
+    "benign_closed_C_M": 0
+   }
+  ],
+  "mean_dQ_pp": -0.005436449136108479,
+  "decision": "not shown",
+  "refused_by_role": {
+   "cgnat": {
+    "requests": 41413,
+    "refused": 128
+   },
+   "search_user": {
+    "requests": 13020,
+    "refused": 0
+   },
+   "unlabelled": {
+    "requests": 2100,
+    "refused": 0
+   },
+   "tpcw_browsing": {
+    "requests": 55182,
+    "refused": 0
+   },
+   "api_bulk": {
+    "requests": 13239,
+    "refused": 0
+   },
+   "crawler_polite": {
+    "requests": 4556,
+    "refused": 0
+   },
+   "uploader": {
+    "requests": 791,
+    "refused": 0
+   }
+  },
+  "refused_cgnat": {
+   "CGNAT-12": {
+    "requests": 15252,
+    "refused": 0
+   },
+   "CGNAT-24": {
+    "requests": 26161,
+    "refused": 128
+   }
+  }
+ },
+ "unhealthy_controls": [],
+ "small_control_classes": [
+  {
+   "block": 3101,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 2,
+     "ok": 2,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3102,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 3,
+     "ok": 3,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3103,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 2,
+     "ok": 2,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3104,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 1,
+     "ok": 1,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3105,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 4,
+     "ok": 4,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3106,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 1,
+     "ok": 1,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3107,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 2,
+     "ok": 2,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3109,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 2,
+     "ok": 2,
+     "Q": 100.0
+    }
+   }
+  },
+  {
+   "block": 3110,
+   "attempt": 1,
+   "classes": {
+    "C5": {
+     "n": 1,
+     "ok": 1,
+     "Q": 100.0
+    }
+   }
+  }
+ ],
+ "judged_attempts": {
+  "3101": 1,
+  "3102": 1,
+  "3103": 1,
+  "3104": 1,
+  "3105": 1,
+  "3106": 1,
+  "3107": 1,
+  "3108": 1,
+  "3109": 1,
+  "3110": 1
+ },
+ "superseded_attempts": [],
+ "invalid_runs": [
+  {
+   "block": 3110,
+   "attempt": 1,
+   "arm": "M_def_loris",
+   "reasons": [
+    "p4:3110:0 was still running 10 s after its end: stopped"
+   ]
+  }
+ ],
+ "largest_view_slip": {
+  "view_slip_s": 3.887809991836548,
+  "block": 3110,
+  "attempt": 1,
+  "arm": "M_def_loris",
+  "Q": 63.658940397350996
+ }
+}

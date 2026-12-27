@@ -1,0 +1,250 @@
+{
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "calibration_status": "frozen",
+ "decision": "passed",
+ "ended": null,
+ "format": "p4b-health/1",
+ "index_digest": "c1ba883264e277bda76fe0ddbb039802393959024ebacec19e8c96a0dd91545b",
+ "max_bans_per_min": 500,
+ "next_seed": null,
+ "root": "/var/tmp/p4b_runs",
+ "rule": "docs/P4B_DESIGN.md section 6, phase 2",
+ "steps": [
+  {
+   "controls": {
+    "C": {
+     "Q": 99.7372569626905,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 1,
+       "ok": 1
+      }
+     },
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.78563772775992,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 1,
+       "ok": 1
+      }
+     },
+     "sound": true
+    }
+   },
+   "dir": "health/b9101_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9101,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  },
+  {
+   "controls": {
+    "C": {
+     "Q": 99.58777885548011,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 4,
+       "ok": 4
+      }
+     },
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.53872299101724,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 4,
+       "ok": 4
+      }
+     },
+     "sound": true
+    }
+   },
+   "dir": "health/b9102_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9102,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  },
+  {
+   "controls": {
+    "C": {
+     "Q": 99.88380199860562,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {},
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.9302649930265,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {},
+     "sound": true
+    }
+   },
+   "dir": "health/b9103_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9103,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  },
+  {
+   "controls": {
+    "C": {
+     "Q": 100.0,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {},
+     "sound": true
+    },
+    "Cp": {
+     "Q": 100.0,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {},
+     "sound": true
+    }
+   },
+   "dir": "health/b9104_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9104,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  },
+  {
+   "controls": {
+    "C": {
+     "Q": 99.88811536548981,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 2,
+       "ok": 2
+      }
+     },
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.87542045596113,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 2,
+       "ok": 2
+      }
+     },
+     "sound": true
+    }
+   },
+   "dir": "health/b9105_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9105,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  },
+  {
+   "controls": {
+    "C": {
+     "Q": 99.7744700045106,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 1,
+       "ok": 1
+      }
+     },
+     "sound": true
+    },
+    "Cp": {
+     "Q": 99.79633401221996,
+     "reasons": [],
+     "server_q": 100.0,
+     "small_classes": {
+      "C5": {
+       "Q": 100.0,
+       "n": 1,
+       "ok": 1
+      }
+     },
+     "sound": true
+    }
+   },
+   "dir": "health/b9106_a1_h0",
+   "halvings": 0,
+   "reasons": [
+    [],
+    []
+   ],
+   "seed": 9106,
+   "server_q": [
+    100.0,
+    100.0
+   ],
+   "sound": true,
+   "unhealthy": false
+  }
+ ],
+ "study": "p4b",
+ "why": "all six pilot seeds have two valid, healthy controls"
+}

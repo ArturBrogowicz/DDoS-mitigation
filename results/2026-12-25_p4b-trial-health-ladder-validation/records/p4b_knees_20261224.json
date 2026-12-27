@@ -1,0 +1,119 @@
+{
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "calibration_status": "frozen",
+ "controls": [
+  {
+   "Q": 99.89602287496751,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l100r1",
+   "level": 100,
+   "reasons": [],
+   "seed": 9101
+  },
+  {
+   "Q": 99.51243295953194,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l100r2",
+   "level": 100,
+   "reasons": [],
+   "seed": 9102
+  },
+  {
+   "Q": 99.88385598141696,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l175r1",
+   "level": 175,
+   "reasons": [],
+   "seed": 9103
+  },
+  {
+   "Q": 100.0,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l175r2",
+   "level": 175,
+   "reasons": [],
+   "seed": 9104
+  },
+  {
+   "Q": 99.87540493396462,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l250r1",
+   "level": 250,
+   "reasons": [],
+   "seed": 9105
+  },
+  {
+   "Q": 99.81871742578744,
+   "attempt": 1,
+   "family": "loris",
+   "judged": true,
+   "label": "l250r2",
+   "level": 250,
+   "reasons": [],
+   "seed": 9106
+  }
+ ],
+ "families": {
+  "loris": {
+   "monotone": true,
+   "passing": [
+    250.0
+   ],
+   "rows": [
+    [
+     100,
+     [
+      0.0607110575783949,
+      0.05553628649406193
+     ]
+    ],
+    [
+     175,
+     [
+      0.30713850647115065,
+      0.27203927183473126
+     ]
+    ],
+    [
+     250,
+     [
+      1.2691402921639123,
+      2.597432383311009
+     ]
+    ]
+   ],
+   "unsound_above_knee": []
+  }
+ },
+ "family_set": [
+  "loris"
+ ],
+ "format": "p4-knees/1",
+ "halvings": 0,
+ "levels": {
+  "loris": 250
+ },
+ "max_bans_per_min": 500,
+ "no_knee": {},
+ "results": {
+  "loris": {
+   "level": 250,
+   "next_level": null,
+   "not_reachable": [],
+   "status": "knee",
+   "top": null
+  }
+ },
+ "study": "p4b",
+ "unreachable": {}
+}

@@ -1,0 +1,389 @@
+P4b figures of /var/tmp/p4b_runs_repeat: 94 runs, reported and not judged
+smoke/b9101_a1_s1/C (smoke seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1979/1979 answered, CGNAT-24 3790/3790 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.663275 s, view slip 4.2484 s, loop gap 1.004 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.72319']), 0 refused
+smoke/b9101_a1_s1/C_M (smoke seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1991/1991 answered, CGNAT-24 3769/3769 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.35397 s, view slip 2.78201 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.52197']), 0 refused
+smoke/b9101_a1_s2/U_loris (smoke seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 289/289 answered, CGNAT-24 255/255 answered
+    bans {'l4_lowsyn/cgnat': 2}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.336115 s, view slip 2.47248 s, loop gap 1.013 s, connections opened 3000; timer 1 probes (limit 100 ms, p99 ['8.7416']), 0 refused
+smoke/b9101_a1_s3/M_pc_loris (smoke seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1650/1650 answered, CGNAT-24 3036/3036 answered
+    bans {'l4_slowconn_pc/attack': 106}; closes {'attack': 2230}; held back by the cap 0 bans, 0 closes
+    launch lag 0.307016 s, view slip 2.57747 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.24669']), 0 refused
+health/b9101_a1_h0/Cp (health seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1992/1992 answered, CGNAT-24 3771/3771 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.344217 s, view slip 2.45603 s, loop gap 1.011 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.49213']), 0 refused
+health/b9101_a1_h0/C (health seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1979/1979 answered, CGNAT-24 3759/3759 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.382097 s, view slip 2.80247 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.4449']), 0 refused
+health/b9102_a1_h0/Cp (health seed 9102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1857/1857 answered, CGNAT-24 3754/3754 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.370262 s, view slip 2.05727 s, loop gap 1.014 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['8.50895']), 0 refused
+health/b9102_a1_h0/C (health seed 9102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1855/1855 answered, CGNAT-24 3758/3758 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.323364 s, view slip 2.1774 s, loop gap 1.006 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.50243']), 0 refused
+health/b9103_a1_h0/Cp (health seed 9103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1721/1721 answered, CGNAT-24 3582/3582 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.321973 s, view slip 1.9489 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.98542']), 0 refused
+health/b9103_a1_h0/C (health seed 9103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1721/1721 answered, CGNAT-24 3568/3568 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.328194 s, view slip 2.34146 s, loop gap 1.01 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['7.78067']), 0 refused
+health/b9104_a1_h0/C (health seed 9104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1827/1827 answered, CGNAT-24 3561/3561 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.331705 s, view slip 2.17405 s, loop gap 1.011 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.24999']), 0 refused
+health/b9104_a1_h0/Cp (health seed 9104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1826/1826 answered, CGNAT-24 3554/3554 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.32022 s, view slip 2.67254 s, loop gap 1.006 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.2482']), 0 refused
+health/b9105_a1_h0/Cp (health seed 9105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2006/2006 answered, CGNAT-24 3486/3486 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.360453 s, view slip 2.1128 s, loop gap 1.011 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.73223']), 0 refused
+health/b9105_a1_h0/C (health seed 9105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2007/2007 answered, CGNAT-24 3488/3488 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.343768 s, view slip 2.27087 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.2433']), 0 refused
+health/b9106_a1_h0/Cp (health seed 9106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1896/1896 answered, CGNAT-24 3611/3611 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.348447 s, view slip 1.80149 s, loop gap 1.016 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.51768']), 0 refused
+health/b9106_a1_h0/C (health seed 9106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1896/1896 answered, CGNAT-24 3596/3596 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.348522 s, view slip 1.90405 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.99772']), 0 refused
+ladder/b9101_a1_l100r1/C (ladder seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1993/1993 answered, CGNAT-24 3777/3777 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.636373 s, view slip 4.75546 s, loop gap 1.019 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.5048']), 0 refused
+ladder/b9101_a1_l100r1/U_loris (ladder seed 9101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1992/1992 answered, CGNAT-24 3764/3764 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.311723 s, view slip 2.5634 s, loop gap 1.005 s, connections opened 600; timer 1 probes (limit 100 ms, p99 ['10.9807']), 0 refused
+ladder/b9102_a1_l100r2/C (ladder seed 9102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1856/1856 answered, CGNAT-24 3765/3765 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.416235 s, view slip 2.2755 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.24571']), 0 refused
+ladder/b9102_a1_l100r2/U_loris (ladder seed 9102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1854/1854 answered, CGNAT-24 3723/3723 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.28393 s, view slip 2.32091 s, loop gap 1.008 s, connections opened 600; timer 1 probes (limit 100 ms, p99 ['6.98826']), 0 refused
+ladder/b9103_a1_l175r1/C (ladder seed 9103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1721/1721 answered, CGNAT-24 3580/3580 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.347194 s, view slip 1.98185 s, loop gap 1.006 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.23127']), 0 refused
+ladder/b9103_a1_l175r1/U_loris (ladder seed 9103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1646/1648 answered, CGNAT-24 3381/3382 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.305578 s, view slip 2.1347 s, loop gap 1.007 s, connections opened 1050; timer 1 probes (limit 100 ms, p99 ['6.97075']), 0 refused
+ladder/b9104_a1_l175r2/C (ladder seed 9104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1827/1827 answered, CGNAT-24 3569/3569 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.358551 s, view slip 2.36091 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.49162']), 0 refused
+ladder/b9104_a1_l175r2/U_loris (ladder seed 9104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1754/1754 answered, CGNAT-24 3340/3344 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.353537 s, view slip 2.49429 s, loop gap 1.009 s, connections opened 1050; timer 1 probes (limit 100 ms, p99 ['3.50895']), 0 refused
+ladder/b9105_a1_l250r1/C (ladder seed 9105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2007/2007 answered, CGNAT-24 3492/3492 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.289657 s, view slip 2.22412 s, loop gap 1.015 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.25448']), 0 refused
+ladder/b9105_a1_l250r1/U_loris (ladder seed 9105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1364/1369 answered, CGNAT-24 2292/2314 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.297872 s, view slip 2.14167 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.5209']), 0 refused
+ladder/b9106_a1_l250r2/C (ladder seed 9106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1896/1896 answered, CGNAT-24 3609/3609 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.407636 s, view slip 1.71279 s, loop gap 1.004 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.47036']), 0 refused
+ladder/b9106_a1_l250r2/U_loris (ladder seed 9106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1216/1218 answered, CGNAT-24 2234/2244 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.300508 s, view slip 1.89777 s, loop gap 1.013 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.77804']), 0 refused
+validation/b4001_a1/U_loris (validation seed 4001 attempt 1) INVALID
+    worker timeouts 0; CGNAT-12 1134/1137 answered, CGNAT-24 2364/2371 answered
+    bans {'l4_lowsyn/api_bulk': 1}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.427337 s, view slip 2.59905 s, loop gap 1.009 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.50709']), 0 refused
+validation/b4001_a1/C (validation seed 4001 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1913/1913 answered, CGNAT-24 3582/3582 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.382251 s, view slip 3.00475 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.52655']), 0 refused
+validation/b4002_a1/U_loris (validation seed 4002 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1292/1308 answered, CGNAT-24 2373/2389 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.416224 s, view slip 2.80551 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.76161']), 0 refused
+validation/b4002_a1/C (validation seed 4002 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1898/1898 answered, CGNAT-24 3747/3747 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.363988 s, view slip 2.96259 s, loop gap 1.01 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.23151']), 0 refused
+validation/b4001_a2/U_loris (validation seed 4001 attempt 2) valid
+    worker timeouts 0; CGNAT-12 1294/1298 answered, CGNAT-24 2425/2441 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.36991 s, view slip 2.73698 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.52472']), 0 refused
+validation/b4001_a2/C (validation seed 4001 attempt 2) valid
+    worker timeouts 0; CGNAT-12 1912/1912 answered, CGNAT-24 3569/3569 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.332386 s, view slip 2.97473 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.91154']), 0 refused
+campaign/b3101_a1/U_loris (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1217/1229 answered, CGNAT-24 2273/2299 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.351708 s, view slip 2.17173 s, loop gap 1.006 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.52049']), 0 refused
+campaign/b3101_a1/Cp (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1901/1901 answered, CGNAT-24 3523/3523 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.241279 s, view slip 2.05175 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.79888']), 0 refused
+campaign/b3101_a1/M_def_loris (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 138/138 answered, CGNAT-24 2361/2385 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 4, 'l7_rate/tpcw_browsing': 11}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.441475 s, view slip 2.4899 s, loop gap 1.007 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.76838']), 0 refused
+campaign/b3101_a1/M_pc_loris (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1645/1650 answered, CGNAT-24 3122/3125 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 524}; held back by the cap 0 bans, 0 closes
+    launch lag 0.346469 s, view slip 2.34392 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.22332']), 0 refused
+campaign/b3101_a1/C (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1901/1901 answered, CGNAT-24 3535/3535 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.347982 s, view slip 2.39252 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.19468']), 0 refused
+campaign/b3101_a1/C_M (campaign seed 3101 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1901/1901 answered, CGNAT-24 3544/3544 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.349166 s, view slip 2.23656 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.47921']), 0 refused
+campaign/b3102_a1/M_pc_loris (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1595/1598 answered, CGNAT-24 3014/3022 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 521}; held back by the cap 0 bans, 0 closes
+    launch lag 0.466735 s, view slip 1.95635 s, loop gap 1.007 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.26173']), 0 refused
+campaign/b3102_a1/C_M (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1755/1755 answered, CGNAT-24 3559/3559 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.277511 s, view slip 1.62346 s, loop gap 1.01 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.51983']), 0 refused
+campaign/b3102_a1/C (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1759/1759 answered, CGNAT-24 3565/3565 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.365688 s, view slip 1.83428 s, loop gap 1.014 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.5072']), 0 refused
+campaign/b3102_a1/U_loris (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1306/1312 answered, CGNAT-24 2410/2417 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.348808 s, view slip 1.82073 s, loop gap 1.007 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.51193']), 0 refused
+campaign/b3102_a1/Cp (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1758/1758 answered, CGNAT-24 3562/3562 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.339429 s, view slip 1.81352 s, loop gap 1.004 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.76584']), 0 refused
+campaign/b3102_a1/M_def_loris (campaign seed 3102 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1214/1229 answered, CGNAT-24 2276/2297 answered
+    bans {'l7_rate/search_user': 1, 'l7_rate/tpcw_browsing': 10}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.344333 s, view slip 1.84289 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.50017']), 0 refused
+campaign/b3103_a1/C (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1918/1918 answered, CGNAT-24 3580/3580 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.420337 s, view slip 2.5385 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.50799']), 0 refused
+campaign/b3103_a1/U_loris (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1209/1225 answered, CGNAT-24 2179/2208 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.3545 s, view slip 2.63069 s, loop gap 1.006 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['9.24969']), 0 refused
+campaign/b3103_a1/C_M (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1919/1919 answered, CGNAT-24 3498/3565 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.431166 s, view slip 2.566 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.75387']), 0 refused
+campaign/b3103_a1/Cp (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1907/1907 answered, CGNAT-24 3567/3567 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.394791 s, view slip 2.46417 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.24886']), 0 refused
+campaign/b3103_a1/M_def_loris (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1221/1227 answered, CGNAT-24 2070/2083 answered
+    bans {'l4_lowsyn/tpcw_browsing': 1, 'l7_rate/search_user': 1, 'l7_rate/tpcw_browsing': 8}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.17588 s, view slip 2.59308 s, loop gap 1.013 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.50626']), 0 refused
+campaign/b3103_a1/M_pc_loris (campaign seed 3103 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1684/1687 answered, CGNAT-24 3112/3124 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 522}; held back by the cap 0 bans, 0 closes
+    launch lag 0.429464 s, view slip 2.53615 s, loop gap 1.009 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.23263']), 0 refused
+campaign/b3104_a1/C (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1823/1823 answered, CGNAT-24 3695/3695 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.358524 s, view slip 1.42051 s, loop gap 1.012 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['8.45136']), 0 refused
+campaign/b3104_a1/C_M (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1824/1824 answered, CGNAT-24 3670/3696 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.423045 s, view slip 1.7146 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.01232']), 0 refused
+campaign/b3104_a1/Cp (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1822/1822 answered, CGNAT-24 3710/3710 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.363379 s, view slip 1.87156 s, loop gap 1.012 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.45076']), 0 refused
+campaign/b3104_a1/M_pc_loris (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1566/1566 answered, CGNAT-24 3217/3217 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 518}; held back by the cap 0 bans, 0 closes
+    launch lag 0.369382 s, view slip 1.85115 s, loop gap 1.014 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.22933']), 0 refused
+campaign/b3104_a1/U_loris (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1244/1246 answered, CGNAT-24 2521/2526 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.34234 s, view slip 1.7612 s, loop gap 1.012 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.77093']), 0 refused
+campaign/b3104_a1/M_def_loris (campaign seed 3104 attempt 1) valid
+    worker timeouts 0; CGNAT-12 157/157 answered, CGNAT-24 2381/2392 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 4, 'l7_rate/tpcw_browsing': 10}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.362106 s, view slip 1.69391 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.25173']), 0 refused
+campaign/b3105_a1/C (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2020/2020 answered, CGNAT-24 3581/3581 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.348135 s, view slip 2.32482 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.98445']), 0 refused
+campaign/b3105_a1/M_def_loris (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 321/321 answered, CGNAT-24 2317/2337 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 2, 'l7_rate/tpcw_browsing': 10}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.355394 s, view slip 2.34945 s, loop gap 1.008 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.97719']), 0 refused
+campaign/b3105_a1/U_loris (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1347/1369 answered, CGNAT-24 2226/2271 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.279779 s, view slip 2.61186 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.98428']), 0 refused
+campaign/b3105_a1/Cp (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2009/2009 answered, CGNAT-24 3575/3575 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.311424 s, view slip 2.6188 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.23639']), 0 refused
+campaign/b3105_a1/M_pc_loris (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1775/1775 answered, CGNAT-24 3044/3044 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 532}; held back by the cap 0 bans, 0 closes
+    launch lag 0.350205 s, view slip 2.58045 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.72031']), 0 refused
+campaign/b3105_a1/C_M (campaign seed 3105 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2020/2020 answered, CGNAT-24 3585/3585 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.322007 s, view slip 2.55893 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.49449']), 0 refused
+campaign/b3106_a1/M_def_loris (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 104/104 answered, CGNAT-24 2264/2270 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 2, 'l7_rate/tpcw_browsing': 8}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.327645 s, view slip 2.46349 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.45237']), 0 refused
+campaign/b3106_a1/U_loris (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1380/1393 answered, CGNAT-24 2161/2171 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.378224 s, view slip 2.44893 s, loop gap 1.008 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.24562']), 0 refused
+campaign/b3106_a1/Cp (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2010/2010 answered, CGNAT-24 3447/3447 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.290599 s, view slip 2.5298 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.77914']), 0 refused
+campaign/b3106_a1/M_pc_loris (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1819/1820 answered, CGNAT-24 2933/2936 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 522}; held back by the cap 0 bans, 0 closes
+    launch lag 0.305403 s, view slip 2.41405 s, loop gap 1.007 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.78528']), 0 refused
+campaign/b3106_a1/C_M (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2009/2009 answered, CGNAT-24 3447/3447 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.333433 s, view slip 2.8081 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.2499']), 0 refused
+campaign/b3106_a1/C (campaign seed 3106 attempt 1) valid
+    worker timeouts 0; CGNAT-12 2008/2008 answered, CGNAT-24 3444/3444 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.351321 s, view slip 2.64217 s, loop gap 1.007 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.70981']), 0 refused
+campaign/b3107_a1/Cp (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1804/1804 answered, CGNAT-24 3583/3583 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.341899 s, view slip 2.07816 s, loop gap 1.005 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['7.23718']), 0 refused
+campaign/b3107_a1/C (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1804/1804 answered, CGNAT-24 3599/3599 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.330533 s, view slip 2.12911 s, loop gap 1.008 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.31845']), 0 refused
+campaign/b3107_a1/M_pc_loris (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1546/1546 answered, CGNAT-24 3111/3111 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 525}; held back by the cap 0 bans, 0 closes
+    launch lag 0.307582 s, view slip 2.60484 s, loop gap 1.023 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.01349']), 0 refused
+campaign/b3107_a1/C_M (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1804/1804 answered, CGNAT-24 3598/3598 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.291672 s, view slip 2.29637 s, loop gap 1.013 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.24849']), 0 refused
+campaign/b3107_a1/M_def_loris (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1212/1215 answered, CGNAT-24 2334/2344 answered
+    bans {'l7_rate/search_user': 5, 'l7_rate/tpcw_browsing': 11}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.352958 s, view slip 2.60978 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.24151']), 0 refused
+campaign/b3107_a1/U_loris (campaign seed 3107 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1240/1248 answered, CGNAT-24 2313/2336 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.340229 s, view slip 2.1582 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.74806']), 0 refused
+campaign/b3108_a1/Cp (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1870/1870 answered, CGNAT-24 3670/3670 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.380876 s, view slip 1.86757 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.50663']), 0 refused
+campaign/b3108_a1/M_pc_loris (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1535/1535 answered, CGNAT-24 3152/3152 answered
+    bans {'l4_lowsyn/crawler_polite': 1, 'l4_slowconn_pc/attack': 250}; closes {'attack': 527}; held back by the cap 0 bans, 0 closes
+    launch lag 0.374918 s, view slip 1.93931 s, loop gap 1.008 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.99138']), 0 refused
+campaign/b3108_a1/U_loris (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1262/1267 answered, CGNAT-24 2536/2554 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.317102 s, view slip 2.26816 s, loop gap 1.012 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.31193']), 0 refused
+campaign/b3108_a1/C_M (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1869/1869 answered, CGNAT-24 3632/3664 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.360391 s, view slip 2.20143 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.50156']), 0 refused
+campaign/b3108_a1/C (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1869/1869 answered, CGNAT-24 3670/3670 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.323463 s, view slip 2.03412 s, loop gap 1.005 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.80734']), 0 refused
+campaign/b3108_a1/M_def_loris (campaign seed 3108 attempt 1) valid
+    worker timeouts 0; CGNAT-12 146/146 answered, CGNAT-24 2383/2419 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 1, 'l7_rate/tpcw_browsing': 7}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.209322 s, view slip 2.34509 s, loop gap 1.01 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['3.50609']), 0 refused
+campaign/b3109_a1/M_pc_loris (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1584/1590 answered, CGNAT-24 3081/3089 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 526}; held back by the cap 0 bans, 0 closes
+    launch lag 0.387874 s, view slip 2.22657 s, loop gap 1.011 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['6.73173']), 0 refused
+campaign/b3109_a1/C (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1787/1787 answered, CGNAT-24 3576/3576 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.335191 s, view slip 2.32945 s, loop gap 1.004 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.98311']), 0 refused
+campaign/b3109_a1/C_M (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1788/1788 answered, CGNAT-24 0/0 answered
+    bans {'l4_lowsyn/cgnat': 1}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.325527 s, view slip 2.4501 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['6.21239']), 0 refused
+campaign/b3109_a1/Cp (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1790/1790 answered, CGNAT-24 3575/3575 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.303372 s, view slip 2.38608 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.5035']), 0 refused
+campaign/b3109_a1/M_def_loris (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 62/62 answered, CGNAT-24 2237/2274 answered
+    bans {'l4_slowconn/cgnat': 1, 'l7_rate/tpcw_browsing': 13}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.283098 s, view slip 2.29402 s, loop gap 1.008 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['4.00181']), 0 refused
+campaign/b3109_a1/U_loris (campaign seed 3109 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1158/1171 answered, CGNAT-24 2185/2206 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.177066 s, view slip 2.28655 s, loop gap 1.009 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.27559']), 0 refused
+campaign/b3110_a1/C_M (campaign seed 3110 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1868/1868 answered, CGNAT-24 3581/3616 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.452125 s, view slip 1.91341 s, loop gap 1.013 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['5.76051']), 0 refused
+campaign/b3110_a1/C (campaign seed 3110 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1868/1868 answered, CGNAT-24 3603/3603 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.34172 s, view slip 2.06214 s, loop gap 1.011 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['3.49028']), 0 refused
+campaign/b3110_a1/U_loris (campaign seed 3110 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1144/1155 answered, CGNAT-24 2087/2123 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.346426 s, view slip 2.07729 s, loop gap 1.012 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.23222']), 0 refused
+campaign/b3110_a1/M_def_loris (campaign seed 3110 attempt 1) INVALID
+    worker timeouts 0; CGNAT-12 772/773 answered, CGNAT-24 2301/2308 answered
+    bans {'l4_slowconn/attack': 1, 'l4_slowconn/cgnat': 1, 'l7_rate/search_user': 2, 'l7_rate/tpcw_browsing': 6}; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.292994 s, view slip 3.88781 s, loop gap 1.01 s, connections opened 1499; timer 1 probes (limit 100 ms, p99 ['5.24506']), 0 refused
+campaign/b3110_a1/M_pc_loris (campaign seed 3110 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1563/1563 answered, CGNAT-24 3149/3149 answered
+    bans {'l4_slowconn_pc/attack': 250}; closes {'attack': 523}; held back by the cap 0 bans, 0 closes
+    launch lag 0.385607 s, view slip 2.23342 s, loop gap 1.003 s, connections opened 1500; timer 1 probes (limit 100 ms, p99 ['5.26912']), 0 refused
+campaign/b3110_a1/Cp (campaign seed 3110 attempt 1) valid
+    worker timeouts 0; CGNAT-12 1867/1867 answered, CGNAT-24 3588/3588 answered
+    bans none; closes none; held back by the cap 0 bans, 0 closes
+    launch lag 0.36788 s, view slip 2.18638 s, loop gap 1.009 s, connections opened -; timer 1 probes (limit 100 ms, p99 ['4.96758']), 0 refused
+per arm, over the runs above
+  C: 26 runs (0 invalid), worker timeouts 0, CGNAT answered CGNAT-12 49044/49044, CGNAT-24 94058/94058, bans none, closes none, held back 0 bans/0 closes, largest launch lag 0.663275 s
+  C_M: 11 runs (0 invalid), worker timeouts 0, CGNAT answered CGNAT-12 20748/20748, CGNAT-24 35883/36043, bans {'l4_lowsyn/cgnat': 1}, closes none, held back 0 bans/0 closes, largest launch lag 0.452125 s
+  Cp: 16 runs (0 invalid), worker timeouts 0, CGNAT answered CGNAT-12 30036/30036, CGNAT-24 57558/57558, bans none, closes none, held back 0 bans/0 closes, largest launch lag 0.394791 s
+  M_def_loris: 10 runs (1 invalid), worker timeouts 0, CGNAT answered CGNAT-12 5347/5372, CGNAT-24 22924/23109, bans {'l4_slowconn/cgnat': 7, 'l7_rate/search_user': 22, 'l7_rate/tpcw_browsing': 94, 'l4_lowsyn/tpcw_browsing': 1, 'l4_slowconn/attack': 1}, closes none, held back 0 bans/0 closes, largest launch lag 0.441475 s
+  M_pc_loris: 11 runs (0 invalid), worker timeouts 0, CGNAT answered CGNAT-12 17962/17980, CGNAT-24 33971/34005, bans {'l4_slowconn_pc/attack': 2606, 'l4_lowsyn/crawler_polite': 1}, closes {'attack': 7470}, held back 0 bans/0 closes, largest launch lag 0.466735 s
+  U_loris: 20 runs (1 invalid), worker timeouts 0, CGNAT answered CGNAT-12 26342/26482, CGNAT-24 49042/49338, bans {'l4_lowsyn/cgnat': 2, 'l4_lowsyn/api_bulk': 1}, closes none, held back 0 bans/0 closes, largest launch lag 0.427337 s
+invalid runs: 2
+  validation/b4001_a1/U_loris (U_loris, validation):
+    - the daemon banned 10.0.25.43 (api_bulk, l4_lowsyn), not an attacker's address: the reader refuses such a record, its benign sockets would go unjudged (docs/P4B_DESIGN.md section 13, 2026-12-24 (5))
+  campaign/b3110_a1/M_def_loris (M_def_loris, campaign):
+    - p4:3110:0 was still running 10 s after its end: stopped
