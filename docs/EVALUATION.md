@@ -320,6 +320,16 @@ held 94.0 % of the judged requests miss their SLO, 3,064 of 3,260, both days poo
 respect to P4. It changes the control's traffic and server (buffered uploads, fixed links of the two CGNAT addresses) and the rule's cap on bans
 (500 in any 60 s). P4 stays closed as not completed, and its figures are not pooled with P4b's.
 
+**Result of P4b (2026-12-26).** The study ran from 2026-12-22 to 2026-12-26 and is published in three entries:
+[`2026-12-25_p4b-trial-health-ladder-validation`](../results/2026-12-25_p4b-trial-health-ladder-validation/) (trial, health step, ladder with its knee at 250 sources, validation with the chosen
+thresholds 20 s / 16 B/s / 2), [`2026-12-25_p4b-campaign-invalid`](../results/2026-12-25_p4b-campaign-invalid/) (the first campaign, invalid and read for no outcome) and
+[`2026-12-26_p4b-campaign-repeat`](../results/2026-12-26_p4b-campaign-repeat/) (the campaign made again once, in full, as a POST HOC departure,
+`docs/P4B_DESIGN.md` section 13, row (6)). The registered outcome (`eval/p4_outcome.py`, section 7 of the design) is **mitigated with collateral**, for profile R with buffered uploads, 250 Slowloris sources, a cap of
+500 bans per 60 s, thresholds 20 s / 16 B/s / 2, 10 of 10 valid blocks, one host. Conditions (a) and (b) are met; condition (c) is not met: two legitimate addresses were banned, both by `l4_lowsyn` and not by
+the per-connection rule, which banned all 250 attack addresses in each M_pc run and closed no legitimate connection. M_pc against M_def has no reading (9 valid blocks, 10 needed). The tool prints "M7: not
+supported" for this scope. The thesis describes P4 and P4b as one experiment, P4, and reports this outcome as its result; P4 in its first version gave no reading. The account with the caveats of the entries is
+section 14 of `docs/P4B_DESIGN.md`.
+
 **Profile R**, a named configuration of the system under test (D-S1, D-S2). Every P4 arm runs on it, and in
 P4 "unprotected" means R, not the hardened configurations above; results on R do not transfer to them, nor
 the reverse.

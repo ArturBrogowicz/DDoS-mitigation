@@ -179,7 +179,13 @@ Polish.
   in `results/2026-12-05_p4-smoke/`, `results/2026-12-05_p4-health-ladder/` and
   `results/2026-12-07_p4-health-ladder-keepawake/`. In the ladder of 2026-12-07 the ladder reader refused (5 of 6
   repeats have no sound attempt), so no knee was read, levels 300-500 did not run, and no harm figure and no P4 outcome
-  (`eval/p4_outcome.py`) exist. On 2026-12-07 the author decided not to make the registered re-runs.
+  (`eval/p4_outcome.py`) exist for this first version. On 2026-12-07 the author decided not to make the registered re-runs.
+  Its revised plan **P4b** (`docs/P4B_DESIGN.md`, registered on 2026-12-22) ran from 2026-12-22 to 2026-12-26 and is published in
+  `results/2026-12-25_p4b-trial-health-ladder-validation/`, `results/2026-12-25_p4b-campaign-invalid/` (invalid, read for no outcome) and
+  `results/2026-12-26_p4b-campaign-repeat/` (a POST HOC repeat of the campaign). Registered outcome: **mitigated with collateral** (profile R with buffered uploads, 250 Slowloris
+  sources, a cap of 500 bans per 60 s, 10 of 10 valid blocks, one host): recovery and level of Q are met, two legitimate addresses were banned by another rule (`l4_lowsyn`), and M_pc against
+  M_def has no reading (9 valid blocks of 10). The tool prints "M7: not supported" for this scope. The thesis treats P4 and P4b as one experiment, P4, and reports this outcome as its result
+  (`docs/THESIS_CLAIMS.md`, `docs/P4B_DESIGN.md` section 14).
 - **Not run either:** any harm-benchmark campaign beyond P2 (other families and levels, the
   limits-only and GRU arms), and any suite campaign since 2026-10-23. `docs/PROJECT_HISTORY.md` ends
   with the full list and the reasons.
