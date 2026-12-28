@@ -1,0 +1,60 @@
+{
+ "attempt": 1,
+ "block": 3104,
+ "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+ "families": [
+  "loris"
+ ],
+ "halvings": 0,
+ "max_bans_per_min": 500,
+ "order": [
+  "C",
+  "C_M",
+  "Cp",
+  "M_pc_loris",
+  "U_loris",
+  "M_def_loris"
+ ],
+ "phase": "campaign",
+ "seed": 3104,
+ "settings": {
+  "calibration_sha256": "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4",
+  "calibration_status": "frozen",
+  "code_sha256": "bcbb0e5507b7909c9debc30e6cb843b07f7dd24789cff1bed02b49f66931c616",
+  "families": [
+   "loris"
+  ],
+  "halvings": 0,
+  "health_sha256": "bf479fa711277706cd7ecee609df58683561be4551460332781bad191007abb6",
+  "keep_awake": true,
+  "knees_sha256": "6d63882ae40f6fde0a3add63319564e3031967781a66e611f97f46c09af69381",
+  "max_bans_per_min": 500,
+  "selection_sha256": "53354e9525bf8f0ccd8877be545e0aa32dc142a6c6cba48bbac72e576c32c3cd",
+  "sources": {
+   "loris": 250,
+   "post": 0
+  },
+  "study": "p4b",
+  "thresholds": [
+   20,
+   16,
+   2
+  ],
+  "timer_limit_ms": 100.0
+ },
+ "sources": {
+  "loris": 250,
+  "post": 0
+ },
+ "study": "p4b",
+ "thresholds": [
+  20,
+  16,
+  2
+ ],
+ "timeline": {
+  "attack_s": 210,
+  "baseline_s": 30,
+  "recovery_s": 30
+ }
+}

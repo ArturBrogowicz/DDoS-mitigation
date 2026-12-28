@@ -1,0 +1,21 @@
+{
+ "attack_addresses_banned_by_l4_slowconn_pc": 106,
+ "attack_closes_without_a_next_poll": 0,
+ "attack_connections_closed": 2230,
+ "attack_connections_gone_at_the_next_poll": 2230,
+ "both_signs": true,
+ "early_closes": {
+  "age_up_to_s": 50.0,
+  "closed": 1438,
+  "gone_at_the_next_poll": 1438,
+  "share_gone": 1.0,
+  "share_needed": 0.5
+ },
+ "enforced_bans": 106,
+ "enforced_closes": 2230,
+ "legitimate_banned_or_closed": {},
+ "polls_read": 262,
+ "run": "/var/tmp/p4b_runs/smoke/b9101_a1_s3/M_pc_loris",
+ "sign_i_a_closed_attack_connection_is_gone": true,
+ "sign_ii_an_attack_address_banned_by_l4_slowconn_pc": true
+}

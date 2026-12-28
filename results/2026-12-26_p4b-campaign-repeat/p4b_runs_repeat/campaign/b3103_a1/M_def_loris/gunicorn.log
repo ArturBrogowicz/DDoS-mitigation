@@ -1,0 +1,16 @@
+[2026-12-26 15:59:25 +0000] [200361] [INFO] Starting gunicorn 26.2.0
+[2026-12-26 15:59:28 +0000] [200361] [INFO] Listening at: http://127.0.0.1:8080 (200361)
+[2026-12-26 15:59:28 +0000] [200361] [INFO] Using worker: sync
+[2026-12-26 15:59:28 +0000] [200375] [INFO] Booting worker with pid: 200375
+[2026-12-26 15:59:28 +0000] [200376] [INFO] Booting worker with pid: 200376
+[2026-12-26 15:59:28 +0000] [200378] [INFO] Booting worker with pid: 200378
+[2026-12-26 15:59:28 +0000] [200379] [INFO] Booting worker with pid: 200379
+[2026-12-26 15:59:28 +0000] [200380] [INFO] Booting worker with pid: 200380
+[2026-12-26 15:59:29 +0000] [200361] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-26 16:04:23 +0000] [200361] [INFO] Handling signal: term
+[2026-12-26 16:04:23 +0000] [200380] [INFO] Worker exiting (pid: 200380)
+[2026-12-26 16:04:23 +0000] [200379] [INFO] Worker exiting (pid: 200379)
+[2026-12-26 16:04:23 +0000] [200376] [INFO] Worker exiting (pid: 200376)
+[2026-12-26 16:04:23 +0000] [200378] [INFO] Worker exiting (pid: 200378)
+[2026-12-26 16:04:23 +0000] [200375] [INFO] Worker exiting (pid: 200375)
+[2026-12-26 16:04:23 +0000] [200361] [INFO] Shutting down: Master

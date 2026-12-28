@@ -1,0 +1,85 @@
+step	check	status	detail
+speed hold (keep-awake loops) 20261225T095414Z	uptime	OK	82576 s (needs >= 1800 s after a boot)
+speed hold (keep-awake loops) 20261225T095414Z	load	OK	1-min load 0.18 (limit 1.0)
+speed hold (keep-awake loops) 20261225T095414Z	chrony	OK	leap Normal, system time 0.001080894 s
+speed hold (keep-awake loops) 20261225T095414Z	package jobs	OK	none running
+speed hold (keep-awake loops) 20261225T095414Z	timers	OK	none due within 29 min
+speed hold (keep-awake loops) 20261225T095414Z	testbed leftovers	OK	none
+speed hold (keep-awake loops) 20261225T095414Z	quiet (advisory)	OK	no other process above 5 % of a CPU
+speed hold (keep-awake loops) 20261225T095414Z	disk /var/tmp	OK	16.1 GiB free (needs >= 5)
+speed hold (keep-awake loops) 20261225T095414Z	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+speed hold (keep-awake loops) 20261225T095414Z	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+speed hold (keep-awake loops) 20261225T095414Z	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+speed hold (keep-awake loops) 20261225T095414Z	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+speed hold (keep-awake loops) 20261225T112024Z	uptime	OK	87745 s (needs >= 1800 s after a boot)
+speed hold (keep-awake loops) 20261225T112024Z	load	OK	1-min load 0.07 (limit 1.0)
+speed hold (keep-awake loops) 20261225T112024Z	chrony	OK	leap Normal, system time 0.000167534 s
+speed hold (keep-awake loops) 20261225T112024Z	package jobs	OK	none running
+speed hold (keep-awake loops) 20261225T112024Z	timers	OK	none due within 29 min
+speed hold (keep-awake loops) 20261225T112024Z	testbed leftovers	OK	none
+speed hold (keep-awake loops) 20261225T112024Z	quiet (advisory)	OK	no other process above 5 % of a CPU
+speed hold (keep-awake loops) 20261225T112024Z	disk /var/tmp	OK	16.1 GiB free (needs >= 5)
+speed hold (keep-awake loops) 20261225T112024Z	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+speed hold (keep-awake loops) 20261225T112024Z	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+speed hold (keep-awake loops) 20261225T112024Z	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+speed hold (keep-awake loops) 20261225T112024Z	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+campaign block 3101 attempt 1	uptime	OK	88479 s (needs >= 1800 s after a boot)
+campaign block 3101 attempt 1	load	OK	1-min load 0.25 (limit 1.0)
+campaign block 3101 attempt 1	chrony	OK	leap Normal, system time 0.002763120 s
+campaign block 3101 attempt 1	package jobs	OK	none running
+campaign block 3101 attempt 1	timers	OK	none due within 55 min
+campaign block 3101 attempt 1	testbed leftovers	OK	none
+campaign block 3101 attempt 1	quiet (advisory)	OK	no other process above 5 % of a CPU
+campaign block 3101 attempt 1	disk /var/tmp	OK	16.1 GiB free (needs >= 5)
+campaign block 3101 attempt 1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+campaign block 3101 attempt 1	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+campaign block 3101 attempt 1	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+campaign block 3101 attempt 1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+campaign block 3101 attempt 2	uptime	OK	91106 s (needs >= 1800 s after a boot)
+campaign block 3101 attempt 2	load	OK	1-min load 0.05 (limit 1.0)
+campaign block 3101 attempt 2	chrony	OK	leap Normal, system time 0.003215351 s
+campaign block 3101 attempt 2	package jobs	OK	none running
+campaign block 3101 attempt 2	timers	OK	none due within 55 min
+campaign block 3101 attempt 2	testbed leftovers	OK	none
+campaign block 3101 attempt 2	quiet (advisory)	OK	no other process above 5 % of a CPU
+campaign block 3101 attempt 2	disk /var/tmp	OK	16.0 GiB free (needs >= 5)
+campaign block 3101 attempt 2	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+campaign block 3101 attempt 2	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+campaign block 3101 attempt 2	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+campaign block 3101 attempt 2	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+campaign block 3101 attempt 3	uptime	OK	92688 s (needs >= 1800 s after a boot)
+campaign block 3101 attempt 3	load	OK	1-min load 0.83 (limit 1.0)
+campaign block 3101 attempt 3	chrony	OK	leap Normal, system time 0.000301582 s
+campaign block 3101 attempt 3	package jobs	OK	none running
+campaign block 3101 attempt 3	timers	OK	none due within 55 min
+campaign block 3101 attempt 3	testbed leftovers	OK	none
+campaign block 3101 attempt 3	quiet (advisory)	OK	no other process above 5 % of a CPU
+campaign block 3101 attempt 3	disk /var/tmp	OK	15.9 GiB free (needs >= 5)
+campaign block 3101 attempt 3	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+campaign block 3101 attempt 3	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+campaign block 3101 attempt 3	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+campaign block 3101 attempt 3	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+campaign block 3102 attempt 1	uptime	OK	94258 s (needs >= 1800 s after a boot)
+campaign block 3102 attempt 1	load	OK	1-min load 0.63 (limit 1.0)
+campaign block 3102 attempt 1	chrony	OK	leap Normal, system time 0.000254749 s
+campaign block 3102 attempt 1	package jobs	OK	none running
+campaign block 3102 attempt 1	timers	OK	none due within 55 min
+campaign block 3102 attempt 1	testbed leftovers	OK	none
+campaign block 3102 attempt 1	quiet (advisory)	OK	no other process above 5 % of a CPU
+campaign block 3102 attempt 1	disk /var/tmp	OK	15.8 GiB free (needs >= 5)
+campaign block 3102 attempt 1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+campaign block 3102 attempt 1	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+campaign block 3102 attempt 1	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+campaign block 3102 attempt 1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
+campaign block 3103 attempt 1	uptime	OK	96394 s (needs >= 1800 s after a boot)
+campaign block 3103 attempt 1	load	OK	1-min load 0.88 (limit 1.0)
+campaign block 3103 attempt 1	chrony	OK	leap Normal, system time 0.000109553 s
+campaign block 3103 attempt 1	package jobs	OK	none running
+campaign block 3103 attempt 1	timers	OK	none due within 55 min
+campaign block 3103 attempt 1	testbed leftovers	OK	none
+campaign block 3103 attempt 1	quiet (advisory)	OK	no other process above 5 % of a CPU
+campaign block 3103 attempt 1	disk /var/tmp	OK	15.7 GiB free (needs >= 5)
+campaign block 3103 attempt 1	host identity	OK	kernel 7.0.0-42-generic, 7422 MiB, AMD Ryzen 7 7730U with Radeon Graphics, VirtualBox 7.2.10r174163
+campaign block 3103 attempt 1	tree	OK	/home/artur/checkouts/ddos-mitigation-4d588611 at 4d588611b4ed, clean
+campaign block 3103 attempt 1	venv	OK	/home/artur/checkouts/ddos-mitigation-4d588611/venv/bin/python
+campaign block 3103 attempt 1	laptop host (user)	WARN	not visible from the guest: plugged in, sleep/hibernate off on AC, lid 'do nothing', no heavy use
