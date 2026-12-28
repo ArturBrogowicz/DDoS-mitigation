@@ -26,6 +26,21 @@ roles: the first poll that holds every kind of socket.
     ./venv/bin/python eval/p4_smoke.py check FIXTURE_DIR             # the checks of the tests, printed
     ./venv/bin/python eval/p4_smoke.py workers RUN_DIR               # worker kills and nginx's upstream errors
     ./venv/bin/python eval/p4_smoke.py connections RUN_DIR           # per family: lifetimes, who ended them, bytes_acked
+
+The two readings P4b's trial (docs/P4B_DESIGN.md section 6, phase 1) takes from a run's own record, neither of which reads Q, latency or harm:
+
+    ./venv/bin/python eval/p4_smoke.py enforcement RUN_DIR           # the two signs of enforcement, M_pc_loris with 250 sources
+    ./venv/bin/python eval/p4_smoke.py reachable RUN_DIR             # U_loris with 500 sources: launch lag and opened connections
+
+`enforcement` reads ban_events.jsonl, slow_pc.jsonl.gz and manifest.json and prints JSON: the counts, the two signs and the legitimate
+addresses banned or closed, by role and engine (listed, judging nothing in the trial). Sign (i), as section 13 of the note settled it on
+2026-12-22: of the attack connections that the rule closed (an enforced slow_pc_close) at an age of at most EARLY_CLOSE_AGE_S = 50 s, at least
+half (EARLY_GONE_SHARE_MIN) are absent from the next recorded poll that holds a reading of `ss` (the first poll after the event's time); no
+such close, no sign. Older closes do not count, because nginx itself cuts an unfinished header after 60 s. Sign (ii): at least one attack
+address has an enforced ban (event "ban") by the engine l4_slowconn_pc. Exit 0 only if both hold.
+`reachable` prints the largest launch lag against 10 s and the connections opened against 900 (P4's rule, section 6 "Is 500 reachable?"),
+read from run.json; the kernel log's out-of-memory check is a third condition that this reading does not make: it is checked separately.
+Exit 0 when both hold, 1 when one does not.
 """
 import argparse
 import json
@@ -38,6 +53,11 @@ sys.path.insert(0, REPO)
 import slow_pc
 
 LABELS = ("keepalive", "backlog", "tls", "slowloris")
+ENGINE_PC = "l4_slowconn_pc"       # the per-connection rule's ban engine (ban_events.ENGINES); its closes are logged as slow_pc_close
+LAUNCH_LAG_MAX_S = 10.0            # a launch later than this makes 500 sources not reachable (eval/p4_runner.py STALL_BOUND_S)
+EARLY_CLOSE_AGE_S = 50.0           # sign (i) reads the attack connections closed at an age of at most this (the close event's age_s) ...
+EARLY_GONE_SHARE_MIN = 0.5         # ... and holds when at least this share of them is absent from the next recorded poll
+OPENED_MIN = 900                   # fewer attack connections opened than this: not reachable (eval/p4_runner.py opened_floor at 500 sources)
 _TERM = re.compile(r"\(\s*dst\s+(\S+)\s+and\s+dport\s+=\s+:(\d+)\s+and\s+sport\s+=\s+:(\d+)\s*\)")
 
 
@@ -201,6 +221,87 @@ def connection_summary(run_dir):
     return out
 
 
+def _events(run_dir):
+    """The run's ban events, the lines that cannot be read skipped (the runner has judged them)."""
+    out = []
+    for line in _read(os.path.join(run_dir, "ban_events.jsonl")).splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict):
+            out.append(ev)
+    return out
+
+
+def enforcement(run_dir):
+    """The two signs of enforcement of P4b's trial, and what the run did to legitimate addresses (see the module docstring)."""
+    with open(os.path.join(run_dir, "manifest.json"), encoding="utf-8") as fh:
+        roles = json.load(fh)["roles"]
+    polls = [p for p in slow_pc.read_record(os.path.join(run_dir, "slow_pc.jsonl.gz")) if p.get("ss") is not None]
+    present = [(p["t"], slow_pc.parse_ss(p["ss"])[1]) for p in polls]
+    events = _events(run_dir)
+    closes = [e for e in events if e.get("kind") == "slow_pc_close" and e.get("enforced")]
+    role = lambda ip: roles.get(ip, "unlabelled")          # noqa: E731
+    attack_closes, gone, no_next, early, early_gone = [], [], 0, set(), set()
+    for e in closes:
+        if role(e["ip"]) != "attack":
+            continue
+        key = (e["ip"], e["port"], e["local"], e["sport"])
+        attack_closes.append(key)
+        nxt = next((keys for t, keys in present if t > e["t_wall"]), None)
+        if nxt is None:
+            no_next += 1
+        elif key not in nxt:
+            gone.append(key)
+        if e.get("age_s") is not None and e["age_s"] <= EARLY_CLOSE_AGE_S:
+            early.add(key)
+            if nxt is not None and key not in nxt:
+                early_gone.add(key)
+    bans = [e for e in events if e.get("kind") == "ban"]
+    pc_attack = sorted({e["ip"] for e in bans if e.get("engine") == ENGINE_PC and role(e["ip"]) == "attack"})
+    legit = {}
+
+    def row(ip, engine):
+        return legit.setdefault(role(ip), {}).setdefault(engine, {"banned": set(), "closed": set(), "closed_connections": 0})
+    for e in bans:
+        if role(e["ip"]) != "attack":
+            row(e["ip"], e.get("engine", "unknown"))["banned"].add(e["ip"])
+    for e in closes:
+        if role(e["ip"]) != "attack":
+            row(e["ip"], ENGINE_PC)["closed"].add(e["ip"])
+            row(e["ip"], ENGINE_PC)["closed_connections"] += 1
+    legit = {r: {eng: {"banned": sorted(x["banned"]), "closed": sorted(x["closed"]), "closed_connections": x["closed_connections"]}
+                 for eng, x in sorted(engines.items())} for r, engines in sorted(legit.items())}
+    share = len(early_gone) / len(early) if early else None
+    sign_i, sign_ii = share is not None and share >= EARLY_GONE_SHARE_MIN, bool(pc_attack)
+    return {"run": os.path.abspath(run_dir), "polls_read": len(polls),
+            "enforced_closes": len(closes), "attack_connections_closed": len(set(attack_closes)),
+            "attack_connections_gone_at_the_next_poll": len(set(gone)), "attack_closes_without_a_next_poll": no_next,
+            "enforced_bans": len(bans), "attack_addresses_banned_by_l4_slowconn_pc": len(pc_attack),
+            "sign_i_a_closed_attack_connection_is_gone": sign_i, "sign_ii_an_attack_address_banned_by_l4_slowconn_pc": sign_ii,
+            "both_signs": sign_i and sign_ii,
+            "early_closes": {"age_up_to_s": EARLY_CLOSE_AGE_S, "closed": len(early), "gone_at_the_next_poll": len(early_gone),
+                             "share_gone": share, "share_needed": EARLY_GONE_SHARE_MIN},
+            "legitimate_banned_or_closed": legit}
+
+
+def reachable(run_dir):
+    """The two readings of P4's rule for 500 sources that a run's record holds; the kernel log's is the third, and is not read here."""
+    with open(os.path.join(run_dir, "run.json"), encoding="utf-8") as fh:
+        meta = json.load(fh)
+    lag = (meta.get("stall") or {}).get("largest_launch_lag_s")
+    attack = meta.get("attack") or {}
+    opened = attack.get("opened")
+    lag_ok = lag is not None and lag <= LAUNCH_LAG_MAX_S
+    opened_ok = opened is not None and opened >= OPENED_MIN
+    return {"run": os.path.abspath(run_dir), "arm": meta.get("arm"), "valid": (meta.get("checks") or {}).get("ok"),
+            "largest_launch_lag_s": lag, "launch_lag_limit_s": LAUNCH_LAG_MAX_S, "launch_lag_within_limit": lag_ok,
+            "connections_planned": attack.get("planned"), "connections_opened": opened, "connections_opened_minimum": OPENED_MIN,
+            "connections_opened_enough": opened_ok, "both_hold": lag_ok and opened_ok,
+            "kernel_log": "not read here: a run with an out-of-memory event in the kernel log is not reachable either, and is checked separately"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -209,9 +310,19 @@ def main(argv=None):
     f.add_argument("out_dir")
     c = sub.add_parser("check")
     c.add_argument("fixture_dir")
-    for name, helper in (("workers", "worker kills and nginx's errors"), ("connections", "per family: lifetimes, who ended them")):
+    for name, helper in (("workers", "worker kills and nginx's errors"), ("connections", "per family: lifetimes, who ended them"),
+                         ("enforcement", "P4b's trial: the two signs of enforcement"),
+                         ("reachable", "P4b's trial: launch lag and opened connections of the 500-source run")):
         sub.add_parser(name, help=helper).add_argument("run_dir")
     args = ap.parse_args(argv)
+    if args.cmd in ("enforcement", "reachable"):
+        try:
+            res = enforcement(args.run_dir) if args.cmd == "enforcement" else reachable(args.run_dir)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"[-] {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=1, sort_keys=True))
+        return 0 if res["both_signs" if args.cmd == "enforcement" else "both_hold"] else 1
     if args.cmd in ("workers", "connections"):
         print(json.dumps(worker_kills(args.run_dir) if args.cmd == "workers" else connection_summary(args.run_dir),
                          indent=1, sort_keys=True))

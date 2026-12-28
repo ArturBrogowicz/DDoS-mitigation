@@ -22,8 +22,10 @@ The model, as far as the runner's outputs need it:
     generator and one per other benign generator; behind nginx_profile_r_limits.conf a share `limit_refuses` of a CGNAT
     pool's requests is refused with a 503, which its client also records;
   * the daemon (control_plane.py): `daemon_startup_s` after its start it prints its ready line and XDP's, writes its
-    start event to BAN_EVENTS; with SLOW_PC=1, every `poll_every_s` it records the snapshot (slow_pc.record_member
-    into SLOW_PC_RECORD), emits slow_pc_poll, and runs slow_pc.Detector at its SLOW_PC_T/F/K: in shadow its decisions
+    start event to BAN_EVENTS, with the rule's cap on address bans (SLOW_PC_MAX_BANS_PER_MIN, default 20) as
+    thresholds.slow_pc_max_bans_per_min (`daemon_cap`: another value to report, or None for a start event that does not say);
+    with SLOW_PC=1, every `poll_every_s` it records the snapshot (slow_pc.record_member
+    into SLOW_PC_RECORD), emits slow_pc_poll, and runs slow_pc.Detector at its SLOW_PC_T/F/K and its cap: in shadow its decisions
     are logged, enforcing they close connections and ban addresses (events slow_pc_close and ban). It dies at
     `daemon_dies_at` (seconds after its start) if given; SIGINT ends it with 0.
 """
@@ -88,8 +90,11 @@ class FakeHost(X.Host):
                  gen_late=None, stub_fails=None, ss_fails=None, attack_fails=False, attack_opened_share=1.0, no_socket_of=(),
                  garbled_bans=False, ban_file_lost=False, gen_stall=None, runner_stall=None, gunicorn_refuses=None,
                  gunicorn_dies=None, nginx_gone=False, nginx_hangs=False, ip_batch_fails=False, netem_fails=False, timer_p99=2.0,
-                 interrupt_at=None, logs_rotate_at=None, interrupt_again=False, logs_rotate_at_clock=None):
+                 interrupt_at=None, logs_rotate_at=None, interrupt_again=False, logs_rotate_at_clock=None, daemon_cap="env",
+                 bans=(), would_bans=()):
         self.t = 0.0
+        self.bans, self.would_bans = list(bans), list(would_bans)   # (address, engine) the daemon bans at its start; addresses its rule only records
+        self.daemon_cap = daemon_cap            # "env": what the daemon's SLOW_PC_MAX_BANS_PER_MIN says; None: not in its start event
         self.root, self.netns, self.stack_ready, self.nginx_fails = root, list(netns), stack_ready, nginx_fails
         self.kill_file, self.kill_appears_at = kill_file, kill_appears_at
         self.daemon_dies_at, self.daemon_startup_s = daemon_dies_at, daemon_startup_s
@@ -415,6 +420,11 @@ class FakeHost(X.Host):
         with open(p.env["BAN_EVENTS"], "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"t_wall": self.time(), "kind": kind, **fields}) + "\n")
 
+    @staticmethod
+    def cap_of(p):
+        """The cap on address bans the daemon runs under: its SLOW_PC_MAX_BANS_PER_MIN, else the rule's default."""
+        return int(p.env.get("SLOW_PC_MAX_BANS_PER_MIN", slow_pc.MAX_BANS_PER_MIN))
+
     def _start_daemon(self, p):
         p.started = self.t
 
@@ -424,7 +434,14 @@ class FakeHost(X.Host):
             p.stdout.write("[+] Successfully attached XDP program to interface veth_server.\n"
                            "[*] Listening for Nginx logs (heuristic engine): /var/log/nginx/ddos_ml_access.log\n")
             p.stdout.flush()
-            self._emit(p, "start", heuristic_profile=p.env.get("HEURISTIC_PROFILE"), slow_pc=p.env.get("SLOW_PC"))
+            cap = self.cap_of(p) if self.daemon_cap == "env" else self.daemon_cap
+            self._emit(p, "start", heuristic_profile=p.env.get("HEURISTIC_PROFILE"), slow_pc=p.env.get("SLOW_PC"),
+                       **({} if cap is None else {"thresholds": {"slow_pc_max_bans_per_min": cap}}))
+            for ip, engine in self.bans:
+                self.banned[ip] = self.time() + slow_pc.BAN_TTL_S
+                self._emit(p, "ban", ip=ip, engine=engine, enforced=True, value=1)
+            for ip in self.would_bans:
+                self._emit(p, "slow_pc_would_ban", ip=ip, value=6)
             if self.garbled_bans:
                 with open(p.env["BAN_EVENTS"], "a", encoding="utf-8") as fh:
                     fh.write('{"kind": "ban", "ip": "10.0\n42\n')
@@ -455,7 +472,12 @@ class FakeHost(X.Host):
             self._emit(p, "slow_pc_poll", mode="enforce" if enforce else "shadow", polls=0, ss_failed=1, sockets=0)
             self.at(self.t + self.poll_every_s, lambda: self._poll(p))
             return
-        res = self.detector.poll(now, text, [], banned)
+        default = slow_pc.MAX_BANS_PER_MIN
+        slow_pc.MAX_BANS_PER_MIN = self.cap_of(p)           # the detector reads the module's cap: only for this poll
+        try:
+            res = self.detector.poll(now, text, [], banned)
+        finally:
+            slow_pc.MAX_BANS_PER_MIN = default
         for c in res.closes:
             self._emit(p, "slow_pc_close", enforced=enforce, **c._asdict())
         if enforce:
@@ -466,7 +488,7 @@ class FakeHost(X.Host):
             self.detector.closed([(c.ip, c.port, c.local, c.sport) for c in res.closes])
             for b in res.bans:
                 self.banned[b.ip] = now + slow_pc.BAN_TTL_S
-                self._emit(p, "ban", ip=b.ip, engine="l4_slowconn_pc", value=b.closes)
+                self._emit(p, "ban", ip=b.ip, engine="l4_slowconn_pc", enforced=True, value=b.closes)
                 for key in [k for k, s in self.socks.items() if s["ip"] == b.ip]:
                     del self.socks[key]
         self._emit(p, "slow_pc_poll", mode="enforce" if enforce else "shadow", polls=1, ss_failed=0, sockets=len(self.socks))

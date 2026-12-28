@@ -34,6 +34,12 @@ control read is in the record, with its reasons: a repeat's superseded attempts,
 replaced by a later sound one, are all listed in `controls`, with `judged` marking the one its harm came from, so keeping only the healthy C
 does not drop the reference arm silently.
 
+P4b (docs/P4B_DESIGN.md sections 5 and 6) reads its roots by the same rule: the ladder's C and U at 100, 175 and 250 sources always, a higher
+level only once every lower one has 2 sound repeats and none is a knee, the knee the lowest level that harms in 2 of 2. The record names the
+study (`study`, `max_bans_per_min`; P4's has neither), and a root, or a ladder, of both studies is refused. Its `--unreachable 500` takes the
+trial's U_loris run at 500 sources (`--s2`, a directory under the root's smoke), read by `eval/p4_smoke.py reachable`; the reading's date is
+checked as before.
+
     ./venv/bin/python eval/p4_ladder.py ROOT --calibration REC --out knees.json [--unreachable 500 --s2 smoke/b9101_a1_s2/U_loris --why "2026-11-..: P4-S s2 ..."]
 """
 import argparse
@@ -47,9 +53,12 @@ for _p in (HERE, os.path.join(os.path.dirname(HERE), "bench")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import calibration as CAL
+import p4_health as H
 import p4_outcome as OUT
 import p4_runner as R
+import p4_smoke as SMOKE
 import p4_traffic as PT
+import p4b_traffic as PB
 
 FORMAT = "p4-knees/1"
 REPEATS = R.LADDER_REPEATS   # §5: "in 2 of 2 repeats"
@@ -112,6 +121,7 @@ def _ladder(root, record_path):
     rows = [x for x in R.read_index(root) if x["phase"] == "ladder"]
     if not rows:
         raise ValueError(f"{root}: the index holds no ladder run")
+    H.root_study(root)                       # a root of both studies is refused
     repeats, halvings, family_sets = _repeats(root, rows, named)
     if len(halvings) != 1:
         raise ValueError(f"the ladder ran at {sorted(halvings)} halvings: a ladder holds one")
@@ -180,6 +190,30 @@ def _result(f, harms, missing, gone, controls=()):
     return out, k
 
 
+def check_s2_run(root, s2_dir):
+    """P4b: the run `--s2` names is the trial's U_loris at 500 sources, a run of this root (a root holds one study, and the trial is in it)."""
+    smoke = os.path.join(os.path.abspath(root), "smoke") + os.sep
+    if not os.path.abspath(s2_dir).startswith(smoke):
+        raise ValueError(f"--s2 {s2_dir}: a run of P4b's trial is a directory under {smoke}")
+    try:
+        with open(os.path.join(s2_dir, "manifest.json"), encoding="utf-8") as fh:
+            man = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"--s2 {s2_dir}: no manifest.json of a run: {exc}") from None
+    want = (PB.STUDY, "smoke", "U_loris", PB.SMOKE_SOURCES["U_loris"])
+    got = (R.study_of(man), man.get("phase"), man.get("arm"), (man.get("sources") or {}).get("loris"))
+    if got != want:
+        raise ValueError(f"--s2 {s2_dir} is a run of {got}, not of {want} (the trial's U_loris at {want[3]} sources)")
+
+
+def newest_trial_run(root, s2_dir):
+    """P4b: the index row of the run `--s2` names, which must be the newest U_loris run of the root's trial, the one the runner reads too."""
+    runs = [x for x in R.read_index(root) if x["phase"] == "smoke" and x["arm"] == "U_loris"]
+    if not runs or os.path.abspath(os.path.join(root, runs[-1]["dir"])) != os.path.abspath(s2_dir):
+        raise ValueError(f"--s2 {s2_dir} is not the newest U_loris run of the trial ({runs[-1]['dir'] if runs else 'the index holds none'})")
+    return runs[-1]
+
+
 def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None):
     """--unreachable names only a ladder's top, above its always-run levels, that has not run, with a dated reading from a
     P4-S s2 run whose run.json (`s2_started`) is dated no later than the ladder's first run (`ladder_start`)."""
@@ -197,6 +231,15 @@ def check_unreachable(unreachable, family_set, harms, missing, ladder_start=None
             raise ValueError("--unreachable needs --why naming the dated reading that found the level not reachable")
         if not spec.get("s2"):
             raise ValueError("--unreachable needs --s2 naming the P4-S s2 run directory the reading comes from")
+        reading = spec.get("reading")
+        if reading is not None and reading["both_hold"] and not re.search(r"\d{4}-\d{2}-\d{2}", spec.get("oom") or ""):
+            raise ValueError(f"--unreachable {spec['levels'][0]}: the trial's run reads reachable (launch lag {reading['largest_launch_lag_s']} s of at "
+                             f"most {reading['launch_lag_limit_s']:g}, {reading['connections_opened']} connections opened of at least "
+                             f"{reading['connections_opened_minimum']}); only a dated out-of-memory note of the kernel log (--oom, YYYY-MM-DD) "
+                             "makes it not reachable")
+        if reading is not None and not reading["both_hold"] and not reading["only_not_reachable"] and not spec.get("oom"):
+            raise ValueError(f"--unreachable {spec['levels'][0]}: the trial's run is invalid for more than a late launch or too few connections, "
+                             "so it does not say whether 500 sources are reachable")
         started = spec.get("s2_started")
         if started is None:
             raise ValueError(f"--unreachable: the P4-S s2 run {spec['s2']} has no run.json with a started_utc")
@@ -210,11 +253,18 @@ def knees(root, record_path, unreachable=None):
     See the module docstring."""
     unreachable = unreachable or {}
     status, named, halvings, family_set, harms, missing, controls = _ladder(root, record_path)
+    study = H.root_study(root)
+    if study != PB.STUDY and any(spec.get("oom") for spec in unreachable.values()):
+        raise ValueError("--oom is P4b's: the kernel-log note of its 500-source run")
     ladder_start = min((x["started_utc"] for x in R.read_index(root) if x["phase"] == "ladder" and x.get("started_utc")), default=None)
     for f, spec in unreachable.items():                              # the s2 run's started_utc, read before the structural checks
         s2 = spec.get("s2")
         if s2:
             s2_dir = s2 if os.path.isabs(s2) else os.path.join(root, s2)
+            if study == PB.STUDY:
+                check_s2_run(root, s2_dir)
+                row = newest_trial_run(root, s2_dir)
+                spec["reading"] = {**SMOKE.reachable(s2_dir), "only_not_reachable": R.not_reachable(row), "oom_note": spec.get("oom")}
             try:
                 with open(os.path.join(s2_dir, "run.json"), encoding="utf-8") as fh:
                     spec["s2_started"] = json.load(fh).get("started_utc")
@@ -237,10 +287,10 @@ def knees(root, record_path, unreachable=None):
                        "unsound_above_knee": sorted((n, seed, label) for n, rs in missing[f].items() for seed, label in rs)}
     return {"format": FORMAT, "levels": levels, "no_knee": no_knee, "results": results, "halvings": halvings, "family_set": list(family_set),
             "calibration_sha256": named, "calibration_status": status, "families": families, "controls": controls,
-            "unreachable": unreachable}
+            "unreachable": unreachable, **R.study_keys(study)}
 
 
-def said(f, res):
+def said(f, res, study="p4"):
     """One family's line of the tool's report."""
     name = OUT.FAMILY_NAMES[f]
     gone = f"; {', '.join(map(str, res['not_reachable']))} not reachable ({res.get('why_not_reachable')})" if res["not_reachable"] else ""
@@ -248,8 +298,9 @@ def said(f, res):
         return f"  {f}: the knee is {res['level']} sources"
     if res["status"] == "incomplete":
         return f"  {f}: no knee yet: level {res['next_level']} runs next{gone}"
-    return (f"  {f}: no knee up to {res['top']} sources: {name} below the default rules' thresholds did not harm profile R up to {res['top']} "
-            f"sources: no validation and no campaign{gone}")
+    harmless = (OUT.NO_HARM_P4B.format(name=name, top=res["top"]) if study == PB.STUDY else
+                f"{name} below the default rules' thresholds did not harm profile R up to {res['top']} sources")
+    return f"  {f}: no knee up to {res['top']} sources: {harmless}: no validation and no campaign{gone}"
 
 
 def main(argv=None):
@@ -262,11 +313,13 @@ def main(argv=None):
     ap.add_argument("--family", default="loris", choices=OUT.FAMILIES, help="the family of --unreachable")
     ap.add_argument("--s2", help="the P4-S s2 run directory the --unreachable reading comes from")
     ap.add_argument("--why", help="the dated reading that found --unreachable's level not reachable")
+    ap.add_argument("--oom", help="P4b: the dated note (YYYY-MM-DD) of an out-of-memory event in the kernel log during the 500-source run; "
+                    "without it a run that reads reachable (eval/p4_smoke.py reachable) cannot be named not reachable")
     args = ap.parse_args(argv)
-    unreachable = ({args.family: {"levels": sorted(set(args.unreachable)), "why": args.why, "s2": args.s2}}
+    unreachable = ({args.family: {"levels": sorted(set(args.unreachable)), "why": args.why, "s2": args.s2, **({"oom": args.oom} if args.oom else {})}}
                    if args.unreachable else {})
-    if (args.why or args.s2) and not args.unreachable:
-        ap.error("--why and --s2 go with --unreachable")
+    if (args.why or args.s2 or args.oom) and not args.unreachable:
+        ap.error("--why, --s2 and --oom go with --unreachable")
     if args.unreachable and not args.s2:
         ap.error("--unreachable needs --s2 naming the P4-S s2 run directory")
     try:
@@ -279,7 +332,7 @@ def main(argv=None):
         fh.write("\n")
     print(f"knees {rec['levels']}; halvings {rec['halvings']}; calibration {rec['calibration_status']}")
     for f, res in rec["results"].items():
-        print(said(f, res))
+        print(said(f, res, rec.get("study", "p4")))
     return max(EXIT[res["status"]] for res in rec["results"].values())
 
 

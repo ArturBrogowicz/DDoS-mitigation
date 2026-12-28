@@ -205,6 +205,13 @@ SLOW_PC_K = int(os.environ.get("SLOW_PC_K", "6"))
 if SLOW_PC and (SLOW_PC_T, SLOW_PC_F, SLOW_PC_K) not in slow_pc.GRID:
     raise SystemExit(f"[-] SLOW_PC_T/F/K = ({SLOW_PC_T}, {SLOW_PC_F}, {SLOW_PC_K}) is not a point "
                      "of the frozen grid (slow_pc.GRID)")
+# SLOW_PC_MAX_BANS_PER_MIN sets the rule's cap of address bans in any 60 s (slow_pc.MAX_BANS_PER_MIN) for this
+# process, and only when it is set: without it slow_pc.py's own value stands.
+SLOW_PC_MAX_BANS_PER_MIN = int(os.environ.get("SLOW_PC_MAX_BANS_PER_MIN", slow_pc.MAX_BANS_PER_MIN))
+if SLOW_PC and SLOW_PC_MAX_BANS_PER_MIN < 1:
+    raise SystemExit(f"[-] SLOW_PC_MAX_BANS_PER_MIN = {SLOW_PC_MAX_BANS_PER_MIN} is not a positive integer")
+if "SLOW_PC_MAX_BANS_PER_MIN" in os.environ:
+    slow_pc.MAX_BANS_PER_MIN = SLOW_PC_MAX_BANS_PER_MIN
 SLOW_PC_REPORT_INTERVAL = 5.0
 SLOW_PC_POLL_INTERVAL = 1.0
 
@@ -1424,7 +1431,8 @@ try:
                     "global_syn": GLOBAL_SYN_THRESHOLD, "global_pps": GLOBAL_PPS_THRESHOLD,
                     "volumetric_cooldown_s": VOLUMETRIC_COOLDOWN, "ban_ttl_s": BAN_TTL_SECONDS,
                     "poll_interval_s": L4_POLL_INTERVAL,
-                    "slow_pc_t_s": SLOW_PC_T, "slow_pc_f_bps": SLOW_PC_F, "slow_pc_k": SLOW_PC_K})
+                    "slow_pc_t_s": SLOW_PC_T, "slow_pc_f_bps": SLOW_PC_F, "slow_pc_k": SLOW_PC_K,
+                    "slow_pc_max_bans_per_min": SLOW_PC_MAX_BANS_PER_MIN})
 
     # Every worker runs under supervise() (H-02): an exception is reported and retried.
     telemetry_thread = threading.Thread(

@@ -760,7 +760,7 @@ Per-second Q of M_xdp (judged links): 31-59 % in second 0, 17-79 % in second 1, 
 its class's SLO, none refused or failed. P2-2's four valid blocks, read only after P2-2b ended: Q(M)/Q(C)
 0.956-0.979, no legit ban, median time to mitigate 0.857 s; but in those M_xdp runs the attack began
 0.21-0.44 s before the window, so part of the pre-ban loss may fall outside it. The 0.99 ratio leaves
-about 0.45 s of full loss in a 45-s window. (control_plane.py:1528-1531) The L7 rule bans a source
+about 0.45 s of full loss in a 45-s window. (control_plane.py:1536-1539) The L7 rule bans a source
 when the requests it has seen in its window divided by max(elapsed, 1 s) exceed 50, i.e. at the 51st
 request inside the first second, which at about 119 req/s can come after about 0.43 s; the measured time
 to mitigate was 0.603-1.723 s (median 0.868 s). (inference) The pre-ban loss and its backlog exceed the
