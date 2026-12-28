@@ -72,7 +72,9 @@ arms of a re-run and the knees all follow them.
 
 Re-registration record (2026-11-04T13:04Z, the decision, before any data; the user may overrule), committed
 before the code it judges: gunicorn exiting during a run is a reason, named as a calibration refusal or a failed worker boot when
-gunicorn.log shows one, and so is nginx not running at the run's end.
+gunicorn.log shows one, and so is nginx not running at the run's end. In a P4b run a calibration refusal before the traffic is no reason at
+once: gunicorn is started again after 300 s and a new timer gate, at most three starts, and only the third refusal is the reason
+(docs/P4B_DESIGN.md section 13, 2026-12-25 (6), which also gives P4b's attack generators a limit of 65,536 open files).
 
 Re-registration record (2026-11-04T12:16Z, the task brief, before any data; the rule of eval/harm_gate.py and
 eval/l7v2_harm.py), committed before the code it judges: a campaign block refuses a calibration record that is not frozen before anything runs,
@@ -186,7 +188,15 @@ STOP_GRACE_S = 10.0
 ATTACK_MIN_OPENED_SHARE = 0.5
 ATTACK_OPENED_CAP = 1800
 # What gunicorn.log names when gunicorn stops by itself: the first found goes in the reason.
-GUNICORN_REFUSALS = (("CalibrationError", "the origin refused its calibration record"), ("Worker failed to boot", "a worker failed to boot"))
+CALIBRATION_REFUSAL = "CalibrationError"
+GUNICORN_REFUSALS = ((CALIBRATION_REFUSAL, "the origin refused its calibration record"), ("Worker failed to boot", "a worker failed to boot"))
+# P4b (docs/P4B_DESIGN.md section 13, 2026-12-25 (6)): each attack generator starts with this soft and hard limit of open files, as the harm
+# benchmark's engines do (bench/executor.py), where the terminal's 1,024 are what a banned source's failed connections used up; a web server
+# that refuses its calibration record before any traffic is started again after GUNICORN_RESTART_WAIT_S, with the timer gate taken again, at
+# most GUNICORN_STARTS starts in all; and the trial's smoke block of M_pc_loris alone may also run at REPEAT_TRIAL_POINT.
+ATTACK_NOFILE = 65536
+GUNICORN_STARTS, GUNICORN_RESTART_WAIT_S = 3, 300.0
+REPEAT_TRIAL_POINT, REPEAT_TRIAL_ARMS = (20, 16, 2), ("M_pc_loris",)
 SLOW_PC_POLL_GAP_S = 10.0          # the longest silence of the rule in an M_pc or validation run
 STALL_BOUND_S = 10.0               # never_sent_after_s (ml/l7v2_prereg.json), past which a late view fails in Q; and STOP_GRACE_S
 # the variables that select the daemon's mode, set, so that the operator's environment cannot change it (bench/executor.py
@@ -394,9 +404,15 @@ def group_argv(members, out, python, cpus=PINS["attack"]):
             "--duration", f"{durs.pop():.1f}", "--group", json.dumps(group, sort_keys=True)]
 
 
-def launches_of(ents, out, python):
+def limited(argv, nofile):
+    """`argv` under util-linux prlimit with `nofile` as the soft and the hard limit of open files, as the harm benchmark starts its engines
+    (bench/executor.py); prlimit execs the next command in place, so the process is the generator's. No `nofile`: `argv` as it is."""
+    return ["prlimit", f"--nofile={nofile}:{nofile}", "--", *argv] if nofile else argv
+
+
+def launches_of(ents, out, python, nofile=None):
     """A run's generators in the order of their start: one per entity (gen_argv), except the sources of GROUPED_FAMILIES, one per
-    namespace (group_argv), placed at its first source."""
+    namespace (group_argv), placed at its first source. `nofile`: the attack generators' limit of open files (limited), P4b's."""
     keyed, groups = [], {}
     for e in sorted(ents, key=lambda e: (e["schedule"]["start_s"], e["index"])):
         if e["role"] == "attack" and e["kind_or_family"] in GROUPED_FAMILIES:
@@ -406,13 +422,14 @@ def launches_of(ents, out, python):
             groups[e["namespace"]].append(e)
             continue
         keyed.append(((e["schedule"]["start_s"], e["index"]), {"entity_id": e["entity_id"], "role": e["role"], "ns": e["namespace"],
-                                                               "start_s": e["schedule"]["start_s"], "argv": gen_argv(e, out, python)}))
+                                                               "start_s": e["schedule"]["start_s"],
+                                                               "argv": limited(gen_argv(e, out, python), nofile if e["role"] == "attack" else None)}))
     out_ = []
     for _key, x in sorted(keyed, key=lambda k: k[0]):
         if isinstance(x, tuple):
             members = groups[x[1]]
             x = {"entity_id": f"group:{x[1]}", "role": "attack", "ns": x[1], "start_s": members[0]["schedule"]["start_s"],
-                 "argv": group_argv(members, out, python), "entities": [m["entity_id"] for m in members]}
+                 "argv": limited(group_argv(members, out, python), nofile), "entities": [m["entity_id"] for m in members]}
         out_.append(x)
     return out_
 
@@ -439,7 +456,7 @@ def plan_run(pop, phase, arm, out, *, thresholds=None, calibration=PLACEHOLDER, 
     profile_files = PROFILE_FILES if study == "p4" else (*CONFS[study], GUNICORN_CONF)
     files = {name: sha256_file(os.path.join(REPO, name)) for name in profile_files}
     code_files = CODE_FILES_P4B if study == PB.STUDY else CODE_FILES
-    launches = launches_of(ents, out, python)
+    launches = launches_of(ents, out, python, ATTACK_NOFILE if study == PB.STUDY else None)
     conf_path = os.path.join(REPO, conf)
     daemon = None
     if mode is not None:
@@ -507,7 +524,8 @@ def load_factor(health, calibration, root, study="p4"):
 
 def check_p4b(phase, seed, sources, halvings, thresholds, arms, families):
     """What P4b fixes before a block is planned (docs/P4B_DESIGN.md section 6): Slowloris only, no halving, and a trial of the four
-    runs on seed 9101 at 20, 16, 6 with the attack's own level (U_loris 500 sources, M_pc_loris 250)."""
+    runs on seed 9101 at 20, 16, 6 with the attack's own level (U_loris 500 sources, M_pc_loris 250); M_pc_loris alone may also run at
+    REPEAT_TRIAL_POINT (section 13, 2026-12-25 (6))."""
     if tuple(families) != OUT.CUT_FAMILIES:
         raise PlanError(f"P4b runs Slowloris only (--families {','.join(OUT.CUT_FAMILIES)}), not {list(families)}")
     if halvings not in (None, 0):
@@ -522,8 +540,10 @@ def check_p4b(phase, seed, sources, halvings, thresholds, arms, families):
     if wanted != {sources["loris"]}:
         raise PlanError(f"the trial's {', '.join(arms)} run at {sorted(wanted)} Slowloris sources, not {sources['loris']}: one block "
                         "holds the runs of one level")
-    if thresholds is not None and tuple(thresholds) != PB.SMOKE_POINT:
-        raise PlanError(f"the trial of P4b runs at T, F, K = {PB.SMOKE_POINT}, not {tuple(thresholds)}")
+    if thresholds is not None and tuple(thresholds) != PB.SMOKE_POINT \
+            and not (tuple(thresholds) == REPEAT_TRIAL_POINT and list(arms) == list(REPEAT_TRIAL_ARMS)):
+        raise PlanError(f"the trial of P4b runs at T, F, K = {PB.SMOKE_POINT}, or {REPEAT_TRIAL_POINT} for {', '.join(REPEAT_TRIAL_ARMS)} alone "
+                        f"(docs/P4B_DESIGN.md section 13, 2026-12-25 (6)), not {tuple(thresholds)}")
 
 
 def check_seed_map(seed, level, label):
@@ -787,6 +807,7 @@ def _execute_run(host, plan, loops):
     if refused:
         return finish(host, plan, [f"{refused}: nothing was started"], started, None, [], {}, [], timer=timer, keep=loops)
     logs, stub, t0, logs_at_start = {}, [], None, None
+    server = {"starts": 0, "refusals": []}          # gunicorn's starts and, for P4b, the ones that its calibration record refused
     try:
         procs.append(("topology", None))                # from here on the teardown runs, whatever happens
         reasons += topology(host, plan)
@@ -795,18 +816,27 @@ def _execute_run(host, plan, loops):
         host.run(["mkdir", "-p", "/var/log/nginx", os.path.join(out, "feed_before")])
         for name, path in NGINX_LOGS.items():          # nginx starts its logs afresh; nothing of the host's is lost
             host.run(["mv", "-f", path, os.path.join(out, "feed_before", name)])
-        logs["gunicorn"] = open(plan["gunicorn"]["log"], "w", encoding="utf-8")       # noqa: SIM115 (closed in finish)
-        gunicorn = host.popen(plan["gunicorn"]["argv"], ns=SERVER_NS, env=plan["gunicorn"]["env"],
-                              stdout=logs["gunicorn"], stderr=logs["gunicorn"], cwd=REPO)
-        procs.append(("gunicorn", gunicorn))
+        gunicorn = start_gunicorn(host, plan, logs, procs, server)
         refused = start_nginx(host, plan)
         if refused:
             reasons.append(refused)
         else:
             logs_at_start = log_stats(host)
-        ready = _wait(host, lambda: gunicorn.poll() is not None
-                      or host.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "2",
-                                   READY_URL], ns=SERVER_NS).out.strip() == "200", STACK_READY_TIMEOUT_S)
+        ready = wait_for_stack(host, gunicorn)
+        while not reasons and (refusal := server_start_refused(host, plan, gunicorn, server)):
+            refusal["timer_before_start"] = timer
+            if server["starts"] >= GUNICORN_STARTS:          # the last start: its refusal is today's reason, below
+                break
+            keep_refused_start(plan, logs, refusal)
+            host.sleep(GUNICORN_RESTART_WAIT_S)               # nginx stays up: it is idle, and its logs are the run's from its own start
+            timer, refused = timer_gate(host, plan)
+            if refused:
+                reasons.append(f"{refused} (before start {server['starts'] + 1} of the web server, after start {server['starts']} was refused)")
+                return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start,
+                              keep=loops, server=server)
+            procs[:] = [x for x in procs if x[1] is not gunicorn]        # a dead start is no gunicorn that exited during the run
+            gunicorn = start_gunicorn(host, plan, logs, procs, server)
+            ready = wait_for_stack(host, gunicorn)
         if gunicorn.poll() is not None:
             reasons.append(gunicorn_gone(host, plan, gunicorn, "before the traffic"))
         elif not ready:
@@ -823,7 +853,8 @@ def _execute_run(host, plan, loops):
                          and any(e.get("kind") == "start" for e in _events(events)), DAEMON_READY_TIMEOUT_S):
                 reasons.append(f"the daemon was not ready within {DAEMON_READY_TIMEOUT_S:g} s")
         if reasons:
-            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start, keep=loops)
+            return finish(host, plan, reasons, started, None, procs, logs, stub, timer=timer, logs_at_start=logs_at_start, keep=loops,
+                          server=server)
         t0 = host.time()
         total = sum(t.values())
         pending = list(plan["launches"])
@@ -853,15 +884,17 @@ def _execute_run(host, plan, loops):
                 break
             elapsed = host.time() - t0                                    # on the second, whatever the sample took
             host.sleep(max(0.0, min(math.floor(now) + 1, total) - elapsed))
-        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops)
+        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops,
+                      server=server)
     except KeyboardInterrupt as exc:     # Ctrl-C, or TERM or HUP in main: the testbed comes down, the generators with it, and the block stops
         with host.shielded():          # as P1's: only this pass is shielded, so a second interrupt cannot cut it short
             finish(host, plan, [*reasons, f"the run was interrupted ({exc})"], started, t0, procs, logs, stub, launched, timer=timer,
-                   logs_at_start=logs_at_start, interrupted=True, keep=loops)
+                   logs_at_start=logs_at_start, interrupted=True, keep=loops, server=server)
         raise
     except Exception as exc:  # noqa: BLE001 - whatever failed, the run is recorded and the teardown runs
         reasons.append(f"the runner failed: {type(exc).__name__}: {exc}")
-        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops)
+        return finish(host, plan, reasons, started, t0, procs, logs, stub, launched, timer=timer, logs_at_start=logs_at_start, keep=loops,
+                      server=server)
 
 
 def timer_limit(record, wanted):
@@ -921,6 +954,49 @@ def start_nginx(host, plan):
     return None
 
 
+def start_gunicorn(host, plan, logs, procs, server):
+    """Start gunicorn in the server's namespace with its log in the run (a log of an earlier start was moved aside before): returns the process,
+    which is in `procs` for the teardown, and counts the start in `server`."""
+    logs["gunicorn"] = open(plan["gunicorn"]["log"], "w", encoding="utf-8")       # noqa: SIM115 (closed in finish)
+    gunicorn = host.popen(plan["gunicorn"]["argv"], ns=SERVER_NS, env=plan["gunicorn"]["env"],
+                          stdout=logs["gunicorn"], stderr=logs["gunicorn"], cwd=REPO)
+    procs.append(("gunicorn", gunicorn))
+    server["starts"] += 1
+    return gunicorn
+
+
+def wait_for_stack(host, gunicorn):
+    """Whether the stack answered READY_URL with 200 within STACK_READY_TIMEOUT_S; it also ends when gunicorn exits, which the caller reads."""
+    return _wait(host, lambda: gunicorn.poll() is not None
+                 or host.run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "2", READY_URL], ns=SERVER_NS).out.strip() == "200",
+                 STACK_READY_TIMEOUT_S)
+
+
+def server_start_refused(host, plan, gunicorn, server):
+    """P4b only (docs/P4B_DESIGN.md section 13, 2026-12-25 (6)): the record of a start that gunicorn's calibration refusal ended (it exited and its
+    log names CalibrationError), which is also put in server["refusals"]; None for any other end of a start, and for P4."""
+    if study_of(plan) != PB.STUDY or gunicorn.poll() is None:
+        return None
+    text = _text(host, plan["gunicorn"]["log"])
+    if CALIBRATION_REFUSAL not in text:
+        return None
+    refusal = {"start": server["starts"], "utc": _utc(host.time()), "log": os.path.basename(plan["gunicorn"]["log"]),
+               "error": next(line.strip() for line in text.splitlines() if CALIBRATION_REFUSAL in line)[:500]}
+    server["refusals"].append(refusal)
+    return refusal
+
+
+def keep_refused_start(plan, logs, refusal):
+    """Put the log of a refused start aside under a name of its own in the run's directory, so that the next start's log is a fresh
+    gunicorn.log and nothing is overwritten or lost."""
+    logs["gunicorn"].close()
+    kept = os.path.join(os.path.dirname(plan["gunicorn"]["log"]), f"gunicorn_start{refusal['start']}.log")
+    if os.path.exists(kept):
+        raise OSError(f"{kept} exists: a log is never overwritten")
+    os.rename(plan["gunicorn"]["log"], kept)
+    refusal["log"] = os.path.basename(kept)
+
+
 def gunicorn_gone(host, plan, proc, when):
     """The reason a run gives for a gunicorn that exited by itself: a dead backend must not read as harm."""
     log = _text(host, plan["gunicorn"]["log"])
@@ -940,14 +1016,16 @@ def _stop(host, proc, grace=STOP_GRACE_S, interrupt=False):
             proc.kill()
 
 
-def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), timer=None, logs_at_start=None, interrupted=False, keep=None):
+def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), timer=None, logs_at_start=None, interrupted=False, keep=None,
+           server=None):
     """Stop everything, take the logs into the run, tear the testbed down, check and write the run's records. As in P1, only the `interrupted` finish runs inside host.shielded(), from execute_run's handler: a Ctrl-C, TERM or HUP during an ordinary
     finish reaches that handler, whose shielded pass completes the stop and the teardown, and the block stops; a second interrupt in that pass is
     lost. So an interrupted pass may follow an ordinary one cut short, and repeats what it did harmlessly. An `interrupted` run keeps
     its t0 and its generators, so its record keeps its figures: they are stopped at once, not waited for, and the reasons a run's end
     and checks would add are left out, gunicorn's exit, nginx's quit and the logs' inodes included, which a first pass may already have taken,
     so that the interrupt is its reason. `keep`: the run's keep-awake loops (KA.RunLoops), stopped here, after the teardown, and
-    recorded in run.json; a loop that was not running then makes the run invalid."""
+    recorded in run.json; a loop that was not running then makes the run invalid. `server`: gunicorn's starts and the refusals of its calibration
+    record (P4b), which run.json holds as `server_starts` when there was one."""
     import executor
     out = plan["out"]
     reasons = list(reasons)
@@ -1014,6 +1092,8 @@ def finish(host, plan, reasons, started, t0, procs, logs, stub, launched=(), tim
             "git": executor.git_state(host)}
     if keep_awake:
         meta["keep_awake"] = keep_awake
+    if server and server["refusals"]:
+        meta["server_starts"] = server
     write_json(os.path.join(out, "run.json"), meta)
     write_json(os.path.join(out, "manifest.json"), manifest(plan, t0))
     if plan["daemon"] and plan["daemon"]["mode"] in ("pc", "shadow"):

@@ -863,5 +863,305 @@ class SelectionAndKneesTest(unittest.TestCase):
                 R.check_knees(block, F.FakeHost())
 
 
+def read_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class AttackFileLimitTest(unittest.TestCase):
+    """docs/P4B_DESIGN.md section 13, 2026-12-25 (6) (a): each attack generator of P4b starts with a soft and hard limit of 65,536 open
+    files, as the harm benchmark's engines do; nothing else of a launch, and nothing of P4's, changes."""
+    HEAD = ["prlimit", "--nofile=65536:65536", "--"]
+
+    def blocks(self):
+        return [plan("campaign", 3101, sources=KNEE, thresholds=POINT), plan("validation", 4001, sources=KNEE),
+                plan("ladder", 9101, sources=KNEE, family="loris", label="l100r1"),
+                plan("smoke", 9101, arms=["U_loris"], sources={"loris": 500}),
+                plan("smoke", 9101, arms=["M_pc_loris"], sources={"loris": 250}, thresholds=SMOKE_POINT)]
+
+    def test_the_limit_is_65536_soft_and_hard(self):
+        self.assertEqual(R.ATTACK_NOFILE, 65536)
+
+    def test_every_attack_launch_of_p4b_runs_under_prlimit_and_no_other(self):
+        attacks = 0
+        for block in self.blocks():
+            for run in block["runs"]:
+                for x in run["launches"]:
+                    if x["role"] == "attack":
+                        attacks += 1
+                        self.assertEqual(x["argv"][:3], self.HEAD, (run["arm"], x["entity_id"]))
+                        self.assertEqual(x["argv"][3:6], ["taskset", "-c", "3-6"])
+                    else:
+                        self.assertEqual(x["argv"][:3], ["taskset", "-c", "7"], (run["arm"], x["entity_id"]))
+                        self.assertNotIn("prlimit", x["argv"])
+        self.assertGreater(attacks, 0)
+
+    def test_a_launch_differs_from_what_it_was_by_the_prefix_only(self):
+        for block in self.blocks():
+            for run in block["runs"]:
+                bare = R.launches_of(run["entities"], run["out"], R.PYTHON)
+                self.assertEqual(len(bare), len(run["launches"]))
+                for was, now in zip(bare, run["launches"]):
+                    self.assertEqual({k: v for k, v in now.items() if k != "argv"}, {k: v for k, v in was.items() if k != "argv"})
+                    self.assertEqual(now["argv"], (self.HEAD if now["role"] == "attack" else []) + was["argv"])
+
+    def test_p4_and_the_callers_of_gen_argv_are_unchanged(self):
+        block = R.plan_block("campaign", 3101, "/r", sources=TR.KNEE, thresholds=TR.POINT)
+        for run in block["runs"]:
+            self.assertEqual(run["launches"], R.launches_of(run["entities"], run["out"], R.PYTHON))
+            for x in run["launches"]:
+                self.assertNotIn("prlimit", x["argv"])
+                self.assertEqual(x["argv"][0], "taskset")
+        e = next(e for e in block["runs"][0]["entities"] if e["role"] == "attack")
+        self.assertEqual(R.gen_argv(e, "/o", "/py", cpus="3-5")[:3], ["taskset", "-c", "3-5"])
+
+
+class RepeatTrialTest(unittest.TestCase):
+    """2026-12-25 (6) (c): on seed 9101 the trial's smoke block of M_pc_loris alone may also run at 20, 16, 2; every other combination of
+    thresholds and arms is refused as before."""
+
+    def smoke(self, arms=("M_pc_loris",), sources=250, seed=9101, study="p4b", **kw):
+        make = plan if study == "p4b" else (lambda *a, **k: R.plan_block(*a, families=LORIS, **k))
+        return make("smoke", seed, "/r", arms=list(arms), sources={"loris": sources}, **kw)
+
+    def test_the_point_is_a_constant_of_the_runner(self):
+        self.assertEqual(R.REPEAT_TRIAL_POINT, (20, 16, 2))
+        self.assertIn(R.REPEAT_TRIAL_POINT, slow_pc.GRID)
+
+    def test_m_pc_loris_alone_may_run_at_it(self):
+        [m] = self.smoke(thresholds=R.REPEAT_TRIAL_POINT)["runs"]
+        self.assertEqual((m["thresholds"], m["enforcing"], m["daemon"]["mode"]), ([20, 16, 2], True, "pc"))
+        self.assertEqual([m["daemon"]["env"][k] for k in ("SLOW_PC_T", "SLOW_PC_F", "SLOW_PC_K")], ["20", "16", "2"])
+        self.assertEqual(sum(e["role"] == "attack" for e in m["entities"]), 250)
+        self.smoke(thresholds=SMOKE_POINT)                                              # today's point stays
+
+    def test_every_other_combination_is_refused(self):
+        bad = {"another seed": lambda: self.smoke(seed=9102, thresholds=R.REPEAT_TRIAL_POINT),
+               "C_M alone": lambda: self.smoke(arms=("C_M",), sources=0, thresholds=R.REPEAT_TRIAL_POINT),
+               "C with C_M": lambda: self.smoke(arms=("C", "C_M"), sources=0, thresholds=R.REPEAT_TRIAL_POINT),
+               "M_pc_loris with C_M": lambda: self.smoke(arms=("M_pc_loris", "C_M"), thresholds=R.REPEAT_TRIAL_POINT),
+               "M_pc_loris twice": lambda: self.smoke(arms=("M_pc_loris", "M_pc_loris"), thresholds=R.REPEAT_TRIAL_POINT),
+               "U_loris": lambda: self.smoke(arms=("U_loris",), sources=500, thresholds=R.REPEAT_TRIAL_POINT),
+               "no arms": lambda: plan("smoke", 9101, "/r", sources={"loris": 250}, thresholds=R.REPEAT_TRIAL_POINT),
+               "P4": lambda: self.smoke(thresholds=R.REPEAT_TRIAL_POINT, study="p4")}
+        for point in ((20, 16, 3), (20, 16, 4), (20, 16, 1), (20, 64, 2), (15, 16, 2), (5, 256, 2), (5, 1024, 2)):
+            bad[f"point {point}"] = lambda point=point: self.smoke(thresholds=point)
+        for what, make in bad.items():
+            with self.subTest(what), self.assertRaises(R.PlanError):
+                make()
+
+    def test_the_command_line(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = R.main(["--phase", "smoke", "--seed", "9101", "--arms", "M_pc_loris", "--loris", "250", "--thresholds", "20,16,2",
+                           "--study", "p4b", "--root", "/nonexistent/p4b_repeat", "--plan"])
+        self.assertEqual(code, 0)
+        self.assertIn("thresholds (20, 16, 2)", out.getvalue())
+
+
+class ServerStartTest(unittest.TestCase):
+    """2026-12-25 (6) (b): a P4b run whose web server refuses its calibration record before any traffic waits 300 s, takes the timer gate
+    again and starts it again, at most three starts; each refusal is recorded. Nothing else is retried, and P4 retries nothing."""
+    LOG = ("[2026-12-25 12:34:47 +0000] [112207] [INFO] Starting gunicorn 26.2.0\n"
+           "CalibrationError: C0: 0.00717 ms against 0.00555 ms frozen\n")
+    ERROR = "CalibrationError: C0: 0.00717 ms against 0.00555 ms frozen"
+    NEWER = LOG.replace("0.00717", "0.00700")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+
+    def run_c(self, host, study="p4b", label="s"):
+        """One C run of a trial block on `host`: (its result, the sleeps the runner asked for, its directory)."""
+        root = tempfile.mkdtemp(dir=self.root)             # a root of its own: the trial's runs are counted over a root
+        if study == "p4b":
+            block = plan("smoke", 9101, root, arms=["C"], label=label)
+        else:
+            block = R.plan_block("smoke", 9101, root, arms=["C"], label=label, families=LORIS)
+        sleeps, real = [], host.sleep
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            real(seconds)
+        host.sleep = sleep
+        try:
+            [(_arm, res)] = R.run_block(host, block)
+        finally:
+            host.sleep = real
+        return res, sleeps, os.path.join(block["dir"], "C")
+
+    @staticmethod
+    def gunicorns(host):
+        return [p for p in host.procs if "gunicorn" in p.argv]
+
+    def test_a_refusal_then_a_start_that_serves(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, None], timer_p99=[2.0, 3.0])
+        res, sleeps, run = self.run_c(host)
+        self.assertEqual((res["ok"], res["reasons"]), (True, []))
+        first, second = self.gunicorns(host)
+        self.assertEqual(sleeps.count(R.GUNICORN_RESTART_WAIT_S), 1)
+        self.assertEqual(R.GUNICORN_RESTART_WAIT_S, 300.0)
+        self.assertGreaterEqual(second.started_at - first.started_at, 300.0)
+        meta = read_json(os.path.join(run, "run.json"))
+        self.assertTrue(meta["checks"]["ok"])
+        [refusal] = meta["server_starts"]["refusals"]
+        self.assertEqual(meta["server_starts"]["starts"], 2)
+        self.assertEqual((refusal["start"], refusal["error"], refusal["log"]), (1, self.ERROR, "gunicorn_start1.log"))
+        self.assertRegex(refusal["utc"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        self.assertEqual([p["p99_ms"] for p in refusal["timer_before_start"]["timer_probes"]], [2.0])      # the first reading
+        self.assertEqual([p["p99_ms"] for p in meta["timer"]["timer_probes"]], [3.0])                    # the second, before the start that served
+        with open(os.path.join(run, "gunicorn_start1.log"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), self.LOG)
+        with open(os.path.join(run, "gunicorn.log"), encoding="utf-8") as fh:
+            self.assertNotIn("CalibrationError", fh.read())
+        nginx = [c for c in host.commands if c[2] == "popen" and "nginx" in c[1] and "-s" not in c[1]]
+        self.assertEqual(len(nginx), 1, "nginx stays up through the wait and is not started twice")
+        self.assertEqual(len(host.ran("nginx", "-c", os.path.join(REPO, "nginx_profile_rb.conf"), "-s", "quit")), 1)
+        self.assertEqual(host.kinds()["gen"], len(plan("smoke", 9101, "/x", arms=["C"])["runs"][0]["launches"]))
+        self.assertEqual(R.read_index(os.path.dirname(os.path.dirname(os.path.dirname(run))))[0]["valid"], True)
+
+    def test_a_run_with_no_refusal_gets_no_new_record(self):
+        host = F.FakeHost()
+        res, sleeps, run = self.run_c(host)
+        self.assertTrue(res["ok"], res)
+        self.assertNotIn(R.GUNICORN_RESTART_WAIT_S, sleeps)
+        self.assertNotIn("server_starts", read_json(os.path.join(run, "run.json")))
+        self.assertEqual(sorted(f for f in os.listdir(run) if f.startswith("gunicorn")), ["gunicorn.log"])
+        self.assertEqual(len(self.gunicorns(host)), 1)
+
+    def test_three_refusals_make_the_run_invalid_with_todays_reason(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, self.NEWER, self.LOG])
+        res, sleeps, run = self.run_c(host)
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["reasons"], ["gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)"])
+        self.assertEqual(len(self.gunicorns(host)), R.GUNICORN_STARTS)
+        self.assertEqual(R.GUNICORN_STARTS, 3)
+        self.assertEqual(sleeps.count(300.0), 2)
+        meta = read_json(os.path.join(run, "run.json"))
+        refusals = meta["server_starts"]["refusals"]
+        self.assertEqual([(r["start"], r["error"]) for r in refusals],
+                         [(1, self.ERROR), (2, self.ERROR.replace("0.00717", "0.00700")), (3, self.ERROR)])
+        self.assertEqual([r["log"] for r in refusals], ["gunicorn_start1.log", "gunicorn_start2.log", "gunicorn.log"])
+        for name, text in (("gunicorn_start1.log", self.LOG), ("gunicorn_start2.log", self.NEWER), ("gunicorn.log", self.LOG)):
+            with open(os.path.join(run, name), encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), text, name)
+        self.assertEqual(host.kinds().get("daemon", 0) + host.kinds().get("gen", 0), 0, "nothing ran in the traffic's place")
+        self.assertTrue(host.ran("ip", "netns", "del", R.SERVER_NS), "the testbed came down")
+        self.assertEqual(R.read_index(os.path.dirname(os.path.dirname(os.path.dirname(run))))[0]["valid"], False)
+
+    def test_any_other_early_exit_or_a_silent_stack_is_not_retried(self):
+        cases = {"another exit": ({"gunicorn_start_texts": ["Address already in use\n"]}, "gunicorn exited before the traffic (code 1)"),
+                 "a worker that cannot boot": ({"gunicorn_start_texts": ["Worker failed to boot.\n"]},
+                                                "gunicorn exited before the traffic (code 1): a worker failed to boot (gunicorn.log)"),
+                 "a stack that does not answer": ({"stack_ready": False}, "the stack did not answer")}
+        for k, (what, (kw, reason)) in enumerate(cases.items()):
+            with self.subTest(what):
+                host = F.FakeHost(**kw)
+                res, sleeps, run = self.run_c(host, label=f"o{k}")
+                self.assertFalse(res["ok"])
+                self.assertTrue(res["reasons"][0].startswith(reason), res["reasons"])
+                self.assertEqual(len(self.gunicorns(host)), 1)
+                self.assertNotIn(300.0, sleeps)
+                self.assertNotIn("server_starts", read_json(os.path.join(run, "run.json")))
+
+    def test_a_refusal_of_the_gate_after_the_wait_refuses_the_run(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, None], timer_p99=[2.0, 500.0])
+        res, sleeps, run = self.run_c(host)
+        self.assertFalse(res["ok"])
+        self.assertEqual(len(res["reasons"]), 1)
+        self.assertIn("the timer gate refused the run", res["reasons"][0])
+        self.assertEqual(len(self.gunicorns(host)), 1, "no second start")
+        self.assertEqual(sleeps.count(300.0), 1)
+        meta = read_json(os.path.join(run, "run.json"))
+        [refusal] = meta["server_starts"]["refusals"]
+        self.assertEqual([p["p99_ms"] for p in refusal["timer_before_start"]["timer_probes"]], [2.0])
+        self.assertTrue(meta["timer"]["timer_refused_probes"] >= 1)
+        self.assertEqual([p["p99_ms"] for p in meta["timer"]["timer_probes"]][0], 500.0)
+        self.assertEqual(host.kinds().get("daemon", 0) + host.kinds().get("gen", 0), 0)
+        self.assertTrue(host.ran("ip", "netns", "del", R.SERVER_NS))
+
+    def test_an_interrupt_during_the_wait_takes_the_testbed_down(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, None], interrupt_on_sleep=300.0)
+        block = plan("smoke", 9101, self.root, arms=["C"], label="i")
+        with self.assertRaises(KeyboardInterrupt):
+            R.run_block(host, block)
+        run = os.path.join(block["dir"], "C")
+        meta = read_json(os.path.join(run, "run.json"))
+        self.assertFalse(meta["checks"]["ok"])
+        self.assertEqual(len(meta["checks"]["reasons"]), 1)
+        self.assertIn("the run was interrupted", meta["checks"]["reasons"][0])
+        self.assertEqual([r["start"] for r in meta["server_starts"]["refusals"]], [1])
+        self.assertEqual(len(self.gunicorns(host)), 1, "no start after the interrupt")
+        self.assertEqual(len(host.ran("nginx", "-c", os.path.join(REPO, "nginx_profile_rb.conf"), "-s", "quit")), 1)
+        self.assertTrue(host.ran("ip", "netns", "del", R.SERVER_NS))
+        self.assertEqual(host.shield_depth, 0)
+        self.assertEqual(host.kinds().get("daemon", 0), 0)
+
+    def test_p4_retries_nothing(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, None])
+        res, sleeps, run = self.run_c(host, study="p4")
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["reasons"], ["gunicorn exited before the traffic (code 1): the origin refused its calibration record (gunicorn.log)"])
+        self.assertEqual(len(self.gunicorns(host)), 1)
+        self.assertNotIn(300.0, sleeps)
+        self.assertNotIn("server_starts", read_json(os.path.join(run, "run.json")))
+
+    def test_a_dead_start_is_no_reason_of_a_run_that_served(self):
+        host = F.FakeHost(gunicorn_start_texts=[self.LOG, self.LOG, None])
+        res, sleeps, _run = self.run_c(host)
+        self.assertEqual((res["ok"], res["reasons"]), (True, []))
+        self.assertEqual(sleeps.count(300.0), 2)
+        self.assertEqual(len(self.gunicorns(host)), 3)
+
+
+class RepeatRootTest(unittest.TestCase):
+    """The repeat runs in a root that holds no earlier phase: its trial block of M_pc_loris at 20, 16, 2, then a campaign block with the
+    validation's, the ladder's and the health phase's files."""
+
+    def files(self, root, calibration, point=POINT):
+        knees = TR.knees_file(root, calibration=calibration, levels={"post": None}, name="knees.json")
+        rec = read_json(knees)
+        rec.update(family_set=["loris"], study="p4b")
+        with open(knees, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh)
+        import p4_health
+        health = os.path.join(root, "health.json")
+        with open(health, "w", encoding="utf-8") as fh:
+            json.dump({"format": "p4b-health/1", "decision": "passed", "calibration_sha256": sha(calibration), "root": os.path.abspath(root),
+                       "index_digest": p4_health.health_index_digest(root)}, fh)
+        selection = p4b_selection(root, point=point)
+        rec = read_json(selection)
+        rec["settings"].update(calibration_sha256=sha(calibration), knees_sha256=sha(knees))
+        with open(selection, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh)
+        return selection, knees, health
+
+    def test_on_the_simulated_host_both_blocks_run(self):
+        with tempfile.TemporaryDirectory() as root:
+            trial = plan("smoke", 9101, root, arms=["M_pc_loris"], sources={"loris": 250}, thresholds=R.REPEAT_TRIAL_POINT, label="repeat")
+            [(arm, res)] = R.run_block(F.FakeHost(modelled_attackers=4), trial)
+            self.assertEqual((arm, res["ok"], res["reasons"]), ("M_pc_loris", True, []))
+            selection, knees, health = self.files(root, R.PLACEHOLDER)
+            block = plan("campaign", 3101, root, sources=KNEE, thresholds=POINT, arms=["C"], selection=selection, knees=knees, health=health)
+            [(arm, res)] = R.run_block(host_at(PB.LAST_CAMPAIGN_START, minutes_before=600), block)
+            self.assertEqual((arm, res["ok"]), ("C", True), res)
+
+    def test_on_a_host_that_measures_every_check_passes(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as where:
+            frozen = TR.frozen_record(where)
+            host = TR.HostThatMeasures()
+            host.t = PB.epoch(PB.LAST_CAMPAIGN_START) - F.BASE_EPOCH - 3600
+            stub = {"ok": True, "reasons": [], "started": host.time(), "ended": host.time()}
+            with mock.patch.object(R, "execute_run", return_value=stub):
+                trial = plan("smoke", 9101, root, arms=["M_pc_loris"], sources={"loris": 250}, thresholds=R.REPEAT_TRIAL_POINT,
+                             calibration=frozen, keep_awake=True, timer_limit_ms=100, label="repeat")
+                self.assertEqual([arm for arm, _r in R.run_block(host, trial)], ["M_pc_loris"])
+                selection, knees, health = self.files(root, frozen)
+                block = plan("campaign", 3101, root, sources=KNEE, thresholds=POINT, calibration=frozen, keep_awake=True, timer_limit_ms=100,
+                             selection=selection, knees=knees, health=health)
+                self.assertEqual(len(R.run_block(host, block)), len(block["order"]))
+
+
 if __name__ == "__main__":
     unittest.main()
