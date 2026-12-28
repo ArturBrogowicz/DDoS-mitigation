@@ -2175,28 +2175,33 @@ W7 & sekcja~\ref{sec:ograniczenia} & Spełnione (wymaganie określa zakres syste
 \end{longtable}
 \endgroup
 
-Tabela~\ref{tab:odpowiedzi_g} podaje odpowiedzi na pytania G1--G5 z~sekcji~\ref{sec:wyniki_gru} osobno dla każdego potoku modelu GRU. Kolumna toru L7 v2 jest stałym miejscem na wyniki eksperymentów P3 i~P1. Eksperyment P1 nie dał werdyktu (kampania dla klasy C2: bramka szkody INVALID, 7 z~10 wymaganych ważnych bloków), więc nie odpowiada na żadne z~pytań G1--G5.
+Tabela~\ref{tab:odpowiedzi_g} podaje odpowiedzi na pytania G1--G5 z~sekcji~\ref{sec:wyniki_gru} osobno dla każdego potoku modelu GRU. Kolumna toru L7 v2 jest stałym miejscem na wyniki eksperymentów P3 i~P1. Eksperyment P1 nie dał werdyktu (kampania dla klasy C2: bramka szkody INVALID, 7 z~10 wymaganych ważnych bloków), więc nie odpowiada na żadne z~pytań G1--G5. Ostatnia kolumna dotyczy dodatkowej ewaluacji na publicznym zbiorze CIC-IDS2017 (sekcja~\ref{sec:wyniki_gru_cic}), wykonanej offline, poza środowiskiem testowym i~osobno wobec tych potoków. Porównuje ona model z~metodami porównawczymi badania, a~nie z~regułami demona, i~nie zmienia odpowiedzi w~pozostałych kolumnach.
 
-\begin{table}[H]
-\centering
+\begingroup
 \scriptsize
-\caption{Odpowiedzi na pytania G1--G5}\label{tab:odpowiedzi_g}
-\begin{tabularx}{\linewidth}{|L{1.1cm}|Y|Y|L{1.8cm}|}
+\setlength{\LTcapwidth}{\linewidth}
+\begin{longtable}{|L{1.0cm}|L{2.2cm}|L{3.6cm}|L{2.6cm}|L{\dimexpr\linewidth-9.4cm-10\tabcolsep-6\arrayrulewidth\relax}|}
+\caption{Odpowiedzi na pytania G1--G5}\label{tab:odpowiedzi_g} \\
 \hline
-Pytanie & Potok \textit{Tier-1} & Potok L7 (P5c.4) & Tor L7 v2 (P3, P1) \\
+Pytanie & Potok \textit{Tier-1} & Potok L7 (P5c.4) & Tor L7 v2 (P3, P1) & Dodatkowa ewaluacja: CIC-IDS2017 (offline) \\
 \hline
-G1 & Nie. Brak trafnych blokad. Model nigdy nie decydował przed regułą blokującą ten sam adres, a~zestaw nie zawiera ataku, którego reguły nie wykrywają. & Nie. Model wykrył 20 z~20 atakujących, lecz tych samych 20 wykryły także dostrojone reguły oparte na kluczu (IP, \textit{User-Agent}) i~częstotliwości utrzymywanej oraz model HGB, przy 2 zamiast 9 oznaczonych adresach prawowitych (reguły w~1 z~54 i~1 z~48 badanych ustawień). Reguły demona w~profilu \texttt{tolerant} nie wykryły żadnego z~nich. & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) \\
+\endfirsthead
 \hline
-G2 & Nie badano przy ustalonym budżecie: w~przebiegach z~włączonym potokiem brak trafnych blokad (adresów zablokowanych przez reguły się nie ocenia), a~jedyna blokada była fałszywa. & Kryteriów użyteczności nie spełniono: 20 z~20 atakujących przy 9\% oznaczonych adresów prawowitych (budżet 5\%) i~1,8 fałszywego alarmu na godzinę pracy klienta (budżet 1,0). & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) \\
+Pytanie & Potok \textit{Tier-1} & Potok L7 (P5c.4) & Tor L7 v2 (P3, P1) & Dodatkowa ewaluacja: CIC-IDS2017 (offline) \\
 \hline
-G3 & Nie: model uczony bez rodziny R.U.D.Y. wykrywał 19--29\% jej okien (3 ziarna). & Nie rozstrzygnięto: rodziny wydzielone z~treningu posłużyły do wyboru wariantu cech, a~wydzielony z~treningu rodzaj ruchu prawowitego (klient API) model oznaczał w~każdym przebiegu. & P1: brak odpowiedzi (bez werdyktu). P3: średnia czułość dla wydzielonej grupy C3b@M3 podano opisowo w~opisie programu P3 (sekcja~\ref{sec:wyniki_niewykonane}) \\
+\endhead
+G1 & Nie. Brak trafnych blokad. Model nigdy nie decydował przed regułą blokującą ten sam adres, a~zestaw nie zawiera ataku, którego reguły nie wykrywają. & Nie. Model wykrył 20 z~20 atakujących, lecz tych samych 20 wykryły także dostrojone reguły oparte na kluczu (IP, \textit{User-Agent}) i~częstotliwości utrzymywanej oraz model HGB, przy 2 zamiast 9 oznaczonych adresach prawowitych (reguły w~1 z~54 i~1 z~48 badanych ustawień). Reguły demona w~profilu \texttt{tolerant} nie wykryły żadnego z~nich. & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) & Nie badano wobec reguł demona (w~ewaluacji offline ich nie było). Wobec metod porównawczych badania (reguły progowej częstotliwości i~modelu HGB) model GRU oznaczył o~co najmniej 10~p.p. więcej odczytów ruchu ataku na trzech z~pięciu narzędzi (różnica median z~pięciu ziaren), przy czym na Slowhttptest blisko marginesu, a~na DDoS metody te nie miały punktu pracy. \\
 \hline
-G4 & Nie: decyzje zależą głównie od rozmiaru żądania (19--29\% wobec 100\% albo 2--6\% po zmianie samego rozmiaru). & Częściowo: wybrany model przeszedł testy niezmienniczości, w~tym względem dopełnienia żądań. Niezmienniczości względem opóźnień sieci nie badano, a~przeglądarkę z~60 zasobami model oznaczał tylko przy profilu sieciowym \texttt{perfect} (sekcja~\ref{sec:wyniki_gru}). & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) \\
+G2 & Nie badano przy ustalonym budżecie: w~przebiegach z~włączonym potokiem brak trafnych blokad (adresów zablokowanych przez reguły się nie ocenia), a~jedyna blokada była fałszywa. & Kryteriów użyteczności nie spełniono: 20 z~20 atakujących przy 9\% oznaczonych adresów prawowitych (budżet 5\%) i~1,8 fałszywego alarmu na godzinę pracy klienta (budżet 1,0). & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) & Przy progu, przy którym nie oznaczono żadnego hosta legalnego zbioru walidacyjnego: 86,0--100\% odczytów ruchu ataku dla czterech z~pięciu narzędzi (mediana z~pięciu ziaren), a~dla Hulk brak punktu pracy (0\%). Na zbiorze testowym model oznaczył 10\% par (host legalny, ziarno), w~tym jeden z~dwóch hostów w~podziale ze Slowhttptest w~każdym ziarnie, i~0,17\% odczytów ruchu legalnego (dopasowania bez punktu pracy liczono jako brak oznaczeń). Liczby fałszywych alarmów na godzinę nie wyznaczono. \\
 \hline
-G5 & Nie badano w~opublikowanych wynikach. & Nie (wpływ pomijalny): przemieszanie kolejności zmieniło 60 z~29\,171 decyzji dla okien (0,21\%) i~nie zmieniło żadnej decyzji dla adresów. & P1: brak odpowiedzi (bez werdyktu). P3: czułość zbiorcza GRU jest niższa po przemieszaniu kolejności odsłon o~17,50~p.p. przy 100\% danych uczących (miara pomocnicza, ,,sekwencja pomaga'' nie ogłoszono, sekcja~\ref{sec:wyniki_niewykonane}). Brak rankingu \\
+G3 & Nie: model uczony bez rodziny R.U.D.Y. wykrywał 19--29\% jej okien (3 ziarna). & Nie rozstrzygnięto: rodziny wydzielone z~treningu posłużyły do wyboru wariantu cech, a~wydzielony z~treningu rodzaj ruchu prawowitego (klient API) model oznaczał w~każdym przebiegu. & P1: brak odpowiedzi (bez werdyktu). P3: średnią czułość dla wydzielonej grupy C3b@M3 podano opisowo w~opisie programu P3 (sekcja~\ref{sec:wyniki_niewykonane}) & Częściowo: tak dla czterech z~pięciu narzędzi wydzielonych z~treningu (86,0--100\%), a~dla Hulk nie wyznaczono punktu pracy. Intensywności ataku nie wydzielano z~treningu. \\
 \hline
-\end{tabularx}
-\end{table}
+G4 & Nie: decyzje zależą głównie od rozmiaru żądania (19--29\% wobec 100\% albo 2--6\% po zmianie samego rozmiaru). & Częściowo: wybrany model przeszedł testy niezmienniczości, w~tym względem dopełnienia żądań. Niezmienniczości względem opóźnień sieci nie badano, a~przeglądarkę z~60 zasobami model oznaczał tylko przy profilu sieciowym \texttt{perfect} (sekcja~\ref{sec:wyniki_gru}). & brak odpowiedzi: P1 bez werdyktu (tab.~\ref{tab:zarejestrowane}) & Częściowo: zmiana długości nagłówka TCP (na 20 albo 32~B) albo długości ładunku (o~$\pm$10\%) zmieniła najwyżej 1,84\% decyzji na danych walidacyjnych (tolerancja 5\%). Próby objęły 20 z~25 dopasowań, pozostałe nie miały punktu pracy. Model zachowuje dwie cechy rozmiaru, a~większych zmian rozmiaru nie badano. \textit{User-Agent} i~nazwy zasobów nie są jego cechami. \\
+\hline
+G5 & Nie badano w~opublikowanych wynikach. & Nie (wpływ pomijalny): przemieszanie kolejności zmieniło 60 z~29\,171 decyzji dla okien (0,21\%) i~nie zmieniło żadnej decyzji dla adresów. & P1: brak odpowiedzi (bez werdyktu). P3: czułość zbiorcza GRU jest niższa po przemieszaniu kolejności odsłon o~17,50~p.p. przy 100\% danych uczących (miara pomocnicza, ,,sekwencja pomaga'' nie ogłoszono, sekcja~\ref{sec:wyniki_niewykonane}). Brak rankingu & Nie: GRU bez kolejności sekwencji różnił się od modelu GRU o~najwyżej 1,89~p.p. (różnica median z~ziaren) na każdym narzędziu. \\
+\hline
+\end{longtable}
+\endgroup
 
 
 \subsection{Wnioski główne}\label{sec:wnioski_glowne}
