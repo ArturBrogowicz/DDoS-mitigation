@@ -44,6 +44,12 @@ the rule. Evidence: `results/2026-12-05_p4-smoke/` (not a result),
 `results/2026-12-05_p4-health-ladder/`, `results/2026-12-07_p4-health-ladder-keepawake/`; closure row in
 `docs/P4_SLOW_DESIGN.md`.
 
+**P4 and its revised plan P4b (2026-12-27).** The thesis describes P4 and its revised plan P4b (`docs/P4B_DESIGN.md`) as one experiment, P4, and reports the outcome of
+P4b as its result, while P4 in its first version gave no reading (the paragraph above, which stays as written). The outcome of the rule of `docs/P4B_DESIGN.md` section 7 is
+**mitigated with collateral** (claim M7 below, scope: profile R with buffered uploads, 250 Slowloris sources, a cap of 500 address bans in any 60 s, thresholds 20 s / 16 B/s / 2,
+10 of 10 valid blocks, one host; a POST HOC repeat of a campaign that was invalid). Evidence: `results/2026-12-25_p4b-trial-health-ladder-validation/`,
+`results/2026-12-25_p4b-campaign-invalid/` (invalid, read for no outcome) and `results/2026-12-26_p4b-campaign-repeat/`; the account is section 14 of `docs/P4B_DESIGN.md`.
+
 **Status (2026-11-12), superseded by the above.** The corrections reconciled on 2026-10-30 are applied
 (M1-M5, M7, L1, L2, L4, Q1, the labels and one scope note); L1, L3 and Q1 are narrowed to what the thesis
 now says. At that date the only new data was the drift check (HB1), and no harm-benchmark claim existed.
@@ -398,6 +404,16 @@ the tolerant profile none was banned (EXP-B). The suite's R.U.D.Y. also declares
 answers with 413 before it reads the body (inference from the configuration; not seen in a published log). The suite therefore never exercised this rule.
 
 **Would settle it.** Slow attacks around and below the threshold, at default Nginx timeouts.
+
+**Result of P4 (P4b), 2026-12-26.** The registered rule of `docs/P4B_DESIGN.md` section 7 reads **mitigated with collateral** for the per-connection rule `l4_slowconn_pc` against
+Slowloris, and the tool (`eval/p4_outcome.py`) prints "M7: not supported" for this scope, so the verdict of M7 stays **not supported**. Scope: profile R with buffered uploads,
+250 Slowloris sources, a cap of 500 address bans in any 60 s, thresholds 20 s / 16 B/s / 2, 10 of 10 valid blocks, one host. The attack harmed the unprotected server in 10 of 10 blocks (Q(C) - Q(U)
+20.66 percentage points on average, 95 % interval 17.05 to 24.27). Condition (a) is met (Q back at 0.99 of the control 37 to 54 s after the attack's start, limit 90 s) and (b) is met; **(c) is not met**:
+two legitimate addresses were banned, both by the rule `l4_lowsyn` and not by the per-connection rule, which banned all 250 attack addresses in each of the 10 M_pc runs and no legitimate address and closed
+no legitimate connection. The comparison of M_pc with M_def has no reading (9 valid blocks, 10 needed). The result says nothing about other slow families, other levels or caps,
+the suite's default thresholds, or another host. It is a POST HOC repeat of an invalid campaign. Caveats: block 3102 ran with the host off mains at least once for an unknown time, and three web-server starts
+were refused and repeated (`docs/P4B_DESIGN.md` section 14). Evidence: `results/2026-12-26_p4b-campaign-repeat/` (`reading/outcome.json`, `reading/report.txt`), with the phases before it in
+`results/2026-12-25_p4b-trial-health-ladder-validation/` and the invalid first campaign in `results/2026-12-25_p4b-campaign-invalid/`. The thesis reports this as the result of P4.
 
 ## Machine-learning claims
 
@@ -824,7 +840,8 @@ effects of a suite run"), one after another, from the audit worktree at commit 6
 
 Still open (not run), each needing a VM workload and the user's approval, or offline work:
 * A distribution of the time to mitigate over at least 10 default-profile runs (M6).
-* Slow attacks around and below the SlowConn threshold (M7).
+* Slow attacks around and below the SlowConn threshold (M7) outside the scope of P4b (`docs/P4B_DESIGN.md` section 14): other levels, slow POST,
+  other server configurations, and the comparison of the per-connection rule with the default daemon.
 * A live `hping3 --rand-source` flood with the daemon polling, and the remaining G-17 checks
   (`docs/EVALUATION.md`, verification record).
 
@@ -846,5 +863,5 @@ host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3).
 published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. P3 ran
 on 2026-12-08 and 2026-12-09 (captures and curves at the view level, claim L5, published as
 `2026-12-09_p3-learning-curves`); P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2, without a verdict (the status paragraph "P1 (2026-12-11)" at the top); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
-(see the status paragraph at the top). The P1 smoke blocks of 2026-12-05 and the two confirmation reads (the first failed on 2026-12-09, the second passed on 2026-12-10) are not
+(see the status paragraph at the top); its revised plan P4b ran on 2026-12-22 to 2026-12-26 with the outcome "mitigated with collateral" (the paragraph "P4 and its revised plan P4b" at the top). The P1 smoke blocks of 2026-12-05 and the two confirmation reads (the first failed on 2026-12-09, the second passed on 2026-12-10) are not
 results; P1 ran under the post hoc departure notes listed in the status paragraph "P1 (2026-12-11)".

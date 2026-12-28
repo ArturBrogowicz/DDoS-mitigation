@@ -30,6 +30,7 @@ The pinned helper `bench/vm/paired_check.py` (lines 38 and 40) keeps a path of t
 | [9](#phase-9-the-laptop-re-calibration-and-p2-2026-11-13-to-11-17) | 11-13 to 11-17 | HS1, re-calibration R1-R4, P2: gate PASS, outcome NOT MET |
 | [10](#phase-10-p1-on-the-vm-2026-11-29-to-12-11) | 11-29 to 12-11 | P1: smoke, departures, ladder, point check, campaign for class C2: harm admission INVALID, no verdict |
 | [11](#phase-11-follow-up-evaluation-the-xdp-fed-gru-on-cic-ids2017-2026-12-12-to-12-14) | 12-12 to 12-14 | follow-up evaluation (not a registered experiment): the XDP-fed GRU on CIC-IDS2017; five equivalence captures, then the fits: "sensor-layer inputs suffice" |
+| [12](#phase-12-p4b-the-revised-plan-of-p4-2026-12-22-to-12-26) | 12-22 to 12-26 | P4b, the revised plan of P4: trial, health step, ladder, validation, an invalid campaign and its repeat: "mitigated with collateral" |
 
 ### A note on the repository history (2026-11-29)
 
@@ -401,6 +402,19 @@ entry is [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/) (its `
   machines, features extracted as the sensor sees traffic. Claim L6 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) gives the wording; L1 and
   the registered verdicts are unchanged. The evaluation is described in [`EVALUATION.md`](EVALUATION.md#follow-up-evaluation-the-xdp-fed-gru-on-cic-ids2017-2026-12-14).
 
+## Phase 12: P4b, the revised plan of P4 (2026-12-22 to 12-26)
+
+P4 had been closed as not completed on 2026-12-07 ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)). On 2026-12-22 a revised plan was registered in [`P4B_DESIGN.md`](P4B_DESIGN.md), post hoc with respect to P4: a control
+with buffered uploads and fixed links of the two CGNAT addresses, and a cap of 500 bans in any 60 s for the per-connection rule. The thesis describes P4 and P4b as one experiment, P4, and reports the outcome
+below as its result; P4 in its first version gave no reading.
+
+* **Phases 1 to 4** (2026-12-22 to 12-25, entry [`2026-12-25_p4b-trial-health-ladder-validation`](../results/2026-12-25_p4b-trial-health-ladder-validation/)): the trial showed both signs of enforcement, the health step passed at 0 halvings (12 of 12 controls valid and healthy),
+  the ladder's knee is 250 sources, the validation chose T = 20 s, F = 16 B/s, K = 2.
+* **First campaign** (2026-12-25, entry [`2026-12-25_p4b-campaign-invalid`](../results/2026-12-25_p4b-campaign-invalid/)): invalid and read for no outcome (attack runs that could not open connections, four refused web-server starts, a virtual machine that went down in block 3103).
+* **Repeat** (2026-12-25 to 12-26, entry [`2026-12-26_p4b-campaign-repeat`](../results/2026-12-26_p4b-campaign-repeat/)), a POST HOC departure approved on 2026-12-25 before any run of it (`P4B_DESIGN.md` section 13, row (6)): 60 runs, 59 valid, 10 of 10 valid blocks.
+  Registered outcome: **mitigated with collateral** (conditions (a) and (b) met, (c) not met: two legitimate addresses banned by the rule `l4_lowsyn`); M_pc against M_def has no reading (9 valid blocks of 10);
+  the tool prints "M7: not supported" for this scope. Scope and caveats: `P4B_DESIGN.md` section 14 and claim M7 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md).
+
 ## What exists
 
 | Kind | What | Where |
@@ -410,11 +424,12 @@ entry is [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/) (its `
 | Code | the harm benchmark: origin, load generator, population, scenarios, executor, gate campaign, harm gate, calibrator, host check, packets, simulated host | `bench/`, `eval/harm_gate.py` |
 | Code | the L7 and P1/P3/P4 pipelines and their pre-registrations | `ml/`, `eval/p1_*.py`, `eval/p4_*.py` |
 | Tests | 4,340 offline unit tests on 2026-12-15 (3,579 at `18386ed`), one known environmental failure | `tests/`, [`GUIDE.md`](GUIDE.md) 11.5 |
-| Published results | 44 entries on 2026-12-15, 43 with `SHA256SUMS` (all pass), one superseded (36 entries, 35 with `SHA256SUMS` at `4f31066`) | [`results/README.md`](../results/README.md) |
+| Published results | 47 entries on 2026-12-27, 46 with `SHA256SUMS` (all verified that day), one superseded (44 entries on 2026-12-15, 43 with `SHA256SUMS`; 36 entries, 35 with `SHA256SUMS` at `4f31066`) | [`results/README.md`](../results/README.md) |
 | Claims | M1-M7, L1-L6, Q1-Q2, HB1-HB3, each with its strongest supported wording and verdict | [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md) |
 | Follow-up evaluation (2026-12-12 to 2026-12-14) | the XDP-fed GRU on CIC-IDS2017 with sensor-layer inputs: five equivalence captures (1 INVALID, 2-4 FAIL, 5 PASS under departures 1-3), the gates, two fit attempts (the first ended by the kernel's memory limit, the second complete) and the readings: "sensor-layer inputs suffice", "sequence helps" not met (claim L6; phase 11) | [`2026-12-14_cic-flow-gru`](../results/2026-12-14_cic-flow-gru/), [`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md), `ml/cic_*.py` |
 | Thesis | `thesis/main.tex` (Polish), a slide deck | `thesis/`, `presentation/` |
 | P4 entries (2026-12-05 and 2026-12-07) | smoke runs (not a result); the health step and the six-block ladder without the keep-awake loops; the same with them, where the ladder reader refused and P4 was closed as not completed (no knee, no harm figure, no outcome); a post hoc diagnosis of the controls | [`2026-12-05_p4-smoke`](../results/2026-12-05_p4-smoke/), [`2026-12-05_p4-health-ladder`](../results/2026-12-05_p4-health-ladder/), [`2026-12-07_p4-health-ladder-keepawake`](../results/2026-12-07_p4-health-ladder-keepawake/) |
+| P4b entries (2026-12-25 and 2026-12-26) | trial, health step, ladder and validation; the invalid first campaign; the repeat with the outcome "mitigated with collateral" (claim M7: "not supported" for this scope) | [`2026-12-25_p4b-trial-health-ladder-validation`](../results/2026-12-25_p4b-trial-health-ladder-validation/), [`2026-12-25_p4b-campaign-invalid`](../results/2026-12-25_p4b-campaign-invalid/), [`2026-12-26_p4b-campaign-repeat`](../results/2026-12-26_p4b-campaign-repeat/) |
 | P1 entries (2026-11-29 to 2026-12-11) | smoke blocks and confirmation reads (not results); health step, ladder and point check; the campaign for class C2, whose registered outcome is harm admission INVALID, 7 valid blocks of 10, no verdict (phase 10) | [`2026-11-29_p1-smoke-and-confirmation-reads`](../results/2026-11-29_p1-smoke-and-confirmation-reads/), [`2026-12-07_p1-health-ladder-points-keepawake`](../results/2026-12-07_p1-health-ladder-points-keepawake/), [`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/) |
 | P3 entry (2026-12-08 and 2026-12-09) | 18 entity-disjoint captures (4 training, 4 validation, 10 evaluation), the frozen selections, the precision check and the view-level learning curves; registered outcome: GRU flattened at 50 %, HGB at 10 % only, LR and the GRU with shuffled order not flattened, no ranking (claim L5) | [`2026-12-09_p3-learning-curves`](../results/2026-12-09_p3-learning-curves/) |
 
@@ -430,7 +445,8 @@ with scope; HB1 not confirmed; HB2 supported with scope; HB3 contradicted at the
 |---|---|---|
 | P1 beyond the campaign for class C2 ([`L7V2_DESIGN.md`](L7V2_DESIGN.md)) | not run: classes C3a and C3b (no knee on this testbed), and any verdict; the C2 campaign ended with harm admission INVALID (7 valid blocks of 10) | the registered admission rule gives no verdict for fewer than 10 valid blocks; the other classes have no knee within the address limit of 174 ([`2026-12-11_p1-campaign-c2`](../results/2026-12-11_p1-campaign-c2/README.md)) |
 | P3, the request-level learning curves ([`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md)) | not run; the captures and the view-level curves ran on 2026-12-08 and 2026-12-09 (see "What exists") | the entry's `README.md` states the result at the view level only |
-| P4, levels 300-500, the validation and the campaign ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | not run; P4 closed as not completed on 2026-12-07 (smoke, health step and ladder ran: see "What exists") | the ladder reader refused (5 of 6 repeats without a sound attempt), and the author decided not to make the registered re-runs ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
+| P4, levels 300-500, the validation and the campaign ([`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)) | not run in P4's first version, which was closed as not completed on 2026-12-07 (smoke, health step and ladder ran: see "What exists"); its revised plan P4b ran its own validation and campaign (phase 12) | the ladder reader refused (5 of 6 repeats without a sound attempt), and the author decided not to make the registered re-runs ([`EVALUATION.md`](EVALUATION.md#p4-the-per-connection-slow-rule-and-profile-r-2026-10-30)) |
+| P4b beyond its scope ([`P4B_DESIGN.md`](P4B_DESIGN.md) section 14) | not run: levels 300-500 of the ladder (the rule stops at the first knee), other slow families, other caps and thresholds, any host other than the calibration record's; the comparison of M_pc with M_def has no reading (9 valid blocks of 10) | the outcome "mitigated with collateral" holds for 250 Slowloris sources, a cap of 500 bans per 60 s, thresholds 20 s / 16 B/s / 2, one host |
 | P2 beyond `M_xdp` on the cheap flood at level 8 | not run | other families and levels, `M_limits` and the GRU arms are outside P2-2b; after NOT MET no further P2 campaign runs (R-5); a later campaign needs a drift check first ([`THESIS_CLAIMS.md`](THESIS_CLAIMS.md), HB3) |
 | HG3, the gate at the knee without protected arms | not run | the 2026-11-04 record was never confirmed; on the laptop only P2 (HG4) ran |
 | EXP-3, the XDP-GRU experiment | on hold since 2026-10-14, never run | the focus moved to the L7 track ([`ML_INVESTIGATION.md`](ML_INVESTIGATION.md)) |

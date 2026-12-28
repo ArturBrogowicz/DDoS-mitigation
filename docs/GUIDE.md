@@ -736,10 +736,10 @@ All of this is off by default and none of it is part of a current claim of benef
   `ml/learning_curve.py score` for the curves; the scoring command is in
   [`results/2026-12-09_p3-learning-curves/README.md`](../results/2026-12-09_p3-learning-curves/README.md), "Recomputation");
   its result is claim L5 of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md). P4 was run as far as its health step and ladder and closed as not completed on 2026-12-07
-  (`results/2026-12-07_p4-health-ladder-keepawake/`). `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
+  (`results/2026-12-07_p4-health-ladder-keepawake/`); its revised plan P4b (next item) has an outcome, which the thesis reports as the result of P4. `eval/p1_runner.py` and `eval/p4_runner.py` are VM workloads with an offline `--plan`, which also needs
   `--phase` and `--seed` (`eval/p1_runner.py` lines 1158-1159; `eval/p4_runner.py` stops with "--phase and --seed are
   required").
-* **P4b** ([`P4B_DESIGN.md`](P4B_DESIGN.md), registered on 2026-12-22): a separate study of the same rule after P4 was closed. It uses P4's tools with
+* **P4b** ([`P4B_DESIGN.md`](P4B_DESIGN.md), registered on 2026-12-22): a separate study of the same rule after P4 was closed; it ran from 2026-12-22 to 2026-12-26 with the outcome "mitigated with collateral" (published in the three entries `2026-12-25_p4b-trial-health-ladder-validation`, `2026-12-25_p4b-campaign-invalid` and `2026-12-26_p4b-campaign-repeat`; scope and caveats: [`P4B_DESIGN.md`](P4B_DESIGN.md) section 14). It uses P4's tools with
   `--study p4b`, a root of its own (`--root`), `--keep-awake` and `--timer-limit-ms 100`; the runner enforces the order and the limits of section 6 of the
   design that a program can check; the kernel log, the dated correction and the dates of phases 3 and 4 are the operator's. Phases: `--phase smoke --seed 9101 --arms C,C_M` (then `--arms U_loris --loris 500`, then `--arms M_pc_loris --loris 250`), `health` on the seeds 9101-9106,
   `ladder`, `validation`, `campaign`. Readers: `eval/p4_smoke.py enforcement` and `reachable`, `eval/p4_health.py`, `eval/p4_ladder.py`,
@@ -780,13 +780,23 @@ All of this is off by default and none of it is part of a current claim of benef
 
 | Check | Command (offline) | What it reproduces |
 |---|---|---|
-| integrity of an entry | `cd results/<entry> && sha256sum --quiet -c SHA256SUMS` | every file as published; all 35 entries with a `SHA256SUMS` pass (the superseded `2026-10-11_superseded-dup-mac` has none) |
+| integrity of an entry | `cd results/<entry> && sha256sum --quiet -c SHA256SUMS` | every file as published; all 46 entries with a `SHA256SUMS` pass, checked on 2026-12-27 (47 entries; the superseded `2026-10-11_superseded-dup-mac` has none) |
 | a suite analysis | `venv/bin/python eval/analyze_campaign.py results/<entry>` then `git status` | `analysis/` byte for byte ([`EVALUATION.md`, "Quick start"](EVALUATION.md#quick-start)); the figures need matplotlib |
 | run-level decisions | `venv/bin/python eval/run_level_stats.py results/<entry>` | the contrasts of [`EVALUATION.md`, "Statistics"](EVALUATION.md#statistics) |
 | derived audit analyses | `sh results/2026-10-20_audit-derived/regenerate.sh`, then its `sha256sum -c` | order ablation, L7 harm and roles, run-level tables, suite comparison, ban-event census (about a minute) |
 | the addendum's numbers | `sh results/2026-10-21_prototype-claims-check/regenerate.sh`, then its `sha256sum -c` | the 139 comparisons with the prototype campaigns |
 | the re-calibration | `results/2026-11-15_harm-recalibration/README.md`, "How to re-check": `recompute_from_runs.py` piped into `diff`, and `cmp` of the freeze | capacity, knees, reference, the frozen record byte for byte, R4's verdict |
+| P4 (P4b) | `python3 unpack.py results/<entry> <empty directory>` in each of the three P4b entries; then `eval/p4_runner.py --summarize`, `eval/p4_outcome.py` and `eval/p4b_report.py` (below) | the run directories as the runner wrote them (every rebuilt file is compared with `PACKED.tsv`), the 60 run records, the outcome and the report of the repeat |
 | P2 | `results/2026-11-16_harm-p2-hg4/README.md`, "How to re-check": `python3 -I recomputation/recompute_p22b.py ...`, and `eval/harm_gate.py` with `cmp` | P2-2b's blocks and outcome (pure Python), and the project's own judge byte for byte |
+
+**Rebuilding and recomputing the P4b entries.** The three entries `2026-12-25_p4b-trial-health-ladder-validation`, `2026-12-25_p4b-campaign-invalid` and `2026-12-26_p4b-campaign-repeat` store every file of the
+run directories whose content is over 4 KiB as `<name>.xz` (lossless; `run.json`, `index.jsonl` and `block.json` stay plain), listed in the entry's `PACKED.tsv` (original path, size and sha256, content sha256, packed path
+and size). `python3 unpack.py <entry directory> <empty output directory>` (Python 3.12 or newer, standard library only) rebuilds the directories exactly as the runner wrote them and stops on any
+difference from `PACKED.tsv`; one file can be checked with `xz -dc <file>.xz | sha256sum`. To recompute the outcome of the repeat, unpack the first entry and the repeat each into its own empty directory and assemble one directory
+`p4b_runs_repeat` from `smoke/`, `health/`, `ladder/` and `validation/` of the first entry's `p4b_runs/` and `campaign/` and `index.jsonl` of the repeat's `p4b_runs_repeat/`; then, from a checkout at commit
+`2e9fed007f7f4dffe6b7b644058d664f780611a8`: `./venv/bin/python -B eval/p4_runner.py --summarize <assembled> runs.jsonl --calibration bench/calibration/ddos-mitigation-2026-11-16.json`, then
+`./venv/bin/python eval/p4_outcome.py runs.jsonl --json outcome.json` (standard output to `outcome.txt`) and `./venv/bin/python eval/p4b_report.py <assembled>`. On 2026-12-27 the first three outputs
+were byte-identical to `reading/runs.jsonl`, `reading/outcome.json` and `reading/outcome.txt` of the repeat, and the report was equal apart from its first line, which names the directory (the entry's `README.md`, "Recomputation").
 
 All of these were run for this guide on a copy of the repository at `4f31066` and reproduced: the two `regenerate.sh`
 with their `SHA256SUMS`, both recomputations (`diff` and `cmp` print nothing), the judge on P2-2b ("PASS: 10 valid

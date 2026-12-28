@@ -215,3 +215,74 @@ Rows (1) to (4) were approved by the author on 2026-12-22 at 18:11 UTC, before a
 Row (5) was approved by the author on 2026-12-24 at 23:53 UTC, after the four validation runs and before any repeat.
 
 Row (6) was approved by the author on 2026-12-25 at 13:53 UTC, after the invalid campaign and before any run of the repeat.
+
+## 14. As run and outcome
+
+Sections 1 to 13 are the registration and are not changed by this section. It records, as of 2026-12-27, what ran and what the registered readers gave. The sources are
+the three entries [`2026-12-25_p4b-trial-health-ladder-validation`](../results/2026-12-25_p4b-trial-health-ladder-validation/),
+[`2026-12-25_p4b-campaign-invalid`](../results/2026-12-25_p4b-campaign-invalid/) and
+[`2026-12-26_p4b-campaign-repeat`](../results/2026-12-26_p4b-campaign-repeat/) (their `README.md` files, and `reading/outcome.json` and `reading/report.txt` of the repeat).
+
+**P4 and P4b in the thesis.** The thesis describes P4 and its revised plan P4b as one experiment, P4, and reports the outcome below as its result. P4 in its first
+version (`docs/P4_SLOW_DESIGN.md`) gave no reading: it was closed as not completed on 2026-12-07 and no outcome of its own exists. The statements of sections 1 to 13 and of
+`docs/P4_SLOW_DESIGN.md` about the two versions are historical and stay as written, and no figure of the first version is pooled with a figure of this one.
+
+### Phases 1 to 4 (22-25 December 2026)
+
+The four phases ran under the timer gate at 100 ms and the keep-awake loops, from clean checkouts, on the frozen calibration record of 2026-11-16; the one departure among them is row (5) of section 13 (validation).
+
+| Phase | Result |
+|---|---|
+| 1. Trial, seed 9101 | 4 runs, all valid; both signs of enforcement hold (sign (i): 1,438 of 1,438 attack connections closed at an age of at most 50 s are gone at the next poll; sign (ii): 106 attack addresses banned by `l4_slowconn_pc`, no legitimate address banned or closed); the run with 500 sources is reachable (3,000 of 3,000 connections opened) |
+| 2. Health, seeds 9101-9106 | passed at 0 halvings: 12 of 12 controls valid and healthy (lowest Q of a control 99.54 %) |
+| 3. Ladder, 100 / 175 / 250 sources | knee at 250 sources (the only passing level); levels 300, 400 and 500 did not run, as the rule stops at the first knee |
+| 4. Validation, seeds 4001-4002 | a replay of recorded polls, nothing enforced: all 64 grid points within the false-alarm limits; chosen: T = 20 s, F = 16 B/s, K = 2 (489 of 500 attack addresses banned within 90 s of their first connection). The first attempt of seed 4001 is invalid by row (5) of section 13 (the daemon's rule `l4_lowsyn` banned a legitimate address) and was repeated on its own seed |
+
+### The first campaign (2026-12-25): invalid
+
+Commit `4d588611b4ed1dbae7b8ef89978c28655e7eb68e`. It ran 25 runs; 7 were invalid and one block was cut off, and no block reached the validity the verdict requires. It is kept as
+it ended and read for no outcome. The reasons recorded by the runs' own checks: in three enforcing runs the attack could not open connections on the machine (434 to 437
+local errors, inferred to come from the generator's limit of 1,024 open files); in four runs the web server refused its calibration record at start-up because the machine was 25 to 49 % slower than the record;
+and the virtual machine went down without a shutdown during block 3103 (cause unknown). The two re-run blocks were used up by block 3101.
+
+### The repeat (2026-12-25 to 2026-12-26)
+
+Row (6) of section 13 (POST HOC, approved on 2026-12-25 at 13:53 UTC, before any run of the repeat) repeats the campaign once, in full, on the same ten seeds (3101-3110), with the
+attack generators started with a limit of 65,536 open files and with a wait of 5 minutes and a new start (at most three starts) when the web server refuses its record before any traffic. Commit
+`2e9fed007f7f4dffe6b7b644058d664f780611a8`. There is no third campaign.
+
+Validity: 60 runs (10 blocks of 6, attempt 1 each), 59 valid, 1 invalid (M_def of block 3110: a legitimate `tpcw_browsing` client still running 10 s after the run's end). 10 of 10 blocks
+are valid for the verdict, no block was re-run and every control was healthy.
+
+### Outcome
+
+Read by the registered rule of section 7 (`eval/p4_outcome.py`): **mitigated with collateral**, with this scope: profile R with buffered uploads, 250 Slowloris sources, a cap of 500 address bans in
+any 60 s, thresholds 20 s / 16 B/s / 2, 10 of 10 valid blocks, one host, a POST HOC repeat of an invalid campaign.
+
+| Condition | Result (`reading/outcome.json`) |
+|---|---|
+| The attack harms the unprotected server | yes, in 10 of 10 blocks: Q(C) - Q(U) 20.66 percentage points on average, 95 % interval 17.05 to 24.27 |
+| (a) recovery | met: Q was back at 0.99 of the control's 37 to 54 s after the attack's start in 10 of 10 blocks (limit 90 s) |
+| (b) level of Q | met |
+| (c) no collateral | **not met**: two legitimate addresses were banned, both by the rule `l4_lowsyn`, not by the per-connection rule: 10.0.21.12 (`crawler_polite`) in the M_pc run of block 3108 and the CGNAT address 10.0.31.130 in the C_M run of block 3109, a run without an attack |
+
+The per-connection rule `l4_slowconn_pc` banned all 250 attack addresses in each of the 10 M_pc runs, banned no legitimate address and closed no legitimate connection
+(`mitigation.benign_closed` 0; `reading/report.txt`). The collateral is therefore not attributed to it. The tool prints "M7: not supported" for this scope
+(`docs/THESIS_CLAIMS.md`, claim M7).
+
+### What has no reading
+
+* The comparison of M_pc with M_def: 9 valid blocks of the 10 needed (`vs_m_def`, "too few blocks (9 < 10)"), because the M_def run of block 3110 is invalid. M_pc is not read as better or worse than M_def.
+* Other families, other levels (the ladder's levels 300 to 500), other caps, and any host other than the one of the calibration record.
+* The figures that section 8 reports and never judges (`reading/report.txt`).
+
+### Caveats stated in the entries
+
+* **Block 3102 (2026-12-25, 21:10-21:43 UTC).** The power supply as the virtual machine sees it was read every 20 s and was off mains at least once during the step; the time and the length were not recorded, and it was on
+  mains again at 21:43:36 UTC. All 6 runs of the block are valid by their own checks. By approving the continuation of the campaign on 2026-12-26 at 14:30 UTC, before any harm, mitigation or ban figure had been read, the author decided that
+  the block counts as the registered checks judge it. The measurement is valid only on a plugged-in laptop host (`docs/GUIDE.md` section 2.2); the block is neither excluded nor changed.
+* **Three refused web-server starts**, each before any traffic and followed by a start after the 5-minute wait: block 3103 arm C', block 3108 arm C_M and block 3109 arm C_M. The three runs are valid.
+* **Speed probes that did not hold.** A window of runs starts only after a speed probe of the web server's routes within 10 % of the record. In phases 1 to 4, 11 of 15 probes did not hold, and one of the two probes
+  recorded on the day of the first campaign (second pair +10.4 %); no run followed a probe that did not hold. Both probes of the repeat held.
+* The thresholds were chosen on two validation seeds and one traffic plan; the knee, the validation and the campaign ran on one host.
+* An independent reading of the raw records with a separate script gave the same outcome and the same Q for all 60 runs.
