@@ -188,7 +188,7 @@ These figures are the reason for changes 1 to 3 of section 3 and for the order o
 
 | Date (UTC) | Change | Reason | Data known at the time |
 |---|---|---|---|
-| - | none | | |
+| 2026-12-29 09:32 | Phase 1: the trial block (seed 9321) did not pass and is repeated once as attempt 2, after memory of the test machine was freed (about 140 MB of temporary files left by earlier unit-test runs in the memory-backed `/tmp`). No rule, limit, input or program of P1b changes. | All six runs of attempt 1 (08:39-09:13) were valid, but the least memory available was 1,039,756 kB in the run of R\*-5 % and 1,047,260 kB in the run of the GRU; the minimum is 1,048,576 kB. The cause is the state of the machine, not the arms: in the campaign of 2026-12-11 the runs of R\* and of the GRU left at least 1,530,324 kB, and the control runs, which have no protection, also left at least 450 MB more than in this trial. | Of attempt 1 only validity, memory and the loading of the arms were read. |
 
 ## 13. Approval
 
