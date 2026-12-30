@@ -1203,6 +1203,8 @@ arm alike (view arms and R*):
 
 *Dated 2026-12-11 (pointer; the text of this section is unchanged).* The runner of this section ran on the VM from 2026-11-29 to 2026-12-11. Its smoke blocks, the health step, the ladder and the point check, and the campaign for class C2 are published in `results/2026-11-29_p1-smoke-and-confirmation-reads/`, `results/2026-12-07_p1-health-ladder-points-keepawake/` and `results/2026-12-11_p1-campaign-c2/`; the campaign's harm admission was INVALID (7 valid blocks, fewer than 10), so it gave no verdict.
 
+*Dated 2026-12-30 (pointer; the text of this section is unchanged).* The repeat of that campaign, P1b ([`P1B_DESIGN.md`](P1B_DESIGN.md)), ended on 2026-12-30 with the registered outcome "inconclusive" for class C2 (10 of 10 valid blocks); the figures and their scope are in `docs/THESIS_CLAIMS.md`, paragraph "P1b", and `docs/EVALUATION.md`, "Result of P1b".
+
 Built offline and tested on a fake host (`tests/p1_fake_host.py`); nothing ran on the VM. `eval/p1_runner.py` is a T3 script,
 `ml/p1_traffic.py` a block's population, `eval/p1_records.py` a run's records and `eval/p1_analysis.py` a campaign's verdicts. Every
 item below is a reading or an addition, labelled post hoc, before any data. A decision of 2026-11-02 (the user: "Approve as recommended",

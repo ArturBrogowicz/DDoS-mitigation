@@ -166,6 +166,11 @@ Polish.
   (level 4, 174 addresses, 1 benign halving, CPU-only torch daemon) ended with the harm admission **INVALID**, "7 valid blocks for
   C2, fewer than 10" (blocks 3007, 3009 and 3010 counted invalid; two re-runs used): **no verdict, not V-D**. Classes C3a and C3b
   were not run (the ladder found no knee for them within the address limit of 174).
+- **P1b, the repeat of the P1 campaign for class C2** (`docs/P1B_DESIGN.md`, approved on 2026-12-28 before any run; post hoc with respect to P1, with a false-alarm budget of 5 %), ended on 2026-12-30 and is published in
+  `results/2026-12-29_p1b-trial-controls-thresholds/` and `results/2026-12-30_p1b-campaign/`. Registered outcome: **inconclusive** (level 4 S, 74 + 100 addresses, 1 benign halving, one VM; 10 of 10 valid blocks, 60 of 60 valid runs, no re-run). The attack
+  harms the unprotected server (Q lower by 27.61 points, 24.52 to 30.71). Both the rule R\*-5 % and the GRU raise Q above the unprotected server from 90 s after the start of the attack (+34.28 and +38.55 points); the GRU against R\*-5 % is +4.26 points
+  (0.66 to 7.87), supported but below the registered margin of 5 points and not equivalent within 5 points. The first campaign of 2026-12-11 stays INVALID. P1b is not repeated; a decision would need a new, separately registered experiment
+  (`docs/THESIS_CLAIMS.md`, paragraph "P1b").
 - **A follow-up evaluation of the XDP-fed GRU on CIC-IDS2017** (`docs/CIC_FLOW_GRU_DESIGN.md`; not one of the registered experiments
   P1-P4), with inputs extracted as the deployed sensor sees traffic, ran from 2026-12-12 to 2026-12-14 and is published in
   `results/2026-12-14_cic-flow-gru/`. Its extractor passed the equivalence check on the fifth testbed capture only, under three

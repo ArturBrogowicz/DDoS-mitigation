@@ -8,7 +8,7 @@ published as `results/2026-11-16_harm-p2-hg4/`. No verdict of M1-M7, L2-L4 or Q2
 harm benchmark's drift check of 2026-11-08 to 11 (HB1) confirmed nothing; the VM then moved to the laptop,
 where the re-calibration froze a new record and confirmed it (HB2), and P2 gives the first harm-benchmark
 claim (HB3): gate PASS, P2 outcome of M_xdp **NOT MET**, obtained after the post hoc fix of the attack's
-launch. P1 ran (2026-12-11, below) and ended without a verdict, so no claim rests on it; P3 has a claim (L5, 2026-12-09, below).
+launch. P1 ran (2026-12-11, below) and ended without a verdict; its repeat P1b (2026-12-30, below) ended with the outcome "inconclusive" for class C2, which supports no claim of superiority or equivalence; P3 has a claim (L5, 2026-12-09, below).
 
 **Follow-up evaluation on CIC-IDS2017 (2026-12-14).** A follow-up evaluation of the XDP-fed GRU on CIC-IDS2017 with inputs prepared as
 the sensor sees traffic, specified in `docs/CIC_FLOW_GRU_DESIGN.md` and separate from the registered experiments P1-P4, finished on
@@ -31,6 +31,16 @@ departure notes `docs/TIMER_GATE_DEPARTURE_2026-12.md`, `docs/KEEPAWAKE_DEPARTUR
 `docs/P1_TORCH_BUILD_DEPARTURE_2026-12.md`, `docs/P1_SERVER_HEALTH_DEPARTURE_2026-12.md` and `docs/P1_POINT_CONTROLS_DEPARTURE_2026-12.md`. Classes C3a and C3b were not run (the ladder found no knee
 for them within 174 addresses). It is not evidence that any arm, R* included, causes or avoids harm, and it supports no ranking of the arms. The smoke blocks
 and the confirmation reads are not results.
+
+**P1b (2026-12-30).** P1b (`docs/P1B_DESIGN.md`, approved on 2026-12-28 before any run) is the repeat of the invalid campaign of P1 for class C2, post hoc with respect to P1, with a budget of false alarms of 5 %. It ended on 2026-12-30 and is published as
+`results/2026-12-29_p1b-trial-controls-thresholds/` and `results/2026-12-30_p1b-campaign/`. The first campaign of P1 stays INVALID, and its arms R\* and GRU have not been read. Strongest supported wording: for class C2 (level 4 S, 74 + 100 addresses, 1 benign halving, one VM) the registered outcome
+is **inconclusive** (`reading/p1b_verdicts.json` of the campaign entry: `classes.C2.judge.verdict`), with 10 of 10 valid blocks, 60 of 60 valid runs, no re-run and no refused start. The attack harms the unprotected server: Q is lower by 27.61 points (24.52 to 30.71) over the whole attack window, although the
+p95 criterion is not met. From 90 s after the start of the attack to its end, both protections raised Q above that of the unprotected server: R\*-5 % by 34.28 points (29.56 to 39.01) and the GRU by 38.55 (34.77 to 42.32). The GRU against R\*-5 % is +4.26 points (0.66 to 7.87): supported (interval above zero, same sign in 10 of 10 blocks),
+but below the registered margin of 5 points, and equivalence within 5 points is not shown. The 14 blocks of the power calculation are the number needed to tell a difference of this size from zero, not a number that would decide the question. Users wrongly acted on: R\*-5 % 5 and GRU 0 of 1,141 (57 allowed). Detection in the replay: R\*-5 % 939 of 1,000, GRU, HGB and GRU with shuffled order 1,000 of 1,000.
+R\*-1 % (4 of 1,141 acted on; GRU against it +10.37, 6.97 to 13.77) is reported and never judged, with no common statement. On the control runs R\*-5 % flagged 102 of 2,275 legitimate users, 89 of them in groups behind one shared address with the same browser identification; the campaign drew fewer large groups and none crossed the threshold in its control runs
+(669.5 ms against 673.3 ms), so the share depends on the draw (post hoc, descriptive). Memory: one run left 920,768 kB in 8 of 271 samples, a condition of the trial only. Scope: class C2, level 4 S, one halving, one VM, the frozen record `bench/calibration/ddos-mitigation-2026-11-16.json`; nothing is said about classes C3a and C3b, other levels or other hosts.
+It shows neither an advantage of the GRU of the registered size nor equivalence with the rule. A campaign with a verdict is not repeated; a decision would need a new, separately registered experiment. A side effect found: the enforcing arm reloads the web server at most every 10 s to publish denies, which closes persistent connections and changes a model input (requests per connection), so offline counts on unprotected
+logs (GRU 14 of 2,275, 6 of 1,141) do not predict the live arm (0 of 1,141). Evidence: `reading/p1b_verdicts.json` (`classes.C2.admission`, `classes.C2.judge`, `classes.C2.replay`) and `reading/p1b_report.json`; `recomputation/` of the same entry; the account is section 12 of `docs/P1B_DESIGN.md`.
 
 **P4 (2026-12-07).** P4, the per-connection slow rule on profile R, has no claim: it was **closed as not completed** by
 its control-health rule, a decision of the author, not an outcome of a registered rule. On the profile R test bed of one VM
@@ -862,6 +872,6 @@ re-calibration R1-R3 and its freeze, the confirmation R4 (HB2), then P2's smoke 
 host-checked, not a result), P2-2 (INVALID) and P2-2b (gate PASS, NOT MET; HB3). P2 and R4's verdict are
 published as `2026-11-16_harm-p2-hg4`, the raw data of R1-R4 as `2026-11-15_harm-recalibration`. P3 ran
 on 2026-12-08 and 2026-12-09 (captures and curves at the view level, claim L5, published as
-`2026-12-09_p3-learning-curves`); P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2, without a verdict (the status paragraph "P1 (2026-12-11)" at the top); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
+`2026-12-09_p3-learning-curves`); P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2, without a verdict (the status paragraph "P1 (2026-12-11)" at the top); its repeat P1b ended on 2026-12-30 with the outcome "inconclusive" for class C2 (the paragraph "P1b (2026-12-30)" at the top); P4 was started on 2026-12-05 and 2026-12-07 and closed as not completed
 (see the status paragraph at the top); its revised plan P4b ran on 2026-12-22 to 2026-12-26 with the outcome "mitigated with collateral" (the paragraph "P4 and its revised plan P4b" at the top). The P1 smoke blocks of 2026-12-05 and the two confirmation reads (the first failed on 2026-12-09, the second passed on 2026-12-10) are not
 results; P1 ran under the post hoc departure notes listed in the status paragraph "P1 (2026-12-11)".
