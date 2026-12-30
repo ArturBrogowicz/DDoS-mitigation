@@ -730,7 +730,7 @@ All of this is off by default and none of it is part of a current claim of benef
   CPU), `ml/eval_l7.py --model PKG ...` (root, VM, shadow mode; `--plan` offline), `ml/replay_l7.py RECORDING`
   (offline). The published commands are in each `results/2026-10-1*_l7-*` README. Verdict: no advantage (P5c.4).
 * **L7 v2, P1, P3, P4** ([`L7V2_DESIGN.md`](L7V2_DESIGN.md), [`P3_DATASET_DESIGN.md`](P3_DATASET_DESIGN.md),
-  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2 (7 valid blocks of the registered 10), without a verdict; its three entries are
+  [`P4_SLOW_DESIGN.md`](P4_SLOW_DESIGN.md)): built and tested offline, pre-registered (`ml/*prereg*.json`). P1 ran from 2026-11-29 to 2026-12-11 and ended with the harm admission INVALID for class C2 (7 valid blocks of the registered 10), without a verdict (its repeat P1b, next item, has a verdict); its three entries are
   `results/2026-11-29_p1-smoke-and-confirmation-reads/`, `results/2026-12-07_p1-health-ladder-points-keepawake/` and `results/2026-12-11_p1-campaign-c2/` (the commands of each step are in the entry's `steps.tsv`; the recomputations
   are in its `recomputation/`). P3 ran at the view level on 2026-12-08 and 2026-12-09 (`ml/capture_l7.py` for the 18 captures,
   `ml/learning_curve.py score` for the curves; the scoring command is in
@@ -745,6 +745,11 @@ All of this is off by default and none of it is part of a current claim of benef
   `ladder`, `validation`, `campaign`. Readers: `eval/p4_smoke.py enforcement` and `reachable`, `eval/p4_health.py`, `eval/p4_ladder.py`,
   `eval/p4_validation.py`, `eval/p4_outcome.py`, and `eval/p4b_report.py` for the figures that are reported and not judged. `eval/p4b_basis.py all` recomputes the
   figures of the registration.
+* **P1b** ([`P1B_DESIGN.md`](P1B_DESIGN.md), approved on 2026-12-28 before any run): the repeat of the campaign of P1 for class C2, post hoc with respect to P1, with a budget of false alarms of 5 % and a sixth run per block (R*-1 %, reported and never judged). It ended on 2026-12-30 with the outcome **inconclusive**
+  (published in `2026-12-29_p1b-trial-controls-thresholds` and `2026-12-30_p1b-campaign`; result and scope: [`EVALUATION.md`](EVALUATION.md), "Result of P1b", and the paragraph "P1b" at the top of [`THESIS_CLAIMS.md`](THESIS_CLAIMS.md)). The runner is `eval/p1b_runner.py` (a VM workload with an offline `--plan`, which also needs
+  `--phase` and `--seed`), with `--root` for a run root of its own: phase `trial` (one block of six runs, seed 9321), `controls` (one run without attack per block, seeds 9301-9320; the thresholds of the rules are chosen on them with `ml/p1b_rules.py choose`) and `campaign` (seeds 3301-3310, six runs per block,
+  one server start per run). The order, limits and re-run rule are those of the design (sections 6 to 8). Readers: `eval/p1b_verdict.py` (the verdict) and `eval/p1b_report.py` (the figures that are reported and not judged); `ml/p1b_rules.py basis` recomputes the figures of section 9 of the design.
+  A campaign that has a verdict is not repeated: the runner refuses a repeat except after an INVALID campaign.
 * **The CIC-IDS2017 follow-up evaluation** ([`CIC_FLOW_GRU_DESIGN.md`](CIC_FLOW_GRU_DESIGN.md); a follow-up evaluation, not one of P1-P4; entry
   [`results/2026-12-14_cic-flow-gru/`](../results/2026-12-14_cic-flow-gru/)). All of it is offline except the equivalence captures
   (`ml/cic_g3_capture.py`, root, on the testbed, under the rules of section 2; `ml/cic_g3_compare.py` compares a capture with the extractor and

@@ -622,6 +622,11 @@ fakes), and for R* `tests/test_l7_rstar.py` (its parity with the replay), `tests
 [NOT RUN] on the testbed: R*'s path and its map; `nginx -t` of the rendered copies with a full map, a reload under load, a deny answered
 429, the reload's cost and the lingering of old workers (9.2's fallback, `auth_request`, is not built).
 
+*Dated 2026-12-30 (pointer; the text above is unchanged).* R*'s path, its map and the reloads under load ran on the testbed in P1 and in P1b (the result of P1b is
+given below, before "Outputs of a run"). Side effect found there: the enforcing arm reloads the web server at most every 10 s to publish denies, which closes
+persistent connections and so changes a model input (requests per connection). Offline counts on unprotected logs (GRU: 14 of 2,275 legitimate users on the control runs, 6 of 1,141
+in the campaign) therefore do not predict the live arm, which acted on 0 of 1,141.
+
 Known limits:
 
 * Amendment (2026-10-31, the user: "Allow ';'"): 9.4 as written excluded `;`, which every User-Agent of
@@ -656,6 +661,23 @@ Known limits:
   looks multi-key, so neither level reaches it; the population-level detector is the counter.
 * `nginx -s reload`'s exit status says whether the new configuration parsed; that the workers took it is seen only
   in the 429s.
+
+**Result of P1b (2026-12-30).** P1b (`docs/P1B_DESIGN.md`), the repeat of the campaign of P1 for class C2 with a budget of false alarms of 5 %, ended on 2026-12-30 at 01:56 UTC and is published in
+[`2026-12-29_p1b-trial-controls-thresholds`](../results/2026-12-29_p1b-trial-controls-thresholds/) (trial, 20 control runs, thresholds of the rules) and
+[`2026-12-30_p1b-campaign`](../results/2026-12-30_p1b-campaign/) (campaign, `reading/p1b_verdicts.json`, `reading/p1b_report.json`, `recomputation/`). The registered outcome for class C2 is **inconclusive**.
+Scope: class C2, level 4 S, 74 + 100 addresses, 1 benign halving, one VM; 10 of 10 valid blocks, 60 of 60 valid runs, no re-run, one server start per run (92 runs in all, with the trial and the controls), no refused start.
+
+* Harm of the attack, whole attack window: Q lower by 27.61 points (24.52 to 30.71) than in the control run; the p95 criterion is not met.
+* Contrasts between the arms, from 90 s after the start of the attack to its end: R\*-5 % against U +34.28 (29.56 to 39.01), GRU against U +38.55 (34.77 to 42.32), GRU against R\*-5 % +4.26 (0.66 to 7.87).
+  The last is supported (interval above zero, same sign in 10 of 10 blocks) but below the registered margin of 5 points, and equivalence within 5 points is not shown. The 14 blocks of the power calculation
+  are the number needed to tell a difference of this size from zero, not a number that would decide the question.
+* Legitimate users wrongly acted on: R\*-5 % 5, GRU 0, of 1,141 (57 allowed). Detection in the replay: R\*-5 % 939 of 1,000, GRU, HGB and GRU with shuffled order 1,000 of 1,000.
+* Reported and never judged: R\*-1 % (4 of 1,141 acted on; GRU against it +10.37, 6.97 to 13.77; no common statement with the comparison against R\*-5 %).
+* Controls against campaign (post hoc, descriptive): R\*-5 % flagged 102 of 2,275 users on the control runs, 89 of them in groups behind one shared address with the same browser identification. The campaign drew fewer large groups, and none
+  crossed the threshold in its control runs (669.5 ms against 673.3 ms), so the share measured in the campaign depends on the draw.
+* Memory: one run left 920,768 kB at the least (8 of 271 samples), a condition of the trial only; no rule of the campaign voids a run for it.
+
+The campaign is not repeated. A decision on the difference between the GRU and R\*-5 % would need a new, separately registered experiment. The first campaign of P1 (2026-12-11) stays INVALID, and its arms R\* and GRU have not been read.
 
 ## Outputs of a run (`RESULTS_DIR`)
 
