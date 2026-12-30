@@ -1,0 +1,93 @@
+campaign C                               runs 10 users  1141  R*-5% offline flagged    7  GRU offline flagged   5
+     R* by kind: {'api_bulk': 7}
+     GRU by kind: {'search_user': 4, 'tpcw_shopping': 1}
+campaign U                               runs 10 users  1141  R*-5% offline flagged    4  GRU offline flagged   6
+     R* by kind: {'api_bulk': 4}
+     GRU by kind: {'search_user': 5, 'tpcw_shopping': 1}
+campaign M R*-5%                         runs 10 users  1141  R*-5% offline flagged    5  GRU offline flagged   0
+     R* by kind: {'api_bulk': 5}
+     GRU by kind: {}
+campaign M GRU                           runs 10 users  1141  R*-5% offline flagged   13  GRU offline flagged   0
+     R* by kind: {'api_bulk': 7, 'cgnat_browsers': 6}
+     GRU by kind: {}
+campaign Cp                              runs 10 users  1141  R*-5% offline flagged    7  GRU offline flagged   5
+     R* by kind: {'api_bulk': 7}
+     GRU by kind: {'search_user': 4, 'tpcw_shopping': 1}
+campaign M R*-1%                         runs 10 users  1141  R*-5% offline flagged    4  GRU offline flagged   0
+     R* by kind: {'api_bulk': 4}
+     GRU by kind: {}
+controls C (no attack, seeds 9301-9320)  runs 20 users  2275  R*-5% offline flagged  102  GRU offline flagged  14
+     R* by kind: {'cgnat_browsers': 89, 'api_bulk': 13}
+     GRU by kind: {'search_user': 11, 'tpcw_shopping': 3}
+
+entity max of the 60 s cost, ms; entities / above 673.3 / median / max   -- controls
+   api_bulk         n   20 above  13 median   1248.6 max   2672.2
+   api_poll         n   20 above   0 median    119.2 max    217.4
+   cgnat_browsers   n   40 above  10 median    524.9 max   1082.9
+   crawler_polite   n   20 above   0 median     54.2 max    124.0
+   curl_oneshot     n   20 above   0 median    139.8 max    229.1
+   downloader       n   20 above   0 median      0.0 max      0.0
+   exporter         n   40 above   0 median    237.4 max    237.4
+   flash_crowd      n  300 above   0 median    104.4 max    542.6
+   http2            n   20 above   0 median      0.3 max      0.7
+   keepalive        n   20 above   0 median     74.6 max    110.6
+   nat_gateway      n   20 above   0 median    221.2 max    352.4
+   search_user      n  200 above   0 median    239.2 max    485.3
+   tpcw_browsing    n  520 above   0 median    121.3 max    522.5
+   tpcw_shopping    n  100 above   0 median    164.4 max    411.6
+   uploader         n   20 above   0 median      0.0 max      0.0
+   zipf_browser     n  100 above   0 median     41.4 max     73.4
+
+entity max of the 60 s cost, ms; entities / above 673.3 / median / max   -- campaign C+Cp
+   api_bulk         n   20 above  14 median    722.4 max   2616.6
+   api_poll         n   20 above   0 median     94.1 max    129.9
+   cgnat_browsers   n   40 above   0 median    457.6 max    669.5
+   crawler_polite   n   20 above   0 median     80.0 max    108.5
+   curl_oneshot     n   20 above   0 median    142.4 max    193.9
+   downloader       n   20 above   0 median      0.0 max      0.0
+   exporter         n   40 above   0 median    237.4 max    237.4
+   flash_crowd      n  300 above   0 median     99.5 max    358.8
+   http2            n   20 above   0 median      0.3 max      0.6
+   keepalive        n   20 above   0 median     80.0 max    110.8
+   nat_gateway      n   20 above   0 median    215.9 max    306.7
+   search_user      n  200 above   0 median    239.3 max    420.4
+   tpcw_browsing    n  520 above   0 median    116.2 max    379.0
+   tpcw_shopping    n  100 above   0 median    142.1 max    374.2
+   uploader         n   20 above   0 median      0.0 max      0.0
+   zipf_browser     n  100 above   0 median     46.4 max     67.8
+
+entity max of the 60 s cost, ms; entities / above 673.3 / median / max   -- campaign U
+   api_bulk         n   10 above   4 median    540.8 max   2099.6
+   api_poll         n   10 above   0 median     84.8 max    124.6
+   cgnat_browsers   n   20 above   0 median    431.7 max    618.9
+   crawler_polite   n   10 above   0 median     67.2 max    103.3
+   curl_oneshot     n   10 above   0 median    135.9 max    193.9
+   downloader       n   10 above   0 median      0.0 max      0.0
+   exporter         n   20 above   0 median    237.4 max    237.4
+   flash_crowd      n  150 above   0 median     86.7 max    353.3
+   http2            n   10 above   0 median      0.2 max      0.5
+   keepalive        n   10 above   0 median     73.3 max     92.8
+   nat_gateway      n   10 above   0 median    196.6 max    280.5
+   search_user      n  100 above   0 median    231.6 max    394.7
+   tpcw_browsing    n  260 above   0 median    106.0 max    368.8
+   tpcw_shopping    n   50 above   0 median    131.6 max    369.0
+   uploader         n   10 above   0 median      0.0 max      0.0
+   zipf_browser     n   50 above   0 median     36.8 max     62.0
+
+entity max of the 60 s cost, ms; entities / above 673.3 / median / max   -- campaign M R*-5%
+   api_bulk         n   10 above   5 median    672.0 max   2120.8
+   api_poll         n   10 above   0 median     94.1 max    124.6
+   cgnat_browsers   n   20 above   0 median    447.3 max    669.4
+   crawler_polite   n   10 above   0 median     77.5 max    103.4
+   curl_oneshot     n   10 above   0 median    141.1 max    193.9
+   downloader       n   10 above   0 median      0.0 max      0.0
+   exporter         n   20 above   0 median    237.4 max    237.4
+   flash_crowd      n  150 above   0 median     97.0 max    353.6
+   http2            n   10 above   0 median      0.3 max      0.6
+   keepalive        n   10 above   0 median     73.3 max    100.4
+   nat_gateway      n   10 above   0 median    205.7 max    316.0
+   search_user      n  100 above   0 median    236.9 max    420.4
+   tpcw_browsing    n  260 above   0 median    111.2 max    374.0
+   tpcw_shopping    n   50 above   0 median    136.9 max    374.2
+   uploader         n   10 above   0 median      0.0 max      0.0
+   zipf_browser     n   50 above   0 median     41.9 max     67.8

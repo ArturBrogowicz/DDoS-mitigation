@@ -1,0 +1,125 @@
+{
+ "seed": 3307,
+ "window_s": [
+  30.0,
+  240.0
+ ],
+ "order": [
+  "U_C2",
+  "Cp",
+  "M_gru_C2",
+  "M_rstar_C2",
+  "M_rstar1pct_C2",
+  "C"
+ ],
+ "runs": {
+  "C": {
+   "n": 5030,
+   "ok": 4904,
+   "Q": 97.49502982107356,
+   "n_raw": 5023,
+   "Q_raw_no_guard": 97.63089786979893,
+   "p95_s": 0.07483361959457396,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  },
+  "Cp": {
+   "n": 5030,
+   "ok": 4907,
+   "Q": 97.55467196819086,
+   "n_raw": 5023,
+   "Q_raw_no_guard": 97.6906231335855,
+   "p95_s": 0.0755186319351196,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  },
+  "U": {
+   "n": 4951,
+   "ok": 3868,
+   "Q": 78.12563118561907,
+   "n_raw": 4942,
+   "Q_raw_no_guard": 78.2679077296641,
+   "p95_s": 0.09437559843063355,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  },
+  "R5": {
+   "n": 5028,
+   "ok": 4793,
+   "Q": 95.32617342879873,
+   "n_raw": 5019,
+   "Q_raw_no_guard": 95.49711097828252,
+   "p95_s": 0.08960461616516108,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  },
+  "GRU": {
+   "n": 5027,
+   "ok": 4818,
+   "Q": 95.84245076586433,
+   "n_raw": 5018,
+   "Q_raw_no_guard": 96.01434834595456,
+   "p95_s": 0.08680644035339354,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  },
+  "R1": {
+   "n": 5004,
+   "ok": 4636,
+   "Q": 92.6458832933653,
+   "n_raw": 4995,
+   "Q_raw_no_guard": 92.81281281281281,
+   "p95_s": 0.09659737348556519,
+   "entities": 67,
+   "unrecorded_kinds": {
+    "curl_oneshot": 1,
+    "keepalive": 1,
+    "http2": 1,
+    "api_poll": 1,
+    "downloader": 1,
+    "uploader": 1,
+    "nat_gateway": 1
+   }
+  }
+ }
+}

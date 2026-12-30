@@ -1,0 +1,21 @@
+P1b trial block, study p1b, campaign 1: the runs of the block in their order, six runs, R*-1 % beside R*-5 %
+the run of R*-1 % is written under /var/tmp/p1b_runs/trial_rstar_1pct/b9321_a2/M_rstar1pct_C2
+P1b trial block 9321 attempt 2: /var/tmp/p1b_runs/trial/b9321_a2
+order ['C', 'U_C2', 'Cp', 'M_rstar1pct_C2', 'M_gru_C2', 'M_rstar_C2']; levels {'C2': 4.0}; sources {'C2': 100}
+benign halvings 1 (minimum 1, from the health file; docs/P1_MEMORY_DEPARTURE_2026-12.md); record frozen
+timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)
+keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)
+benign nominal 78.1 req/s, 0.131 CPU-s/s over the attack window, 98.8 req/s over the level window, peak 123.3 req/s over 20 s, without 7 kinds; the record's rho 42.25 req/s, 0.381 CPU-s/s; C_slo 84.5 req/s, 0.762 CPU-s/s; S 0.381 CPU-s/s
+VM time of this block: 32 min [ESTIMATE]
+  run C: conf unprotected limits None, daemon none; 4 namespaces, 74 addresses, 74 generators (0 attacking)
+  run U_C2: conf unprotected limits None, daemon none; 4 namespaces, 174 addresses, 174 generators (100 attacking)
+  run Cp: conf unprotected limits None, daemon none; 4 namespaces, 74 addresses, 74 generators (0 attacking)
+  run M_rstar1pct_C2: conf protected limits tolerant, daemon BAN_EVENTS=/var/tmp/p1b_runs/trial_rstar_1pct/b9321_a2/M_rstar1pct_C2/ban_events.jsonl GRU_ONLY=0 HEURISTIC_PROFILE=tolerant L7_ALLOWLIST= L7_ARM=R* L7_ENFORCE=1 L7_ENFORCE_DIR=/var/tmp/p1b_runs/trial_rstar_1pct/b9321_a2/M_rstar1pct_C2/l7v2_deny L7_KILL_FILE=/run/l7v2/kill L7_MODEL= L7_NGINX_CONF=/var/tmp/p1b_runs/trial_rstar_1pct/b9321_a2/M_rstar1pct_C2/nginx.conf L7_RECORD=/var/tmp/p1b_runs/trial_rstar_1pct/b9321_a2/M_rstar1pct_C2/l7_record.jsonl L7_SELECTION=/home/artur/checkouts/p1b-trial/rules_1pct/rules_selection.json L7_SELECTION_SHA256=5d8c8e46983117bf48d3f79b3b230d1bdbf3361ef7a7af6d8782314468a26973 L7_SHADOW=1 L7_SOCKET_PATH=/run/ddos_l7.sock MITIGATION_BACKEND=xdp SLOW_PC=0 XDP_GRU=0; 4 namespaces, 174 addresses, 174 generators (100 attacking)
+  run M_gru_C2: conf protected limits tolerant, daemon BAN_EVENTS=/var/tmp/p1b_runs/trial/b9321_a2/M_gru_C2/ban_events.jsonl GRU_ONLY=0 HEURISTIC_PROFILE=tolerant L7_ALLOWLIST= L7_ARM=view_gru L7_ENFORCE=1 L7_ENFORCE_DIR=/var/tmp/p1b_runs/trial/b9321_a2/M_gru_C2/l7v2_deny L7_KILL_FILE=/run/l7v2/kill L7_MODEL= L7_NGINX_CONF=/var/tmp/p1b_runs/trial/b9321_a2/M_gru_C2/nginx.conf L7_RECORD=/var/tmp/p1b_runs/trial/b9321_a2/M_gru_C2/l7_record.jsonl L7_SELECTION=/home/artur/checkouts/ddos-mitigation-7930dc81/results/2026-12-09_p3-learning-curves/sel_l7v2/selection.json L7_SELECTION_SHA256=cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b L7_SHADOW=1 L7_SOCKET_PATH=/run/ddos_l7.sock MITIGATION_BACKEND=xdp SLOW_PC=0 XDP_GRU=0; 4 namespaces, 174 addresses, 174 generators (100 attacking)
+  run M_rstar_C2: conf protected limits tolerant, daemon BAN_EVENTS=/var/tmp/p1b_runs/trial/b9321_a2/M_rstar_C2/ban_events.jsonl GRU_ONLY=0 HEURISTIC_PROFILE=tolerant L7_ALLOWLIST= L7_ARM=R* L7_ENFORCE=1 L7_ENFORCE_DIR=/var/tmp/p1b_runs/trial/b9321_a2/M_rstar_C2/l7v2_deny L7_KILL_FILE=/run/l7v2/kill L7_MODEL= L7_NGINX_CONF=/var/tmp/p1b_runs/trial/b9321_a2/M_rstar_C2/nginx.conf L7_RECORD=/var/tmp/p1b_runs/trial/b9321_a2/M_rstar_C2/l7_record.jsonl L7_SELECTION=/home/artur/checkouts/p1b-trial/rules_5pct/rules_selection.json L7_SELECTION_SHA256=85661b26ac8fa73507939eb5d4c51c28e0920b557bd37b704ad992eab72daf9b L7_SHADOW=1 L7_SOCKET_PATH=/run/ddos_l7.sock MITIGATION_BACKEND=xdp SLOW_PC=0 XDP_GRU=0; 4 namespaces, 174 addresses, 174 generators (100 attacking)
+  C: valid
+  U_C2: valid
+  Cp: valid
+  M_rstar1pct_C2: valid
+  M_gru_C2: valid
+  M_rstar_C2: valid

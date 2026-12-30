@@ -1,0 +1,109 @@
+P1b, section 8, campaign 1, read from /var/tmp/p1b_runs: reported and never judged
+re-runs: 0 re-run attempts in all, in blocks none
+blocks the reader judges: [3301, 3302, 3303, 3304, 3305, 3306, 3307, 3308, 3309, 3310]
+  view_gru vs R*: +4.26 points of Q, 95 % interval 0.6578 to 7.8703 over 10 blocks: not shown
+  view_gru vs R*1pct: +10.37 points of Q, 95 % interval 6.9742 to 13.773 over 10 blocks: beats
+  R*1pct vs U: +28.17 points of Q, 95 % interval 23.0062 to 33.3366 over 10 blocks: beats
+  R* vs R*1pct: +6.11 points of Q, 95 % interval 3.6629 to 8.5562 over 10 blocks: beats
+  R*: 5 of 1141 legitimate users acted on; 1pct: 11 allowed, meets; 5pct: 57 allowed, meets
+    by kind of client: api_bulk 5 of 10, api_poll 0 of 10, cgnat_browsers 0 of 360, crawler_polite 0 of 10, curl_oneshot 0 of 10, downloader 0 of 10, exporter 0 of 20, flash_crowd 0 of 150, http2 0 of 10, keepalive 0 of 10, nat_gateway 0 of 71, search_user 0 of 100, tpcw_browsing 0 of 260, tpcw_shopping 0 of 50, uploader 0 of 10, zipf_browser 0 of 50
+  view_gru: 0 of 1141 legitimate users acted on; 1pct: 11 allowed, meets; 5pct: 57 allowed, meets
+    by kind of client: api_bulk 0 of 10, api_poll 0 of 10, cgnat_browsers 0 of 360, crawler_polite 0 of 10, curl_oneshot 0 of 10, downloader 0 of 10, exporter 0 of 20, flash_crowd 0 of 150, http2 0 of 10, keepalive 0 of 10, nat_gateway 0 of 71, search_user 0 of 100, tpcw_browsing 0 of 260, tpcw_shopping 0 of 50, uploader 0 of 10, zipf_browser 0 of 50
+  R*1pct: 4 of 1141 legitimate users acted on; 1pct: 11 allowed, meets; 5pct: 57 allowed, meets
+    by kind of client: api_bulk 4 of 10, api_poll 0 of 10, cgnat_browsers 0 of 360, crawler_polite 0 of 10, curl_oneshot 0 of 10, downloader 0 of 10, exporter 0 of 20, flash_crowd 0 of 150, http2 0 of 10, keepalive 0 of 10, nat_gateway 0 of 71, search_user 0 of 100, tpcw_browsing 0 of 260, tpcw_shopping 0 of 50, uploader 0 of 10, zipf_browser 0 of 50
+statement: the two contrasts are given without a common statement
+web server starts per run (92 runs; 1 start: 92)
+  campaign/b3301_a1/C: 1 start
+  campaign/b3301_a1/Cp: 1 start
+  campaign/b3301_a1/M_gru_C2: 1 start
+  campaign/b3301_a1/M_rstar_C2: 1 start
+  campaign/b3301_a1/U_C2: 1 start
+  campaign/b3302_a1/C: 1 start
+  campaign/b3302_a1/Cp: 1 start
+  campaign/b3302_a1/M_gru_C2: 1 start
+  campaign/b3302_a1/M_rstar_C2: 1 start
+  campaign/b3302_a1/U_C2: 1 start
+  campaign/b3303_a1/C: 1 start
+  campaign/b3303_a1/Cp: 1 start
+  campaign/b3303_a1/M_gru_C2: 1 start
+  campaign/b3303_a1/M_rstar_C2: 1 start
+  campaign/b3303_a1/U_C2: 1 start
+  campaign/b3304_a1/C: 1 start
+  campaign/b3304_a1/Cp: 1 start
+  campaign/b3304_a1/M_gru_C2: 1 start
+  campaign/b3304_a1/M_rstar_C2: 1 start
+  campaign/b3304_a1/U_C2: 1 start
+  campaign/b3305_a1/C: 1 start
+  campaign/b3305_a1/Cp: 1 start
+  campaign/b3305_a1/M_gru_C2: 1 start
+  campaign/b3305_a1/M_rstar_C2: 1 start
+  campaign/b3305_a1/U_C2: 1 start
+  campaign/b3306_a1/C: 1 start
+  campaign/b3306_a1/Cp: 1 start
+  campaign/b3306_a1/M_gru_C2: 1 start
+  campaign/b3306_a1/M_rstar_C2: 1 start
+  campaign/b3306_a1/U_C2: 1 start
+  campaign/b3307_a1/C: 1 start
+  campaign/b3307_a1/Cp: 1 start
+  campaign/b3307_a1/M_gru_C2: 1 start
+  campaign/b3307_a1/M_rstar_C2: 1 start
+  campaign/b3307_a1/U_C2: 1 start
+  campaign/b3308_a1/C: 1 start
+  campaign/b3308_a1/Cp: 1 start
+  campaign/b3308_a1/M_gru_C2: 1 start
+  campaign/b3308_a1/M_rstar_C2: 1 start
+  campaign/b3308_a1/U_C2: 1 start
+  campaign/b3309_a1/C: 1 start
+  campaign/b3309_a1/Cp: 1 start
+  campaign/b3309_a1/M_gru_C2: 1 start
+  campaign/b3309_a1/M_rstar_C2: 1 start
+  campaign/b3309_a1/U_C2: 1 start
+  campaign/b3310_a1/C: 1 start
+  campaign/b3310_a1/Cp: 1 start
+  campaign/b3310_a1/M_gru_C2: 1 start
+  campaign/b3310_a1/M_rstar_C2: 1 start
+  campaign/b3310_a1/U_C2: 1 start
+  campaign_rstar_1pct/b3301_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3302_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3303_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3304_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3305_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3306_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3307_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3308_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3309_a1/M_rstar1pct_C2: 1 start
+  campaign_rstar_1pct/b3310_a1/M_rstar1pct_C2: 1 start
+  controls/b9301_a1/C: 1 start
+  controls/b9302_a1/C: 1 start
+  controls/b9303_a1/C: 1 start
+  controls/b9304_a1/C: 1 start
+  controls/b9305_a1/C: 1 start
+  controls/b9306_a1/C: 1 start
+  controls/b9307_a1/C: 1 start
+  controls/b9308_a1/C: 1 start
+  controls/b9309_a1/C: 1 start
+  controls/b9310_a1/C: 1 start
+  controls/b9311_a1/C: 1 start
+  controls/b9312_a1/C: 1 start
+  controls/b9313_a1/C: 1 start
+  controls/b9314_a1/C: 1 start
+  controls/b9315_a1/C: 1 start
+  controls/b9316_a1/C: 1 start
+  controls/b9317_a1/C: 1 start
+  controls/b9318_a1/C: 1 start
+  controls/b9319_a1/C: 1 start
+  controls/b9320_a1/C: 1 start
+  trial/b9321_a1/C: 1 start
+  trial/b9321_a1/Cp: 1 start
+  trial/b9321_a1/M_gru_C2: 1 start
+  trial/b9321_a1/M_rstar_C2: 1 start
+  trial/b9321_a1/U_C2: 1 start
+  trial/b9321_a2/C: 1 start
+  trial/b9321_a2/Cp: 1 start
+  trial/b9321_a2/M_gru_C2: 1 start
+  trial/b9321_a2/M_rstar_C2: 1 start
+  trial/b9321_a2/U_C2: 1 start
+  trial_rstar_1pct/b9321_a1/M_rstar1pct_C2: 1 start
+  trial_rstar_1pct/b9321_a2/M_rstar1pct_C2: 1 start
+refused starts: 0
+invalid runs: 0

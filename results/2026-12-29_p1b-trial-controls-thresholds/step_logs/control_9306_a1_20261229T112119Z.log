@@ -1,0 +1,10 @@
+P1b controls block, study p1b, campaign 1: the runs of the block in their order, five runs, R*-1 % left out (one rule)
+P1b controls block 9306 attempt 1: /var/tmp/p1b_runs/controls/b9306_a1
+order ['C']; levels {}; sources {}
+benign halvings 1 (minimum 1, from the health file; docs/P1_MEMORY_DEPARTURE_2026-12.md); record frozen
+timer limit 100 ms (set by --timer-limit-ms; the record's is 10 ms)
+keep-awake loops on every CPU (--keep-awake, bench/keepawake.py)
+benign nominal 79.9 req/s, 0.127 CPU-s/s over the attack window, 99.2 req/s over the level window, peak 138.7 req/s over 20 s, without 7 kinds; the record's rho 42.25 req/s, 0.381 CPU-s/s; C_slo 84.5 req/s, 0.762 CPU-s/s; S 0.381 CPU-s/s
+VM time of this block: 5 min [ESTIMATE]
+  run C: conf unprotected limits None, daemon none; 4 namespaces, 74 addresses, 74 generators (0 attacking)
+  C: valid
