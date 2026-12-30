@@ -1,0 +1,10 @@
+[2026-12-30 00:16:33 +0000] [812558] [INFO] Starting gunicorn 26.2.0
+[2026-12-30 00:16:33 +0000] [812558] [INFO] Listening at: http://127.0.0.1:8080 (812558)
+[2026-12-30 00:16:33 +0000] [812558] [INFO] Using worker: gthread
+[2026-12-30 00:16:33 +0000] [812572] [INFO] Booting worker with pid: 812572
+[2026-12-30 00:16:33 +0000] [812573] [INFO] Booting worker with pid: 812573
+[2026-12-30 00:16:33 +0000] [812558] [INFO] Control socket listening at /root/.gunicorn/gunicorn.ctl
+[2026-12-30 00:21:25 +0000] [812558] [INFO] Handling signal: term
+[2026-12-30 00:21:25 +0000] [812573] [INFO] Worker exiting (pid: 812573)
+[2026-12-30 00:21:25 +0000] [812572] [INFO] Worker exiting (pid: 812572)
+[2026-12-30 00:21:25 +0000] [812558] [INFO] Shutting down: Master

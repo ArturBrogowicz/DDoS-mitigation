@@ -1,0 +1,4623 @@
+{
+ "campaign": {
+  "blocks": 10,
+  "last_start_utc": "2027-01-17T23:59:59Z",
+  "min_valid_blocks": 10,
+  "points_decision": "2026-12-28, registration of P1b, section 5: the campaign runs with every arm, whether or not it keeps its limit on the twenty control runs; the limits are judged again on the campaign's own runs",
+  "reruns": {
+   "max_per_block": 2,
+   "max_per_campaign": 4
+  }
+ },
+ "class": "C2",
+ "controls": {
+  "max_repeats": 2,
+  "seeds": [
+   9301,
+   9302,
+   9303,
+   9304,
+   9305,
+   9306,
+   9307,
+   9308,
+   9309,
+   9310,
+   9311,
+   9312,
+   9313,
+   9314,
+   9315,
+   9316,
+   9317,
+   9318,
+   9319,
+   9320
+  ]
+ },
+ "factor": {
+  "benign_halvings": 1,
+  "level": {
+   "C2": 4.0
+  },
+  "min_halvings": 1
+ },
+ "format": "p1b-prereg/2",
+ "frozen_inputs": {
+  "base_rules_sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1",
+  "calibration_record_digest": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+  "health_sha256": "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7",
+  "knees_sha256": "9f4b3f5ede9501751466585a7769f991f91be68ad323494d953372eaa3613138",
+  "published": {
+   "base_rules": "results/2026-12-09_p3-learning-curves/rules/rules_selection.json",
+   "health": "results/2026-12-07_p1-health-ladder-points-keepawake/readings/p1_health_20261207_r2.json",
+   "knees": "results/2026-12-07_p1-health-ladder-points-keepawake/readings/p1_knees_20261207.json",
+   "selection": "results/2026-12-09_p3-learning-curves/sel_l7v2/selection.json"
+  },
+  "selection_sha256": "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b"
+ },
+ "limits": {
+  "beside": 0.01,
+  "lists": {
+   "1pct": 0.01,
+   "5pct": 0.05
+  },
+  "verdict": 0.05
+ },
+ "lists": {
+  "1pct": {
+   "allowed": 5,
+   "arm": "cost_budget",
+   "budget": 0.01,
+   "c2_attackers": 200,
+   "c2_window_s": 90.0,
+   "calibration_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "captures": [
+    "s2001-20261208T150709Z",
+    "s2002-20261208T153110Z",
+    "s2003-20261208T155508Z",
+    "s2004-20261208T161906Z"
+   ],
+   "format": "p1b-ordered-points/3",
+   "grid_size": 180,
+   "order": "more attackers of class C2 (of 200 in the captures, all intensities) flagged within 90 s of their first request (the verdict's level window, decision time minus the attacker's first request), then more attack entities caught (all classes), then fewer benign units flagged, then a lower median time to decision, then grid order",
+   "points": [
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 182,
+     "caught": 386,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 13,
+     "median_ttd_s": 46.203,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.6031,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 177,
+     "caught": 342,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 49,
+     "median_ttd_s": 44.246,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.5344,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 176,
+     "caught": 317,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 85,
+     "median_ttd_s": 42.812,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4953,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 171,
+     "caught": 305,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 121,
+     "median_ttd_s": 47.824,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4766,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 168,
+     "caught": 289,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 157,
+     "median_ttd_s": 53.788,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4516,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 168,
+     "caught": 261,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 14,
+     "median_ttd_s": 41.336,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.4078,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 167,
+     "caught": 251,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 50,
+     "median_ttd_s": 40.828,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3922,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 165,
+     "caught": 241,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 86,
+     "median_ttd_s": 40.123,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3766,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 159,
+     "caught": 234,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 122,
+     "median_ttd_s": 43.833,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3656,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 158,
+     "caught": 226,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 158,
+     "median_ttd_s": 48.439,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3531,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 155,
+     "caught": 194,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 1,
+     "median_ttd_s": 15.844,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.3031,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 149,
+     "caught": 196,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 15,
+     "median_ttd_s": 41.599,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.3063,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 148,
+     "caught": 182,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 51,
+     "median_ttd_s": 42.254,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2844,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 148,
+     "caught": 178,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 87,
+     "median_ttd_s": 44.086,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2781,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 147,
+     "caught": 174,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 123,
+     "median_ttd_s": 46.703,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2719,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 145,
+     "caught": 155,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 37,
+     "median_ttd_s": 14.304,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2422,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 143,
+     "caught": 171,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 159,
+     "median_ttd_s": 51.295,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2672,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 143,
+     "caught": 150,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 119,
+     "median_ttd_s": 16.526,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2344,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 144,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 153,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 154,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 138,
+     "caught": 148,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 73,
+     "median_ttd_s": 18.153,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2313,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 126,
+     "caught": 139,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 109,
+     "median_ttd_s": 21.31,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2172,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 124,
+     "caught": 135,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 16,
+     "median_ttd_s": 47.911,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2109,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 120,
+     "caught": 136,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 155,
+     "median_ttd_s": 22.346,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2125,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 120,
+     "caught": 132,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 52,
+     "median_ttd_s": 49.316,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2062,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 117,
+     "caught": 163,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 2,
+     "median_ttd_s": 18.171,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.2547,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 116,
+     "caught": 130,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 88,
+     "median_ttd_s": 50.184,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2031,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 111,
+     "caught": 130,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 124,
+     "median_ttd_s": 54.065,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2031,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 106,
+     "caught": 125,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 160,
+     "median_ttd_s": 56.674,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.1953,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 103,
+     "caught": 123,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 38,
+     "median_ttd_s": 21.692,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1922,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 103,
+     "caught": 117,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 145,
+     "median_ttd_s": 27.095,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.1828,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 94,
+     "caught": 115,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 74,
+     "median_ttd_s": 28.206,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1797,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 82,
+     "caught": 99,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 110,
+     "median_ttd_s": 31.01,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1547,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 76,
+     "caught": 94,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 3,
+     "median_ttd_s": 34.086,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1469,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 62,
+     "caught": 284,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 25,
+     "median_ttd_s": 128.037,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4437,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 60,
+     "caught": 80,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 39,
+     "median_ttd_s": 33.458,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.125,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 59,
+     "caught": 280,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 61,
+     "median_ttd_s": 128.724,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4375,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 57,
+     "caught": 271,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 97,
+     "median_ttd_s": 130.487,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4234,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 56,
+     "caught": 76,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 146,
+     "median_ttd_s": 37.338,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1187,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 53,
+     "caught": 71,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 75,
+     "median_ttd_s": 31.826,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1109,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 51,
+     "caught": 263,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 133,
+     "median_ttd_s": 135.214,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4109,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 44,
+     "caught": 66,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 111,
+     "median_ttd_s": 39.459,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1031,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 43,
+     "caught": 248,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 169,
+     "median_ttd_s": 140.808,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.3875,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 37,
+     "caught": 213,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 26,
+     "median_ttd_s": 134.38,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3328,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 36,
+     "caught": 211,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 62,
+     "median_ttd_s": 135.11,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3297,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 34,
+     "caught": 208,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 98,
+     "median_ttd_s": 137.895,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.325,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 33,
+     "caught": 53,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 147,
+     "median_ttd_s": 60.845,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.0828,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 28,
+     "caught": 204,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 134,
+     "median_ttd_s": 140.378,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3187,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 19,
+     "caught": 198,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 170,
+     "median_ttd_s": 149.45,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3094,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 17,
+     "caught": 32,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 4,
+     "median_ttd_s": 84.321,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.05,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 13,
+     "caught": 28,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 40,
+     "median_ttd_s": 149.75,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0437,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 9,
+     "caught": 145,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 27,
+     "median_ttd_s": 148.383,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2266,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 8,
+     "caught": 141,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 63,
+     "median_ttd_s": 149.92,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2203,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 7,
+     "caught": 22,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 76,
+     "median_ttd_s": 156.752,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0344,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 6,
+     "caught": 12,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 112,
+     "median_ttd_s": 114.493,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0187,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 5,
+     "caught": 141,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 99,
+     "median_ttd_s": 152.143,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2203,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 5,
+     "caught": 140,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 135,
+     "median_ttd_s": 155.475,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2188,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 2,
+     "caught": 136,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 171,
+     "median_ttd_s": 157.947,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2125,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 1,
+     "caught": 3,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 148,
+     "median_ttd_s": 217.734,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0047,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 98,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 28,
+     "median_ttd_s": 173.997,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1531,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 96,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 64,
+     "median_ttd_s": 174.579,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.15,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 93,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 100,
+     "median_ttd_s": 173.727,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1453,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 88,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 136,
+     "median_ttd_s": 174.318,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1375,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 5,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.01,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 85,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 172,
+     "median_ttd_s": 177.336,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1328,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    }
+   ],
+   "split_sha256": "8b7ad599e3cbf562865e8fc15992341fd13a2fbfc187f1d8162b4521c6aeb6c1",
+   "within_budget": 65
+  },
+  "5pct": {
+   "allowed": 25,
+   "arm": "cost_budget",
+   "budget": 0.05,
+   "c2_attackers": 200,
+   "c2_window_s": 90.0,
+   "calibration_sha256": "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c",
+   "captures": [
+    "s2001-20261208T150709Z",
+    "s2002-20261208T153110Z",
+    "s2003-20261208T155508Z",
+    "s2004-20261208T161906Z"
+   ],
+   "format": "p1b-ordered-points/3",
+   "grid_size": 180,
+   "order": "more attackers of class C2 (of 200 in the captures, all intensities) flagged within 90 s of their first request (the verdict's level window, decision time minus the attacker's first request), then more attack entities caught (all classes), then fewer benign units flagged, then a lower median time to decision, then grid order",
+   "points": [
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 198,
+     "caught": 527,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 23,
+     "median_ttd_s": 45.519,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "recall": 0.8234,
+     "threshold": 0.5,
+     "thresholds": [
+      673.2742248531857
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 195,
+     "caught": 516,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 59,
+     "median_ttd_s": 48.421,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "recall": 0.8063,
+     "threshold": 0.5,
+     "thresholds": [
+      673.2742248531857
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 194,
+     "caught": 527,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 12,
+     "median_ttd_s": 46.239,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 60
+     },
+     "recall": 0.8234,
+     "threshold": 0.5,
+     "thresholds": [
+      686.2407365687785
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 194,
+     "caught": 510,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 95,
+     "median_ttd_s": 50.644,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "recall": 0.7969,
+     "threshold": 0.5,
+     "thresholds": [
+      673.2742248531857
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 193,
+     "caught": 514,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 48,
+     "median_ttd_s": 49.496,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 60
+     },
+     "recall": 0.8031,
+     "threshold": 0.5,
+     "thresholds": [
+      686.2407365687785
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 192,
+     "caught": 506,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 84,
+     "median_ttd_s": 50.883,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 60
+     },
+     "recall": 0.7906,
+     "threshold": 0.5,
+     "thresholds": [
+      686.2407365687785
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 191,
+     "caught": 479,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 131,
+     "median_ttd_s": 52.622,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "recall": 0.7484,
+     "threshold": 0.5,
+     "thresholds": [
+      673.2742248531857
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 190,
+     "caught": 475,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 120,
+     "median_ttd_s": 53.33,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 60
+     },
+     "recall": 0.7422,
+     "threshold": 0.5,
+     "thresholds": [
+      686.2407365687785
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 2,
+     "benign_units": 508,
+     "benign_units_flagged": 15,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 190,
+     "caught": 437,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 167,
+     "median_ttd_s": 56.816,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "recall": 0.6828,
+     "threshold": 0.5,
+     "thresholds": [
+      673.2742248531857
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 2,
+     "benign_units": 508,
+     "benign_units_flagged": 15,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 184,
+     "caught": 431,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 156,
+     "median_ttd_s": 57.678,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 60
+     },
+     "recall": 0.6734,
+     "threshold": 0.5,
+     "thresholds": [
+      686.2407365687785
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 182,
+     "caught": 386,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 13,
+     "median_ttd_s": 46.203,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.6031,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 22,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 182,
+     "caught": 350,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 150,
+     "median_ttd_s": 23.626,
+     "params": {
+      "level": "q_0.75",
+      "window_s": 10
+     },
+     "recall": 0.5469,
+     "threshold": 0.5,
+     "thresholds": [
+      128.13502500000413
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 8,
+     "benign_units": 508,
+     "benign_units_flagged": 23,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 178,
+     "caught": 240,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 9,
+     "median_ttd_s": 9.801,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.375,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 178,
+     "caught": 223,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 0,
+     "median_ttd_s": 9.37,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.3484,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 178,
+     "caught": 223,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 10,
+     "median_ttd_s": 9.37,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.3484,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 177,
+     "caught": 342,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 49,
+     "median_ttd_s": 44.246,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.5344,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 176,
+     "caught": 317,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 85,
+     "median_ttd_s": 42.812,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4953,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 171,
+     "caught": 305,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 121,
+     "median_ttd_s": 47.824,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4766,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 18,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 170,
+     "caught": 190,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 45,
+     "median_ttd_s": 10.112,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.2969,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 17,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 170,
+     "caught": 183,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 36,
+     "median_ttd_s": 9.913,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.2859,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 17,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 170,
+     "caught": 183,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 46,
+     "median_ttd_s": 9.913,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.2859,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 168,
+     "caught": 289,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 157,
+     "median_ttd_s": 53.788,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "recall": 0.4516,
+     "threshold": 0.5,
+     "thresholds": [
+      857.8009207109731
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 168,
+     "caught": 261,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 14,
+     "median_ttd_s": 41.336,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.4078,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 167,
+     "caught": 251,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 50,
+     "median_ttd_s": 40.828,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3922,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 165,
+     "caught": 241,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 86,
+     "median_ttd_s": 40.123,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3766,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 21,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 251,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 115,
+     "median_ttd_s": 18.394,
+     "params": {
+      "level": "q_0.9",
+      "window_s": 10
+     },
+     "recall": 0.3922,
+     "threshold": 0.5,
+     "thresholds": [
+      237.12872060937568
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 14,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 209,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 11,
+     "median_ttd_s": 11.474,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.3266,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 4,
+     "benign_units": 508,
+     "benign_units_flagged": 18,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 178,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 81,
+     "median_ttd_s": 11.422,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.2781,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 20,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 178,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 116,
+     "median_ttd_s": 13.657,
+     "params": {
+      "level": "q_0.95",
+      "window_s": 10
+     },
+     "recall": 0.2781,
+     "threshold": 0.5,
+     "thresholds": [
+      252.46217334453092
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 17,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 176,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 72,
+     "median_ttd_s": 11.361,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.275,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 17,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 164,
+     "caught": 176,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 82,
+     "median_ttd_s": 11.361,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.275,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 159,
+     "caught": 234,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 122,
+     "median_ttd_s": 43.833,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3656,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 158,
+     "caught": 226,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 158,
+     "median_ttd_s": 48.439,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 60
+     },
+     "recall": 0.3531,
+     "threshold": 0.5,
+     "thresholds": [
+      1029.3611048531677
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 2,
+     "benign_units": 508,
+     "benign_units_flagged": 11,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 158,
+     "caught": 169,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 47,
+     "median_ttd_s": 11.267,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2641,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 2,
+     "benign_units": 508,
+     "benign_units_flagged": 11,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 156,
+     "caught": 164,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 83,
+     "median_ttd_s": 12.954,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2562,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 155,
+     "caught": 194,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 1,
+     "median_ttd_s": 15.844,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.3031,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 2,
+     "benign_units": 508,
+     "benign_units_flagged": 10,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 155,
+     "caught": 162,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 117,
+     "median_ttd_s": 14.417,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.2531,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 7,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 155,
+     "caught": 161,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 108,
+     "median_ttd_s": 14.184,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.2516,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 7,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 155,
+     "caught": 161,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 118,
+     "median_ttd_s": 14.184,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.2516,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 14,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 151,
+     "caught": 207,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 151,
+     "median_ttd_s": 20.788,
+     "params": {
+      "level": "q_0.9",
+      "window_s": 10
+     },
+     "recall": 0.3234,
+     "threshold": 0.5,
+     "thresholds": [
+      237.12872060937568
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 14,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 151,
+     "caught": 160,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 152,
+     "median_ttd_s": 17.578,
+     "params": {
+      "level": "q_0.95",
+      "window_s": 10
+     },
+     "recall": 0.25,
+     "threshold": 0.5,
+     "thresholds": [
+      252.46217334453092
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 149,
+     "caught": 196,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 15,
+     "median_ttd_s": 41.599,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.3063,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 148,
+     "caught": 182,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 51,
+     "median_ttd_s": 42.254,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2844,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 148,
+     "caught": 178,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 87,
+     "median_ttd_s": 44.086,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2781,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 147,
+     "caught": 174,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 123,
+     "median_ttd_s": 46.703,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2719,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 145,
+     "caught": 155,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 37,
+     "median_ttd_s": 14.304,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2422,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 143,
+     "caught": 171,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 159,
+     "median_ttd_s": 51.295,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 60
+     },
+     "recall": 0.2672,
+     "threshold": 0.5,
+     "thresholds": [
+      1286.7013810664596
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 143,
+     "caught": 150,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 119,
+     "median_ttd_s": 16.526,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2344,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 144,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      290.98555092499777
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 153,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "q_0.98",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      284.95321060937704
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 142,
+     "caught": 149,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 154,
+     "median_ttd_s": 19.397,
+     "params": {
+      "level": "q_0.99",
+      "window_s": 10
+     },
+     "recall": 0.2328,
+     "threshold": 0.5,
+     "thresholds": [
+      291.22046568078343
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 141,
+     "caught": 439,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 35,
+     "median_ttd_s": 134.128,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 300
+     },
+     "recall": 0.6859,
+     "threshold": 0.5,
+     "thresholds": [
+      2014.9170858151365
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 140,
+     "caught": 426,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 71,
+     "median_ttd_s": 135.801,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 300
+     },
+     "recall": 0.6656,
+     "threshold": 0.5,
+     "thresholds": [
+      2014.9170858151365
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 138,
+     "caught": 148,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 73,
+     "median_ttd_s": 18.153,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2313,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 135,
+     "caught": 420,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 107,
+     "median_ttd_s": 135.541,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 300
+     },
+     "recall": 0.6562,
+     "threshold": 0.5,
+     "thresholds": [
+      2014.9170858151365
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 131,
+     "caught": 403,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 143,
+     "median_ttd_s": 137.023,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 300
+     },
+     "recall": 0.6297,
+     "threshold": 0.5,
+     "thresholds": [
+      2014.9170858151365
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 126,
+     "caught": 139,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 109,
+     "median_ttd_s": 21.31,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.2172,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 124,
+     "caught": 135,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 1,
+     "grid_index": 16,
+     "median_ttd_s": 47.911,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2109,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 3,
+     "benign_units": 508,
+     "benign_units_flagged": 19,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 122,
+     "caught": 382,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 179,
+     "median_ttd_s": 137.565,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 300
+     },
+     "recall": 0.5969,
+     "threshold": 0.5,
+     "thresholds": [
+      2014.9170858151365
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 120,
+     "caught": 136,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 155,
+     "median_ttd_s": 22.346,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 10
+     },
+     "recall": 0.2125,
+     "threshold": 0.5,
+     "thresholds": [
+      320.7261902668754
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 120,
+     "caught": 132,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 2,
+     "grid_index": 52,
+     "median_ttd_s": 49.316,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2062,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 117,
+     "caught": 163,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 2,
+     "median_ttd_s": 18.171,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.2547,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 116,
+     "caught": 130,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 3,
+     "grid_index": 88,
+     "median_ttd_s": 50.184,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2031,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 8,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 115,
+     "caught": 351,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 24,
+     "median_ttd_s": 136.121,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 300
+     },
+     "recall": 0.5484,
+     "threshold": 0.5,
+     "thresholds": [
+      2517.426386062544
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 8,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 111,
+     "caught": 344,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 60,
+     "median_ttd_s": 137.969,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 300
+     },
+     "recall": 0.5375,
+     "threshold": 0.5,
+     "thresholds": [
+      2517.426386062544
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 111,
+     "caught": 130,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 5,
+     "grid_index": 124,
+     "median_ttd_s": 54.065,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.2031,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 106,
+     "caught": 125,
+     "columns": [
+      "key:cost_60"
+     ],
+     "consecutive": 8,
+     "grid_index": 160,
+     "median_ttd_s": 56.674,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 60
+     },
+     "recall": 0.1953,
+     "threshold": 0.5,
+     "thresholds": [
+      1715.6018414219461
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 8,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 105,
+     "caught": 338,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 96,
+     "median_ttd_s": 138.311,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 300
+     },
+     "recall": 0.5281,
+     "threshold": 0.5,
+     "thresholds": [
+      2517.426386062544
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 103,
+     "caught": 123,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 38,
+     "median_ttd_s": 21.692,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1922,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 103,
+     "caught": 117,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 145,
+     "median_ttd_s": 27.095,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 10
+     },
+     "recall": 0.1828,
+     "threshold": 0.5,
+     "thresholds": [
+      363.73193865624717
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 8,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 97,
+     "caught": 327,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 132,
+     "median_ttd_s": 140.089,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 300
+     },
+     "recall": 0.5109,
+     "threshold": 0.5,
+     "thresholds": [
+      2517.426386062544
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 94,
+     "caught": 115,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 74,
+     "median_ttd_s": 28.206,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1797,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 1,
+     "benign_units": 508,
+     "benign_units_flagged": 8,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 85,
+     "caught": 312,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 168,
+     "median_ttd_s": 145.707,
+     "params": {
+      "level": "tau_0.8",
+      "window_s": 300
+     },
+     "recall": 0.4875,
+     "threshold": 0.5,
+     "thresholds": [
+      2517.426386062544
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 82,
+     "caught": 99,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 110,
+     "median_ttd_s": 31.01,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1547,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 76,
+     "caught": 94,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 3,
+     "median_ttd_s": 34.086,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1469,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 62,
+     "caught": 284,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 25,
+     "median_ttd_s": 128.037,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4437,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 60,
+     "caught": 80,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 39,
+     "median_ttd_s": 33.458,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.125,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 59,
+     "caught": 280,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 61,
+     "median_ttd_s": 128.724,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4375,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 57,
+     "caught": 271,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 97,
+     "median_ttd_s": 130.487,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4234,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 56,
+     "caught": 76,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 146,
+     "median_ttd_s": 37.338,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 10
+     },
+     "recall": 0.1187,
+     "threshold": 0.5,
+     "thresholds": [
+      436.47832638749657
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 53,
+     "caught": 71,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 75,
+     "median_ttd_s": 31.826,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1109,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 51,
+     "caught": 263,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 133,
+     "median_ttd_s": 135.214,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.4109,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 44,
+     "caught": 66,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 111,
+     "median_ttd_s": 39.459,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.1031,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 43,
+     "caught": 248,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 169,
+     "median_ttd_s": 140.808,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 300
+     },
+     "recall": 0.3875,
+     "threshold": 0.5,
+     "thresholds": [
+      3146.78298257818
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 37,
+     "caught": 213,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 26,
+     "median_ttd_s": 134.38,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3328,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 36,
+     "caught": 211,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 62,
+     "median_ttd_s": 135.11,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3297,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 34,
+     "caught": 208,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 98,
+     "median_ttd_s": 137.895,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.325,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 33,
+     "caught": 53,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 147,
+     "median_ttd_s": 60.845,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 10
+     },
+     "recall": 0.0828,
+     "threshold": 0.5,
+     "thresholds": [
+      545.5979079843707
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 28,
+     "caught": 204,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 134,
+     "median_ttd_s": 140.378,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3187,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 19,
+     "caught": 198,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 170,
+     "median_ttd_s": 149.45,
+     "params": {
+      "level": "tau_1.2",
+      "window_s": 300
+     },
+     "recall": 0.3094,
+     "threshold": 0.5,
+     "thresholds": [
+      3776.139579093816
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 17,
+     "caught": 32,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 1,
+     "grid_index": 4,
+     "median_ttd_s": 84.321,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.05,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 13,
+     "caught": 28,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 2,
+     "grid_index": 40,
+     "median_ttd_s": 149.75,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0437,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 9,
+     "caught": 145,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 27,
+     "median_ttd_s": 148.383,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2266,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 8,
+     "caught": 141,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 63,
+     "median_ttd_s": 149.92,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2203,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 7,
+     "caught": 22,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 3,
+     "grid_index": 76,
+     "median_ttd_s": 156.752,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0344,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 6,
+     "caught": 12,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 5,
+     "grid_index": 112,
+     "median_ttd_s": 114.493,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0187,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 5,
+     "caught": 141,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 99,
+     "median_ttd_s": 152.143,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2203,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 5,
+     "caught": 140,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 135,
+     "median_ttd_s": 155.475,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2188,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 2,
+     "caught": 136,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 171,
+     "median_ttd_s": 157.947,
+     "params": {
+      "level": "tau_1.5",
+      "window_s": 300
+     },
+     "recall": 0.2125,
+     "threshold": 0.5,
+     "thresholds": [
+      4720.17447386727
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 1,
+     "caught": 3,
+     "columns": [
+      "key:cost_10"
+     ],
+     "consecutive": 8,
+     "grid_index": 148,
+     "median_ttd_s": 217.734,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 10
+     },
+     "recall": 0.0047,
+     "threshold": 0.5,
+     "thresholds": [
+      727.4638773124943
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 98,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 1,
+     "grid_index": 28,
+     "median_ttd_s": 173.997,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1531,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 96,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 2,
+     "grid_index": 64,
+     "median_ttd_s": 174.579,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.15,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 93,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 3,
+     "grid_index": 100,
+     "median_ttd_s": 173.727,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1453,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 88,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 5,
+     "grid_index": 136,
+     "median_ttd_s": 174.318,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1375,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    },
+    {
+     "allowed": 25,
+     "attack_entities": 640,
+     "benign_entities_flagged": 0,
+     "benign_units": 508,
+     "benign_units_flagged": 0,
+     "budget": 0.05,
+     "c2_attackers": 200,
+     "c2_caught_90s": 0,
+     "caught": 85,
+     "columns": [
+      "key:cost_300"
+     ],
+     "consecutive": 8,
+     "grid_index": 172,
+     "median_ttd_s": 177.336,
+     "params": {
+      "level": "tau_2.0",
+      "window_s": 300
+     },
+     "recall": 0.1328,
+     "threshold": 0.5,
+     "thresholds": [
+      6293.56596515636
+     ]
+    }
+   ],
+   "split_sha256": "8b7ad599e3cbf562865e8fc15992341fd13a2fbfc187f1d8162b4521c6aeb6c1",
+   "within_budget": 105
+  }
+ },
+ "note": "The constants of P1b, a repeat of P1 for attack class C2 with two false-alarm limits (5 % for the verdict, 1 % beside it) and two ordered lists of the grid points of the cost rule, one for each limit. Where this file is silent, ml/p1_prereg.json to ml/p1_prereg_5.json and ml/l7v2_verdict_prereg_v4.json apply.",
+ "repeat": {
+  "first_number": 1,
+  "last_start_utc": "2027-01-21T23:59:59Z",
+  "number": 2
+ },
+ "runs": {
+  "arms": {
+   "R*": "R*-5 %, in the place of R* in the verdict",
+   "R*1pct": "R*-1 %, reported beside it and judged by nothing"
+  },
+  "base_order": [
+   "C",
+   "Cp",
+   "U_C2",
+   "M_rstar_C2",
+   "M_rstar1pct_C2",
+   "M_gru_C2"
+  ],
+  "one_pct_index": "index_rstar_1pct.jsonl",
+  "one_pct_phase_suffix": "rstar_1pct",
+  "one_pct_run": "M_rstar1pct_C2",
+  "order_salt": "p1b-order",
+  "per_block": 6,
+  "per_block_one_rule": 5
+ },
+ "seeds": {
+  "controls": [
+   9301,
+   9302,
+   9303,
+   9304,
+   9305,
+   9306,
+   9307,
+   9308,
+   9309,
+   9310,
+   9311,
+   9312,
+   9313,
+   9314,
+   9315,
+   9316,
+   9317,
+   9318,
+   9319,
+   9320
+  ],
+  "eval": [
+   3301,
+   3302,
+   3303,
+   3304,
+   3305,
+   3306,
+   3307,
+   3308,
+   3309,
+   3310
+  ],
+  "repeat": [
+   3311,
+   3312,
+   3313,
+   3314,
+   3315,
+   3316,
+   3317,
+   3318,
+   3319,
+   3320
+  ],
+  "trial": 9321
+ },
+ "server_start": {
+  "refusal": "CalibrationError",
+  "settle_s": 15.0,
+  "starts": 3,
+  "wait_s": 300.0
+ },
+ "settings": {
+  "keep_awake": true,
+  "timer_limit_ms": 100.0
+ },
+ "stream": "2026-12-p1b",
+ "study": "p1b",
+ "trial": {
+  "max_repeats": 2,
+  "min_memory_kb": 1048576,
+  "seed": 9321
+ }
+}

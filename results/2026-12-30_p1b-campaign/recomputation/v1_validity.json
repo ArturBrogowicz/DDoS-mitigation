@@ -1,0 +1,216 @@
+{
+ "disk_sha_equal_registered": {
+  "prereg": true,
+  "points": true,
+  "rules": true,
+  "rules_1pct": true,
+  "calibration": true
+ },
+ "published_inputs_sha_equal_prereg": {
+  "health": true,
+  "knees": true,
+  "selection": true
+ },
+ "code_sha256_recomputed_from_checkout": "03a9d35466e2a04fe580f437096e2629ff4646432ae5f113cde7e1d3b7fd57ee",
+ "checkout_head": "7930dc8139b4804bab52fa9390b6a201582284c3",
+ "checkout_status": "",
+ "campaign_dirs": [
+  "b3301_a1",
+  "b3302_a1",
+  "b3303_a1",
+  "b3304_a1",
+  "b3305_a1",
+  "b3306_a1",
+  "b3307_a1",
+  "b3308_a1",
+  "b3309_a1",
+  "b3310_a1"
+ ],
+ "one_pct_dirs": [
+  "b3301_a1",
+  "b3302_a1",
+  "b3303_a1",
+  "b3304_a1",
+  "b3305_a1",
+  "b3306_a1",
+  "b3307_a1",
+  "b3308_a1",
+  "b3309_a1",
+  "b3310_a1"
+ ],
+ "runs_checked": 60,
+ "settings_distinct_values_per_key": {
+  "campaign": 1,
+  "code_sha256": 1,
+  "cut": 1,
+  "halvings": 1,
+  "health_sha256": 1,
+  "keep_awake": 1,
+  "knees_sha256": 1,
+  "left_out": 1,
+  "levels": 1,
+  "live_classes": 1,
+  "min_halvings": 1,
+  "one_pct_run": 1,
+  "points_decision": 1,
+  "points_sha256": 1,
+  "prereg_sha256": 1,
+  "record_digest": 1,
+  "rules_1pct_sha256": 1,
+  "rules_sha256": 1,
+  "selection_sha256": 1,
+  "sources": 1,
+  "study": 1,
+  "timer_limit_ms": 1
+ },
+ "frozen_distinct_values": {
+  "digest": [
+   "7005a2edfcbf0acae1737b0a384f52aaa28169f6193fdd56e53eb48d4f2fb01c"
+  ],
+  "calibration": [
+   "e6b88a8564bbd67c507e1489aae9084ff550fabcb063865e5fd3dd230950bef4"
+  ],
+  "health": [
+   "e01354058e389e0725fefe3ab68b0333f3b60f4caaee2c3b404e7e7f759b10d7"
+  ],
+  "knees": [
+   "9f4b3f5ede9501751466585a7769f991f91be68ad323494d953372eaa3613138"
+  ],
+  "points": [
+   "dd3637e20a18dedaecd94f541037eb5aaa1fd0fec341a9d58b746bf1cf83fb36"
+  ],
+  "rules": [
+   "07854e20a01fcde4ab5231e79121ab169b935078328d77d25cf0ad1ba35bafc5"
+  ],
+  "rules_1pct": [
+   "6eb601ca482700340ac555d9470014b1cbc59400385d87a262590b26192670ec"
+  ],
+  "selection": [
+   "cbbb751c2d47c60f01de29468e440d2f1a679f735cc3aa1d7c17ad783a35350b"
+  ],
+  "run_code": [
+   "03a9d35466e2a04fe580f437096e2629ff4646432ae5f113cde7e1d3b7fd57ee"
+  ],
+  "run_files_equal_disk": [
+   "True"
+  ]
+ },
+ "settings_code_sha256": "03a9d35466e2a04fe580f437096e2629ff4646432ae5f113cde7e1d3b7fd57ee",
+ "settings_equal_registered": {
+  "prereg_sha256": true,
+  "points_sha256": true,
+  "rules_sha256": true,
+  "rules_1pct_sha256": true,
+  "knees_sha256": true,
+  "health_sha256": true,
+  "selection_sha256": true,
+  "record_digest": true,
+  "calibration_file_sha256": true
+ },
+ "index_campaign": {
+  "started": 50,
+  "ended_valid": 50,
+  "attempts": [
+   1
+  ],
+  "one_pct_started": 10,
+  "one_pct_ended_valid": 10
+ },
+ "first_block_start_utc": "2026-12-29T19:54:15Z",
+ "thresholds_commit_utc": "2026-12-29T14:55:16Z (git log e9a3d3b8)",
+ "order_check": {
+  "3301": true,
+  "3302": true,
+  "3303": true,
+  "3304": true,
+  "3305": true,
+  "3306": true,
+  "3307": true,
+  "3308": true,
+  "3309": true,
+  "3310": true
+ },
+ "orders": {
+  "3301": [
+   "C",
+   "M_rstar_C2",
+   "M_rstar1pct_C2",
+   "M_gru_C2",
+   "U_C2",
+   "Cp"
+  ],
+  "3302": [
+   "Cp",
+   "M_rstar_C2",
+   "U_C2",
+   "C",
+   "M_gru_C2",
+   "M_rstar1pct_C2"
+  ],
+  "3303": [
+   "U_C2",
+   "Cp",
+   "C",
+   "M_rstar_C2",
+   "M_rstar1pct_C2",
+   "M_gru_C2"
+  ],
+  "3304": [
+   "Cp",
+   "C",
+   "U_C2",
+   "M_gru_C2",
+   "M_rstar_C2",
+   "M_rstar1pct_C2"
+  ],
+  "3305": [
+   "M_gru_C2",
+   "C",
+   "M_rstar_C2",
+   "Cp",
+   "U_C2",
+   "M_rstar1pct_C2"
+  ],
+  "3306": [
+   "M_rstar_C2",
+   "U_C2",
+   "M_rstar1pct_C2",
+   "Cp",
+   "M_gru_C2",
+   "C"
+  ],
+  "3307": [
+   "U_C2",
+   "Cp",
+   "M_gru_C2",
+   "M_rstar_C2",
+   "M_rstar1pct_C2",
+   "C"
+  ],
+  "3308": [
+   "M_rstar1pct_C2",
+   "C",
+   "U_C2",
+   "Cp",
+   "M_rstar_C2",
+   "M_gru_C2"
+  ],
+  "3309": [
+   "M_gru_C2",
+   "C",
+   "M_rstar1pct_C2",
+   "Cp",
+   "U_C2",
+   "M_rstar_C2"
+  ],
+  "3310": [
+   "Cp",
+   "M_rstar_C2",
+   "M_rstar1pct_C2",
+   "M_gru_C2",
+   "C",
+   "U_C2"
+  ]
+ },
+ "FAILS": []
+}

@@ -1,0 +1,793 @@
+{
+ "acted_on": {
+  "R*": {
+   "by_kind": {
+    "api_bulk": {
+     "flagged": 5,
+     "users": 10
+    },
+    "api_poll": {
+     "flagged": 0,
+     "users": 10
+    },
+    "cgnat_browsers": {
+     "flagged": 0,
+     "users": 360
+    },
+    "crawler_polite": {
+     "flagged": 0,
+     "users": 10
+    },
+    "curl_oneshot": {
+     "flagged": 0,
+     "users": 10
+    },
+    "downloader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "exporter": {
+     "flagged": 0,
+     "users": 20
+    },
+    "flash_crowd": {
+     "flagged": 0,
+     "users": 150
+    },
+    "http2": {
+     "flagged": 0,
+     "users": 10
+    },
+    "keepalive": {
+     "flagged": 0,
+     "users": 10
+    },
+    "nat_gateway": {
+     "flagged": 0,
+     "users": 71
+    },
+    "search_user": {
+     "flagged": 0,
+     "users": 100
+    },
+    "tpcw_browsing": {
+     "flagged": 0,
+     "users": 260
+    },
+    "tpcw_shopping": {
+     "flagged": 0,
+     "users": 50
+    },
+    "uploader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "zipf_browser": {
+     "flagged": 0,
+     "users": 50
+    }
+   },
+   "flagged": 5,
+   "limits": {
+    "1pct": {
+     "allowed": 11,
+     "limit": 0.01,
+     "meets": true
+    },
+    "5pct": {
+     "allowed": 57,
+     "limit": 0.05,
+     "meets": true
+    }
+   },
+   "users": 1141
+  },
+  "R*1pct": {
+   "by_kind": {
+    "api_bulk": {
+     "flagged": 4,
+     "users": 10
+    },
+    "api_poll": {
+     "flagged": 0,
+     "users": 10
+    },
+    "cgnat_browsers": {
+     "flagged": 0,
+     "users": 360
+    },
+    "crawler_polite": {
+     "flagged": 0,
+     "users": 10
+    },
+    "curl_oneshot": {
+     "flagged": 0,
+     "users": 10
+    },
+    "downloader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "exporter": {
+     "flagged": 0,
+     "users": 20
+    },
+    "flash_crowd": {
+     "flagged": 0,
+     "users": 150
+    },
+    "http2": {
+     "flagged": 0,
+     "users": 10
+    },
+    "keepalive": {
+     "flagged": 0,
+     "users": 10
+    },
+    "nat_gateway": {
+     "flagged": 0,
+     "users": 71
+    },
+    "search_user": {
+     "flagged": 0,
+     "users": 100
+    },
+    "tpcw_browsing": {
+     "flagged": 0,
+     "users": 260
+    },
+    "tpcw_shopping": {
+     "flagged": 0,
+     "users": 50
+    },
+    "uploader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "zipf_browser": {
+     "flagged": 0,
+     "users": 50
+    }
+   },
+   "flagged": 4,
+   "limits": {
+    "1pct": {
+     "allowed": 11,
+     "limit": 0.01,
+     "meets": true
+    },
+    "5pct": {
+     "allowed": 57,
+     "limit": 0.05,
+     "meets": true
+    }
+   },
+   "users": 1141
+  },
+  "view_gru": {
+   "by_kind": {
+    "api_bulk": {
+     "flagged": 0,
+     "users": 10
+    },
+    "api_poll": {
+     "flagged": 0,
+     "users": 10
+    },
+    "cgnat_browsers": {
+     "flagged": 0,
+     "users": 360
+    },
+    "crawler_polite": {
+     "flagged": 0,
+     "users": 10
+    },
+    "curl_oneshot": {
+     "flagged": 0,
+     "users": 10
+    },
+    "downloader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "exporter": {
+     "flagged": 0,
+     "users": 20
+    },
+    "flash_crowd": {
+     "flagged": 0,
+     "users": 150
+    },
+    "http2": {
+     "flagged": 0,
+     "users": 10
+    },
+    "keepalive": {
+     "flagged": 0,
+     "users": 10
+    },
+    "nat_gateway": {
+     "flagged": 0,
+     "users": 71
+    },
+    "search_user": {
+     "flagged": 0,
+     "users": 100
+    },
+    "tpcw_browsing": {
+     "flagged": 0,
+     "users": 260
+    },
+    "tpcw_shopping": {
+     "flagged": 0,
+     "users": 50
+    },
+    "uploader": {
+     "flagged": 0,
+     "users": 10
+    },
+    "zipf_browser": {
+     "flagged": 0,
+     "users": 50
+    }
+   },
+   "flagged": 0,
+   "limits": {
+    "1pct": {
+     "allowed": 11,
+     "limit": 0.01,
+     "meets": true
+    },
+    "5pct": {
+     "allowed": 57,
+     "limit": 0.05,
+     "meets": true
+    }
+   },
+   "users": 1141
+  }
+ },
+ "blocks_excluded": {},
+ "blocks_judged": [
+  3301,
+  3302,
+  3303,
+  3304,
+  3305,
+  3306,
+  3307,
+  3308,
+  3309,
+  3310
+ ],
+ "campaign": 1,
+ "campaign_reading": "ended",
+ "contrasts": {
+  "R* vs R*1pct": {
+   "decision": "supported (+)",
+   "hi": 8.5562,
+   "lo": 3.6629,
+   "mean_pp": 6.1096,
+   "n": 10,
+   "outcome": "beats",
+   "power_blocks": null
+  },
+  "R*1pct vs U": {
+   "decision": "supported (+)",
+   "hi": 33.3366,
+   "lo": 23.0062,
+   "mean_pp": 28.1714,
+   "n": 10,
+   "outcome": "beats",
+   "power_blocks": null
+  },
+  "view_gru vs R*": {
+   "decision": "supported (+)",
+   "hi": 7.8703,
+   "lo": 0.6578,
+   "mean_pp": 4.264,
+   "n": 10,
+   "outcome": "not shown",
+   "power_blocks": 14
+  },
+  "view_gru vs R*1pct": {
+   "decision": "supported (+)",
+   "hi": 13.773,
+   "lo": 6.9742,
+   "mean_pp": 10.3736,
+   "n": 10,
+   "outcome": "beats",
+   "power_blocks": null
+  }
+ },
+ "invalid_runs": [],
+ "limits": {
+  "1pct": 0.01,
+  "5pct": 0.05
+ },
+ "one_pct_run": true,
+ "re_runs": {
+  "attempts": {
+   "3301": 1,
+   "3302": 1,
+   "3303": 1,
+   "3304": 1,
+   "3305": 1,
+   "3306": 1,
+   "3307": 1,
+   "3308": 1,
+   "3309": 1,
+   "3310": 1
+  },
+  "blocks_re_run": [],
+  "re_run_attempts": 0
+ },
+ "refused_starts": [],
+ "repeat": null,
+ "root": "/var/tmp/p1b_runs",
+ "server_starts": [
+  {
+   "dir": "campaign/b3301_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3301_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3301_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3301_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3301_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3302_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3302_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3302_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3302_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3302_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3303_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3303_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3303_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3303_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3303_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3304_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3304_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3304_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3304_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3304_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3305_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3305_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3305_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3305_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3305_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3306_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3306_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3306_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3306_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3306_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3307_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3307_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3307_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3307_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3307_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3308_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3308_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3308_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3308_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3308_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3309_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3309_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3309_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3309_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3309_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3310_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3310_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3310_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3310_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign/b3310_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3301_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3302_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3303_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3304_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3305_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3306_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3307_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3308_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3309_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "campaign_rstar_1pct/b3310_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9301_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9302_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9303_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9304_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9305_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9306_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9307_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9308_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9309_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9310_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9311_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9312_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9313_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9314_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9315_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9316_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9317_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9318_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9319_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "controls/b9320_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a1/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a1/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a1/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a1/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a1/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a2/C",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a2/Cp",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a2/M_gru_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a2/M_rstar_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial/b9321_a2/U_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial_rstar_1pct/b9321_a1/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  },
+  {
+   "dir": "trial_rstar_1pct/b9321_a2/M_rstar1pct_C2",
+   "refused": 0,
+   "starts": 1
+  }
+ ],
+ "statement": null,
+ "study": "p1b",
+ "valid_one_pct_runs": 10
+}

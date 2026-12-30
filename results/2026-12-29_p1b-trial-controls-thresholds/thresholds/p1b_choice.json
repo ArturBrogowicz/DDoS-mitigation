@@ -1,0 +1,185 @@
+{
+ "arms": {
+  "1pct": {
+   "R*": {
+    "allowed": 22,
+    "flagged": 20,
+    "meets": true,
+    "units": 2275
+   },
+   "hgb": {
+    "allowed": 22,
+    "flagged": 12,
+    "meets": true,
+    "units": 2275
+   },
+   "view_gru": {
+    "allowed": 22,
+    "flagged": 14,
+    "meets": true,
+    "units": 2275
+   }
+  },
+  "5pct": {
+   "R*": {
+    "allowed": 113,
+    "flagged": 102,
+    "meets": true,
+    "units": 2275
+   },
+   "hgb": {
+    "allowed": 113,
+    "flagged": 12,
+    "meets": true,
+    "units": 2275
+   },
+   "view_gru": {
+    "allowed": 113,
+    "flagged": 14,
+    "meets": true,
+    "units": 2275
+   }
+  }
+ },
+ "base_rules_sha256": "0574ebe8aa0b7b6797db632cd6b4844e735a0ab3f395c6ec32492d9464a429e1",
+ "controls": {
+  "9301": "/var/tmp/p1b_runs/controls/b9301_a1/C",
+  "9302": "/var/tmp/p1b_runs/controls/b9302_a1/C",
+  "9303": "/var/tmp/p1b_runs/controls/b9303_a1/C",
+  "9304": "/var/tmp/p1b_runs/controls/b9304_a1/C",
+  "9305": "/var/tmp/p1b_runs/controls/b9305_a1/C",
+  "9306": "/var/tmp/p1b_runs/controls/b9306_a1/C",
+  "9307": "/var/tmp/p1b_runs/controls/b9307_a1/C",
+  "9308": "/var/tmp/p1b_runs/controls/b9308_a1/C",
+  "9309": "/var/tmp/p1b_runs/controls/b9309_a1/C",
+  "9310": "/var/tmp/p1b_runs/controls/b9310_a1/C",
+  "9311": "/var/tmp/p1b_runs/controls/b9311_a1/C",
+  "9312": "/var/tmp/p1b_runs/controls/b9312_a1/C",
+  "9313": "/var/tmp/p1b_runs/controls/b9313_a1/C",
+  "9314": "/var/tmp/p1b_runs/controls/b9314_a1/C",
+  "9315": "/var/tmp/p1b_runs/controls/b9315_a1/C",
+  "9316": "/var/tmp/p1b_runs/controls/b9316_a1/C",
+  "9317": "/var/tmp/p1b_runs/controls/b9317_a1/C",
+  "9318": "/var/tmp/p1b_runs/controls/b9318_a1/C",
+  "9319": "/var/tmp/p1b_runs/controls/b9319_a1/C",
+  "9320": "/var/tmp/p1b_runs/controls/b9320_a1/C"
+ },
+ "format": "p1b-choice/1",
+ "limits": {
+  "1pct": 0.01,
+  "5pct": 0.05
+ },
+ "lists": {
+  "1pct": {
+   "allowed": 22,
+   "chosen": {
+    "allowed": 5,
+    "attack_entities": 640,
+    "benign_entities_flagged": 0,
+    "benign_units": 508,
+    "benign_units_flagged": 0,
+    "budget": 0.01,
+    "c2_attackers": 200,
+    "c2_caught_90s": 177,
+    "caught": 342,
+    "columns": [
+     "key:cost_60"
+    ],
+    "consecutive": 2,
+    "grid_index": 49,
+    "median_ttd_s": 44.246,
+    "params": {
+     "level": "tau_1.0",
+     "window_s": 60
+    },
+    "recall": 0.5344,
+    "threshold": 0.5,
+    "thresholds": [
+     857.8009207109731
+    ]
+   },
+   "chosen_index": 1,
+   "readings": [
+    {
+     "consecutive": 1,
+     "flagged": 34,
+     "grid_index": 13,
+     "index": 0,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "threshold": 857.8009207109731
+    },
+    {
+     "consecutive": 2,
+     "flagged": 20,
+     "grid_index": 49,
+     "index": 1,
+     "params": {
+      "level": "tau_1.0",
+      "window_s": 60
+     },
+     "threshold": 857.8009207109731
+    }
+   ],
+   "rules_selection": {
+    "path": "/home/artur/checkouts/p1b-thresholds/rules_1pct/rules_selection.json",
+    "sha256": "6eb601ca482700340ac555d9470014b1cbc59400385d87a262590b26192670ec"
+   },
+   "status": "met"
+  },
+  "5pct": {
+   "allowed": 113,
+   "chosen": {
+    "allowed": 25,
+    "attack_entities": 640,
+    "benign_entities_flagged": 3,
+    "benign_units": 508,
+    "benign_units_flagged": 19,
+    "budget": 0.05,
+    "c2_attackers": 200,
+    "c2_caught_90s": 198,
+    "caught": 527,
+    "columns": [
+     "key:cost_60"
+    ],
+    "consecutive": 1,
+    "grid_index": 23,
+    "median_ttd_s": 45.519,
+    "params": {
+     "level": "q_0.995",
+     "window_s": 60
+    },
+    "recall": 0.8234,
+    "threshold": 0.5,
+    "thresholds": [
+     673.2742248531857
+    ]
+   },
+   "chosen_index": 0,
+   "readings": [
+    {
+     "consecutive": 1,
+     "flagged": 102,
+     "grid_index": 23,
+     "index": 0,
+     "params": {
+      "level": "q_0.995",
+      "window_s": 60
+     },
+     "threshold": 673.2742248531857
+    }
+   ],
+   "rules_selection": {
+    "path": "/home/artur/checkouts/p1b-thresholds/rules_5pct/rules_selection.json",
+    "sha256": "07854e20a01fcde4ab5231e79121ab169b935078328d77d25cf0ad1ba35bafc5"
+   },
+   "status": "met"
+  }
+ },
+ "one_pct_run": true,
+ "same_rule": false,
+ "study": "p1b",
+ "units": 2275
+}

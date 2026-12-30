@@ -1,0 +1,683 @@
+[
+{
+"set": "campaign C",
+"seed": 3301,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "mobile_bad",
+"largest_ua_group": 2,
+"n_groups": 11,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3301,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 27,
+"netem": "broadband",
+"largest_ua_group": 6,
+"n_groups": 12,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3302,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "perfect",
+"largest_ua_group": 4,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3302,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_3g",
+"largest_ua_group": 7,
+"n_groups": 8,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3303,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "broadband",
+"largest_ua_group": 2,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3303,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3304,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "perfect",
+"largest_ua_group": 3,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3304,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_bad",
+"largest_ua_group": 6,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3305,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_3g",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3305,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 12,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3306,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_3g",
+"largest_ua_group": 2,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3306,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 27,
+"netem": "mobile_bad",
+"largest_ua_group": 4,
+"n_groups": 12,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3307,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 14,
+"netem": "mobile_bad",
+"largest_ua_group": 3,
+"n_groups": 8,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3307,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "mobile_3g",
+"largest_ua_group": 7,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3308,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "perfect",
+"largest_ua_group": 4,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3308,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 28,
+"netem": "mobile_3g",
+"largest_ua_group": 5,
+"n_groups": 12,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3309,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_bad",
+"largest_ua_group": 5,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3309,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 27,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 11,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3310,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "broadband",
+"largest_ua_group": 4,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "campaign C",
+"seed": 3310,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 27,
+"netem": "mobile_bad",
+"largest_ua_group": 10,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9301,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 15,
+"netem": "mobile_bad",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9301,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_3g",
+"largest_ua_group": 6,
+"n_groups": 8,
+"flagged": [
+6
+]
+},
+{
+"set": "controls",
+"seed": 9302,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "perfect",
+"largest_ua_group": 4,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9302,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "broadband",
+"largest_ua_group": 5,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9303,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 14,
+"netem": "perfect",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9303,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 26,
+"netem": "broadband",
+"largest_ua_group": 5,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9304,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_3g",
+"largest_ua_group": 4,
+"n_groups": 5,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9304,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "mobile_bad",
+"largest_ua_group": 5,
+"n_groups": 12,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9305,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "broadband",
+"largest_ua_group": 3,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9305,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "perfect",
+"largest_ua_group": 8,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9306,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9306,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 26,
+"netem": "broadband",
+"largest_ua_group": 9,
+"n_groups": 10,
+"flagged": [
+9
+]
+},
+{
+"set": "controls",
+"seed": 9307,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9307,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "broadband",
+"largest_ua_group": 6,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9308,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "broadband",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9308,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_bad",
+"largest_ua_group": 7,
+"n_groups": 10,
+"flagged": [
+7,
+5
+]
+},
+{
+"set": "controls",
+"seed": 9309,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_bad",
+"largest_ua_group": 4,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9309,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "broadband",
+"largest_ua_group": 10,
+"n_groups": 10,
+"flagged": [
+10
+]
+},
+{
+"set": "controls",
+"seed": 9310,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "broadband",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9310,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 28,
+"netem": "mobile_3g",
+"largest_ua_group": 7,
+"n_groups": 7,
+"flagged": [
+7
+]
+},
+{
+"set": "controls",
+"seed": 9311,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "broadband",
+"largest_ua_group": 3,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9311,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_bad",
+"largest_ua_group": 6,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9312,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "broadband",
+"largest_ua_group": 3,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9312,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 26,
+"netem": "perfect",
+"largest_ua_group": 6,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9313,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_3g",
+"largest_ua_group": 4,
+"n_groups": 7,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9313,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 27,
+"netem": "mobile_bad",
+"largest_ua_group": 5,
+"n_groups": 10,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9314,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "mobile_bad",
+"largest_ua_group": 3,
+"n_groups": 8,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9314,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 26,
+"netem": "broadband",
+"largest_ua_group": 4,
+"n_groups": 11,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9315,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 14,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 5,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9315,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_bad",
+"largest_ua_group": 9,
+"n_groups": 9,
+"flagged": [
+9
+]
+},
+{
+"set": "controls",
+"seed": 9316,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_bad",
+"largest_ua_group": 5,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9316,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "perfect",
+"largest_ua_group": 7,
+"n_groups": 9,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9317,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "perfect",
+"largest_ua_group": 5,
+"n_groups": 4,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9317,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_bad",
+"largest_ua_group": 11,
+"n_groups": 10,
+"flagged": [
+11
+]
+},
+{
+"set": "controls",
+"seed": 9318,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "perfect",
+"largest_ua_group": 3,
+"n_groups": 8,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9318,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 24,
+"netem": "mobile_bad",
+"largest_ua_group": 7,
+"n_groups": 11,
+"flagged": [
+7
+]
+},
+{
+"set": "controls",
+"seed": 9319,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 12,
+"netem": "perfect",
+"largest_ua_group": 7,
+"n_groups": 6,
+"flagged": [
+7
+]
+},
+{
+"set": "controls",
+"seed": 9319,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 25,
+"netem": "mobile_3g",
+"largest_ua_group": 11,
+"n_groups": 7,
+"flagged": [
+11
+]
+},
+{
+"set": "controls",
+"seed": 9320,
+"users": 12,
+"plan_users": 12,
+"plan_sessions": 13,
+"netem": "mobile_3g",
+"largest_ua_group": 6,
+"n_groups": 6,
+"flagged": []
+},
+{
+"set": "controls",
+"seed": 9320,
+"users": 24,
+"plan_users": 24,
+"plan_sessions": 26,
+"netem": "broadband",
+"largest_ua_group": 5,
+"n_groups": 10,
+"flagged": []
+}
+]

@@ -1,0 +1,86 @@
+{
+ "campaign C": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 7,
+  "GRU_flagged": 5,
+  "R_by_kind": {
+   "api_bulk": 7
+  },
+  "GRU_by_kind": {
+   "tpcw_shopping": 1,
+   "search_user": 4
+  }
+ },
+ "campaign U": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 4,
+  "GRU_flagged": 6,
+  "R_by_kind": {
+   "api_bulk": 4
+  },
+  "GRU_by_kind": {
+   "search_user": 5,
+   "tpcw_shopping": 1
+  }
+ },
+ "campaign M R*-5%": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 5,
+  "GRU_flagged": 0,
+  "R_by_kind": {
+   "api_bulk": 5
+  },
+  "GRU_by_kind": {}
+ },
+ "campaign M GRU": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 13,
+  "GRU_flagged": 0,
+  "R_by_kind": {
+   "api_bulk": 7,
+   "cgnat_browsers": 6
+  },
+  "GRU_by_kind": {}
+ },
+ "campaign Cp": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 7,
+  "GRU_flagged": 5,
+  "R_by_kind": {
+   "api_bulk": 7
+  },
+  "GRU_by_kind": {
+   "search_user": 4,
+   "tpcw_shopping": 1
+  }
+ },
+ "campaign M R*-1%": {
+  "runs": 10,
+  "users": 1141,
+  "R_flagged": 4,
+  "GRU_flagged": 0,
+  "R_by_kind": {
+   "api_bulk": 4
+  },
+  "GRU_by_kind": {}
+ },
+ "controls C (no attack, seeds 9301-9320)": {
+  "runs": 20,
+  "users": 2275,
+  "R_flagged": 102,
+  "GRU_flagged": 14,
+  "R_by_kind": {
+   "api_bulk": 13,
+   "cgnat_browsers": 89
+  },
+  "GRU_by_kind": {
+   "search_user": 11,
+   "tpcw_shopping": 3
+  }
+ }
+}
